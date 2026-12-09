@@ -14,6 +14,7 @@ import {
   FiChevronLeft,
   FiChevronRight,
   FiClock,
+  FiDownload,
 } from "react-icons/fi";
 import { projects } from "@/constants";
 import { useTheme } from "@/hooks/useTheme";
@@ -26,6 +27,12 @@ const statusConfig: Record<string, { color: string; icon: typeof FiCheckCircle; 
   experimental:   { color: "#8b5cf6", icon: FiZap,         labelPt: "Experimental",  labelEn: "Experimental" },
   discontinued:   { color: "#ef4444", icon: FiXCircle,     labelPt: "Descontinuado", labelEn: "Discontinued" },
 };
+
+/** Button text for a project's download link: the store's name when it is a store, "Download" otherwise. */
+function storeLabel(storeUrl: string, isEn: boolean): string {
+  if (new URL(storeUrl).hostname === "play.google.com") return isEn ? "Get it on Google Play" : "Baixar na Google Play";
+  return isEn ? "Download" : "Baixar";
+}
 
 export default function ProjectDetailPage() {
   const [, params] = useRoute("/projects/:id");
@@ -223,6 +230,17 @@ export default function ProjectDetailPage() {
                 {currentLang === "en" ? "Visit Project" : "Visitar Projeto"}
               </a>
             )}
+            {project.storeUrl && (
+              <a
+                href={project.storeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-white text-[13px] font-bold hover:bg-brand-hover transition-colors shadow-lg shadow-accent/20"
+              >
+                <FiDownload size={14} />
+                {storeLabel(project.storeUrl, currentLang === "en")}
+              </a>
+            )}
             {project.repoUrl && (
               <a
                 href={project.repoUrl}
@@ -239,6 +257,15 @@ export default function ProjectDetailPage() {
               </a>
             )}
           </div>
+          {project.extraLinks && project.extraLinks.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-faint">
+              {project.extraLinks.map((link) => (
+                <a key={link.url} href={link.url} className="underline underline-offset-2 hover:text-main transition-colors">
+                  {currentLang === "en" ? link.labelEn : link.label}
+                </a>
+              ))}
+            </div>
+          )}
         </motion.div>
 
         {/* ═══ Details Grid ═══ */}

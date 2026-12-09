@@ -12,6 +12,8 @@ export interface Project {
   url?: string;
   repoUrl?: string;
   storeUrl?: string;
+  /** Secondary links (privacy policy, terms…) shown under the main buttons. */
+  extraLinks?: { label: string; labelEn: string; url: string }[];
   featured?: boolean;
   status?: "workInProgress" | "discontinued" | "experimental" | "completed";
   image?: string;
@@ -60,6 +62,44 @@ export const projects: Project[] = [
       "/projects/heartopia-guide-2.webp",
       "/projects/heartopia-guide-3.webp",
       "/projects/heartopia-guide-4.webp",
+    ],
+  },
+  {
+    id: "teste-de-qi",
+    name: "Teste de QI - Quiz de Lógica",
+    description:
+      "• Publiquei na Play Store um app Android de quiz de lógica feito com React Native e Expo\n" +
+      "• Montei 3 modos (20, 40 ou 90 questões) sorteadas de um banco de 188, em 5 áreas: raciocínio visual, lógica numérica, semelhanças, vocabulário e compreensão\n" +
+      "• Resultado com pontuação estimada, faixa provável, curva da população e desempenho por área\n" +
+      "• Funciona offline, sem cadastro, em pt-BR, espanhol e inglês, com anúncios via AdMob",
+    descriptionEn:
+      "• Shipped an Android logic quiz app to the Play Store, built with React Native and Expo\n" +
+      "• Built 3 modes (20, 40 or 90 questions) drawn from a bank of 188, across 5 areas: visual reasoning, numerical logic, similarities, vocabulary and comprehension\n" +
+      "• Results with an estimated score, likely range, population curve and per-area breakdown\n" +
+      "• Works offline, no sign-up, in Portuguese, Spanish and English, with ads via AdMob",
+    techStack: ["React Native", "Expo", "TypeScript", "Android", "AdMob"],
+    highlight: "App Android de quiz de lógica e QI — offline, sem cadastro, na Play Store",
+    highlightEn: "Android logic and IQ quiz app — offline, no sign-up, on the Play Store",
+    storeUrl:
+      "https://play.google.com/store/apps/details?id=com.lhdiniz.testeqi&referrer=utm_source%3Dlucashdo.com%26utm_medium%3Dportfolio",
+    extraLinks: [
+      { label: "Política de privacidade", labelEn: "Privacy policy", url: "/teste-de-qi/privacy" },
+      { label: "Termos de uso", labelEn: "Terms of use", url: "/teste-de-qi/terms" },
+    ],
+    featured: true,
+    status: "completed",
+    category: "software",
+    role: "Desenvolvedor solo",
+    roleEn: "Solo developer",
+    type: "Aplicativo Android",
+    typeEn: "Android app",
+    year: "2026",
+    priority: 2,
+    image: "/projects/teste-de-qi-hero.webp",
+    images: [
+      "/projects/teste-de-qi-hero.webp",
+      "/projects/teste-de-qi-2.webp",
+      "/projects/teste-de-qi-3.webp",
     ],
   },
   {
