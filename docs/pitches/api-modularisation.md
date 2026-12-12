@@ -5,6 +5,11 @@ epic: api
 
 # Split the Pages Function into one module per resource
 
+> Measured on 2026-09-03. Since then `portfolio/machines` and `portfolio/projects` were removed,
+> `portfolio/wow` and `portfolio/commits` were added, and the file grew to about 890 lines. The line
+> numbers, line budgets and test counts here and in the slices are from that date: measure again
+> before starting one.
+
 ## The problem
 
 `artifacts/portfolio/functions/api/[[path]].ts` is 726 lines. The exported handler alone is
