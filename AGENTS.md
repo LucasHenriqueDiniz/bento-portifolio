@@ -1,11 +1,6 @@
 # AGENTS.md
 
-Universal compatibility file for AI coding agents.
+The instructions for this repository are in `CLAUDE.md`. Read and follow that file.
 
-The canonical instructions for this repository live in **`CLAUDE.md`**.
-Follow the instructions there.
-
-The house-style rules are skills in the `hexagram` plugin, installed per machine rather than
-copied into this tree — see section 12 of `CLAUDE.md`. The pre-plugin copies that used to sit in
-`.claude/rules/` and `.claude/skills/` have been deleted; section 13 says why, and notes the one
-mirror still left under `.agents/skills/`.
+Where it names a skill of this repository, the skill is `.claude/skills/<name>/SKILL.md`. Do not use
+the copies in `.agents/skills/`: they predate the `hexagram` plugin and are out of date.
