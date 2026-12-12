@@ -1,4 +1,0 @@
-# pnpm configuration
-# Allow build scripts
-auto-install-peers=true
-enable-modules-dir=true

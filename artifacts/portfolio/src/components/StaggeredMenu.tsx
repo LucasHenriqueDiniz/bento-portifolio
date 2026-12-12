@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 import { Link } from "wouter";
 import { gsap } from "gsap";
-import { Globe, Moon, Sun, Linkedin } from "lucide-react";
+import { Moon, Sun, Linkedin } from "lucide-react";
 import { SiInstagram, SiGithub } from "react-icons/si";
 
 export interface StaggeredMenuItem {

@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState } from "react";
+import { motion } from "framer-motion";
 import { useTranslation } from 'react-i18next';
 import SiteHeader from "@/components/SiteHeader";
 import SEO from "@/components/SEO";
@@ -44,8 +44,6 @@ import { contacts, featuredProjects, personSchema } from "@/constants";
 import { SiInstagram, SiDiscord, SiGithub } from "react-icons/si";
 import { FiMail } from "react-icons/fi";
 import { Linkedin } from "lucide-react";
-
-const ACCENT = "var(--accent)";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 14 },

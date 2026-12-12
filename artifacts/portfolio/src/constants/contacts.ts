@@ -9,20 +9,6 @@ export const ContactLinks = {
   whatsapp: 'https://wa.me/5551995245504',
 };
 
-// Type for contact links
-export type ContactLinkType = keyof typeof ContactLinks;
-
-// Social media display names
-export const ContactNames = {
-  instagram: 'Instagram',
-  linkedin: 'LinkedIn',
-  discord: 'Discord',
-  website: 'Website',
-  email: 'Email',
-  steam: 'Steam',
-  github: 'GitHub',
-};
-
 // Array format for compatibility with SocialCard component
 export const contacts = [
   { platform: 'Discord', url: ContactLinks.discord, label: 'amayacrab', color: '#5865F2' },
