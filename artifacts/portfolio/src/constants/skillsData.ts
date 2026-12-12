@@ -85,8 +85,3 @@ export const skillsData: SkillDataType[] = [
   // Mobile
   { name: 'React Native', category: 'mobile', order: 34 },
 ];
-
-export const currentlyLearning: SkillDataType[] = [
-  { name: 'Rust', category: 'backend', order: 1 },
-  { name: 'Framer Motion', category: 'frontend', order: 2 },
-];

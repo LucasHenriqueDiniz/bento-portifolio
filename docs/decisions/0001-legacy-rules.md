@@ -78,3 +78,6 @@ assumed makes *retire* the stronger call, not the weaker one.
 `.agents/skills/` still holds byte-identical copies of the same four skills. It was adjacent to
 this decision, not inside it, and it was left in place. Its survival is not a decision; the next
 audit should still ask about it.
+
+**2026-12-12:** that audit removed them. `AGENTS.md` already told agents not to use the copies, but
+tools that load `.agents/skills/` on their own never read that line first.

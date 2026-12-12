@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import i18n from "@/i18n";
 import { GitHubCard, lastWeeks } from "./GitHubCard";
 

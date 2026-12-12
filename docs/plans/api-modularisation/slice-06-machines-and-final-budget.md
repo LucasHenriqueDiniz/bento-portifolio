@@ -3,27 +3,27 @@ status: todo
 kanban: 685b938e-7b00-4e23-b8ac-747edc3628e8
 ---
 
-# Slice 6 — Machines route out, and the whole directory under the ceiling
+# Slice 6 — WoW and commits routes out, and the whole directory under the ceiling
 
 ## Delivers
 
-`portfolio/machines` in `functions/api/routes/machines.ts`, with `MetricRow`
-(line 155), `MACHINE_METRICS_SQL`, `buildMachineStatus` and `fetchServerFromPublicStats` (line 194)
-moved with it. `[[path]].ts` is left holding only `Env`, the dispatcher, and the shared helpers
-`json` (line 43) and `cached` (line 52) — or those two move to `functions/api/routes/http.ts`, if
+`portfolio/wow` and `portfolio/commits` in `functions/api/routes/`; their clients are
+already in `functions/lib/`. `[[path]].ts` is left holding only `Env`, the dispatcher, and the shared
+helpers `json`, `cached` and `withLastKnown` — or those move to `functions/api/routes/http.ts`, if
 that is what it takes to get under the ceiling.
+
+This slice was written for `portfolio/machines`, which was removed on 2026-11-24.
 
 ## Needs
 
 - Slices 1-5 merged. This is the last route out.
-- 20 min reading `[[path]].ts` lines 155-218 and 683-707. The D1 path has two nested fallbacks
-  (empty result set, and query failure) that both downgrade to the public stats endpoint.
+- 20 min reading the two routes in `[[path]].ts`. Both fall back to the last known answer in KV.
 
 ## Tests
 
-- `functions/api/[[path]].machines.test.ts` passes unchanged — all 5 cases, including the two
-  fallback paths and the 502 when both D1 and the public endpoint fail.
-- New: an unknown path returns 404 and does not touch `env.DAILY_INGEST_DB`.
+- `functions/api/[[path]].wow.test.ts` and `functions/api/[[path]].commits.test.ts` pass unchanged,
+  including the fallback to the last known answer.
+- New: an unknown path returns 404.
 
 ## Done when
 

@@ -196,7 +196,7 @@ export default function ProjectsPage() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("search.placeholder")}
                   aria-label={t("search.placeholder")}
-                  className="w-full min-w-[220px] rounded-[10px] border border-base bg-field py-2.5 pl-9 pr-3 text-[14px] text-main outline-none transition-colors placeholder:text-dim focus:border-brand sm:w-[260px]"
+                  className="w-full min-w-[220px] rounded-[10px] border border-base bg-field py-2.5 pl-9 pr-3 text-[16px] sm:text-[14px] text-main outline-none transition-colors placeholder:text-dim focus:border-brand sm:w-[260px]"
                 />
               </div>
               {categoryTags.map((tag) => {

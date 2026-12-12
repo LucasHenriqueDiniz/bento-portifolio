@@ -107,7 +107,6 @@ function VisualResume({ isDark }: { isDark: boolean }) {
     }), []);
   const resumeProjectIds = [
     "heartopia-guide",
-    "quizhub",
     "clearcut",
     "instagram-enhancer",
     "resgate-rs",
@@ -262,7 +261,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           {featuredProjects.map((proj, i) => {
             const imageSrc = projectImageMap[proj.id] || proj.image || "/logo.svg";
             return (
-              <motion.a key={proj.id} href={proj.url} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className={`group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg ${isDark ? "bg-white/[0.02] border-white/8 hover:border-brand/30" : "bg-white border-gray-200 hover:border-brand/30"}`}>
+              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className={`group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg ${isDark ? "bg-white/[0.02] border-white/8 hover:border-brand/30" : "bg-white border-gray-200 hover:border-brand/30"}`}>
                 <div className="relative h-28 overflow-hidden bg-gray-100 dark:bg-gray-800">
                   <img src={imageSrc} alt={proj.name} className="w-full h-full object-cover transition-transform group-hover:scale-110" onError={(e) => { (e.target as HTMLImageElement).src = "/logo.svg"; }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />

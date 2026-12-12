@@ -70,6 +70,20 @@ describe("route cache", () => {
     expect(upstream).not.toHaveBeenCalled();
   });
 
+  it("answers with the fresh data when the KV write fails", async () => {
+    const artist = { name: "Evanescence", playcount: 12, image: [], url: "https://www.last.fm/music/Evanescence" };
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ topartists: { artist: [artist] } })));
+    const kv = makeKv();
+    kv.put = async () => {
+      throw new Error("KV put() limit exceeded for the day.");
+    };
+
+    const res = await request("top-artists", kv);
+
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as Array<{ name: string }>)[0].name).toBe("Evanescence");
+  });
+
   it("rewrites the last known track only when it changed", async () => {
     let track = "Tourniquet";
     vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack(track))));

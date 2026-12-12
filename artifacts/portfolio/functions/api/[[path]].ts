@@ -4,7 +4,6 @@ import { fetchWowCharacter } from "../lib/wow";
 type Env = {
   LASTFM_API_KEY?: string;
   LASTFM_USERNAME?: string;
-  DISCORD_ID?: string;
   STEAM_API_KEY?: string;
   STEAM_ID?: string;
   LYFTA_API_KEY?: string;
@@ -92,7 +91,8 @@ async function cached(
     if (kv) {
       const text = await fresh.clone().text();
       if (text) {
-        await kv.put(cacheKey, text, { expirationTtl: Math.max(ttlSec * 2, 600) });
+        // A failed write of the cache copy must not cost the visitor the fresh answer.
+        await kv.put(cacheKey, text, { expirationTtl: Math.max(ttlSec * 2, 600) }).catch(() => undefined);
       }
     }
   }
@@ -150,6 +150,8 @@ async function withLastKnown<T>(
 
 const LASTFM_PLACEHOLDER_ART = "2a96cbd8b46e442fc41c2b86b821562f";
 const KV_LAST_TRACK_KEY = "lastfm:last-track";
+const KV_LAST_TOP_ARTISTS_KEY = "lastfm:last-top-artists";
+const KV_LAST_TOP_TRACKS_KEY = "lastfm:last-top-tracks";
 
 const EMPTY_NOW_PLAYING = {
   isPlaying: false,
@@ -245,6 +247,7 @@ const isoDate = (date: Date) => date.toISOString().split("T")[0];
 
 const KV_LAST_WOW_KEY = "wow:last-character";
 const KV_LAST_COMMITS_KEY = "github:last-commits";
+const KV_LAST_STATS_KEY = "github:last-stats";
 const KV_LAST_STEAM_KEY = "steam:last-good";
 const STEAM_SPACEWAR_APP_ID = 480;
 const HYDRA_ICON_URL = "https://raw.githubusercontent.com/hydralauncher/hydra/refs/heads/main/resources/icon.png";
@@ -314,6 +317,14 @@ async function fetchJikanDetails(type: "anime" | "manga", id: number, retries = 
     return body?.data ?? null;
   }
   return null;
+}
+
+// The ids the MAL card can ask about: the favourites of the last payload `/mal` served.
+async function favoriteIds(env: Env, type: "anime" | "manga"): Promise<Set<number>> {
+  const stored = env.PORTFOLIO_CACHE ? await env.PORTFOLIO_CACHE.get(KV_MAL_KEY, { type: "text" }) : null;
+  const payloads = [lastGoodMal, stored ? JSON.parse(stored) : null];
+  const favorites = payloads.flatMap((payload) => payload?.[type === "anime" ? "animeFavorites" : "mangaFavorites"] ?? []);
+  return new Set(favorites.map((favorite: any) => Number(favorite.malId)));
 }
 
 const VISITOR_KEY = "visitor-count";
@@ -427,19 +438,23 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         const user = env.LASTFM_USERNAME ?? "Amayacrab";
         if (!key) return json([], 60);
         const u = `https://ws.audioscrobbler.com/2.0/?method=user.getTopArtists&user=${user}&api_key=${key}&format=json&period=3month&limit=5`;
-        const r = await fetch(u);
-        const body = (await r.json()) as any;
-        const raw = body?.topartists?.artist ?? [];
-        const artists = (Array.isArray(raw) ? raw : [raw]).map((a: any) => ({
-          name: a.name,
-          playcount: String(a.playcount),
-          imageUrl:
-            a.image?.find((img: any) => img.size === "medium")?.["#text"] ||
-            a.image?.find((img: any) => img.size === "small")?.["#text"] ||
-            null,
-          url: a.url,
-        }));
-        return json(artists, 300);
+        return withLastKnown(env, KV_LAST_TOP_ARTISTS_KEY, 300, async () => {
+          const r = await fetchWithTimeout(u);
+          if (!r.ok) throw new Error(`last.fm top artists request failed (${r.status})`);
+          const body = (await r.json()) as any;
+          const raw = body?.topartists?.artist ?? [];
+          const artists = (Array.isArray(raw) ? raw : [raw]).map((a: any) => ({
+            name: a.name,
+            playcount: String(a.playcount),
+            imageUrl:
+              a.image?.find((img: any) => img.size === "medium")?.["#text"] ||
+              a.image?.find((img: any) => img.size === "small")?.["#text"] ||
+              null,
+            url: a.url,
+          }));
+          if (!artists.length) throw new Error("last.fm returned no top artists");
+          return artists;
+        });
       });
     }
 
@@ -449,20 +464,24 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         const user = env.LASTFM_USERNAME ?? "Amayacrab";
         if (!key) return json([], 60);
         const u = `https://ws.audioscrobbler.com/2.0/?method=user.getTopTracks&user=${user}&api_key=${key}&format=json&period=3month&limit=5`;
-        const r = await fetch(u);
-        const body = (await r.json()) as any;
-        const raw = body?.toptracks?.track ?? [];
-        const tracks = (Array.isArray(raw) ? raw : [raw]).map((t: any) => ({
-          name: t.name,
-          artist: t.artist?.name ?? "",
-          playcount: String(t.playcount),
-          imageUrl:
-            t.image?.find((img: any) => img.size === "medium")?.["#text"] ||
-            t.image?.find((img: any) => img.size === "small")?.["#text"] ||
-            null,
-          url: t.url,
-        }));
-        return json(tracks, 300);
+        return withLastKnown(env, KV_LAST_TOP_TRACKS_KEY, 300, async () => {
+          const r = await fetchWithTimeout(u);
+          if (!r.ok) throw new Error(`last.fm top tracks request failed (${r.status})`);
+          const body = (await r.json()) as any;
+          const raw = body?.toptracks?.track ?? [];
+          const tracks = (Array.isArray(raw) ? raw : [raw]).map((t: any) => ({
+            name: t.name,
+            artist: t.artist?.name ?? "",
+            playcount: String(t.playcount),
+            imageUrl:
+              t.image?.find((img: any) => img.size === "medium")?.["#text"] ||
+              t.image?.find((img: any) => img.size === "small")?.["#text"] ||
+              null,
+            url: t.url,
+          }));
+          if (!tracks.length) throw new Error("last.fm returned no top tracks");
+          return tracks;
+        });
       });
     }
 
@@ -591,69 +610,75 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
 
     if (path === "portfolio/stats") {
-      return await cached(request, path, 600, env, async () => {
-        const userName = env.GITHUB_USERNAME ?? "LucasHenriqueDiniz";
-        const pat = env.GITHUB_PAT ?? "";
-        const authHeaders = {
-          "User-Agent": "portfolio-app/1.0",
-          ...(pat ? { Authorization: `Bearer ${pat}` } : {}),
-        };
-        const [userRes, reposRes] = await Promise.all([
-          fetch(`https://api.github.com/users/${userName}`, { headers: authHeaders }),
-          fetch(`https://api.github.com/users/${userName}/repos?per_page=100&sort=pushed`, { headers: authHeaders }),
-        ]);
-        const user = (await userRes.json()) as any;
-        const repos = (await reposRes.json()) as any[];
-        const langCounts: Record<string, number> = {};
-        (Array.isArray(repos) ? repos : []).filter((r) => !r.fork && r.language).forEach((r) => {
-          langCounts[r.language] = (langCounts[r.language] ?? 0) + 1;
-        });
-        const totalLangCount = Object.values(langCounts).reduce((a, b) => a + b, 0) || 1;
-        const topLanguages = Object.entries(langCounts)
-          .sort(([, a], [, b]) => b - a)
-          .slice(0, 5)
-          .map(([name, count]) => ({
-            name,
-            percentage: Math.round((count / totalLangCount) * 100),
-            color: LANG_COLORS[name] ?? "#888",
-          }));
-        let githubContributions = 0;
-        let totalCommitsThisYear = 0;
-        let currentStreak = 0;
-        let longestStreak = 0;
-        let contributionDays: Array<{ date: string; count: number }> = [];
+      return await cached(request, path, 600, env, async () =>
+        withLastKnown(env, KV_LAST_STATS_KEY, 600, async () => {
+          const userName = env.GITHUB_USERNAME ?? "LucasHenriqueDiniz";
+          const pat = env.GITHUB_PAT ?? "";
+          const authHeaders = {
+            "User-Agent": "portfolio-app/1.0",
+            ...(pat ? { Authorization: `Bearer ${pat}` } : {}),
+          };
+          // No timeout on the GitHub calls: this route has taken about 20 seconds in production and
+          // still answered, so a short one could leave the card on the last stats for good.
+          const [userRes, reposRes] = await Promise.all([
+            fetch(`https://api.github.com/users/${userName}`, { headers: authHeaders }),
+            fetch(`https://api.github.com/users/${userName}/repos?per_page=100&sort=pushed`, { headers: authHeaders }),
+          ]);
+          if (!userRes.ok || !reposRes.ok) throw new Error(`github stats request failed (${userRes.status}/${reposRes.status})`);
+          const user = (await userRes.json()) as any;
+          const repos = (await reposRes.json()) as any[];
+          const langCounts: Record<string, number> = {};
+          (Array.isArray(repos) ? repos : []).filter((r) => !r.fork && r.language).forEach((r) => {
+            langCounts[r.language] = (langCounts[r.language] ?? 0) + 1;
+          });
+          const totalLangCount = Object.values(langCounts).reduce((a, b) => a + b, 0) || 1;
+          const topLanguages = Object.entries(langCounts)
+            .sort(([, a], [, b]) => b - a)
+            .slice(0, 5)
+            .map(([name, count]) => ({
+              name,
+              percentage: Math.round((count / totalLangCount) * 100),
+              color: LANG_COLORS[name] ?? "#888",
+            }));
+          let githubContributions = 0;
+          let totalCommitsThisYear = 0;
+          let currentStreak = 0;
+          let longestStreak = 0;
+          let contributionDays: Array<{ date: string; count: number }> = [];
 
-        if (pat) {
-          const gqlQuery = `
-            query($login: String!) {
-              user(login: $login) {
-                contributionsCollection {
-                  totalCommitContributions
-                  restrictedContributionsCount
-                  contributionCalendar {
-                    totalContributions
-                    weeks {
-                      contributionDays {
-                        contributionCount
-                        date
+          if (pat) {
+            const gqlQuery = `
+              query($login: String!) {
+                user(login: $login) {
+                  contributionsCollection {
+                    totalCommitContributions
+                    restrictedContributionsCount
+                    contributionCalendar {
+                      totalContributions
+                      weeks {
+                        contributionDays {
+                          contributionCount
+                          date
+                        }
                       }
                     }
                   }
                 }
               }
-            }
-          `;
+            `;
 
-          const gqlRes = await fetch("https://api.github.com/graphql", {
-            method: "POST",
-            headers: { ...authHeaders, "Content-Type": "application/json" },
-            body: JSON.stringify({ query: gqlQuery, variables: { login: userName } }),
-          });
-          const gqlJson = (await gqlRes.json()) as any;
-          const collection = gqlJson?.data?.user?.contributionsCollection;
-          const calendar = collection?.contributionCalendar;
+            const gqlRes = await fetch("https://api.github.com/graphql", {
+              method: "POST",
+              headers: { ...authHeaders, "Content-Type": "application/json" },
+              body: JSON.stringify({ query: gqlQuery, variables: { login: userName } }),
+            });
+            const gqlJson = (await gqlRes.json()) as any;
+            const collection = gqlJson?.data?.user?.contributionsCollection;
+            const calendar = collection?.contributionCalendar;
 
-          if (calendar) {
+            // Zeros here would be shown, and remembered, as a year without commits.
+            if (!calendar) throw new Error(`github returned no contribution calendar (${gqlRes.status})`);
+
             githubContributions = calendar.totalContributions ?? 0;
             totalCommitsThisYear =
               (collection.totalCommitContributions ?? 0) +
@@ -686,10 +711,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             }
             longestStreak = best;
           }
-        }
 
-        return json(
-          {
+          return {
             githubContributions,
             githubRepos: user.public_repos ?? 0,
             totalCommitsThisYear,
@@ -697,10 +720,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             longestStreak,
             contributionDays,
             topLanguages,
-          },
-          600
-        );
-      });
+          };
+        })
+      );
     }
 
     if (path === "portfolio/mal") {
@@ -774,11 +796,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         return new Response("Invalid type: must be 'anime' or 'manga'", { status: 400 });
       }
 
-      const ids = idsParam.split(",").map(Number).filter(Boolean);
+      const requestedIds = idsParam.split(",").map(Number).filter(Boolean);
       const MAX_IDS = 20;
-      if (ids.length > MAX_IDS) {
+      if (requestedIds.length > MAX_IDS) {
         return new Response(`Too many ids: max ${MAX_IDS}`, { status: 400 });
       }
+      const favorites = await favoriteIds(env, type);
+      const ids = [...new Set(requestedIds)].filter((id) => favorites.has(id));
       const results: Record<number, any> = {};
       
       // Check KV cache first
@@ -819,7 +843,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
               `mal:detail:${type}:${id}`,
               JSON.stringify(result),
               { expirationTtl: 604800 } // 7 days
-            );
+            ).catch(() => undefined);
           }
         }
       }
