@@ -35,7 +35,8 @@ autoInstallPeers: false
 overrides:
   # drizzle-kit uses esbuild internally on an older version that's vulnerable, this overrides it
   "@esbuild-kit/esm-loader": "npm:tsx@^4.21.0"
-  esbuild: "0.27.3"
+  # One esbuild for vite and wrangler (wrangler pins 0.28.2). 0.28.1 fixed a dev-server file read on Windows.
+  esbuild: "0.28.2"
 
 allowBuilds:
   esbuild: true
