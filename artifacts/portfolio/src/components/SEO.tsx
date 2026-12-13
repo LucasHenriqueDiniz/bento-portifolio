@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { useTranslation } from "react-i18next";
 
 interface SEOProps {
   title?: string;
@@ -23,10 +24,14 @@ export default function SEO({
   image,
   type = "website",
   url,
-  lang = "pt-BR",
+  lang: langProp,
   noindex = false,
   structuredData,
 }: SEOProps) {
+  const { i18n } = useTranslation();
+  // The text follows the language i18next picked, so <html lang> follows it too: screen readers
+  // choose their voice from it. Anything but English falls back to Portuguese, like the text.
+  const lang = langProp ?? (i18n.language?.split("-")[0] === "en" ? "en" : "pt-BR");
   const fullTitle = title ? `${title} — Lucas Diniz` : defaultTitle;
   const metaDescription = description || defaultDescription;
   const metaImage = image || defaultImage;
