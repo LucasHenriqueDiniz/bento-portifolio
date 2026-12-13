@@ -29,4 +29,11 @@ describe("asset references", () => {
     expect(checked).toBeGreaterThan(50);
     expect(missing).toEqual([]);
   });
+
+  // public/_headers caches /assets/* for a year as immutable. That is only safe for Vite's
+  // content-hashed output: a file placed in public/assets/ would keep its name when it changes.
+  it("public/ has no assets/ folder, which _headers caches as immutable", () => {
+    expect(fs.readFileSync(path.join(root, "public", "_headers"), "utf8")).toMatch(/^\/assets\/\*\r?\n\s+Cache-Control: .*immutable/m);
+    expect(fs.existsSync(path.join(root, "public", "assets"))).toBe(false);
+  });
 });

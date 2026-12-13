@@ -17,3 +17,8 @@ https://lucashdo-portfolio.pages.dev/*
 
 /
   Link: </.well-known/api-catalog>; rel="api-catalog", </sitemap.xml>; rel="sitemap", <https://ui.lucashdo.com/>; rel="related"; title="Lucas UI Vault"
+
+# Vite writes only content-hashed files to /assets/: a changed file gets a new name, so a browser
+# can keep these for a year without asking again. Nothing in public/ may live under /assets/.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
