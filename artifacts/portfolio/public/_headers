@@ -1,3 +1,12 @@
+# Every static response. Pages already adds X-Content-Type-Options and Referrer-Policy. No CSP:
+# the site loads fonts and images from several hosts, so an enforcing policy needs its own list.
+# HSTS covers lucashdo.com only (no includeSubDomains, no preload). Nothing frames this site, and
+# no page uses the camera, microphone, location, payments or USB.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
 /.well-known/api-catalog
   Content-Type: application/linkset+json
 
