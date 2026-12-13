@@ -1,5 +1,19 @@
+# Every static response. Pages already adds X-Content-Type-Options and Referrer-Policy. No CSP:
+# the site loads fonts and images from several hosts, so an enforcing policy needs its own list.
+# HSTS covers lucashdo.com only (no includeSubDomains, no preload). Nothing frames this site, and
+# no page uses the camera, microphone, location, payments or USB.
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+
 /.well-known/api-catalog
   Content-Type: application/linkset+json
+
+# The production deployment also answers on the project's pages.dev address, with the same
+# pages. Keep that copy out of search results; preview deployments already get noindex.
+https://lucashdo-portfolio.pages.dev/*
+  X-Robots-Tag: noindex
 
 /
   Link: </.well-known/api-catalog>; rel="api-catalog", </sitemap.xml>; rel="sitemap", <https://ui.lucashdo.com/>; rel="related"; title="Lucas UI Vault"
