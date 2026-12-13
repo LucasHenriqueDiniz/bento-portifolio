@@ -55,7 +55,10 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
         <div className="hidden md:flex items-center gap-2 rounded-2xl border border-base bg-panel/75 px-1.5 py-1 shadow-sm">
           <LanguageSwitcher isDark={isDark} />
           <button
+            type="button"
             onClick={onToggleTheme}
+            aria-label={t(isDark ? "buttons.themeLight" : "buttons.themeDark")}
+            title={t(isDark ? "buttons.themeLight" : "buttons.themeDark")}
             className="w-8 h-8 rounded-lg flex items-center justify-center border border-base bg-panel text-faint transition-colors hover:text-main hover:bg-panel-hover"
           >
             {isDark ? <Sun size={14} /> : <Moon size={14} />}

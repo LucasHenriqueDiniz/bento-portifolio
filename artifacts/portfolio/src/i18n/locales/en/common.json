@@ -13,7 +13,9 @@
     "send": "Send",
     "sending": "Sending...",
     "view": "View",
-    "viewFull": "View full"
+    "viewFull": "View full",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme"
   },
   "status": {
     "current": "Current",

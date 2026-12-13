@@ -158,13 +158,17 @@ export default function ProjectDetailPage() {
           {allImages.length > 1 && (
             <>
               <button
+                type="button"
                 onClick={() => setImgIndex((i) => (i - 1 + allImages.length) % allImages.length)}
+                aria-label={currentLang === "en" ? "Previous image" : "Imagem anterior"}
                 className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/70 hover:bg-black/50 hover:text-white transition-all"
               >
                 <FiChevronLeft size={18} />
               </button>
               <button
+                type="button"
                 onClick={() => setImgIndex((i) => (i + 1) % allImages.length)}
+                aria-label={currentLang === "en" ? "Next image" : "Próxima imagem"}
                 className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 rounded-full bg-black/30 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/70 hover:bg-black/50 hover:text-white transition-all"
               >
                 <FiChevronRight size={18} />
@@ -189,7 +193,10 @@ export default function ProjectDetailPage() {
             {allImages.map((img, i) => (
               <button
                 key={img}
+                type="button"
                 onClick={() => setImgIndex(i)}
+                aria-label={`${currentLang === "en" ? "Show image" : "Mostrar imagem"} ${i + 1}`}
+                aria-current={i === imgIndex ? "true" : undefined}
                 className={`relative shrink-0 w-20 h-12 rounded-lg overflow-hidden border-2 transition-all ${
                   i === imgIndex
                     ? "border-brand opacity-100 shadow-lg shadow-accent/10"

@@ -13,7 +13,9 @@
     "send": "Enviar",
     "sending": "Enviando...",
     "view": "Ver",
-    "viewFull": "Ver completo"
+    "viewFull": "Ver completo",
+    "themeLight": "Mudar para o tema claro",
+    "themeDark": "Mudar para o tema escuro"
   },
   "status": {
     "current": "Atual",
