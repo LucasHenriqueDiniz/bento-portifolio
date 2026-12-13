@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { render, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import i18n from "@/i18n";
@@ -11,7 +11,8 @@ const renderSeo = (props: Parameters<typeof SEO>[0] = {}) =>
     </HelmetProvider>
   );
 
-afterEach(async () => {
+// Reset before, not after: a change after the test would re-render the still-mounted SEO.
+beforeEach(async () => {
   await i18n.changeLanguage("pt");
 });
 
@@ -25,7 +26,6 @@ describe("SEO", () => {
   });
 
   it("stays Portuguese by default, and follows a language the page passes", async () => {
-    await i18n.changeLanguage("pt");
     const { unmount } = renderSeo();
     await waitFor(() => expect(document.documentElement.lang).toBe("pt-BR"));
     unmount();
