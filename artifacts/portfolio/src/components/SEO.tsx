@@ -1,4 +1,5 @@
 import { Helmet } from "react-helmet-async";
+import { useTranslation } from "react-i18next";
 
 interface SEOProps {
   title?: string;
@@ -23,10 +24,14 @@ export default function SEO({
   image,
   type = "website",
   url,
-  lang = "pt-BR",
+  lang,
   noindex = false,
   structuredData,
 }: SEOProps) {
+  const { i18n } = useTranslation();
+  // A page read in English must not say it is Portuguese, or screen readers read the
+  // English text with Portuguese pronunciation. Pages that know their language pass it.
+  const pageLang = lang ?? (i18n.language?.startsWith("en") ? "en" : "pt-BR");
   const fullTitle = title ? `${title} — Lucas Diniz` : defaultTitle;
   const metaDescription = description || defaultDescription;
   const metaImage = image || defaultImage;
@@ -39,7 +44,7 @@ export default function SEO({
 
   return (
     <Helmet>
-      <html lang={lang} />
+      <html lang={pageLang} />
       <title>{fullTitle}</title>
       <meta name="description" content={metaDescription} />
       {noindex && <meta name="robots" content="noindex" />}
@@ -56,7 +61,7 @@ export default function SEO({
       <meta property="og:type" content={type} />
       <meta property="og:url" content={metaUrl} />
       <meta property="og:site_name" content="lucashdo" />
-      <meta property="og:locale" content={lang.replace("-", "_")} />
+      <meta property="og:locale" content={pageLang.startsWith("en") ? "en_US" : "pt_BR"} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />

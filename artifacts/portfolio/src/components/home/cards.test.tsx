@@ -35,6 +35,12 @@ describe("AboutCard", () => {
     vi.useRealTimers();
   });
 
+  it("is the heading the home page is named by", () => {
+    render(<AboutCard />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Oi, eu sou Lucas" })).toBeInTheDocument();
+  });
+
   it("links to the projects, the gallery and the four profiles", () => {
     render(<AboutCard />);
 
