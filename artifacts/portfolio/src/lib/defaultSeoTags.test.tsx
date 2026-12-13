@@ -43,7 +43,7 @@ describe("removeDefaultSeoTags", () => {
   });
 
   it("covers every description, Open Graph and Twitter tag in index.html", () => {
-    const seoTags = indexHtml.match(/<meta (?:name="description"|property="og:|name="twitter:)[^>]*>/g) ?? [];
+    const seoTags: string[] = indexHtml.match(/<meta (?:name="description"|property="og:|name="twitter:)[^>]*>/g) ?? [];
 
     expect(seoTags.length).toBeGreaterThan(10);
     expect(seoTags.filter((tag) => !tag.includes("data-default-seo"))).toEqual([]);
