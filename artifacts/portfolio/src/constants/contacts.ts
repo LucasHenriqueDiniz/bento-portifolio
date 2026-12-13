@@ -2,7 +2,8 @@ export const ContactLinks = {
   instagram: 'https://www.instagram.com/lucasdinizostroski/',
   linkedin: 'https://www.linkedin.com/in/lucas-diniz-ostroski/',
   discord: 'https://discord.com/users/228562465351270401',
-  website: 'https://www.lucashdo.com/',
+  // The canonical host: www.lucashdo.com only redirects here.
+  website: 'https://lucashdo.com/',
   email: 'lucashdo@protonmail.com',
   steam: 'https://steamcommunity.com/id/Amayacrab/',
   github: 'https://github.com/LucasHenriqueDiniz',

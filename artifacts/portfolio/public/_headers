@@ -1,5 +1,10 @@
 /.well-known/api-catalog
   Content-Type: application/linkset+json
 
+# The production deployment also answers on the project's pages.dev address, with the same
+# pages. Keep that copy out of search results; preview deployments already get noindex.
+https://lucashdo-portfolio.pages.dev/*
+  X-Robots-Tag: noindex
+
 /
   Link: </.well-known/api-catalog>; rel="api-catalog", </sitemap.xml>; rel="sitemap", <https://ui.lucashdo.com/>; rel="related"; title="Lucas UI Vault"
