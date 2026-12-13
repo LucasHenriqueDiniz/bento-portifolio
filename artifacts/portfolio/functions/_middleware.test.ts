@@ -21,7 +21,7 @@ function makeContext(path: string, next: () => Response, accept = "*/*") {
   return {
     request: new Request(`https://lucashdo.com${path}`, { headers: { accept } }),
     next: async () => next(),
-  } as any;
+  } as unknown as Parameters<typeof onRequest>[0];
 }
 
 describe("_middleware", () => {
