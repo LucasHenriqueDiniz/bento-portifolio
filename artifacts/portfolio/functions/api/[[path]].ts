@@ -142,6 +142,10 @@ async function withLastKnown<T>(
     await putIfChanged(env, kvKey, JSON.stringify(fresh)).catch(() => undefined);
     return json(fresh, maxAgeSec);
   } catch (error) {
+    // Without this line a source that keeps failing is invisible: the card shows the last
+    // data and nothing says why (`wrangler pages deployment tail` prints it). The messages
+    // thrown here carry status and error codes, never a key.
+    console.warn(`${kvKey}: ${error instanceof Error ? error.message : String(error)}`);
     const last = env.PORTFOLIO_CACHE ? await env.PORTFOLIO_CACHE.get(kvKey, { type: "text" }) : null;
     if (last) return json(asStale(JSON.parse(last) as T), maxAgeSec);
     throw error;
@@ -152,6 +156,30 @@ const LASTFM_PLACEHOLDER_ART = "2a96cbd8b46e442fc41c2b86b821562f";
 const KV_LAST_TRACK_KEY = "lastfm:last-track";
 const KV_LAST_TOP_ARTISTS_KEY = "lastfm:last-top-artists";
 const KV_LAST_TOP_TRACKS_KEY = "lastfm:last-top-tracks";
+
+// A secret pasted with a stray space or line break still works as the key.
+const lastfmCredentials = (env: Env) => ({
+  key: env.LASTFM_API_KEY?.trim() ?? "",
+  user: env.LASTFM_USERNAME?.trim() || "Amayacrab",
+});
+
+// Last.fm reports a failure as `{ error, message }`, under a 4xx or, for some errors, a 200.
+// The thrown message keeps that code (10 is a key it does not accept, 26 a suspended key,
+// 6 an unknown user, 29 a rate limit) and leaves the key out.
+async function fetchLastfm(env: Env, method: string, params: Record<string, string>): Promise<any> {
+  const { key, user } = lastfmCredentials(env);
+  const query = new URLSearchParams({ method, user, api_key: key, format: "json", ...params });
+  // Last.fm asks clients to identify themselves, and a Worker sends no User-Agent of its own.
+  const res = await fetchWithTimeout(`https://ws.audioscrobbler.com/2.0/?${query}`, {
+    headers: { "User-Agent": JIKAN_HEADERS["User-Agent"] },
+  });
+  const body = (await res.json().catch(() => null)) as { error?: unknown; message?: unknown } | null;
+  if (!res.ok || body?.error) {
+    const reason = body?.error ? `error ${body.error}: ${textOrNull(body.message) ?? "no message"}` : "no error body";
+    throw new Error(`last.fm ${method} failed (HTTP ${res.status}, ${reason})`);
+  }
+  return body;
+}
 
 const EMPTY_NOW_PLAYING = {
   isPlaying: false,
@@ -391,18 +419,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   try {
     if (path === "portfolio/now-playing") {
       return await cached(request, path, 30, env, async () => {
-        const key = env.LASTFM_API_KEY ?? "";
-        const user = env.LASTFM_USERNAME ?? "Amayacrab";
-        if (!key) return json(EMPTY_NOW_PLAYING, 30);
-        const u = `https://ws.audioscrobbler.com/2.0/?method=user.getRecentTracks&user=${user}&api_key=${key}&format=json&limit=1`;
+        if (!lastfmCredentials(env).key) return json(EMPTY_NOW_PLAYING, 30);
         return withLastKnown(
           env,
           KV_LAST_TRACK_KEY,
           30,
           async () => {
-            const r = await fetchWithTimeout(u);
-            if (!r.ok) throw new Error(`last.fm recent tracks request failed (${r.status})`);
-            const body = (await r.json()) as any;
+            const body = await fetchLastfm(env, "user.getRecentTracks", { limit: "1" });
             const track = body?.recenttracks?.track?.[0];
             const trackName = textOrNull(track?.name);
             if (!trackName) throw new Error("last.fm returned no recent track");
@@ -434,14 +457,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
     if (path === "portfolio/top-artists") {
       return await cached(request, path, 300, env, async () => {
-        const key = env.LASTFM_API_KEY ?? "";
-        const user = env.LASTFM_USERNAME ?? "Amayacrab";
-        if (!key) return json([], 60);
-        const u = `https://ws.audioscrobbler.com/2.0/?method=user.getTopArtists&user=${user}&api_key=${key}&format=json&period=3month&limit=5`;
+        if (!lastfmCredentials(env).key) return json([], 60);
         return withLastKnown(env, KV_LAST_TOP_ARTISTS_KEY, 300, async () => {
-          const r = await fetchWithTimeout(u);
-          if (!r.ok) throw new Error(`last.fm top artists request failed (${r.status})`);
-          const body = (await r.json()) as any;
+          const body = await fetchLastfm(env, "user.getTopArtists", { period: "3month", limit: "5" });
           const raw = body?.topartists?.artist ?? [];
           const artists = (Array.isArray(raw) ? raw : [raw]).map((a: any) => ({
             name: a.name,
@@ -460,14 +478,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
     if (path === "portfolio/top-tracks") {
       return await cached(request, path, 300, env, async () => {
-        const key = env.LASTFM_API_KEY ?? "";
-        const user = env.LASTFM_USERNAME ?? "Amayacrab";
-        if (!key) return json([], 60);
-        const u = `https://ws.audioscrobbler.com/2.0/?method=user.getTopTracks&user=${user}&api_key=${key}&format=json&period=3month&limit=5`;
+        if (!lastfmCredentials(env).key) return json([], 60);
         return withLastKnown(env, KV_LAST_TOP_TRACKS_KEY, 300, async () => {
-          const r = await fetchWithTimeout(u);
-          if (!r.ok) throw new Error(`last.fm top tracks request failed (${r.status})`);
-          const body = (await r.json()) as any;
+          const body = await fetchLastfm(env, "user.getTopTracks", { period: "3month", limit: "5" });
           const raw = body?.toptracks?.track ?? [];
           const tracks = (Array.isArray(raw) ? raw : [raw]).map((t: any) => ({
             name: t.name,

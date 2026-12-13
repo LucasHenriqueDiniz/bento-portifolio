@@ -31,6 +31,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(globalThis, "caches");
 });
@@ -60,6 +61,35 @@ describe.each([
 
     expect(await (await request(route, kv)).json()).toEqual([{ name: "Remembered" }]);
     expect(kv.store.get(key)).toBe(JSON.stringify([{ name: "Remembered" }]));
+  });
+
+  it("logs the error code Last.fm gave, and not the key, when it falls back", async () => {
+    stubLastfm(INVALID_KEY, 403);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await request(route, makeKv({ [key]: JSON.stringify([{ name: "Remembered" }]) }));
+
+    expect(warn).toHaveBeenCalledOnce();
+    const line = String(warn.mock.calls[0][0]);
+    expect(line).toContain(key);
+    expect(line).toContain("HTTP 403, error 10: Invalid API key");
+    expect(line).not.toContain("test-key");
+  });
+
+  it("sends the key without the spaces a pasted secret can carry, and names itself", async () => {
+    stubLastfm(answer);
+    const kv = makeKv();
+
+    await onRequest({
+      request: new Request(`https://x.test/api/portfolio/${route}`),
+      env: { LASTFM_API_KEY: " test-key\n", LASTFM_USERNAME: "someone ", PORTFOLIO_CACHE: kv },
+    } as unknown as Parameters<typeof onRequest>[0]);
+
+    const [url, init] = vi.mocked(fetch).mock.calls[0] as [string, RequestInit];
+    const params = new URL(url).searchParams;
+    expect(params.get("api_key")).toBe("test-key");
+    expect(params.get("user")).toBe("someone");
+    expect(new Headers(init.headers).get("User-Agent")).toMatch(/lucashdo/);
   });
 
   it("is an upstream error, kept out of the cache, when there is no last list", async () => {
