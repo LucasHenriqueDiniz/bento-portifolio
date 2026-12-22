@@ -28,6 +28,12 @@
     "title": "404 Page Not Found",
     "message": "Are you lost? Go back home."
   },
+  "errorScreen": {
+    "title": "Something broke here",
+    "message": "This page didn't open properly. Reloading usually fixes it.",
+    "reload": "Reload",
+    "home": "Go to the home page"
+  },
   "footer": {
     "generatedFrom": "Generated from"
   }

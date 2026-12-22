@@ -72,7 +72,7 @@ export default function DonatePage() {
   const forcedProject = useMemo(() => {
     if (typeof window === "undefined") return "";
     const value = new URLSearchParams(window.location.search).get("project") ?? "";
-    return decodeURIComponent(value).replace(/["']/g, "").trim();
+    return value.replace(/["']/g, "").trim();
   }, []);
 
   const isLikelyBrazil = useMemo(() => {

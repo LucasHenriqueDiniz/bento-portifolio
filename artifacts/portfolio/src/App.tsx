@@ -7,6 +7,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { HelmetProvider } from "react-helmet-async";
 import { queryClient } from "@/lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 
@@ -34,19 +35,22 @@ function Router() {
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
       >
-        <Suspense fallback={<div className="min-h-screen" />}>
-          <Switch>
-            <Route path="/" component={Home} />
-            <Route path="/projects" component={Projects} />
-            <Route path="/projects/:id" component={ProjectDetail} />
-            <Route path="/resume" component={Resume} />
-            <Route path="/donate" component={Donate} />
-            <Route path="/contact" component={Contact} />
-            <Route path="/gallery" component={Gallery} />
-            <Route path="/games/voxel-zombie" component={VoxelGame} />
-            <Route component={NotFound} />
-          </Switch>
-        </Suspense>
+        {/* Inside the keyed element, so going to another page starts clean. */}
+        <ErrorBoundary>
+          <Suspense fallback={<div className="min-h-screen" />}>
+            <Switch>
+              <Route path="/" component={Home} />
+              <Route path="/projects" component={Projects} />
+              <Route path="/projects/:id" component={ProjectDetail} />
+              <Route path="/resume" component={Resume} />
+              <Route path="/donate" component={Donate} />
+              <Route path="/contact" component={Contact} />
+              <Route path="/gallery" component={Gallery} />
+              <Route path="/games/voxel-zombie" component={VoxelGame} />
+              <Route component={NotFound} />
+            </Switch>
+          </Suspense>
+        </ErrorBoundary>
       </motion.div>
     </div>
   );
