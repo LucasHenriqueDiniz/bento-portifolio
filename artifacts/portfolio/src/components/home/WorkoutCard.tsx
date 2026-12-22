@@ -124,7 +124,7 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
                     }}
                     className={`w-full origin-bottom rounded-t-[5px] transition-[opacity,box-shadow] duration-300 ${
                       bodyweight ? "border border-b-0 border-dashed border-brand bg-brand-subtle" : ""
-                    } ${isActive ? "opacity-100" : "opacity-40"} group-focus-visible:ring-2 group-focus-visible:ring-brand`}
+                    } ${isActive ? "opacity-100" : "opacity-40"} group-focus-visible:ring-2 group-focus-visible:ring-(--accent)`}
                   />
                 </span>
                 <span

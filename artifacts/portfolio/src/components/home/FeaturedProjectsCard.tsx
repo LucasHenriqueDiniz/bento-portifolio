@@ -22,6 +22,38 @@ interface FeaturedProjectsCardProps {
   projects: Project[];
 }
 
+/** What a slide says: the project's name, its one line and what it is made of. */
+function SlideText({ project }: { project: Project }) {
+  const { t } = useTranslation("home");
+  return (
+    <>
+      <h3 className="text-[19px] font-black leading-tight tracking-tight flex items-center gap-2">
+        {project.name}
+        {project.wip && (
+          <span className="text-[8px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 text-white/80">
+            {t("project.wip")}
+          </span>
+        )}
+      </h3>
+      {/* From lg the card has the height of its grid rows, where a third line does not fit. */}
+      <p className="mt-1 text-[11px] leading-snug text-white/75 lg:line-clamp-2">{project.description}</p>
+      <ul className="mt-2 flex flex-wrap gap-1">
+        {project.techStack.slice(0, 4).map((tech, i) => (
+          <motion.li
+            key={tech}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.12 + i * 0.05 }}
+            className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/12 border border-white/15 text-white/85 backdrop-blur-sm"
+          >
+            {tech}
+          </motion.li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 /**
  * Featured projects with the screenshot as the whole card: it drifts slowly under a
  * dark veil that keeps the text readable, and slides cross-fade. A segmented bar shows
@@ -60,7 +92,7 @@ export function FeaturedProjectsCard({ projects }: FeaturedProjectsCardProps) {
           if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
           else if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
         }}
-        className="relative h-full overflow-hidden bg-[#0d0f14] text-white outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="relative h-full overflow-hidden bg-[#0d0f14] text-white outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
         style={{ borderRadius: "inherit" }}
       >
         <AnimatePresence initial={false}>
@@ -104,45 +136,34 @@ export function FeaturedProjectsCard({ projects }: FeaturedProjectsCardProps) {
             {t("project.featured")} · {index + 1}/{count}
           </p>
 
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={project.id}
-              className="mt-1 max-w-[54%]"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: still ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <h3 className="text-[19px] font-black leading-tight tracking-tight flex items-center gap-2">
-                {project.name}
-                {project.wip && (
-                  <span className="text-[8px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-white/15 text-white/80">
-                    {t("project.wip")}
-                  </span>
-                )}
-              </h3>
-              <p className="mt-1 text-[11px] leading-snug text-white/75 line-clamp-2">{project.description}</p>
-              <ul className="mt-2 flex flex-wrap gap-1">
-                {project.techStack.slice(0, 4).map((tech, i) => (
-                  <motion.li
-                    key={tech}
-                    initial={{ opacity: 0, y: 4 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.12 + i * 0.05 }}
-                    className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/12 border border-white/15 text-white/85 backdrop-blur-sm"
-                  >
-                    {tech}
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-          </AnimatePresence>
+          <div className="mt-1 grid max-w-[54%] grid-cols-1 pb-2.5 lg:pb-0">
+            {/* Below lg the text gives the card its height. The other slides hold their place,
+                unseen, so the card is always as tall as the longest one and the page stays put. */}
+            {projects.map((other) => (
+              <div key={other.id} aria-hidden className="invisible [grid-area:1/1] lg:hidden">
+                <SlideText project={other} />
+              </div>
+            ))}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={project.id}
+                className="[grid-area:1/1]"
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: still ? 0 : 0.3, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <SlideText project={project} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           <div className="mt-auto flex items-center gap-1.5">
+            {/* The clear border makes it as tall as the site button, which not every slide has. */}
             <button
               type="button"
               onClick={() => setLocation(`/projects/${project.id}`)}
-              className="group inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="group inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1.5 rounded-lg border border-transparent lg:border-0 bg-brand text-on-brand hover:bg-brand-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {t("project.view")}
               <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />

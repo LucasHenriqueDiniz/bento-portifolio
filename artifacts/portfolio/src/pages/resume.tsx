@@ -59,9 +59,9 @@ function SectionTitle({ children, icon: Icon, delay = 0, isDark }: { children: R
 }
 
 // ─── Skill Tag ───────────────────────────────────────────
-function SkillTag({ name, isDark }: { name: string; isDark: boolean }) {
+function SkillTag({ name }: { name: string }) {
   return (
-    <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${isDark ? "bg-white/[0.03] border-white/10 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-700"}`}>
+    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md border bg-field border-base text-sub">
       {name}
     </span>
   );
@@ -71,11 +71,11 @@ function SkillTag({ name, isDark }: { name: string; isDark: boolean }) {
 const BULLET = /^[-•]\s*/;
 
 /** A description: the lines the data marks with "• " are a list, and a line without it introduces them. */
-function BulletList({ text, isDark, className = "text-[11px]" }: { text: string; isDark: boolean; className?: string }) {
+function BulletList({ text, className = "text-[11px]" }: { text: string; className?: string }) {
   const lines = text.split('\n');
   const points = lines.filter((line) => BULLET.test(line));
   return (
-    <div className={`mt-1 space-y-0.5 leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"} ${className}`}>
+    <div className={`mt-1 space-y-0.5 leading-relaxed text-main ${className}`}>
       {lines.filter((line) => !BULLET.test(line)).map((line) => (
         <p key={line}>{line}</p>
       ))}
@@ -181,16 +181,16 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         <div className="flex-1 min-w-0">
           <h1 className="text-3xl font-black tracking-tight" style={{ color: isDark ? "#fff" : "#000" }}>Lucas Henrique Diniz</h1>
           <p className="text-sm font-bold mt-1 text-brand">{t('header.role')}</p>
-          <p className={`text-[13px] leading-relaxed mt-2 ${isDark ? "text-gray-400" : "text-gray-600"}`}>{t('header.summary')}</p>
+          <p className="text-[13px] leading-relaxed mt-2 text-sub">{t('header.summary')}</p>
           
           <div className="flex flex-wrap gap-4 mt-3 text-xs">
-            <a href={`mailto:${ContactLinks.email}`} className={`flex items-center gap-1.5 hover:opacity-70 transition-opacity ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+            <a href={`mailto:${ContactLinks.email}`} className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
               <FiMail size={12} style={{ color: "#EA4335" }} /> <span>{ContactLinks.email}</span>
             </a>
-            <a href={ContactLinks.github} target="_blank" rel="noreferrer" className={`flex items-center gap-1.5 hover:opacity-70 transition-opacity ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+            <a href={ContactLinks.github} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
               <FiGithub size={12} style={{ color: isDark ? "#ccc" : "#333" }} /> <span>github.com/LucasHenriqueDiniz</span>
             </a>
-            <a href={ContactLinks.linkedin} target="_blank" rel="noreferrer" className={`flex items-center gap-1.5 hover:opacity-70 transition-opacity ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+            <a href={ContactLinks.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
               <Linkedin size={12} style={{ color: "#0A66C2" }} /> <span>linkedin.com/in/lucas-diniz-ostroski</span>
             </a>
           </div>
@@ -211,7 +211,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
               key={job.id}
               {...fadeUp(0.08 + i * 0.03)}
               className={`relative z-10 ml-9 rounded-2xl border p-3.5 transition-colors ${
-                isDark ? "bg-white/[0.02] border-white/10" : "bg-white border-gray-200"
+                isDark ? "bg-white/[0.02] border-white/10" : "bg-white border-base"
               }`}
             >
               <div className="absolute -left-[31px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-brand bg-canvas shadow-[0_0_0_3px_var(--color-canvas)]" />
@@ -223,18 +223,18 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm font-bold" style={{ color: isDark ? "#fff" : "#000" }}>{getJobTitle(job)}</h3>
                     {!job.endDate && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded text-brand bg-brand/10">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded text-brand bg-(--accent)/10">
                         {t('common:status.current')}
                       </span>
                     )}
                   </div>
                   {job.url ? (
-                    <a href={job.url} target="_blank" rel="noreferrer" className={`text-xs font-medium hover:underline ${isDark ? "text-gray-400" : "text-gray-500"}`}>{getInstitution(job)}</a>
+                    <a href={job.url} target="_blank" rel="noreferrer" className="text-xs font-medium hover:underline text-sub">{getInstitution(job)}</a>
                   ) : (
-                    <p className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{getInstitution(job)}</p>
+                    <p className="text-xs font-medium text-sub">{getInstitution(job)}</p>
                   )}
-                  <p className={`text-[10px] mb-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>{formatRange(job.startDate, job.endDate)}</p>
-                  <BulletList text={getJobDescription(job)} isDark={isDark} className="text-[12px]" />
+                  <p className="text-[10px] mb-1 text-faint">{formatRange(job.startDate, job.endDate)}</p>
+                  <BulletList text={getJobDescription(job)} className="text-[12px]" />
                 </div>
               </div>
             </motion.div>
@@ -253,9 +253,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           <a
             href="/projects"
             aria-label={currentLang === "en" ? "View all projects" : "Ver todos os projetos"}
-            className={`inline-flex items-center justify-center rounded-md border p-1.5 transition-colors ${
-              isDark ? "border-white/10 text-gray-400 hover:text-white hover:border-white/25" : "border-gray-200 text-gray-500 hover:text-black hover:border-gray-300"
-            }`}
+            className="inline-flex items-center justify-center rounded-md border p-1.5 transition-colors border-base text-faint hover:text-main hover:border-hovered"
           >
             <FiExternalLink size={12} />
           </a>
@@ -264,7 +262,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           {featuredProjects.map((proj, i) => {
             const imageSrc = projectImageMap[proj.id] || proj.image || "/logo.svg";
             return (
-              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className={`group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg ${isDark ? "bg-white/[0.02] border-white/8 hover:border-brand/30" : "bg-white border-gray-200 hover:border-brand/30"}`}>
+              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className={`group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg ${isDark ? "bg-white/[0.02] border-white/8 hover:border-(--accent)/30" : "bg-white border-base hover:border-(--accent)/30"}`}>
                 <div className="relative h-28 overflow-hidden bg-gray-100 dark:bg-gray-800">
                   <img src={imageSrc} alt={proj.name} className="w-full h-full object-cover transition-transform group-hover:scale-110" onError={(e) => { (e.target as HTMLImageElement).src = "/logo.svg"; }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -272,9 +270,9 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                 </div>
                 <div className="p-3">
                   <div className="flex gap-1 flex-wrap mb-2">
-                    {proj.techStack.slice(0, 3).map(t => <span key={t} className={`text-[9px] px-1.5 py-px rounded font-medium ${isDark ? "bg-white/10 text-gray-400" : "bg-gray-100 text-gray-600"}`}>{t}</span>)}
+                    {proj.techStack.slice(0, 3).map(t => <span key={t} className={`text-[9px] px-1.5 py-px rounded font-medium text-sub ${isDark ? "bg-white/10" : "bg-gray-100"}`}>{t}</span>)}
                   </div>
-                  <BulletList text={getProjectDescription(proj)} isDark={isDark} />
+                  <BulletList text={getProjectDescription(proj)} />
                 </div>
               </motion.a>
             );
@@ -288,9 +286,9 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         <div className="space-y-2.5">
           {skillsByCategory.map((group) => (
             <motion.div key={group.category} {...fadeUp(0.24)} className="flex items-center gap-2 flex-wrap">
-              <span className={`text-[10px] font-bold uppercase tracking-wider shrink-0 w-20 ${isDark ? "text-gray-500" : "text-gray-500"}`}>{t(`categories.${group.category}`)}</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider shrink-0 w-20 text-faint">{t(`categories.${group.category}`)}</span>
               <div className="flex flex-wrap gap-1">
-                {group.skills.map(s => <SkillTag key={s.name} name={s.name} isDark={isDark} />)}
+                {group.skills.map(s => <SkillTag key={s.name} name={s.name} />)}
               </div>
             </motion.div>
           ))}
@@ -302,7 +300,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         <SectionTitle icon={FiAward} delay={0.28} isDark={isDark}>{t('sections.education')}</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {activeEducation.map((ed, i) => (
-            <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className={`flex gap-3 p-3 rounded-xl border ${isDark ? "bg-white/[0.02] border-white/8" : "bg-white border-gray-200"}`}>
+            <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className={`flex gap-3 p-3 rounded-xl border ${isDark ? "bg-white/[0.02] border-white/8" : "bg-white border-base"}`}>
               {ed.icon?.startsWith("/") ? (
                 <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2" style={{ borderColor: isDark ? "rgba(61,114,204,0.3)" : "rgba(61,114,204,0.2)" }}>
                   <img src={ed.icon} alt="" className="w-full h-full object-cover" />
@@ -314,8 +312,8 @@ function VisualResume({ isDark }: { isDark: boolean }) {
               )}
               <div className="min-w-0 flex-1">
                 <h3 className="text-sm font-bold" style={{ color: isDark ? "#fff" : "#000" }}>{getEducationTitle(ed)}</h3>
-                <p className={`text-xs ${isDark ? "text-gray-400" : "text-gray-500"}`}>{ed.institution}</p>
-                <p className={`text-[10px] ${isDark ? "text-gray-600" : "text-gray-400"}`}>{formatRange(ed.startDate, ed.endDate)}</p>
+                <p className="text-xs text-sub">{ed.institution}</p>
+                <p className="text-[10px] text-faint">{formatRange(ed.startDate, ed.endDate)}</p>
               </div>
             </motion.div>
           ))}
@@ -328,8 +326,8 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {languages.map((lang) => (
             <div key={lang.name} className="flex items-center gap-2">
-              <span className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>{lang.name}</span>
-              <span className={`text-[10px] font-semibold px-2 py-px rounded ${isDark ? "bg-white/10 text-gray-400" : "bg-gray-100 text-gray-600"}`}>
+              <span className="text-sm font-medium text-main">{lang.name}</span>
+              <span className={`text-[10px] font-semibold px-2 py-px rounded text-sub ${isDark ? "bg-white/10" : "bg-gray-100"}`}>
                 {currentLang === 'en' ? lang.levelLabel.en : lang.levelLabel.pt}
               </span>
             </div>
@@ -342,10 +340,10 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         <SectionTitle icon={FiAward} delay={0.40} isDark={isDark}>{t('sections.certifications')}</SectionTitle>
         <div className="grid grid-cols-1 gap-y-1">
           {certificates.map((cert) => (
-            <a key={cert.title} href={cert.url} target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+            <a key={cert.title} href={cert.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group text-main">
               <span className="text-brand">•</span>
               <span className="flex-1 truncate">{currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title}</span>
-              <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-400"}`}>({cert.issueDate})</span>
+              <span className="text-[10px] shrink-0 text-faint">({cert.issueDate})</span>
               {cert.url && <FiExternalLink size={10} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />}
             </a>
           ))}
@@ -363,16 +361,16 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                 <>
                   <span className="text-brand">•</span>
                   <span className="flex-1">{publication.title}</span>
-                  {source && <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-400"}`}>({source})</span>}
+                  {source && <span className="text-[10px] shrink-0 text-faint">({source})</span>}
                 </>
               );
               return publication.url ? (
-                <a key={publication.title} href={publication.url} target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                <a key={publication.title} href={publication.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group text-main">
                   {content}
                   <FiExternalLink size={10} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />
                 </a>
               ) : (
-                <div key={publication.title} className={`flex items-center gap-2 text-[11px] py-1 ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                <div key={publication.title} className="flex items-center gap-2 text-[11px] py-1 text-main">
                   {content}
                 </div>
               );
@@ -385,7 +383,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
 }
 
 // ─── ATS Resume (Print-only) ─────────────────────────────
-function ATSResume({ isDark = false }: { isDark?: boolean }) {
+function ATSResume() {
   const { t, i18n } = useTranslation(['resume', 'common']);
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const dateLocale = currentLang === 'en' ? 'en-US' : 'pt-BR';
@@ -439,7 +437,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.experience')}
         </h2>
         <div className="space-y-3">
@@ -447,14 +445,14 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
             <article key={job.id} className="experience-item">
               <h3 className="text-xs font-bold">{getJobTitle(job)} - {getInstitution(job)}</h3>
               <p className="text-[10px]">{formatRange(job.startDate, job.endDate)}</p>
-              <BulletList text={getJobDescription(job)} isDark={isDark} />
+              <BulletList text={getJobDescription(job)} />
             </article>
           ))}
         </div>
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.projects')}
         </h2>
         <div className="space-y-2.5">
@@ -464,7 +462,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
                 <h3 className="text-xs font-bold">{proj!.name}</h3>
                 {proj!.url && <span className="text-[10px]">{proj!.url.replace('https://', '')}</span>}
               </div>
-              <BulletList text={currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description} isDark={isDark} />
+              <BulletList text={currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description} />
               <p className="text-[10px]">{t('ats.tech')}: {proj!.techStack.join(", ")}</p>
             </article>
           ))}
@@ -472,7 +470,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.skills')}
         </h2>
         <div className="space-y-1 text-[11px]">
@@ -483,7 +481,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.education')}
         </h2>
         <div className="space-y-1.5">
@@ -500,7 +498,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.certifications')}
         </h2>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
@@ -512,7 +510,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
 
       {publications.length > 0 && (
         <section>
-          <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+          <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
             {t('sections.publications')}
           </h2>
           <div className="space-y-1 text-[11px]">
@@ -562,17 +560,15 @@ export default function ResumePage() {
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
       </div>
 
-      <header className={`no-print print-hidden sticky top-14 z-40 h-14 border-b border-base bg-header/95 backdrop-blur-sm`}>
+      <header className={`no-print print-hidden sticky top-14 z-40 h-14 border-b border-base bg-header backdrop-blur-sm`}>
         <div className="max-w-[900px] mx-auto px-6 h-full flex items-center justify-between">
           <div className={`flex items-center gap-1 p-1 rounded-xl border border-base ${isDark ? "bg-panel" : "bg-panel"}`}>
             <button
               onClick={() => setFormat("visual")}
               className={`px-3 py-1.5 text-xs font-semibold border transition-colors rounded-l-xl rounded-r-md ${
                 format === "visual"
-                  ? "bg-brand text-white border-brand"
-                  : isDark
-                    ? "text-gray-300 border-transparent hover:text-white"
-                    : "text-gray-700 border-transparent hover:text-gray-900"
+                  ? "bg-brand text-on-brand border-brand"
+                  : "text-sub border-transparent hover:text-main"
               }`}
             >
               Visual
@@ -581,10 +577,8 @@ export default function ResumePage() {
               onClick={() => setFormat("ats")}
               className={`px-3 py-1.5 text-xs font-semibold border transition-colors rounded-r-xl rounded-l-md ${
                 format === "ats"
-                  ? "bg-brand text-white border-brand"
-                  : isDark
-                    ? "text-gray-300 border-transparent hover:text-white"
-                    : "text-gray-700 border-transparent hover:text-gray-900"
+                  ? "bg-brand text-on-brand border-brand"
+                  : "text-sub border-transparent hover:text-main"
               }`}
             >
               ATS
@@ -594,7 +588,7 @@ export default function ResumePage() {
           <button
             onClick={handleDownloadPdf}
             disabled={isGeneratingPdf}
-            className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-60 disabled:cursor-wait ${isDark ? "text-gray-300 border-base hover:text-white" : "text-gray-700 border-base hover:text-gray-900"}`}
+            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-60 disabled:cursor-wait text-sub border-base hover:text-main"
             title={currentLang === 'en' ? 'Download ATS PDF' : 'Baixar PDF ATS'}
           >
             {isGeneratingPdf ? <FiLoader size={13} className="animate-spin" /> : <FiPrinter size={13} />}
@@ -610,7 +604,7 @@ export default function ResumePage() {
       {/* Screen-only: switches between visual and ATS view */}
       <div className="screen-only">
         <motion.div key={format} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
-          {format === "visual" ? <VisualResume isDark={isDark} /> : <ATSResume isDark={isDark} />}
+          {format === "visual" ? <VisualResume isDark={isDark} /> : <ATSResume />}
         </motion.div>
       </div>
 
@@ -619,7 +613,7 @@ export default function ResumePage() {
         <ATSResume />
       </div>
 
-      <div className={`no-print print-hidden text-center text-[10px] py-6 border-t ${isDark ? "border-gray-800 text-gray-600" : "border-gray-200 text-gray-400"}`}>
+      <div className="no-print print-hidden text-center text-[10px] py-6 border-t border-base text-faint">
         {t('footer.generatedFrom')} <span className="font-semibold text-brand">lucashdo.com</span>
       </div>
     </div>

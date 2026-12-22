@@ -108,7 +108,7 @@ export function ExperienceCard() {
                 aria-selected={selected}
                 onClick={() => setTab(id)}
                 className="relative z-10 flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[10px] font-semibold uppercase tracking-wider transition-colors"
-                style={{ color: selected ? "var(--accent)" : "var(--text-faint)" }}
+                style={{ color: selected ? "var(--accent-text)" : "var(--text-faint)" }}
               >
                 {selected && (
                   <motion.span
@@ -265,7 +265,7 @@ export function ExperienceCard() {
 
         <a
           href="/resume"
-          className="group mt-2 flex shrink-0 items-center justify-between border-t border-base pt-2 text-[10px] font-semibold text-faint hover:text-[var(--accent)] transition-colors"
+          className="group mt-2 flex shrink-0 items-center justify-between border-t border-base pt-2 text-[10px] font-semibold text-faint hover:text-brand transition-colors"
         >
           {t("timeline.viewFullCV")}
           <ArrowUpRight size={12} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

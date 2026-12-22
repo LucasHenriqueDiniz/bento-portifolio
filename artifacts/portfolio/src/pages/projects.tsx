@@ -163,7 +163,7 @@ export default function ProjectsPage() {
             initial={{ y: 12 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.4, delay: 0.15 }}
-            className="mb-11 flex flex-wrap"
+            className="mb-11 grid grid-cols-3 sm:flex sm:flex-wrap"
           >
             {[
               { value: stats.total, label: t("index.stats.total"), accent: false },
@@ -172,7 +172,7 @@ export default function ProjectsPage() {
             ].map((stat, index) => (
               <div
                 key={stat.label}
-                className={`${index === 0 ? "pr-8" : "px-8"} ${index < 2 ? "border-r border-base" : ""}`}
+                className={`${index === 0 ? "sm:pr-8" : "pl-3 sm:px-8"} ${index < 2 ? "border-r border-base" : ""}`}
               >
                 <div className={`text-[34px] font-bold leading-none ${stat.accent ? "text-brand" : "text-main"}`}>
                   {stat.value}
@@ -187,8 +187,8 @@ export default function ProjectsPage() {
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-faint">
               {t("index.filter")}
             </span>
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative">
+            <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
+              <div className="relative w-full sm:w-auto">
                 <FiSearch size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim" />
                 <input
                   type="text"
@@ -196,7 +196,7 @@ export default function ProjectsPage() {
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder={t("search.placeholder")}
                   aria-label={t("search.placeholder")}
-                  className="w-full min-w-[220px] rounded-[10px] border border-base bg-field py-2.5 pl-9 pr-3 text-[16px] sm:text-[14px] text-main outline-none transition-colors placeholder:text-dim focus:border-brand sm:w-[260px]"
+                  className="w-full rounded-[10px] border border-base bg-field py-2.5 pl-9 pr-3 text-[16px] sm:text-[14px] text-main outline-none transition-colors placeholder:text-dim focus:border-brand sm:w-[260px]"
                 />
               </div>
               {categoryTags.map((tag) => {
@@ -208,7 +208,7 @@ export default function ProjectsPage() {
                     aria-pressed={active}
                     className={`cursor-pointer rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors ${
                       active
-                        ? "border-brand bg-brand text-white"
+                        ? "border-brand bg-brand text-on-brand"
                         : "border-base bg-transparent text-sub hover:border-hovered hover:text-main"
                     }`}
                   >
@@ -227,7 +227,7 @@ export default function ProjectsPage() {
                   setQuery("");
                   setActiveTag("all");
                 }}
-                className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-white transition-colors hover:bg-brand-hover"
+                className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-on-brand transition-colors hover:bg-brand-hover"
               >
                 {t("index.clearFilters")}
               </button>
@@ -345,7 +345,7 @@ export default function ProjectsPage() {
                     className="flex items-center gap-5 border-b border-ghost px-2 py-2.5 transition-colors hover:bg-panel-hover"
                     style={index % 2 ? { backgroundColor: "var(--elevate-1)" } : undefined}
                   >
-                    <div className="w-[30px] flex-none font-mono text-[12px] font-semibold text-dim">
+                    <div className="w-[30px] flex-none font-mono text-[12px] font-semibold text-faint">
                       {numberOf(project)}
                     </div>
                     <div className="w-[150px] flex-none text-[13px] font-semibold uppercase tracking-wide text-main sm:w-[190px]">

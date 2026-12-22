@@ -156,7 +156,7 @@ export default function GalleryPage() {
           </div>
         </div>
 
-        <div className="relative z-10 rounded-2xl border border-base bg-panel/90 backdrop-blur-sm p-3 sm:p-4 overflow-hidden">
+        <div className="relative z-10 rounded-2xl border border-base bg-(--bg-panel)/90 backdrop-blur-sm p-3 sm:p-4 overflow-hidden">
           <Masonry
             items={items}
             ease="power3.out"

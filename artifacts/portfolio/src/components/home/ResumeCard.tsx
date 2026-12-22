@@ -30,14 +30,14 @@ export function ResumeCard() {
       <button
         type="button"
         onClick={() => setLocation("/resume")}
-        className="group relative h-full w-full overflow-hidden px-3 pt-3 flex flex-col text-left text-white outline-none focus-visible:ring-2 focus-visible:ring-white"
+        className="group relative h-full w-full overflow-hidden px-3 pt-3 flex flex-col text-left text-on-brand outline-none focus-visible:ring-2 focus-visible:ring-white"
         style={{ borderRadius: "inherit", background: "linear-gradient(160deg, var(--accent) 0%, var(--accent-hover) 100%)" }}
         aria-label={t("cv.viewFull")}
       >
         <span aria-hidden className="absolute -top-14 -right-10 h-36 w-36 rounded-full bg-white/20 blur-2xl" />
 
         <span className="relative flex items-center justify-between">
-          <span className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/85">{t("cv.title")}</span>
+          <span className="text-[9px] font-semibold uppercase tracking-[0.16em]">{t("cv.title")}</span>
           <span className="h-6 w-6 rounded-full bg-white/20 flex items-center justify-center transition-all duration-300 group-hover:rotate-45 group-hover:bg-white/35">
             <ArrowUpRight size={13} />
           </span>

@@ -22,9 +22,9 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 h-14 border-b border-base bg-header/95 backdrop-blur-xl px-4 sm:px-6">
+    <header className="fixed top-0 left-0 right-0 z-50 h-14 border-b border-base bg-header backdrop-blur-xl px-4 sm:px-6">
       <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3">
-        <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors hover:bg-panel/70">
+        <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors hover:bg-(--bg-panel)/70">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base bg-panel shadow-sm overflow-hidden">
             <img src="/favicon.svg" alt="" className="h-5 w-5 object-contain" />
           </span>
@@ -33,7 +33,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
           </span>
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1.5 rounded-2xl border border-base bg-panel/75 px-1.5 py-1 shadow-sm">
+        <nav className="hidden md:flex items-center gap-1.5 rounded-2xl border border-base bg-(--bg-panel)/75 px-1.5 py-1 shadow-sm">
           {links.map((item) => {
             const active = location === item.href || (item.href !== "/" && location.startsWith(item.href));
             return (
@@ -43,7 +43,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
                 className={`px-3 py-1.5 text-[12px] font-semibold rounded-xl border transition-all ${
                   active
                     ? "text-main border-base bg-canvas shadow-sm"
-                    : "text-faint border-transparent hover:text-main hover:border-base/70 hover:bg-panel"
+                    : "text-faint border-transparent hover:text-main hover:border-(--border-base)/70 hover:bg-panel"
                 }`}
               >
                 {item.label}
@@ -52,7 +52,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
           })}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2 rounded-2xl border border-base bg-panel/75 px-1.5 py-1 shadow-sm">
+        <div className="hidden md:flex items-center gap-2 rounded-2xl border border-base bg-(--bg-panel)/75 px-1.5 py-1 shadow-sm">
           <LanguageSwitcher isDark={isDark} />
           <button
             type="button"
@@ -81,7 +81,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
             menuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
             openMenuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
             colors={isDark ? ["#2a2a2a", "#1f1f1f"] : ["#F2E9E2", "#D8C8B9"]}
-            accentColor="#E07A5F"
+            accentColor="var(--accent-text)"
           />
         </div>
       </div>

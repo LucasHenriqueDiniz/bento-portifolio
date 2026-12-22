@@ -126,14 +126,10 @@ export default function ProjectDetailPage() {
           {/* Status badge */}
           {status && (
             <div
-              className="absolute top-4 left-4 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-sm"
-              style={{
-                color: status.color,
-                backgroundColor: `${status.color}18`,
-                border: `1px solid ${status.color}35`,
-              }}
+              className="absolute top-4 left-4 px-3 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 border bg-black/65 text-white backdrop-blur-sm"
+              style={{ borderColor: `${status.color}35` }}
             >
-              <status.icon size={12} />
+              <status.icon size={12} style={{ color: status.color }} />
               {currentLang === "en" ? status.labelEn : status.labelPt}
             </div>
           )}
@@ -215,7 +211,7 @@ export default function ProjectDetailPage() {
                 href={project.url}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-white text-[13px] font-bold hover:bg-brand-hover transition-colors shadow-lg shadow-accent/20"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-on-brand text-[13px] font-bold hover:bg-brand-hover transition-colors shadow-lg shadow-accent/20"
               >
                 <FiExternalLink size={14} />
                 {currentLang === "en" ? "Visit Project" : "Visitar Projeto"}
@@ -226,7 +222,7 @@ export default function ProjectDetailPage() {
                 href={project.storeUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-white text-[13px] font-bold hover:bg-brand-hover transition-colors shadow-lg shadow-accent/20"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-on-brand text-[13px] font-bold hover:bg-brand-hover transition-colors shadow-lg shadow-accent/20"
               >
                 <FiDownload size={14} />
                 {storeLabel(project.storeUrl, currentLang === "en")}

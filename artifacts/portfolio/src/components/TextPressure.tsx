@@ -32,16 +32,6 @@ const getAttr = (distance: number, maxDist: number, minVal: number, maxVal: numb
   return Math.max(minVal, val + minVal);
 };
 
-const debounce = <TArgs extends unknown[]>(func: (...args: TArgs) => void, delay: number) => {
-  let timeoutId: ReturnType<typeof setTimeout>;
-  return (...args: TArgs) => {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
-      func(...args);
-    }, delay);
-  };
-};
-
 // The original default, Compressa VF from a Cloudinary demo upload, answers 404 now, so
 // the letters stopped changing width. Roboto Flex (OFL) has the same two axes the effect
 // drives, 'wght' 100-1000 and 'wdth' 25-151, and Google Fonts serves it as a stylesheet
@@ -117,35 +107,104 @@ export default function TextPressure({
     };
   }, []);
 
+  /** Gives each letter the weight and width it has with the pointer at that point. */
+  const applyPressure = useCallback(
+    (pointer: { x: number; y: number }) => {
+      if (!titleRef.current) return;
+      const maxDist = titleRef.current.getBoundingClientRect().width / 2;
+
+      // All the letters are read before any is changed, so the browser lays the title out once.
+      const letters = spansRef.current.flatMap((span) => (span ? [{ span, rect: span.getBoundingClientRect() }] : []));
+      letters.forEach(({ span, rect }) => {
+        const d = dist(pointer, { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 });
+
+        const wdth = width ? Math.floor(getAttr(d, maxDist, 5, 200)) : 100;
+        const wght = weight ? Math.floor(getAttr(d, maxDist, 100, 900)) : 400;
+        const italVal = italic ? getAttr(d, maxDist, 0, 1).toFixed(2) : "0";
+        const alphaVal = alpha ? getAttr(d, maxDist, 0, 1).toFixed(2) : "1";
+
+        const newSettings = `'wght' ${wght}, 'wdth' ${wdth}, 'ital' ${italVal}`;
+
+        if (span.style.fontVariationSettings !== newSettings) {
+          span.style.fontVariationSettings = newSettings;
+        }
+        if (alpha && span.style.opacity !== alphaVal) {
+          span.style.opacity = alphaVal;
+        }
+      });
+    },
+    [width, weight, italic, alpha]
+  );
+
+  /** How wide the letters get with the pointer over each of them in turn: the widest they can be. */
+  const widestText = useCallback(() => {
+    const letters = spansRef.current.filter((span) => span !== null);
+    const textWidth = () => letters.reduce((total, letter) => total + letter.getBoundingClientRect().width, 0);
+    return Math.max(
+      ...letters.map((letter) => {
+        const { x, y, width: letterWidth, height } = letter.getBoundingClientRect();
+        applyPressure({ x: x + letterWidth / 2, y: y + height / 2 });
+        return textWidth();
+      })
+    );
+  }, [applyPressure]);
+
   const setSize = useCallback(() => {
-    if (!containerRef.current || !titleRef.current) return;
+    const container = containerRef.current;
+    const title = titleRef.current;
+    if (!container || !title || !text) return;
 
-    const { width: containerW, height: containerH } = containerRef.current.getBoundingClientRect();
-
-    let newFontSize = containerW / (chars.length / 2);
-    newFontSize = Math.max(newFontSize, minFontSize);
+    // The first guess takes a letter as half as wide as it is tall. Capitals are wider, and the
+    // container hides what passes its edge, so the text is measured and reduced until it fits.
+    // It takes a few rounds because a smaller title brings the letters closer to the pointer,
+    // which widens them again.
+    let newFontSize = Math.max(container.clientWidth / (text.length / 2), minFontSize);
+    for (let round = 0; round < 6; round++) {
+      title.style.fontSize = `${newFontSize}px`;
+      const excess = widestText() / container.getBoundingClientRect().width;
+      if (!Number.isFinite(excess) || excess <= 1) break;
+      newFontSize = Math.floor((newFontSize / excess) * 10) / 10;
+    }
+    title.style.fontSize = `${newFontSize}px`;
+    applyPressure(mouseRef.current);
 
     setFontSize(newFontSize);
     setScaleY(1);
     setLineHeight(1);
 
     requestAnimationFrame(() => {
-      if (!titleRef.current) return;
+      if (!titleRef.current || !containerRef.current) return;
       const textRect = titleRef.current.getBoundingClientRect();
 
       if (scale && textRect.height > 0) {
-        const yRatio = containerH / textRect.height;
+        const yRatio = containerRef.current.getBoundingClientRect().height / textRect.height;
         setScaleY(yRatio);
         setLineHeight(yRatio);
       }
     });
-  }, [chars.length, minFontSize, scale]);
+  }, [text, minFontSize, scale, applyPressure, widestText]);
 
+  // Measured again when the font arrives, which changes the letters, and when the width changes.
   useEffect(() => {
-    const debouncedSetSize = debounce(setSize, 100);
-    debouncedSetSize();
-    window.addEventListener("resize", debouncedSetSize);
-    return () => window.removeEventListener("resize", debouncedSetSize);
+    const container = containerRef.current;
+    if (!container) return;
+
+    setSize();
+    let fittedWidth = container.clientWidth;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (container.clientWidth === fittedWidth) return;
+      fittedWidth = container.clientWidth;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(setSize);
+    });
+    observer.observe(container);
+    document.fonts?.addEventListener("loadingdone", setSize);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      document.fonts?.removeEventListener("loadingdone", setSize);
+    };
   }, [setSize]);
 
   useEffect(() => {
@@ -154,44 +213,14 @@ export default function TextPressure({
     const animate = () => {
       mouseRef.current.x += (cursorRef.current.x - mouseRef.current.x) / 15;
       mouseRef.current.y += (cursorRef.current.y - mouseRef.current.y) / 15;
-
-      if (titleRef.current) {
-        const titleRect = titleRef.current.getBoundingClientRect();
-        const maxDist = titleRect.width / 2;
-
-        spansRef.current.forEach((span) => {
-          if (!span) return;
-
-          const rect = span.getBoundingClientRect();
-          const charCenter = {
-            x: rect.x + rect.width / 2,
-            y: rect.y + rect.height / 2,
-          };
-
-          const d = dist(mouseRef.current, charCenter);
-
-          const wdth = width ? Math.floor(getAttr(d, maxDist, 5, 200)) : 100;
-          const wght = weight ? Math.floor(getAttr(d, maxDist, 100, 900)) : 400;
-          const italVal = italic ? getAttr(d, maxDist, 0, 1).toFixed(2) : "0";
-          const alphaVal = alpha ? getAttr(d, maxDist, 0, 1).toFixed(2) : "1";
-
-          const newSettings = `'wght' ${wght}, 'wdth' ${wdth}, 'ital' ${italVal}`;
-
-          if (span.style.fontVariationSettings !== newSettings) {
-            span.style.fontVariationSettings = newSettings;
-          }
-          if (alpha && span.style.opacity !== alphaVal) {
-            span.style.opacity = alphaVal;
-          }
-        });
-      }
+      applyPressure(mouseRef.current);
 
       rafId = requestAnimationFrame(animate);
     };
 
     animate();
     return () => cancelAnimationFrame(rafId);
-  }, [width, weight, italic, alpha]);
+  }, [applyPressure]);
 
   useEffect(() => {
     if (fontStylesheet) loadStylesheet(fontStylesheet);
