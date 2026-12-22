@@ -21,7 +21,7 @@ const markdownResponse = (body: string) =>
 // lazy chunk from an older deploy asked for by a tab left open, gets the SPA's index.html instead,
 // and that HTML would then be cached for a year under the chunk's name. Answer those with a 404
 // that nobody caches. _headers does not apply to a Function's own response, so it sets no-store.
-const missingAssetResponse = () =>
+const notFoundResponse = () =>
   new Response("Not found", {
     status: 404,
     headers: {
@@ -29,6 +29,10 @@ const missingAssetResponse = () =>
       "cache-control": "no-store",
     },
   });
+
+// Files taken down. After a deploy without a file, Pages still answers with its last copy for up to
+// a week, so taking one down also means refusing its address. In lower case.
+const REMOVED_FILES = new Set(["/documents/tokyo-sakura-gaoka.pdf", "/locales/en/resume.json", "/locales/pt-br/resume.json"]);
 
 const isHtml = (response: Response) => (response.headers.get("content-type") ?? "").includes("text/html");
 
@@ -101,9 +105,11 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request } = context;
   const { pathname } = new URL(request.url);
 
+  if (REMOVED_FILES.has(pagePath(pathname).toLowerCase())) return notFoundResponse();
+
   if (pathname.startsWith("/assets/")) {
     const response = await context.next();
-    return isHtml(response) ? missingAssetResponse() : response;
+    return isHtml(response) ? notFoundResponse() : response;
   }
 
   const accept = request.headers.get("accept") ?? "";

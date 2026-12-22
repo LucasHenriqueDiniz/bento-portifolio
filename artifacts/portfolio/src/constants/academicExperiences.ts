@@ -163,7 +163,7 @@ export const certificates: Certificate[] = [
     titleEn: "Japanese Course (JLPT N5)",
     issuer: "Tokyo Sakura Gaoka Institute",
     issueDate: "2026-02",
-    url: "/documents/tokyo-sakura-gaoka.pdf",
+    url: "/documents/japanese-course-certificate.pdf",
     skills: ["Japonês"],
   },
   {

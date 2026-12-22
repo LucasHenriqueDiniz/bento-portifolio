@@ -57,6 +57,18 @@ describe("_middleware", () => {
     await expect(res.text()).resolves.toBe("<!DOCTYPE html><html></html>");
   });
 
+  it.each(["/documents/tokyo-sakura-gaoka.pdf", "/documents/tokyo%2Dsakura-gaoka.pdf", "/locales/en/resume.json"])(
+    "refuses %s, taken down, while Pages still has a copy",
+    async (address) => {
+      const kept = () => new Response("%PDF", { headers: { "content-type": "application/pdf" } });
+      const res = await onRequest(makeContext(address, kept));
+
+      expect(res.status).toBe(404);
+      expect(res.headers.get("cache-control")).toBe("no-store");
+      await expect(res.text()).resolves.not.toContain("%PDF");
+    }
+  );
+
   it.each(["/", "/projects", "/projects/", "/projects/heartopia-guide/"])("answers %s in Markdown when asked for it", async (address) => {
     const res = await onRequest(makeContext(address, spaShell, "text/markdown"));
 

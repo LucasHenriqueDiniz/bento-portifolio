@@ -25,7 +25,7 @@ vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) =>
 );
 
 const root = path.resolve(__dirname, "..");
-const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "documents/tokyo-sakura-gaoka.pdf"];
+const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "documents/japanese-course-certificate.pdf"];
 
 let site: string;
 let server: ChildProcess;
@@ -164,7 +164,7 @@ describe("the status", () => {
     expect(answers.filter(({ status }) => status !== 200)).toEqual([]);
   });
 
-  it.each(["/projects/nao-existe", "/qualquer-coisa", "/locales/en/resume.json", "/projects/nao-existe.webp"])("is 404 at %s, with the site's own page", async (address) => {
+  it.each(["/projects/nao-existe", "/qualquer-coisa", "/locales/en/nao-existe.json", "/projects/nao-existe.webp"])("is 404 at %s, with the site's own page", async (address) => {
     const res = await ask(address);
 
     expect(res.status).toBe(404);
@@ -178,7 +178,7 @@ describe("the status", () => {
   it.each([
     ["/robots.txt", "text/plain"],
     ["/favicon.svg", "image/svg+xml"],
-    ["/documents/tokyo-sakura-gaoka.pdf", "application/pdf"],
+    ["/documents/japanese-course-certificate.pdf", "application/pdf"],
     ["/assets/index-HASH.js", "javascript"],
   ])("is 200 for the file %s, untouched", async (address, type) => {
     const res = await ask(address);
