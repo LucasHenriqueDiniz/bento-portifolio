@@ -64,6 +64,14 @@ export const PortalTooltip: React.FC<PortalTooltipProps> = ({
     return () => cancelAnimationFrame(timer);
   }, [show, width, placement, offsetX, offsetY]);
 
+  // The tooltip is fixed where the trigger was when it opened, so it goes when the page moves.
+  useEffect(() => {
+    if (!show) return;
+    const hide = () => setShow(false);
+    window.addEventListener("scroll", hide, { passive: true });
+    return () => window.removeEventListener("scroll", hide);
+  }, [show]);
+
   if (disabled) return <>{children}</>;
 
   return (
