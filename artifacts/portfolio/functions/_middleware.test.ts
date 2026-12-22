@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { onRequest } from "./_middleware";
+import { findPage } from "./lib/pages";
+
+// How pages are answered is in _middleware.pages.test.tsx, which runs them on Cloudflare's runtime.
+vi.mock("./lib/pages", { spy: true });
 
 const spaShell = () =>
   new Response("<!DOCTYPE html><html></html>", {
@@ -41,11 +45,16 @@ describe("_middleware", () => {
     expect(res.headers.get("content-type")).toContain("text/plain");
   });
 
-  it("still serves the SPA shell for page routes", async () => {
-    const res = await onRequest(makeContext("/projects/nao-existe", spaShell, "text/html"));
+  it("sends a page as it was when what goes in its head cannot be read", async () => {
+    vi.spyOn(console, "error").mockImplementationOnce(() => {});
+    vi.mocked(findPage).mockImplementationOnce(() => {
+      throw new Error("no such project data");
+    });
+
+    const res = await onRequest(makeContext("/projects/heartopia-guide", spaShell, "text/html"));
 
     expect(res.status).toBe(200);
-    expect(res.headers.get("content-type")).toContain("text/html");
+    await expect(res.text()).resolves.toBe("<!DOCTYPE html><html></html>");
   });
 
   it("still answers Markdown when asked for it", async () => {

@@ -1,0 +1,62 @@
+import { projects } from "../../src/constants/projects";
+import { voxelGame } from "../../src/constants/voxelGame";
+import { projectSeo, seoTexts, type PageSeo, type SiteLang } from "../../src/lib/seo";
+
+/** The routes of src/App.tsx, other than a project's, with what each page passes to `<SEO>`. */
+const PAGES: Record<string, (lang: SiteLang) => PageSeo> = {
+  "/": () => ({}),
+  "/projects": (lang) => ({ ...seoTexts[lang].projects, url: "/projects" }),
+  "/resume": (lang) => ({ ...seoTexts[lang].resume, url: "/resume" }),
+  "/contact": (lang) => ({ ...seoTexts[lang].contact, url: "/contact" }),
+  "/gallery": (lang) => ({ ...seoTexts[lang].gallery, url: "/gallery" }),
+  "/donate": (lang) => ({ ...seoTexts[lang].donate, url: "/donate" }),
+  [voxelGame.path]: (lang) => ({
+    title: voxelGame.name,
+    description: voxelGame.tagline[lang],
+    image: voxelGame.screenshots[0]?.src,
+    url: voxelGame.path,
+  }),
+};
+
+const decodePath = (pathname: string): string => {
+  try {
+    return decodeURI(pathname);
+  } catch {
+    return pathname;
+  }
+};
+
+/**
+ * The page the site shows at an address, or null where it shows the not-found page. It reads the
+ * address the way the site's router does: escaped or not, in any letter case, with or without a
+ * slash at the end. Only a project's id is exact.
+ */
+export function findPage(pathname: string, lang: SiteLang): PageSeo | null {
+  const path = decodePath(pathname).replace(/(.)\/$/, "$1");
+  const page = PAGES[path.toLowerCase()];
+  if (page) return page(lang);
+
+  const id = path.match(/^\/projects\/([^/]+)$/i)?.[1];
+  const project = projects.find((p) => p.id === id);
+  return project ? projectSeo(project, lang) : null;
+}
+
+export const notFoundPage = (lang: SiteLang): PageSeo => ({ title: seoTexts[lang].notFound.title });
+
+/**
+ * The language the site opens in for this visitor, by the rule of src/i18n: the first of theirs
+ * that the site has, or English. Robots that build link previews rarely name one, so they get
+ * English. A language picked on the site is only in the browser, and React applies it there.
+ */
+export function visitorLang(acceptLanguage: string | null): SiteLang {
+  const preferred = (acceptLanguage ?? "")
+    .split(",")
+    .map((entry) => {
+      const [tag, ...params] = entry.trim().toLowerCase().split(";");
+      const quality = params.map((param) => param.trim()).find((param) => param.startsWith("q="));
+      return { lang: tag.split("-")[0], quality: quality ? Number(quality.slice(2)) : 1 };
+    })
+    .filter(({ lang, quality }) => (lang === "pt" || lang === "en") && quality > 0)
+    .sort((a, b) => b.quality - a.quality)[0];
+  return preferred?.lang === "pt" ? "pt" : "en";
+}

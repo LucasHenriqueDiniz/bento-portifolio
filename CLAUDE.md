@@ -16,8 +16,11 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
 - `src/lib/`: utilities with no UI in them.
 - `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits and WoW clients are in
   `functions/lib/`.
-- `scripts/generate-sitemap.mjs`: writes the sitemap at build time. A new page in `src/App.tsx` also
-  needs an entry in its `ROUTE_SOURCES`.
+- `functions/_middleware.ts`: answers pages. It writes each page's title and link preview tags in the
+  HTML, and 404 for an address with no page.
+- `scripts/generate-sitemap.mjs`: writes the sitemap at build time.
+- A new page in `src/App.tsx` also needs an entry in `ROUTE_SOURCES` of the sitemap script and in
+  `PAGES` of `functions/lib/pages.ts`, or it answers 404.
 - `docs/pitches/` and `docs/plans/`: backlog, with `status` in the frontmatter. `docs/decisions/`:
   decisions already taken.
 

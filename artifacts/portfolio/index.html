@@ -3,8 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- data-default-seo: defaults for crawlers that do not run JavaScript. src/main.tsx removes
-         them before the first render, because every page renders its own through <SEO>. -->
+    <!-- data-default-seo: for crawlers that do not run JavaScript. functions/_middleware.ts puts
+         the page's own values in these, and src/lib/defaultSeoTags.ts removes them from the
+         browser, because every page renders its own through <SEO>. -->
     <meta name="description" content="Portfólio de Lucas Diniz — Desenvolvedor full-stack apaixonado por código, design e transformar ideias em realidade." data-default-seo />
     <meta name="author" content="Lucas Diniz" />
     <meta name="theme-color" content="#0a0a0a" />
@@ -25,7 +26,7 @@
     <meta name="twitter:description" content="Portfólio de Lucas Diniz — Desenvolvedor full-stack apaixonado por código, design e transformar ideias em realidade." data-default-seo />
     <meta name="twitter:image" content="https://lucashdo.com/ogImage.png" data-default-seo />
     
-    <title>Lucas Diniz — Full-stack Developer</title>
+    <title data-default-seo>Lucas Diniz — Full-stack Developer</title>
     <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="/favicon.ico" />
