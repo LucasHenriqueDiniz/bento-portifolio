@@ -132,15 +132,15 @@ export const projects: Project[] = [
     id: "dropcut",
     name: "DropCut",
     description:
-      "• Desenvolvi um app desktop para compactar e cortar videos localmente no Windows com fluxo simples\n" +
+      "• Desenvolvi um app desktop para compactar e cortar vídeos localmente no Windows com fluxo simples\n" +
       "• Integrei Tauri, Rust e FFmpeg para processar arquivos offline com presets prontos para Discord\n" +
-      "• Adicionei recursos de exportacao, build de instalador e pipeline de release automatizado no GitHub Actions",
+      "• Adicionei recursos de exportação, build de instalador e pipeline de release automatizado no GitHub Actions",
     descriptionEn:
       "• Built a desktop app to compress and trim videos locally on Windows with a simple workflow\n" +
       "• Integrated Tauri, Rust and FFmpeg for fully offline processing with Discord-ready presets\n" +
       "• Added export features, installer builds and an automated GitHub Actions release pipeline",
     techStack: ["Tauri", "Rust", "TypeScript", "React", "FFmpeg"],
-    highlight: "App desktop offline para compactacao e corte de videos com FFmpeg",
+    highlight: "App desktop offline para compactação e corte de vídeos com FFmpeg",
     highlightEn: "Offline desktop app for video compression and trimming with FFmpeg",
     url: "https://dropcut.pages.dev",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
@@ -166,15 +166,15 @@ export const projects: Project[] = [
     id: "lucas-ui-vault",
     name: "Lucas UI Vault",
     description:
-      "• Reuni em um acervo unico componentes que eu criei em projetos reais e experimentos paralelos\n" +
-      "• Estruturei previews interativos, docs de props, snippets de uso e index navegavel por categoria\n" +
-      "• Configurei pipeline de deploy separado para publicar a biblioteca sem impactar o portfolio principal",
+      "• Reuni em um acervo único componentes que eu criei em projetos reais e experimentos paralelos\n" +
+      "• Estruturei previews interativos, docs de props, snippets de uso e index navegável por categoria\n" +
+      "• Configurei pipeline de deploy separado para publicar a biblioteca sem impactar o portfólio principal",
     descriptionEn:
       "• Consolidated components I built across real projects and side experiments into a single archive\n" +
       "• Structured interactive previews, prop docs, usage snippets and a navigable category index\n" +
       "• Set up an isolated deployment pipeline so the library ships without impacting the main portfolio",
     techStack: ["React", "TypeScript", "Vite", "Framer Motion", "Cloudflare Pages"],
-    highlight: "Acervo pessoal de componentes com previews ao vivo, documentacao e deploy isolado",
+    highlight: "Acervo pessoal de componentes com previews ao vivo, documentação e deploy isolado",
     highlightEn: "Personal component archive with live previews, docs and isolated deployment",
     url: "https://ui.lucashdo.com/",
     repoUrl: "https://github.com/LucasHenriqueDiniz/lucas-ui-database",
@@ -600,8 +600,8 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "koto-by-pingo",
-    name: "Koto By Pingo",
+    id: "koto-by-pingo", // the old name: the id is the public address
+    name: "Pingo Japonês",
     description:
       "• Desenvolvi uma app interativa de aprendizado de japonês com 7 modos de treinamento (Hiragana, Katakana, Kanji, vocabulário)\n" +
       "• Implementei simulados JLPT, rastreamento de progresso e interface responsiva com Framer Motion\n" +
@@ -613,7 +613,7 @@ export const projects: Project[] = [
     techStack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
     highlight: "Plataforma de aprendizado de japonês com múltiplos modos de treinamento",
     highlightEn: "Japanese learning platform with multiple training modes",
-    url: "https://koto-by-pingo.pages.dev/kana",
+    url: "https://japones.pingoestudos.com/",
     repoUrl: "https://github.com/LucasHenriqueDiniz/koto-by-pingo",
     featured: false,
     status: "completed",
@@ -698,7 +698,7 @@ export const projects: Project[] = [
     id: "calculebrasil",
     name: "Calcule Brasil",
     description:
-      "• Desenvolvi um hub de 12 calculadoras brasileiras (custos de carro, vida solo, eletricidade, IRPF, INSS autonomo, CLT vs PJ)\n" +
+      "• Desenvolvi um hub de 12 calculadoras brasileiras (custos de carro, vida solo, eletricidade, IRPF, INSS autônomo, CLT vs PJ)\n" +
       "• Estruturei 15 artigos de blog, 4 comparativos lado-a-lado, 6 páginas institucionais com otimização SEO completa\n" +
       "• Implementei com React, TanStack Start e deploy em Cloudflare Workers com performance de edge computing",
     descriptionEn:
@@ -920,8 +920,8 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "sounddeck",
-    name: "SoundDeck",
+    id: "sounddeck", // the old name: the id is the public address
+    name: "Chimer",
     description:
       "• Construí um seletor de esquemas de som para Windows 10/11: escolha um pack, ouça a prévia e aplique\n" +
       "• Incluí os esquemas clássicos do XP, Vista e 7 mais dois originais, com editor evento a evento\n" +
@@ -935,8 +935,8 @@ export const projects: Project[] = [
     techStack: ["Tauri", "Rust", "React", "TypeScript", "Windows Registry"],
     highlight: "Troca os sons do Windows por packs do XP, Vista e 7 — com prévia e backup reversível",
     highlightEn: "Swaps Windows sounds for XP, Vista and 7 packs — with preview and reversible backup",
-    url: "https://sounddeck.lucashdo.com",
-    repoUrl: "https://github.com/LucasHenriqueDiniz/sounddeck",
+    url: "https://chimer.lucashdo.com/",
+    repoUrl: "https://github.com/LucasHenriqueDiniz/chimer",
     status: "workInProgress",
     category: "software",
     role: "Desenvolvedor solo",
@@ -953,11 +953,11 @@ export const projects: Project[] = [
     description:
       "• Construí este portfólio em estilo bento com React, Vite e Cloudflare Pages Functions\n" +
       "• Integrei GitHub, Last.fm, MyAnimeList (via Jikan Edge), Steam e Lyfta server-side com cache em KV\n" +
-      "• Adicionei card de telemetria das minhas máquinas alimentado por D1, currículo em PDF e i18n PT/EN",
+      "• Adicionei currículo em PDF e i18n PT/EN",
     descriptionEn:
       "• Built this bento-style portfolio with React, Vite and Cloudflare Pages Functions\n" +
       "• Integrated GitHub, Last.fm, MyAnimeList (via Jikan Edge), Steam and Lyfta server-side with KV caching\n" +
-      "• Added a machine telemetry card fed by D1, PDF resume generation and PT/EN i18n",
+      "• Added PDF resume generation and PT/EN i18n",
     techStack: ["React", "Vite", "TypeScript", "Tailwind CSS", "Cloudflare Pages Functions"],
     highlight: "Este site: cards bento com integrações ao vivo e backend serverless",
     highlightEn: "This site: bento cards with live integrations and a serverless backend",

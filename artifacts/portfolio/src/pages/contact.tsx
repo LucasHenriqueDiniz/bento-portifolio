@@ -78,7 +78,7 @@ export default function ContactPage() {
                 <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-sub sm:text-base">
                   {isEn
                     ? "Open to freelance, partnerships, digital products, community projects, or just saying hi. If you have an idea, let's talk."
-                    : 'Aberto para freelance, parceria, produto digital, comunidade ou um simples "oi". Se voce tem ideia, me chama e vamos construir.'}
+                    : 'Aberto para freelance, parceria, produto digital, comunidade ou um simples "oi". Se você tem ideia, me chama e vamos construir.'}
                 </p>
 
                 <div className="mt-7 flex flex-wrap gap-3">
@@ -126,7 +126,7 @@ export default function ContactPage() {
                   })}
                 </div>
 
-                <p className="mt-4 text-[11px] text-sub">{isEn ? "Average reply: within 24h by email" : "Resposta media: em ate 24h por email"}</p>
+                <p className="mt-4 text-[11px] text-sub">{isEn ? "Average reply: within 24h by email" : "Resposta média: em até 24h por email"}</p>
               </div>
             </div>
           </motion.section>
