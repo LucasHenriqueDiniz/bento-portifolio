@@ -51,7 +51,7 @@ export function AboutCard() {
 
   return (
     <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
-      <div className="h-full p-3 flex flex-col">
+      <div className="h-full p-3 lg:max-xl:p-2 flex flex-col">
         <div className="flex items-center gap-2.5">
           <motion.div
             initial={{ scale: 0, rotate: -30 }}

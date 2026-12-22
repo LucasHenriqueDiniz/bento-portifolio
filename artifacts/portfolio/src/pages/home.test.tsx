@@ -39,5 +39,7 @@ it("keeps every card inside its rows on the shortest desktop screen", () => {
   });
 
   expect(cells.length).toBeGreaterThan(0);
+  // A height of exactly one screen would leave the last row out of reach.
+  expect(container.querySelector(".min-h-screen")?.className).not.toMatch(/(^|[\s:])h-screen/);
   expect(cells.filter(({ minHeight, room }) => !(minHeight <= room))).toEqual([]);
 });
