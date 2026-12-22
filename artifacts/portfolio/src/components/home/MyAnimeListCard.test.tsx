@@ -24,6 +24,7 @@ const detailsOf = (ids: number[]): Record<number, MalDetail> =>
 
 const renderCard = () =>
   render(<MyAnimeListCard data={{ animeFavorites, mangaFavorites }} isLoading={false} isDark />);
+const RETRY = "Tentar carregar os detalhes de novo";
 const tooltip = () => document.querySelector<HTMLElement>(".fixed");
 
 beforeEach(async () => {
@@ -52,16 +53,26 @@ describe("MyAnimeListCard", () => {
     expect(tooltip()).not.toHaveTextContent(`Synopsis ${frontId}`);
   });
 
-  it("asks again for the title on show when its details did not load", async () => {
+  it("asks again for the title on show when its details did not load, also when the cover turns under the pointer", async () => {
     vi.mocked(getMalDetails).mockRejectedValueOnce(new Error("offline"));
     renderCard();
-    await screen.findByTitle("Tentar carregar os detalhes de novo");
+    await screen.findByTitle(RETRY);
     const cover = screen.getByAltText("Anime 2");
 
-    fireEvent.click(cover);
     fireEvent.mouseEnter(cover.closest(".group")!);
+    await waitFor(() => expect(getMalDetails).toHaveBeenLastCalledWith("anime", [2]));
+    fireEvent.click(cover);
+    await waitFor(() => expect(getMalDetails).toHaveBeenLastCalledWith("anime", [7]));
+  });
 
-    await waitFor(() => expect(getMalDetails).toHaveBeenCalledWith("anime", [7]));
+  it("offers another try for the titles the answer left out, and only for those", async () => {
+    vi.mocked(getMalDetails).mockImplementationOnce(async (_type, ids) => detailsOf(ids.filter((id) => id !== 3 && id !== 9)));
+    renderCard();
+
+    fireEvent.click(await screen.findByTitle(RETRY));
+
+    expect(getMalDetails).toHaveBeenLastCalledWith("anime", [3, 9]);
+    await waitFor(() => expect(screen.queryByTitle(RETRY)).not.toBeInTheDocument());
   });
 
   it("does not turn a cover while the pointer is on it", async () => {
