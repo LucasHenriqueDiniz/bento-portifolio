@@ -223,7 +223,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                   <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm font-bold" style={{ color: isDark ? "#fff" : "#000" }}>{getJobTitle(job)}</h3>
                     {!job.endDate && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded text-brand bg-brand/10">
+                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded text-brand bg-(--accent)/10">
                         {t('common:status.current')}
                       </span>
                     )}
@@ -262,7 +262,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           {featuredProjects.map((proj, i) => {
             const imageSrc = projectImageMap[proj.id] || proj.image || "/logo.svg";
             return (
-              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className={`group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg ${isDark ? "bg-white/[0.02] border-white/8 hover:border-brand/30" : "bg-white border-base hover:border-brand/30"}`}>
+              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className={`group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg ${isDark ? "bg-white/[0.02] border-white/8 hover:border-(--accent)/30" : "bg-white border-base hover:border-(--accent)/30"}`}>
                 <div className="relative h-28 overflow-hidden bg-gray-100 dark:bg-gray-800">
                   <img src={imageSrc} alt={proj.name} className="w-full h-full object-cover transition-transform group-hover:scale-110" onError={(e) => { (e.target as HTMLImageElement).src = "/logo.svg"; }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -437,7 +437,7 @@ function ATSResume() {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.experience')}
         </h2>
         <div className="space-y-3">
@@ -452,7 +452,7 @@ function ATSResume() {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.projects')}
         </h2>
         <div className="space-y-2.5">
@@ -470,7 +470,7 @@ function ATSResume() {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.skills')}
         </h2>
         <div className="space-y-1 text-[11px]">
@@ -481,7 +481,7 @@ function ATSResume() {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.education')}
         </h2>
         <div className="space-y-1.5">
@@ -498,7 +498,7 @@ function ATSResume() {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
           {t('sections.certifications')}
         </h2>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
@@ -510,7 +510,7 @@ function ATSResume() {
 
       {publications.length > 0 && (
         <section>
-          <h2 className="text-sm font-black uppercase tracking-widest border-b border-black pb-1 mb-2">
+          <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
             {t('sections.publications')}
           </h2>
           <div className="space-y-1 text-[11px]">
@@ -560,7 +560,7 @@ export default function ResumePage() {
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
       </div>
 
-      <header className={`no-print print-hidden sticky top-14 z-40 h-14 border-b border-base bg-header/95 backdrop-blur-sm`}>
+      <header className={`no-print print-hidden sticky top-14 z-40 h-14 border-b border-base bg-header backdrop-blur-sm`}>
         <div className="max-w-[900px] mx-auto px-6 h-full flex items-center justify-between">
           <div className={`flex items-center gap-1 p-1 rounded-xl border border-base ${isDark ? "bg-panel" : "bg-panel"}`}>
             <button

@@ -62,12 +62,13 @@ const socialIcons: Record<string, React.ReactNode> = {
   Email: <FiMail size={20} />,
 };
 
+// A shade under each brand's own color, so the white name reads on it.
 const socialGradients: Record<string, { from: string; to: string; glow: string }> = {
-  Instagram: { from: "#E4405F", to: "#FD1D1D", glow: "228, 64, 95" },
-  Discord: { from: "#5865F2", to: "#7289DA", glow: "88, 101, 242" },
+  Instagram: { from: "#D12C4C", to: "#D91414", glow: "228, 64, 95" },
+  Discord: { from: "#5865F2", to: "#4752C4", glow: "88, 101, 242" },
   GitHub: { from: "#333333", to: "#1F6FEB", glow: "31, 111, 235" },
   LinkedIn: { from: "#0A66C2", to: "#0077B5", glow: "10, 102, 194" },
-  Email: { from: "#EA4335", to: "#F44336", glow: "234, 67, 53" },
+  Email: { from: "#D93025", to: "#C5221F", glow: "234, 67, 53" },
 };
 
 function SocialCard({ contact, isDark }: { contact: typeof contacts[number]; isDark: boolean }) {
@@ -99,7 +100,7 @@ function SocialCard({ contact, isDark }: { contact: typeof contacts[number]; isD
       >
         {/* Gradient background (always visible, brightens on hover) */}
         <div
-          className="absolute inset-0 opacity-90 group-hover:opacity-100 transition-opacity duration-500"
+          className="absolute inset-0 opacity-95 group-hover:opacity-100 transition-opacity duration-500"
           style={{
             background: `linear-gradient(135deg, ${gradient.from} 0%, ${gradient.to} 100%)`,
           }}
@@ -123,7 +124,7 @@ function SocialCard({ contact, isDark }: { contact: typeof contacts[number]; isD
           transition={{ type: "spring", stiffness: 260, damping: 20, mass: 0.6 }}
         >
           <span className="text-white drop-shadow-lg">{socialIcons[contact.platform]}</span>
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-white/90 drop-shadow">
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-white drop-shadow">
             {contact.platform}
           </p>
         </motion.div>

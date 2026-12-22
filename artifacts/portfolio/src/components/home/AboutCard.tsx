@@ -82,11 +82,11 @@ export function AboutCard() {
 
         <motion.p {...rise(0.3)} className="mt-2.5 flex-1 text-[11px] leading-relaxed lg:max-xl:leading-snug text-sub">
           {t("about.descriptionPrefix")}
-          <a href="/projects" className="font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">
+          <a href="/projects" className="font-semibold text-brand underline decoration-(--accent)/30 underline-offset-2 hover:decoration-(--accent)">
             {t("about.codingLabel")}
           </a>
           {t("about.descriptionMiddle")}
-          <a href="/gallery" className="font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">
+          <a href="/gallery" className="font-semibold text-brand underline decoration-(--accent)/30 underline-offset-2 hover:decoration-(--accent)">
             {t("about.drawingLabel")}
           </a>
           {t("about.descriptionSuffix")}
@@ -106,7 +106,7 @@ export function AboutCard() {
                 target={href.startsWith("mailto:") ? undefined : "_blank"}
                 rel="noreferrer"
                 aria-label={name}
-                className="flex h-7 items-center justify-center rounded-lg border border-base bg-field text-sub transition-all duration-200 hover:-translate-y-0.5 hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-brand outline-none"
+                className="flex h-7 items-center justify-center rounded-lg border border-base bg-field text-sub transition-all duration-200 hover:-translate-y-0.5 hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-(--accent) outline-none"
               >
                 <Icon size={13} />
               </a>

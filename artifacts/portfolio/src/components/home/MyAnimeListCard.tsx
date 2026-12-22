@@ -83,8 +83,8 @@ function MalTooltipContent({ item, loading }: { item: ApiFavorite; loading: bool
           )}
           {item.score && (
             <div className="flex items-center gap-1 mt-1.5">
-              <span className="inline-flex items-center gap-0.5 text-amber-500 text-[12px] font-bold">
-                <Star size={12} fill="currentColor" />
+              <span className="inline-flex items-center gap-0.5 text-main text-[12px] font-bold">
+                <Star size={12} fill="currentColor" className="text-amber-500" />
                 {item.score}
               </span>
               <span className="text-[11px] text-faint">/ 10</span>

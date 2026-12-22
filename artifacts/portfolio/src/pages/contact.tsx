@@ -97,7 +97,7 @@ export default function ContactPage() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-center border-t border-base bg-panel-hover/60 p-5 sm:p-6 lg:border-l lg:border-t-0 lg:p-7">
+              <div className="flex flex-col justify-center border-t border-base bg-(--bg-panel-hover)/60 p-5 sm:p-6 lg:border-l lg:border-t-0 lg:p-7">
                 <p className="text-[11px] font-black uppercase tracking-[0.18em] text-faint">{isEn ? "Channels" : "Canais"}</p>
                 <div className="mt-4 space-y-2.5 lg:max-w-[320px]">
                   {contacts.map((item, idx) => {
@@ -113,7 +113,7 @@ export default function ContactPage() {
                         transition={{ delay: 0.1 + idx * 0.05, duration: 0.35 }}
                         className="group grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl border border-base bg-panel px-3.5 py-3 transition-all hover:border-hovered hover:bg-panel"
                       >
-                        <span className="rounded-lg border border-brand/20 bg-brand/10 p-1.5 text-brand">
+                        <span className="rounded-lg border border-(--accent)/20 bg-(--accent)/10 p-1.5 text-brand">
                           <Icon size={15} />
                         </span>
                         <div className="min-w-0">

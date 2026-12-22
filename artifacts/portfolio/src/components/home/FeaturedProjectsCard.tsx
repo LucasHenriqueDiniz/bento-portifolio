@@ -92,7 +92,7 @@ export function FeaturedProjectsCard({ projects }: FeaturedProjectsCardProps) {
           if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
           else if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
         }}
-        className="relative h-full overflow-hidden bg-[#0d0f14] text-white outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        className="relative h-full overflow-hidden bg-[#0d0f14] text-white outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
         style={{ borderRadius: "inherit" }}
       >
         <AnimatePresence initial={false}>

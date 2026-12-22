@@ -61,7 +61,7 @@ const methods: DonateMethod[] = [
     descriptionEn: "Donate via PayPal. Accepts cards and international balance.",
     url: "https://www.paypal.com/donate/?hosted_button_id=QSRGBPBHH3XQU",
     icon: FiSmartphone,
-    color: "#003087",
+    color: "#0070BA",
     buttonText: "#ffffff",
   },
 ];
@@ -112,7 +112,7 @@ export default function DonatePage() {
 
       <div className="relative max-w-[920px] mx-auto px-4 pt-24 pb-10">
         {/* Nav */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute top-6 left-4 md:left-0 z-10">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="absolute top-17 left-4 md:left-0 z-10">
           <Link
             href="/"
             className={`inline-flex items-center gap-2 text-[13px] transition-colors text-faint hover:text-main`}
@@ -132,7 +132,7 @@ export default function DonatePage() {
           <motion.div
             animate={{ scale: [1, 1.1, 1] }}
             transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-subtle border border-brand/20 mb-6"
+            className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-brand-subtle border border-(--accent)/20 mb-6"
           >
             <FiHeart size={28} className="text-brand" />
           </motion.div>
@@ -211,9 +211,9 @@ export default function DonatePage() {
             transition={{ delay: 0.5 }}
             className="mb-12"
           >
-            <div className="rounded-2xl border-2 border-brand/40 p-6 bg-gradient-to-br from-brand/20 via-brand/10 to-transparent shadow-[0_0_40px_rgba(84,178,255,0.16)]">
+            <div className="rounded-2xl border-2 border-(--accent)/40 p-6 bg-gradient-to-br from-(--accent)/10 via-(--accent)/5 to-transparent shadow-[0_0_40px_rgba(var(--accent-glow),0.16)]">
               <div className="flex flex-col md:flex-row items-center gap-6">
-                <div className="w-24 h-24 rounded-2xl bg-brand/20 border border-brand/30 flex items-center justify-center shrink-0">
+                <div className="w-24 h-24 rounded-2xl bg-(--accent)/20 border border-(--accent)/30 flex items-center justify-center shrink-0">
                   <FiSmartphone size={36} className="text-brand" />
                 </div>
 
