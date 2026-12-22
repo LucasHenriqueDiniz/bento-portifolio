@@ -167,6 +167,8 @@ export default function StaggeredMenu({
 
       <aside
         ref={panelRef}
+        // Closed, it is only off screen: without this, Tab and screen readers still go through it.
+        inert={!open}
         className={`absolute top-0 bottom-0 right-0 w-full max-w-[420px] p-6 pt-20 z-10 pointer-events-auto overflow-y-auto ${isDark ? "bg-[#1a1a1a] text-white" : "bg-white text-black"}`}
         style={{ ["--sm-accent" as string]: accentColor } as React.CSSProperties}
       >

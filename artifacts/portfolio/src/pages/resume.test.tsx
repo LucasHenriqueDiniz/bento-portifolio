@@ -19,7 +19,8 @@ const renderVisualResume = () => {
   return within(container.querySelector<HTMLElement>(".screen-only")!);
 };
 
-const bulletsOf = (description: string) => description.split("\n").map((line) => line.replace(/^•\s*/, ""));
+const bulletsOf = (description: string) =>
+  description.split("\n").flatMap((line) => (line.startsWith("•") ? [line.replace(/^•\s*/, "")] : []));
 
 describe("ResumePage, visual version", () => {
   it("gives each point of a job and of a project its own list item", () => {
@@ -31,6 +32,13 @@ describe("ResumePage, visual version", () => {
     }
     const heartopia = projects.find((project) => project.id === "heartopia-guide")!;
     expect(items).toEqual(expect.arrayContaining(bulletsOf(heartopia.description)));
+  });
+
+  it("keeps a sentence that introduces the points out of the list", () => {
+    const resume = renderVisualResume();
+    const intro = resume.getByText(/^Plataforma Reclame Mulher:/);
+
+    expect(intro.closest("li")).toBeNull();
   });
 
   it("shows the logo of each school", () => {

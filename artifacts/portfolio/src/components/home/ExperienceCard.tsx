@@ -50,7 +50,7 @@ export function ExperienceCard() {
     .map((job) => ({
       id: job.id,
       title: lang === "en" ? job.titleEn || job.title : job.title,
-      place: job.institution,
+      place: lang === "en" ? job.institutionEn || job.institution : job.institution,
       logo: job.icon?.startsWith("/") ? job.icon : undefined,
       start: job.startDate,
       end: job.endDate ?? null,

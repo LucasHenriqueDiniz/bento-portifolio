@@ -22,6 +22,7 @@ describe("SiteHeader", () => {
   // Phones get only this menu: the header's own language button is hidden there.
   it("switches the language from the mobile menu, and keeps the choice", async () => {
     render(<SiteHeader isDark onToggleTheme={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
     const menu = within(screen.getByRole("complementary"));
 
     fireEvent.click(menu.getByRole("button", { name: "Mudar para inglês (EN)" }));
@@ -29,6 +30,15 @@ describe("SiteHeader", () => {
     await waitFor(() => expect(menu.getByRole("link", { name: "Go to Projects" })).toBeInTheDocument());
     expect(menu.getByRole("button", { name: "Switch to Portuguese (PT)" })).toBeInTheDocument();
     expect(localStorage.getItem("i18nextLng")).toBe("en");
+  });
+
+  it("keeps the closed mobile menu out of reach of the keyboard and of screen readers", () => {
+    const { container } = render(<SiteHeader isDark onToggleTheme={vi.fn()} />);
+    const panel = container.ownerDocument.querySelector("aside")!;
+
+    expect(panel).toHaveAttribute("inert");
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    expect(panel).not.toHaveAttribute("inert");
   });
 
   it.each([

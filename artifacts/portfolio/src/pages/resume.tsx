@@ -11,6 +11,7 @@ import { jobExperiences, academicExperiences, projects, certificates, languages,
 import { formatDateRange } from "@/lib/dateFormatter";
 import { resumeSkillLines } from "@/lib/resumeSkills";
 
+type JobExperience = (typeof jobExperiences)[number];
 type ResumeFormat = "visual" | "ats";
 
 const fadeUp = (delay = 0) => ({
@@ -67,14 +68,25 @@ function SkillTag({ name, isDark }: { name: string; isDark: boolean }) {
 }
 
 // ─── Bullet List ─────────────────────────────────────────
-/** A description, one item per line. The data marks each line with "• ", which the list replaces. */
+const BULLET = /^[-•]\s*/;
+
+/** A description: the lines the data marks with "• " are a list, and a line without it introduces them. */
 function BulletList({ text, isDark, className = "text-[11px]" }: { text: string; isDark: boolean; className?: string }) {
+  const lines = text.split('\n');
+  const points = lines.filter((line) => BULLET.test(line));
   return (
-    <ul className={`mt-1 space-y-0.5 list-disc pl-5 leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"} ${className}`}>
-      {text.split('\n').map((line, i) => (
-        <li key={i}>{line.replace(/^[-•]\s*/, '')}</li>
+    <div className={`mt-1 space-y-0.5 leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"} ${className}`}>
+      {lines.filter((line) => !BULLET.test(line)).map((line) => (
+        <p key={line}>{line}</p>
       ))}
-    </ul>
+      {points.length > 0 && (
+        <ul className="space-y-0.5 list-disc pl-5">
+          {points.map((line) => (
+            <li key={line}>{line.replace(BULLET, '')}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -157,6 +169,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
   };
 
   const getJobTitle = (job: any) => currentLang === 'en' ? (job.titleEn || job.title) : (job.title || job.titleEn);
+  const getInstitution = (job: JobExperience) => currentLang === 'en' ? (job.institutionEn || job.institution) : job.institution;
   const getJobDescription = (job: any) => currentLang === 'en' ? (job.descriptionEn || job.description) : (job.description || job.descriptionEn);
   const getProjectDescription = (proj: any) => currentLang === 'en' ? (proj.descriptionEn || proj.description) : (proj.description || proj.descriptionEn);
 
@@ -216,9 +229,9 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                     )}
                   </div>
                   {job.url ? (
-                    <a href={job.url} target="_blank" rel="noreferrer" className={`text-xs font-medium hover:underline ${isDark ? "text-gray-400" : "text-gray-500"}`}>{job.institution}</a>
+                    <a href={job.url} target="_blank" rel="noreferrer" className={`text-xs font-medium hover:underline ${isDark ? "text-gray-400" : "text-gray-500"}`}>{getInstitution(job)}</a>
                   ) : (
-                    <p className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{job.institution}</p>
+                    <p className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{getInstitution(job)}</p>
                   )}
                   <p className={`text-[10px] mb-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>{formatRange(job.startDate, job.endDate)}</p>
                   <BulletList text={getJobDescription(job)} isDark={isDark} className="text-[12px]" />
@@ -411,6 +424,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
   const topCertificates = useMemo(() => certificates.slice(0, 4), []);
 
   const getJobTitle = (job: any) => currentLang === 'en' ? (job.titleEn || job.title) : (job.title || job.titleEn);
+  const getInstitution = (job: JobExperience) => currentLang === 'en' ? (job.institutionEn || job.institution) : job.institution;
   const getJobDescription = (job: any) => currentLang === 'en' ? (job.descriptionEn || job.description) : (job.description || job.descriptionEn);
   const getEducationTitle = (ed: any) => currentLang === 'en' ? (ed.titleEn || ed.title) : (ed.title || ed.titleEn);
 
@@ -431,7 +445,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
         <div className="space-y-3">
           {activeJobs.map(job => (
             <article key={job.id} className="experience-item">
-              <h3 className="text-xs font-bold">{getJobTitle(job)} - {job.institution}</h3>
+              <h3 className="text-xs font-bold">{getJobTitle(job)} - {getInstitution(job)}</h3>
               <p className="text-[10px]">{formatRange(job.startDate, job.endDate)}</p>
               <BulletList text={getJobDescription(job)} isDark={isDark} />
             </article>

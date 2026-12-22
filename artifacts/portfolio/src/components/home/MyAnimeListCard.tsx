@@ -419,7 +419,7 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                   <button
                     onClick={(e) => { e.stopPropagation(); handleAnimeFullRetry(); }}
                     className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-red-500/10 hover:bg-red-500/20 transition-colors"
-                    title="Retry loading details"
+                    title={t("mal.retryDetails")}
                   >
                     <AlertCircle size={10} className="text-red-500" />
                     <RefreshCw size={8} className="text-red-500 animate-spin" />
@@ -491,7 +491,7 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                   <button
                     onClick={(e) => { e.stopPropagation(); handleMangaFullRetry(); }}
                     className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-red-500/10 hover:bg-red-500/20 transition-colors"
-                    title="Retry loading details"
+                    title={t("mal.retryDetails")}
                   >
                     <AlertCircle size={10} className="text-red-500" />
                     <RefreshCw size={8} className="text-red-500 animate-spin" />
