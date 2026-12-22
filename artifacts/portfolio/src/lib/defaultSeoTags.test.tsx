@@ -18,18 +18,19 @@ describe("removeDefaultSeoTags", () => {
       <meta name="description" content="Default description" data-default-seo />
       <meta property="og:title" content="Default title" data-default-seo />
       <meta name="twitter:title" content="Default title" data-default-seo />
-      <title>Default title</title>
+      <title data-default-seo>Default title</title>
+      <link rel="canonical" href="https://lucashdo.com/default" data-default-seo />
     `;
   });
 
-  it("removes only the tags marked as defaults", () => {
+  it("removes only the tags marked as defaults, and keeps the title until the page has its own", () => {
     removeDefaultSeoTags();
 
-    expect(document.head.querySelectorAll("[data-default-seo]")).toHaveLength(0);
+    expect([...document.head.querySelectorAll("[data-default-seo]")].map((tag) => tag.tagName)).toEqual(["TITLE"]);
     expect(metaContents('meta[name="author"]')).toEqual(["Lucas Diniz"]);
   });
 
-  it("leaves a page with only its own description and Open Graph title", async () => {
+  it("leaves a page with only its own title, description, address and Open Graph title", async () => {
     removeDefaultSeoTags();
     render(
       <HelmetProvider>
@@ -40,10 +41,12 @@ describe("removeDefaultSeoTags", () => {
     await waitFor(() => expect(metaContents('meta[name="description"]')).toEqual(["Page description"]));
     expect(metaContents('meta[property="og:title"]')).toEqual(["Projetos — Lucas Diniz"]);
     expect(metaContents('meta[name="twitter:title"]')).toEqual(["Projetos — Lucas Diniz"]);
+    expect([...document.head.querySelectorAll("title")].map((tag) => tag.textContent)).toEqual(["Projetos — Lucas Diniz"]);
+    expect([...document.head.querySelectorAll('link[rel="canonical"]')].map((tag) => tag.getAttribute("href"))).toEqual(["https://lucashdo.com/projects"]);
   });
 
-  it("covers every description, Open Graph and Twitter tag in index.html", () => {
-    const seoTags: string[] = indexHtml.match(/<meta (?:name="description"|property="og:|name="twitter:)[^>]*>/g) ?? [];
+  it("covers the title and every description, Open Graph and Twitter tag in index.html", () => {
+    const seoTags: string[] = indexHtml.match(/<title[^>]*>|<meta (?:name="description"|property="og:|name="twitter:)[^>]*>/g) ?? [];
 
     expect(seoTags.length).toBeGreaterThan(10);
     expect(seoTags.filter((tag) => !tag.includes("data-default-seo"))).toEqual([]);

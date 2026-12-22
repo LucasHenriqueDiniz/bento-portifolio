@@ -19,6 +19,7 @@ import {
 import { projects } from "@/constants";
 import { useTheme } from "@/hooks/useTheme";
 import SEO from "@/components/SEO";
+import { projectDescriptionLines, projectSeo } from "@/lib/seo";
 import NotFound from "./not-found";
 
 const statusConfig: Record<string, { color: string; icon: typeof FiCheckCircle; labelPt: string; labelEn: string }> = {
@@ -53,12 +54,7 @@ export default function ProjectDetailPage() {
   if (!project) return <NotFound />;
 
   const status = project.status ? statusConfig[project.status] : null;
-  const bullets = (currentLang === "en" && project.descriptionEn
-    ? project.descriptionEn
-    : project.description
-  )
-    .split("\n")
-    .filter(Boolean);
+  const bullets = projectDescriptionLines(project, currentLang === "en" ? "en" : "pt");
 
   const allImages = project.images && project.images.length > 0
     ? project.images
@@ -77,21 +73,9 @@ export default function ProjectDetailPage() {
     window.location.href = `/projects/${id}`;
   };
 
-  const projectImage = allImages.length > 0 ? `https://lucashdo.com${allImages[0]}` : undefined;
-  const projectDescription = currentLang === "en" && project.descriptionEn
-    ? project.descriptionEn.split("\n")[0]
-    : project.description.split("\n")[0];
-
   return (
     <>
-      <SEO
-        title={project.name}
-        description={projectDescription}
-        image={projectImage}
-        type="article"
-        url={`/projects/${project.id}`}
-        lang={currentLang === "en" ? "en" : "pt-BR"}
-      />
+      <SEO {...projectSeo(project, currentLang === "en" ? "en" : "pt")} />
       <div className={`min-h-screen transition-colors duration-300 bg-canvas text-main`}>
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
@@ -297,7 +281,7 @@ export default function ProjectDetailPage() {
                   className={`flex items-start gap-3 text-[13px] leading-relaxed text-sub`}
                 >
                   <span className="mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 bg-brand" />
-                  <span>{line.replace(/^•\s*/, "")}</span>
+                  <span>{line}</span>
                 </motion.li>
               ))}
             </ul>

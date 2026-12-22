@@ -1,49 +1,33 @@
+import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
+import { removeDefaultTitle } from "@/lib/defaultSeoTags";
+import { pageHead, type PageSeo } from "@/lib/seo";
 
-interface SEOProps {
-  title?: string;
-  description?: string;
-  image?: string;
-  type?: string;
-  url?: string;
+interface SEOProps extends PageSeo {
   lang?: string;
   noindex?: boolean;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const defaultImage = "https://lucashdo.com/ogImage.png";
-const siteUrl = "https://lucashdo.com";
-
-export default function SEO({
-  title,
-  description,
-  image,
-  type = "website",
-  url,
-  lang,
-  noindex = false,
-  structuredData,
-}: SEOProps) {
-  const { t, i18n } = useTranslation("common");
+export default function SEO({ lang, noindex = false, structuredData, ...page }: SEOProps) {
+  const { i18n } = useTranslation("common");
   // A page read in English must not say it is Portuguese, or screen readers read the
   // English text with Portuguese pronunciation. Pages that know their language pass it.
-  const pageLang = lang ?? (i18n.language?.startsWith("en") ? "en" : "pt-BR");
-  const fullTitle = title ? `${title} — Lucas Diniz` : t("seo.default.title");
-  const metaDescription = description || t("seo.default.description");
-  const metaImage = image || defaultImage;
-  const metaUrl = url ? `${siteUrl}${url}` : siteUrl;
+  const head = pageHead(page, (lang ?? i18n.language)?.startsWith("en") ? "en" : "pt");
   const jsonLdBlocks = structuredData
     ? Array.isArray(structuredData)
       ? structuredData
       : [structuredData]
     : [];
 
+  useEffect(() => removeDefaultTitle(), []);
+
   return (
     <Helmet>
-      <html lang={pageLang} />
-      <title>{fullTitle}</title>
-      <meta name="description" content={metaDescription} />
+      <html lang={head.lang} />
+      <title>{head.title}</title>
+      <meta name="description" content={head.description} />
       {noindex && <meta name="robots" content="noindex" />}
       {jsonLdBlocks.map((block, index) => (
         <script key={index} type="application/ld+json">
@@ -52,23 +36,23 @@ export default function SEO({
       ))}
 
       {/* Open Graph */}
-      <meta property="og:title" content={fullTitle} />
-      <meta property="og:description" content={metaDescription} />
-      <meta property="og:image" content={metaImage} />
-      <meta property="og:type" content={type} />
-      <meta property="og:url" content={metaUrl} />
+      <meta property="og:title" content={head.title} />
+      <meta property="og:description" content={head.description} />
+      <meta property="og:image" content={head.image} />
+      <meta property="og:type" content={head.type} />
+      {head.url && <meta property="og:url" content={head.url} />}
       <meta property="og:site_name" content="lucashdo" />
-      <meta property="og:locale" content={pageLang.startsWith("en") ? "en_US" : "pt_BR"} />
+      <meta property="og:locale" content={head.locale} />
 
       {/* Twitter */}
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:site" content="@lucashdo" />
-      <meta name="twitter:title" content={fullTitle} />
-      <meta name="twitter:description" content={metaDescription} />
-      <meta name="twitter:image" content={metaImage} />
+      <meta name="twitter:title" content={head.title} />
+      <meta name="twitter:description" content={head.description} />
+      <meta name="twitter:image" content={head.image} />
 
       {/* Canonical */}
-      <link rel="canonical" href={metaUrl} />
+      {head.url && <link rel="canonical" href={head.url} />}
     </Helmet>
   );
 }
