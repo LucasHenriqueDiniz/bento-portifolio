@@ -13,10 +13,14 @@ export function removeDefaultSeoTags(doc: Document = document): void {
   doc.head.querySelectorAll("[data-default-seo]:not(title)").forEach((tag) => tag.remove());
 }
 
+const defaultTitle = (doc: Document) => doc.head.querySelector("title[data-default-seo]");
+
 /**
  * The title goes later, once the page's own is in the head: most pages load after the first
  * render, and without a title the browser tab shows the address in the meantime.
  */
 export function removeDefaultTitle(doc: Document = document): void {
-  doc.head.querySelector("title[data-default-seo]")?.remove();
+  defaultTitle(doc)?.remove();
 }
+
+export const hasDefaultTitle = (doc: Document = document): boolean => defaultTitle(doc) !== null;

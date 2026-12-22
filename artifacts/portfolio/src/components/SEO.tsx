@@ -40,7 +40,7 @@ export default function SEO({ lang, noindex = false, structuredData, ...page }: 
       <meta property="og:description" content={head.description} />
       <meta property="og:image" content={head.image} />
       <meta property="og:type" content={head.type} />
-      <meta property="og:url" content={head.url} />
+      {head.url && <meta property="og:url" content={head.url} />}
       <meta property="og:site_name" content="lucashdo" />
       <meta property="og:locale" content={head.locale} />
 
@@ -52,7 +52,7 @@ export default function SEO({ lang, noindex = false, structuredData, ...page }: 
       <meta name="twitter:image" content={head.image} />
 
       {/* Canonical */}
-      <link rel="canonical" href={head.url} />
+      {head.url && <link rel="canonical" href={head.url} />}
     </Helmet>
   );
 }

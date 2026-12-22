@@ -15,8 +15,8 @@ export interface PageSeo {
   /** A path from public/ or a full address. */
   image?: string;
   type?: string;
-  /** The page's path. A page without one gives the home page's address. */
-  url?: string;
+  /** The page's path. Left out, the home page's; null for a page that is no address's own. */
+  url?: string | null;
 }
 
 const SITE_URL = "https://lucashdo.com";
@@ -35,7 +35,7 @@ export function pageHead({ title, description, image, type = "website", url = ""
     // Link previews do not resolve a relative image.
     image: new URL(image || DEFAULT_IMAGE, SITE_URL).href,
     type,
-    url: `${SITE_URL}${url}`,
+    url: url === null ? null : `${SITE_URL}${url}`,
   };
 }
 

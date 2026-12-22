@@ -18,21 +18,23 @@ const PAGES: Record<string, (lang: SiteLang) => PageSeo> = {
   }),
 };
 
-const decodePath = (pathname: string): string => {
+/** An address the way the site's router reads it: escaped or not, with or without a slash at the end. */
+export const pagePath = (pathname: string): string => {
+  let path = pathname;
   try {
-    return decodeURI(pathname);
+    path = decodeURI(pathname);
   } catch {
-    return pathname;
+    // Badly escaped: no page has such an address.
   }
+  return path.replace(/(.)\/$/, "$1");
 };
 
 /**
- * The page the site shows at an address, or null where it shows the not-found page. It reads the
- * address the way the site's router does: escaped or not, in any letter case, with or without a
- * slash at the end. Only a project's id is exact.
+ * The page the site shows at an address, or null where it shows the not-found page. As in the
+ * site's router, letter case only matters in a project's id.
  */
 export function findPage(pathname: string, lang: SiteLang): PageSeo | null {
-  const path = decodePath(pathname).replace(/(.)\/$/, "$1");
+  const path = pagePath(pathname);
   const page = PAGES[path.toLowerCase()];
   if (page) return page(lang);
 
@@ -41,7 +43,7 @@ export function findPage(pathname: string, lang: SiteLang): PageSeo | null {
   return project ? projectSeo(project, lang) : null;
 }
 
-export const notFoundPage = (lang: SiteLang): PageSeo => ({ title: seoTexts[lang].notFound.title });
+export const notFoundPage = (lang: SiteLang): PageSeo => ({ title: seoTexts[lang].notFound.title, url: null });
 
 /**
  * The language the site opens in for this visitor, by the rule of src/i18n: the first of theirs

@@ -8,6 +8,7 @@ import { HelmetProvider } from "react-helmet-async";
 import { queryClient } from "@/lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { LoadingPage } from "@/components/LoadingPage";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Home from "@/pages/home";
 
@@ -37,14 +38,7 @@ function Router() {
       >
         {/* Inside the keyed element, so going to another page starts clean. */}
         <ErrorBoundary>
-          <Suspense
-            fallback={
-              <div className="min-h-screen">
-                {/* The page being left took its title with it, and without one the tab shows the address. */}
-                <title>Lucas Diniz</title>
-              </div>
-            }
-          >
+          <Suspense fallback={<LoadingPage />}>
             <Switch>
               <Route path="/" component={Home} />
               <Route path="/projects" component={Projects} />

@@ -168,7 +168,9 @@ describe("the status", () => {
     const res = await ask(address);
 
     expect(res.status).toBe(404);
-    await expect(res.text()).resolves.toContain('<div id="root">');
+    const html = await res.text();
+    expect(html).toContain('<div id="root">');
+    expect(html).not.toMatch(/canonical|og:url/); // It is no page's address, the home's included.
     expect((await ask(address, {}, "HEAD")).status).toBe(404);
     expect((await ask(address, { accept: "text/markdown" })).status).toBe(404);
   });

@@ -57,8 +57,8 @@ describe("_middleware", () => {
     await expect(res.text()).resolves.toBe("<!DOCTYPE html><html></html>");
   });
 
-  it("still answers Markdown when asked for it", async () => {
-    const res = await onRequest(makeContext("/", spaShell, "text/markdown"));
+  it.each(["/", "/projects", "/projects/", "/projects/heartopia-guide/"])("answers %s in Markdown when asked for it", async (address) => {
+    const res = await onRequest(makeContext(address, spaShell, "text/markdown"));
 
     expect(res.headers.get("content-type")).toContain("text/markdown");
   });

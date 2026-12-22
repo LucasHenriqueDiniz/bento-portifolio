@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { LoadingPage } from "@/components/LoadingPage";
 import SEO from "@/components/SEO";
 import { useTheme } from "@/hooks/useTheme";
 import { isChunkLoadError, reloadForNewVersion, reloadPage } from "@/lib/staleChunk";
@@ -58,7 +59,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { status: 
 
   render() {
     if (this.state.status === "failed") return <ErrorScreen />;
-    if (this.state.status === "reloading") return <div className="min-h-screen" />;
+    if (this.state.status === "reloading") return <LoadingPage />;
     return this.props.children;
   }
 }

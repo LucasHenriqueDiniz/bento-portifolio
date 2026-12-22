@@ -1,5 +1,5 @@
 import { homeMarkdown, projectsListMarkdown, projectDetailMarkdown, resumeMarkdown, contactMarkdown } from "./lib/markdown";
-import { findPage, notFoundPage, visitorLang } from "./lib/pages";
+import { findPage, notFoundPage, pagePath, visitorLang } from "./lib/pages";
 import { pageHead, type PageHead } from "../src/lib/seo";
 
 interface Env {
@@ -42,7 +42,7 @@ const isAppShell = async (assets: Fetcher, url: string): Promise<boolean> => {
 
 // The marks stay: src/lib/defaultSeoTags.ts removes the marked tags before React writes its own.
 const writeHead = (response: Response, head: PageHead): Response => {
-  const contents: Record<string, string> = {
+  const contents: Record<string, string | null> = {
     description: head.description,
     "og:title": head.title,
     "og:description": head.description,
@@ -61,11 +61,14 @@ const writeHead = (response: Response, head: PageHead): Response => {
       element: (el) => {
         const content = contents[el.getAttribute("property") ?? el.getAttribute("name") ?? ""];
         if (content) el.setAttribute("content", content);
+        else if (content === null) el.remove();
       },
     })
     // The address comes from the site's own list of pages, never from the request.
     .on("head", {
-      element: (el) => void el.append(`<link rel="canonical" href="${head.url}" data-default-seo />`, { html: true }),
+      element: (el) => {
+        if (head.url) el.append(`<link rel="canonical" href="${head.url}" data-default-seo />`, { html: true });
+      },
     })
     .transform(response);
 };
@@ -108,12 +111,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   if (!wantsMarkdown) return pageResponse(context);
 
-  if (pathname === "/") return markdownResponse(homeMarkdown());
-  if (pathname === "/projects") return markdownResponse(projectsListMarkdown());
-  if (pathname === "/resume") return markdownResponse(resumeMarkdown());
-  if (pathname === "/contact") return markdownResponse(contactMarkdown());
+  const path = pagePath(pathname);
+  if (path === "/") return markdownResponse(homeMarkdown());
+  if (path === "/projects") return markdownResponse(projectsListMarkdown());
+  if (path === "/resume") return markdownResponse(resumeMarkdown());
+  if (path === "/contact") return markdownResponse(contactMarkdown());
 
-  const projectMatch = pathname.match(/^\/projects\/([^/]+)$/);
+  const projectMatch = path.match(/^\/projects\/([^/]+)$/);
   if (projectMatch) {
     const markdown = projectDetailMarkdown(projectMatch[1]);
     if (markdown) return markdownResponse(markdown);
