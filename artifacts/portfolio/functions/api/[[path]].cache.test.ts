@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeEdgeCache } from "../lib/edgeCacheStub";
 import { onRequest } from "./[[path]]";
 
 function makeKv(seed: Record<string, string> = {}) {
@@ -73,6 +74,19 @@ describe("route cache", () => {
 
     expect(body[0].name).toBe("Evanescence");
     expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("reads the KV copy once for requests that follow each other", async () => {
+    (globalThis as unknown as { caches: unknown }).caches = { default: makeEdgeCache() };
+    const kv = makeKv({ "portfolio/top-artists": JSON.stringify([{ name: "Evanescence" }]) });
+    const get = vi.spyOn(kv, "get");
+
+    for (let visit = 0; visit < 20; visit++) {
+      const res = await request("top-artists", kv);
+      expect(((await res.json()) as Array<{ name: string }>)[0].name).toBe("Evanescence");
+    }
+
+    expect(get).toHaveBeenCalledOnce();
   });
 
   it("answers with the fresh data when the KV write fails", async () => {

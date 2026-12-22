@@ -61,6 +61,9 @@ const json = (data: unknown, maxAgeSec: number) =>
 // copy for its full ten-minute life, left now-playing up to ten minutes behind.
 const KV_CACHE_MIN_TTL_SEC = 300;
 
+// How long the edge keeps what it read from KV. Short, because the KV copy may be near its own end.
+const KV_COPY_EDGE_TTL_SEC = 60;
+
 const cacheKv = (env: Env, ttlSec: number) => (ttlSec >= KV_CACHE_MIN_TTL_SEC ? env.PORTFOLIO_CACHE : undefined);
 
 const edgeKey = (cacheKey: string) => new Request(new URL(`https://cache.local/${cacheKey}`), { method: "GET" });
@@ -80,12 +83,16 @@ async function readCache(cacheKey: string, ttlSec: number, env: Env): Promise<Re
 
   const kvCached = await readKv(cacheKv(env, ttlSec), cacheKey);
   if (!kvCached) return null;
-  return new Response(kvCached, {
-    headers: {
-      "content-type": "application/json; charset=utf-8",
-      "cache-control": `public, max-age=${ttlSec}`,
-    },
-  });
+  const answer = (maxAgeSec: number) =>
+    new Response(kvCached, {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": `public, max-age=${maxAgeSec}`,
+      },
+    });
+  // KV reads are metered and edge cache reads are not: repeated requests take one read a minute.
+  await caches.default.put(edgeKey(cacheKey), answer(KV_COPY_EDGE_TTL_SEC));
+  return answer(ttlSec);
 }
 
 async function writeCache(cacheKey: string, ttlSec: number, env: Env, fresh: Response): Promise<void> {
