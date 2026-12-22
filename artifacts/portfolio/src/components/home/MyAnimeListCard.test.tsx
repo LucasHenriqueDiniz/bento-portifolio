@@ -75,6 +75,26 @@ describe("MyAnimeListCard", () => {
     await waitFor(() => expect(screen.queryByTitle(RETRY)).not.toBeInTheDocument());
   });
 
+  it("does not offer another try for a title that is not a favorite anymore", async () => {
+    vi.mocked(getMalDetails).mockImplementation(async (_type, ids) => detailsOf(ids.filter((id) => id !== 3)));
+    const { rerender } = renderCard();
+    await screen.findByTitle(RETRY);
+
+    rerender(<MyAnimeListCard data={{ animeFavorites: animeFavorites.filter((item) => item.malId !== 3) }} isLoading={false} isDark />);
+
+    expect(screen.queryByTitle(RETRY)).not.toBeInTheDocument();
+  });
+
+  it("names the title while its details load", async () => {
+    vi.mocked(getMalDetails).mockReturnValue(new Promise(() => {}));
+    renderCard();
+    await waitFor(() => expect(getMalDetails).toHaveBeenCalled());
+
+    fireEvent.mouseEnter(screen.getByAltText("Anime 1").closest(".group")!.parentElement!);
+
+    await waitFor(() => expect(tooltip()).toHaveTextContent("Anime 12001"));
+  });
+
   it("does not turn a cover while the pointer is on it", async () => {
     vi.useFakeTimers();
     try {

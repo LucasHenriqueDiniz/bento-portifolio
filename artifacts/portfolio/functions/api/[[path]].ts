@@ -1019,7 +1019,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       }
 
       // With a title missing, only for as long as it takes to be asked about again.
-      return json(results, ids.every((id) => results[id]) ? 300 : RETRY_AFTER_SEC);
+      return json(results, requestedIds.every((id) => results[id]) ? 300 : RETRY_AFTER_SEC);
     }
 
     if (path === "portfolio/wow") {

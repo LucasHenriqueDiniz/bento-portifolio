@@ -32,7 +32,8 @@ export const PortalTooltip: React.FC<PortalTooltipProps> = ({
     if (!show || !triggerRef.current) return;
 
     const place = () => {
-      const rect = triggerRef.current!.getBoundingClientRect();
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
       const tooltipEl = tooltipRef.current;
       const tooltipH = tooltipEl?.offsetHeight ?? 140;
       

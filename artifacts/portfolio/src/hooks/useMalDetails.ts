@@ -35,5 +35,7 @@ export function useMalDetails(type: "anime" | "manga", favorites: { malId: numbe
     return () => clearTimeout(timer);
   }, [favorites, delayMs, load]);
 
-  return { details, loading, failed, load };
+  // The first list can be the one kept from the last visit, with titles that are not favorites anymore.
+  const isFavorite = (id: number) => favorites.some((favorite) => favorite.malId === id);
+  return { details, loading, failed: failed.filter(isFavorite), load };
 }

@@ -160,6 +160,9 @@ describe("portfolio/mal/details KV reads", () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
     const missing = await details("type=anime&ids=1", makeKv(storedFavorites));
     expect(missing.headers.get("cache-control")).toBe("public, max-age=60");
+
+    const unknown = await details("type=anime&ids=99", makeKv(storedFavorites));
+    expect(unknown.headers.get("cache-control")).toBe("public, max-age=60");
   });
 
   it("finds the titles in the stored list when portfolio/mal had to answer empty", async () => {

@@ -46,32 +46,18 @@ const WAVE_INTERVAL_MS = 8000;
 const CARD_STAGGER_MS = 150;
 const NO_FAVORITES: ApiFavorite[] = [];
 
-function MalSkeleton() {
+function SynopsisSkeleton() {
   return (
-    <div className="space-y-2 animate-pulse">
-      <div className="flex items-start gap-3">
-        <div className="w-12 h-[72px] rounded-lg bg-field shrink-0" />
-        <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="h-4 bg-field rounded w-3/4" />
-          <div className="h-3 bg-field rounded w-1/2" />
-          <div className="h-3 bg-field rounded w-1/3" />
-        </div>
-      </div>
-      <div className="border-t border-base pt-2 space-y-1.5">
-        <div className="h-3 bg-field rounded w-full" />
-        <div className="h-3 bg-field rounded w-5/6" />
-        <div className="h-3 bg-field rounded w-4/6" />
-      </div>
+    <div className="mt-2.5 border-t border-base pt-2 space-y-1.5 animate-pulse">
+      <div className="h-3 bg-field rounded w-full" />
+      <div className="h-3 bg-field rounded w-5/6" />
+      <div className="h-3 bg-field rounded w-4/6" />
     </div>
   );
 }
 
 function MalTooltipContent({ item, loading }: { item: ApiFavorite; loading: boolean }) {
   const { t } = useTranslation("home");
-  if (loading) {
-    return <MalSkeleton />;
-  }
-
   const meta = [
     item.year ? String(item.year) : null,
     item.type ?? null,
@@ -106,6 +92,7 @@ function MalTooltipContent({ item, loading }: { item: ApiFavorite; loading: bool
           )}
         </div>
       </div>
+      {loading && <SynopsisSkeleton />}
       {item.synopsis && (
         <p className="text-[12px] text-sub mt-2.5 leading-relaxed line-clamp-4 border-t border-base pt-2">
           {item.synopsis}
