@@ -67,7 +67,9 @@
   },
   "notFound": {
     "title": "404 Página Não Encontrada",
-    "message": "Você se perdeu? Volte para o início."
+    "message": "Esse endereço não existe ou mudou de lugar. Volte para o início ou veja os projetos.",
+    "home": "Ir para o início",
+    "projects": "Ver os projetos"
   },
   "errorScreen": {
     "title": "Algo quebrou por aqui",

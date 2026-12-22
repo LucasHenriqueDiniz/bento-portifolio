@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/i18n";
 import { AboutCard } from "./AboutCard";
 import { FeaturedProjectsCard } from "./FeaturedProjectsCard";
@@ -69,10 +69,23 @@ describe("FeaturedProjectsCard", () => {
   it("opens the project page, links to its site and marks work in progress", () => {
     render(<FeaturedProjectsCard projects={projects} />);
 
-    expect(screen.getByText("WIP")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Project One\s*WIP/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Abrir site: Project One" })).toHaveAttribute("href", "https://one.test/");
     fireEvent.click(screen.getByRole("button", { name: /Ver projeto/ }));
     expect(setLocation).toHaveBeenCalledWith("/projects/one");
+  });
+
+  // jsdom lays nothing out. On a phone the text gives the card its height, so the card only stays
+  // the same from slide to slide while it holds the text of all of them.
+  it("holds the place of every slide's text on a phone, out of sight and of screen readers", () => {
+    const { container } = render(<FeaturedProjectsCard projects={projects} />);
+
+    const held = [...container.querySelectorAll<HTMLElement>("[aria-hidden].invisible")];
+    expect(held.map((slide) => within(slide).getByRole("heading", { hidden: true }).firstChild!.textContent)).toEqual(
+      projects.map((project) => project.name)
+    );
+    for (const slide of held) expect(slide).toHaveClass("lg:hidden");
+    expect(screen.getAllByRole("heading")).toHaveLength(1);
   });
 });
 
