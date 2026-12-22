@@ -25,7 +25,7 @@ vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) =>
 );
 
 const root = path.resolve(__dirname, "..");
-const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "documents/tokyo-sakura-gaoka.pdf"];
+const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "documents/japanese-course-certificate.pdf"];
 
 let site: string;
 let server: ChildProcess;
@@ -57,6 +57,7 @@ beforeAll(async () => {
   PUBLIC_FILES.forEach((file) => copy(`public/${file}`, file));
   fs.mkdirSync(path.join(site, "public/assets"));
   fs.writeFileSync(path.join(site, "public/assets/index-HASH.js"), "export {}");
+  fs.writeFileSync(path.join(site, "public/documents/tokyo-sakura-gaoka.pdf"), "taken down");
   origin = await startServer();
 }, 120_000);
 
@@ -178,7 +179,7 @@ describe("the status", () => {
   it.each([
     ["/robots.txt", "text/plain"],
     ["/favicon.svg", "image/svg+xml"],
-    ["/documents/tokyo-sakura-gaoka.pdf", "application/pdf"],
+    ["/documents/japanese-course-certificate.pdf", "application/pdf"],
     ["/assets/index-HASH.js", "javascript"],
   ])("is 200 for the file %s, untouched", async (address, type) => {
     const res = await ask(address);
@@ -194,6 +195,20 @@ describe("the status", () => {
 
     expect(res.status).toBe(200);
     expect(parse(await res.text()).title).toBe(file.title);
+  });
+
+  // The file is there, as it is for Pages in the week after it leaves the repository.
+  it.each([
+    "/documents/tokyo-sakura-gaoka.pdf",
+    "/documents/tokyo%2Dsakura-gaoka.pdf?download=1",
+    "/documents%2Ftokyo-sakura-gaoka.pdf",
+    "/documents//tokyo-sakura-gaoka.pdf",
+  ])("is an uncached 404 for the file taken down, at %s", async (address) => {
+    const res = await ask(address);
+
+    expect(res.status).toBe(404);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(await res.text()).not.toContain("taken down");
   });
 
   it("is still an uncached 404 for an asset that is not there", async () => {
