@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { jobExperiences, academicExperiences, projects, certificates, languages, publications, formatPublicationSource, skillsData, ContactLinks } from "@/constants";
 import { formatDateRange } from "@/lib/dateFormatter";
 import { resumeSkillLines } from "@/lib/resumeSkills";
+import { isChunkLoadError, reloadForNewVersion } from "@/lib/staleChunk";
 
 type JobExperience = (typeof jobExperiences)[number];
 type ResumeFormat = "visual" | "ats";
@@ -544,6 +545,8 @@ export default function ResumePage() {
       await downloadResumePdf(currentLang === "en" ? "en" : "pt");
     } catch (error) {
       console.error("Failed to generate resume PDF:", error);
+      // After a deploy the file this page asks for is gone, and trying again would never find it.
+      if (isChunkLoadError(error) && (await reloadForNewVersion())) return;
       toast({
         variant: "destructive",
         title: currentLang === "en" ? "Couldn't generate the PDF" : "Não foi possível gerar o PDF",

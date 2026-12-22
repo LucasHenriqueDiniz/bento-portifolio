@@ -66,6 +66,7 @@ function MalSkeleton() {
 }
 
 function MalTooltipContent({ item, loading }: { item: ApiFavorite; loading: boolean }) {
+  const { t } = useTranslation("home");
   if (loading) {
     return <MalSkeleton />;
   }
@@ -73,7 +74,7 @@ function MalTooltipContent({ item, loading }: { item: ApiFavorite; loading: bool
   const meta = [
     item.year ? String(item.year) : null,
     item.type ?? null,
-    item.episodes ? `${item.episodes} eps` : item.chapters ? `${item.chapters} ch` : null,
+    item.episodes ? `${item.episodes} eps` : item.chapters ? `${item.chapters} ${t("mal.chaptersShort")}` : null,
   ].filter(Boolean).join(" · ");
 
   return (
@@ -118,25 +119,27 @@ function CoverCard({
   backItem,
   flipped,
   onFlip,
-  detailItem,
-  detailLoading,
+  details,
+  detailsLoading,
   onHoverDetail,
 }: {
   frontItem: ApiFavorite;
   backItem?: ApiFavorite;
   flipped: boolean;
   onFlip: () => void;
-  detailItem?: MalDetail;
-  detailLoading: boolean;
-  onHoverDetail: () => void;
+  details: Record<number, MalDetail>;
+  detailsLoading: boolean;
+  onHoverDetail: (malId: number) => void;
 }) {
+  // The side on show decides everything in the tooltip: its name, and the details looked up for it.
   const currentItem = flipped && backItem ? backItem : frontItem;
-  const mergedItem = detailItem ? { ...currentItem, ...detailItem } : currentItem;
+  const currentDetail = details[currentItem.malId];
+  const mergedItem = { ...currentItem, ...currentDetail };
 
   return (
     <div className="flex-1 h-full min-w-0" style={{ perspective: "400px" }}>
       <PortalTooltip
-        content={<MalTooltipContent item={mergedItem} loading={detailLoading} />}
+        content={<MalTooltipContent item={mergedItem} loading={detailsLoading && !currentDetail} />}
         width={320}
         placement="top"
         offsetY={0}
@@ -148,7 +151,7 @@ function CoverCard({
             e.stopPropagation();
             onFlip();
           }}
-          onMouseEnter={onHoverDetail}
+          onMouseEnter={() => onHoverDetail(currentItem.malId)}
         >
           <div
             className="relative w-full h-full transition-transform"
@@ -280,37 +283,31 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
   }, [mangaFav]);
 
   // Retry on hover functions
-  const handleAnimeHoverDetail = useCallback((index: number) => {
+  const handleAnimeHoverDetail = useCallback((malId: number) => {
     if (animeDetailsFailed && !animeDetailsLoading) {
-      const item = animeFav[index];
-      if (!item) return;
-
       setAnimeDetailsLoading(true);
       setAnimeDetailsFailed(false);
-      getMalDetails("anime", [item.malId])
+      getMalDetails("anime", [malId])
         .then((details) => {
           setAnimeDetails((prev) => ({ ...prev, ...details }));
         })
         .catch(() => setAnimeDetailsFailed(true))
         .finally(() => setAnimeDetailsLoading(false));
     }
-  }, [animeDetailsFailed, animeDetailsLoading, animeFav]);
+  }, [animeDetailsFailed, animeDetailsLoading]);
 
-  const handleMangaHoverDetail = useCallback((index: number) => {
+  const handleMangaHoverDetail = useCallback((malId: number) => {
     if (mangaDetailsFailed && !mangaDetailsLoading) {
-      const item = mangaFav[index];
-      if (!item) return;
-
       setMangaDetailsLoading(true);
       setMangaDetailsFailed(false);
-      getMalDetails("manga", [item.malId])
+      getMalDetails("manga", [malId])
         .then((details) => {
           setMangaDetails((prev) => ({ ...prev, ...details }));
         })
         .catch(() => setMangaDetailsFailed(true))
         .finally(() => setMangaDetailsLoading(false));
     }
-  }, [mangaDetailsFailed, mangaDetailsLoading, mangaFav]);
+  }, [mangaDetailsFailed, mangaDetailsLoading]);
 
   // Full retry functions
   const handleAnimeFullRetry = useCallback(() => {
@@ -355,7 +352,7 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
       targets.forEach((backItem, i) => {
         if (!backItem) return;
         setTimeout(() => {
-          if (hoveredRef.current.has(i)) return; // skip if hovered
+          if (hoveredRef.current.has(isAnimeVisible ? i : i + 5)) return; // skip if hovered
           setters((prev) => {
             const next = [...prev];
             next[i] = !next[i];
@@ -469,9 +466,9 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                     backItem={animeBack[i]}
                     flipped={animeFlips[i]}
                     onFlip={() => toggleAnimeFlip(i)}
-                    detailItem={animeDetails[item.malId]}
-                    detailLoading={animeDetailsLoading && !animeDetails[item.malId]}
-                    onHoverDetail={() => handleAnimeHoverDetail(i)}
+                    details={animeDetails}
+                    detailsLoading={animeDetailsLoading}
+                    onHoverDetail={handleAnimeHoverDetail}
                   />
                 </div>
               ))}
@@ -541,9 +538,9 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                     backItem={mangaBack[i]}
                     flipped={mangaFlips[i]}
                     onFlip={() => toggleMangaFlip(i)}
-                    detailItem={mangaDetails[item.malId]}
-                    detailLoading={mangaDetailsLoading && !mangaDetails[item.malId]}
-                    onHoverDetail={() => handleMangaHoverDetail(i)}
+                    details={mangaDetails}
+                    detailsLoading={mangaDetailsLoading}
+                    onHoverDetail={handleMangaHoverDetail}
                   />
                 </div>
               ))}

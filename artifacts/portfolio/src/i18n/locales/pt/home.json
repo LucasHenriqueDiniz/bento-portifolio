@@ -144,15 +144,16 @@
   },
   "mal": {
     "anime": "Anime",
-    "manga": "Manga",
+    "manga": "Mangá",
     "flipAnime": "anime",
-    "flipManga": "manga",
+    "flipManga": "mangá",
     "completed": "completados",
     "watching": "assistindo",
     "reading": "lendo",
     "episodes": "episódios",
     "chapters": "capítulos",
     "error": "Dados do MyAnimeList indisponíveis",
+    "chaptersShort": "caps",
     "retryDetails": "Tentar carregar os detalhes de novo",
     "empty": "Nenhum dado disponível"
   },
