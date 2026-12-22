@@ -30,9 +30,20 @@ const notFoundResponse = () =>
     },
   });
 
-// Files taken down. After a deploy without a file, Pages still answers with its last copy for up to
-// a week, so taking one down also means refusing its address. In lower case.
-const REMOVED_FILES = new Set(["/documents/tokyo-sakura-gaoka.pdf", "/locales/en/resume.json", "/locales/pt-br/resume.json"]);
+// Files taken down, by name in lower case. After a deploy without a file, Pages still answers with its
+// last copy for up to a week, so taking one down also means refusing its name.
+const REMOVED_FILES = ["tokyo-sakura-gaoka.pdf"];
+
+// Pages finds a file by more than one spelling of its address, so this looks for the name anywhere.
+const isRemovedFile = (pathname: string) => {
+  let address = pathname;
+  try {
+    address = decodeURIComponent(pathname);
+  } catch {
+    // Badly escaped: the name is looked for as it came.
+  }
+  return REMOVED_FILES.some((name) => address.toLowerCase().includes(name));
+};
 
 const isHtml = (response: Response) => (response.headers.get("content-type") ?? "").includes("text/html");
 
@@ -105,7 +116,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request } = context;
   const { pathname } = new URL(request.url);
 
-  if (REMOVED_FILES.has(pagePath(pathname).toLowerCase())) return notFoundResponse();
+  if (isRemovedFile(pathname)) return notFoundResponse();
 
   if (pathname.startsWith("/assets/")) {
     const response = await context.next();

@@ -57,6 +57,7 @@ beforeAll(async () => {
   PUBLIC_FILES.forEach((file) => copy(`public/${file}`, file));
   fs.mkdirSync(path.join(site, "public/assets"));
   fs.writeFileSync(path.join(site, "public/assets/index-HASH.js"), "export {}");
+  fs.writeFileSync(path.join(site, "public/documents/tokyo-sakura-gaoka.pdf"), "taken down");
   origin = await startServer();
 }, 120_000);
 
@@ -164,7 +165,7 @@ describe("the status", () => {
     expect(answers.filter(({ status }) => status !== 200)).toEqual([]);
   });
 
-  it.each(["/projects/nao-existe", "/qualquer-coisa", "/locales/en/nao-existe.json", "/projects/nao-existe.webp"])("is 404 at %s, with the site's own page", async (address) => {
+  it.each(["/projects/nao-existe", "/qualquer-coisa", "/locales/en/resume.json", "/projects/nao-existe.webp"])("is 404 at %s, with the site's own page", async (address) => {
     const res = await ask(address);
 
     expect(res.status).toBe(404);
@@ -194,6 +195,20 @@ describe("the status", () => {
 
     expect(res.status).toBe(200);
     expect(parse(await res.text()).title).toBe(file.title);
+  });
+
+  // The file is there, as it is for Pages in the week after it leaves the repository.
+  it.each([
+    "/documents/tokyo-sakura-gaoka.pdf",
+    "/documents/tokyo%2Dsakura-gaoka.pdf?download=1",
+    "/documents%2Ftokyo-sakura-gaoka.pdf",
+    "/documents//tokyo-sakura-gaoka.pdf",
+  ])("is an uncached 404 for the file taken down, at %s", async (address) => {
+    const res = await ask(address);
+
+    expect(res.status).toBe(404);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(await res.text()).not.toContain("taken down");
   });
 
   it("is still an uncached 404 for an asset that is not there", async () => {
