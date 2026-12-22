@@ -1,11 +1,13 @@
 import { Component, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "@/hooks/useTheme";
 import { claimReload, isChunkLoadError, reloadPage } from "@/lib/staleChunk";
 
 type Status = "ok" | "failed" | "reloading";
 
 function ErrorScreen() {
   const { t } = useTranslation("common");
+  useTheme(); // The page that would have applied the theme never mounted.
 
   return (
     <main className="min-h-screen flex items-center justify-center bg-canvas px-4 text-main">

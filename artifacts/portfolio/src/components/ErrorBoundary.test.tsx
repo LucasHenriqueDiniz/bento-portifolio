@@ -19,6 +19,7 @@ let reload: ReturnType<typeof vi.spyOn>;
 
 beforeEach(async () => {
   sessionStorage.clear();
+  localStorage.clear();
   vi.restoreAllMocks();
   vi.spyOn(console, "error").mockImplementation(() => {}); // React logs every caught error.
   reload = vi.spyOn(staleChunk, "reloadPage").mockImplementation(() => {});
@@ -49,6 +50,14 @@ describe("ErrorBoundary", () => {
     show(message);
     expect(reload).toHaveBeenCalledOnce();
     expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("keeps the visitor's theme when the page never mounted", () => {
+    document.documentElement.classList.remove("dark");
+    localStorage.setItem("portfolio-theme", "dark");
+    show("boom");
+
+    expect(document.documentElement).toHaveClass("dark");
   });
 
   it("does not reload while offline", () => {
