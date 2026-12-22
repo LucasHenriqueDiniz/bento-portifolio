@@ -73,7 +73,7 @@ export function GitHubCard({ stats, isLoading = false }: GitHubCardProps) {
           </span>
 
           <p className="mt-2 text-[28px] font-black leading-none tracking-tight text-main tabular-nums">
-            <CountUp to={stats.githubContributions ?? 0} separator="." duration={1.4} />
+            <CountUp to={stats.githubContributions ?? 0} duration={1.4} />
           </p>
           <p className="mt-1 text-[9px] leading-tight text-faint">{t("github.contribsLastYear")}</p>
 

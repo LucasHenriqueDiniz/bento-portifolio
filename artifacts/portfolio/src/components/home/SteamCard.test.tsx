@@ -25,7 +25,7 @@ describe("SteamCard", () => {
     );
 
     expect(screen.getByText("Hades")).toBeInTheDocument();
-    expect(screen.getByText("51.3h jogadas · há 3 semanas")).toBeInTheDocument();
+    expect(screen.getByText("51,3h jogadas · há 3 semanas")).toBeInTheDocument();
     expect(screen.getByText("806 jogos")).toBeInTheDocument();
   });
 

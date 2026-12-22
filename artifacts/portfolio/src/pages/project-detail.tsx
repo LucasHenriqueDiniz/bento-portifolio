@@ -222,7 +222,7 @@ export default function ProjectDetailPage() {
             {project.name}
           </h1>
           <p className={`text-[15px] leading-relaxed max-w-2xl mb-6 text-sub`}>
-            {project.highlight}
+            {currentLang === "en" ? project.highlightEn : project.highlight}
           </p>
 
           <div className="flex flex-wrap gap-3">

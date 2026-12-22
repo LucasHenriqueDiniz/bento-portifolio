@@ -64,7 +64,7 @@ const methods: DonateMethod[] = [
 const PIX_KEY = "lucas.diniz.hdo@gmail.com";
 
 export default function DonatePage() {
-  const { i18n } = useTranslation(["home", "common"]);
+  const { t, i18n } = useTranslation(["home", "common"]);
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const { isDark, toggleTheme } = useTheme();
   const [copied, setCopied] = useState(false);
@@ -101,7 +101,7 @@ export default function DonatePage() {
 
   return (
     <>
-      <SEO title="Doar" description="Apoie o trabalho de Lucas Diniz — doações via Pix, Ko-fi, Buy Me a Coffee e mais." url="/donate" />
+      <SEO title={t("common:seo.donate.title")} description={t("common:seo.donate.description")} url="/donate" />
       <div className={`min-h-screen transition-colors duration-300 ${bgClass}`}>
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 

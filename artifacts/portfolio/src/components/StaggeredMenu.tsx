@@ -2,8 +2,10 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import { createPortal } from "react-dom";
 import { Link } from "wouter";
 import { gsap } from "gsap";
+import { useTranslation } from "react-i18next";
 import { Moon, Sun, Linkedin } from "lucide-react";
 import { SiInstagram, SiGithub } from "react-icons/si";
+import { LanguageSwitcher } from "@/i18n/LanguageSwitcher";
 
 export interface StaggeredMenuItem {
   label: string;
@@ -47,6 +49,7 @@ export default function StaggeredMenu({
   isDark = false,
   onToggleTheme,
 }: StaggeredMenuProps) {
+  const { t } = useTranslation("common");
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement | null>(null);
   const preLayersRef = useRef<HTMLDivElement | null>(null);
@@ -142,11 +145,11 @@ export default function StaggeredMenu({
         <button
           ref={toggleBtnRef}
           type="button"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={t(open ? "menu.closeMenu" : "menu.openMenu")}
           onClick={toggle}
           className="pointer-events-auto inline-flex items-center gap-2 text-sm font-semibold"
         >
-          {open ? "Close" : "Menu"}
+          {t(open ? "menu.close" : "menu.label")}
           <span ref={iconRef} className="relative w-3.5 h-3.5 inline-flex items-center justify-center">
             <span ref={plusHRef} className="absolute w-full h-[2px] bg-current" />
             <span ref={plusVRef} className="absolute w-full h-[2px] bg-current rotate-90" />
@@ -154,7 +157,7 @@ export default function StaggeredMenu({
         </button>
       </div>
 
-      {open && <button className="absolute inset-0 bg-black/35 backdrop-blur-sm pointer-events-auto" onClick={toggle} aria-label="Close menu overlay" />}
+      {open && <button className="absolute inset-0 bg-black/35 backdrop-blur-sm pointer-events-auto" onClick={toggle} aria-label={t("menu.closeOverlay")} />}
 
       <div ref={preLayersRef} className="absolute top-0 bottom-0 right-0 w-full max-w-[420px] pointer-events-none z-[5]">
         {colors.slice(0, 2).map((c, i) => (
@@ -164,6 +167,8 @@ export default function StaggeredMenu({
 
       <aside
         ref={panelRef}
+        // Closed, it is only off screen: without this, Tab and screen readers still go through it.
+        inert={!open}
         className={`absolute top-0 bottom-0 right-0 w-full max-w-[420px] p-6 pt-20 z-10 pointer-events-auto overflow-y-auto ${isDark ? "bg-[#1a1a1a] text-white" : "bg-white text-black"}`}
         style={{ ["--sm-accent" as string]: accentColor } as React.CSSProperties}
       >
@@ -201,13 +206,14 @@ export default function StaggeredMenu({
             }`}
           >
             {isDark ? <Sun size={16} /> : <Moon size={16} />}
-            <span>{isDark ? "Light" : "Dark"}</span>
+            <span>{t(isDark ? "menu.themeLight" : "menu.themeDark")}</span>
           </button>
+          <LanguageSwitcher isDark={isDark} className="gap-2 px-4 py-2 text-sm" />
         </div>
 
         {displaySocials && socialItems.length > 0 && (
           <div className="mt-10">
-            <p className="text-sm font-semibold text-[var(--sm-accent)] mb-3">Socials</p>
+            <p className="text-sm font-semibold text-[var(--sm-accent)] mb-3">{t("menu.socials")}</p>
             <div className="flex gap-3">
               {socialItems.map((s) => (
                 <a

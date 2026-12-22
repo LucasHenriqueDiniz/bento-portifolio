@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useTranslation } from 'react-i18next';
 import { FiPrinter, FiGithub, FiMail, FiExternalLink, FiAward, FiBriefcase, FiCode, FiFileText, FiLayout, FiLoader } from "react-icons/fi";
 import { Linkedin, Palette, MessageSquare } from "lucide-react";
@@ -11,6 +11,7 @@ import { jobExperiences, academicExperiences, projects, certificates, languages,
 import { formatDateRange } from "@/lib/dateFormatter";
 import { resumeSkillLines } from "@/lib/resumeSkills";
 
+type JobExperience = (typeof jobExperiences)[number];
 type ResumeFormat = "visual" | "ats";
 
 const fadeUp = (delay = 0) => ({
@@ -18,21 +19,6 @@ const fadeUp = (delay = 0) => ({
   animate: { opacity: 1, y: 0 },
   transition: { delay, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] as const },
 });
-
-const logoMap: Record<string, string> = {
-  "Lovable": "/timeline/lovable_dev_logo.webp",
-  "HubSpot Academy": "/timeline/hubspot_academy_logo.webp",
-  "EFSET": "/timeline/efset_logo.webp",
-  "LinkedIn Learning": "/timeline/linkedin_logo.webp",
-  "Include Gurias": "/timeline/include-gurias.webp",
-  "Seu IoT": "/timeline/seu-iot-logo.jpg",
-  "UERGS": "/timeline/uergs.webp",
-  "Unicive": "/timeline/unicive.webp",
-  "UniRitter": "/timeline/uniritter.webp",
-  "Microsoft": "/timeline/microsoft_logo.webp",
-  "Udemy": "/timeline/udemy_logo.webp",
-  "BotsChannel": "/timeline/botschanell-logo.webp",
-};
 
 const projectImageMap: Record<string, string> = {
   "heartopia-guide": "/projects/heartopiaguide.webp",
@@ -78,6 +64,29 @@ function SkillTag({ name, isDark }: { name: string; isDark: boolean }) {
     <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${isDark ? "bg-white/[0.03] border-white/10 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-700"}`}>
       {name}
     </span>
+  );
+}
+
+// ─── Bullet List ─────────────────────────────────────────
+const BULLET = /^[-•]\s*/;
+
+/** A description: the lines the data marks with "• " are a list, and a line without it introduces them. */
+function BulletList({ text, isDark, className = "text-[11px]" }: { text: string; isDark: boolean; className?: string }) {
+  const lines = text.split('\n');
+  const points = lines.filter((line) => BULLET.test(line));
+  return (
+    <div className={`mt-1 space-y-0.5 leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"} ${className}`}>
+      {lines.filter((line) => !BULLET.test(line)).map((line) => (
+        <p key={line}>{line}</p>
+      ))}
+      {points.length > 0 && (
+        <ul className="space-y-0.5 list-disc pl-5">
+          {points.map((line) => (
+            <li key={line}>{line.replace(BULLET, '')}</li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -136,13 +145,6 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         </div>
       );
     }
-    if (logoMap[job.institution]) {
-      return (
-        <div className={`w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-gray-100"}`}>
-          <img src={logoMap[job.institution]} alt="" className="w-full h-full object-cover" />
-        </div>
-      );
-    }
     const LucideIcon = job.icon && lucideIconMap[job.icon];
     if (LucideIcon) {
       return (
@@ -167,6 +169,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
   };
 
   const getJobTitle = (job: any) => currentLang === 'en' ? (job.titleEn || job.title) : (job.title || job.titleEn);
+  const getInstitution = (job: JobExperience) => currentLang === 'en' ? (job.institutionEn || job.institution) : job.institution;
   const getJobDescription = (job: any) => currentLang === 'en' ? (job.descriptionEn || job.description) : (job.description || job.descriptionEn);
   const getProjectDescription = (proj: any) => currentLang === 'en' ? (proj.descriptionEn || proj.description) : (proj.description || proj.descriptionEn);
 
@@ -226,12 +229,12 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                     )}
                   </div>
                   {job.url ? (
-                    <a href={job.url} target="_blank" rel="noreferrer" className={`text-xs font-medium hover:underline ${isDark ? "text-gray-400" : "text-gray-500"}`}>{job.institution}</a>
+                    <a href={job.url} target="_blank" rel="noreferrer" className={`text-xs font-medium hover:underline ${isDark ? "text-gray-400" : "text-gray-500"}`}>{getInstitution(job)}</a>
                   ) : (
-                    <p className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{job.institution}</p>
+                    <p className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{getInstitution(job)}</p>
                   )}
                   <p className={`text-[10px] mb-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>{formatRange(job.startDate, job.endDate)}</p>
-                  <p className={`text-[12px] leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"}`}>{getJobDescription(job)}</p>
+                  <BulletList text={getJobDescription(job)} isDark={isDark} className="text-[12px]" />
                 </div>
               </div>
             </motion.div>
@@ -271,7 +274,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                   <div className="flex gap-1 flex-wrap mb-2">
                     {proj.techStack.slice(0, 3).map(t => <span key={t} className={`text-[9px] px-1.5 py-px rounded font-medium ${isDark ? "bg-white/10 text-gray-400" : "bg-gray-100 text-gray-600"}`}>{t}</span>)}
                   </div>
-                  <p className={`text-[11px] leading-relaxed line-clamp-2 ${isDark ? "text-gray-400" : "text-gray-600"}`}>{getProjectDescription(proj)}</p>
+                  <BulletList text={getProjectDescription(proj)} isDark={isDark} />
                 </div>
               </motion.a>
             );
@@ -300,9 +303,9 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {activeEducation.map((ed, i) => (
             <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className={`flex gap-3 p-3 rounded-xl border ${isDark ? "bg-white/[0.02] border-white/8" : "bg-white border-gray-200"}`}>
-              {logoMap[ed.institution] ? (
+              {ed.icon?.startsWith("/") ? (
                 <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2" style={{ borderColor: isDark ? "rgba(61,114,204,0.3)" : "rgba(61,114,204,0.2)" }}>
-                  <img src={logoMap[ed.institution]} alt="" className="w-full h-full object-cover" />
+                  <img src={ed.icon} alt="" className="w-full h-full object-cover" />
                 </div>
               ) : (
                 <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border-2 ${isDark ? "bg-white/5" : "bg-gray-100"}`} style={{ borderColor: isDark ? "rgba(61,114,204,0.3)" : "rgba(61,114,204,0.2)" }}>
@@ -322,7 +325,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
       {/* ── LANGUAGES ── */}
       <section>
         <SectionTitle icon={FiCode} delay={0.35} isDark={isDark}>{t('sections.languages')}</SectionTitle>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           {languages.map((lang) => (
             <div key={lang.name} className="flex items-center gap-2">
               <span className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>{lang.name}</span>
@@ -341,7 +344,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           {certificates.map((cert) => (
             <a key={cert.title} href={cert.url} target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group ${isDark ? "text-gray-300" : "text-gray-700"}`}>
               <span className="text-brand">•</span>
-              <span className="flex-1 truncate">{cert.title}</span>
+              <span className="flex-1 truncate">{currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title}</span>
               <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-400"}`}>({cert.issueDate})</span>
               {cert.url && <FiExternalLink size={10} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />}
             </a>
@@ -421,18 +424,9 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
   const topCertificates = useMemo(() => certificates.slice(0, 4), []);
 
   const getJobTitle = (job: any) => currentLang === 'en' ? (job.titleEn || job.title) : (job.title || job.titleEn);
+  const getInstitution = (job: JobExperience) => currentLang === 'en' ? (job.institutionEn || job.institution) : job.institution;
   const getJobDescription = (job: any) => currentLang === 'en' ? (job.descriptionEn || job.description) : (job.description || job.descriptionEn);
   const getEducationTitle = (ed: any) => currentLang === 'en' ? (ed.titleEn || ed.title) : (ed.title || ed.titleEn);
-
-  const renderBullets = (text: string) => (
-    <ul className="mt-1 space-y-0.5 list-disc pl-5">
-      {text.split('\n').map((line, i) => (
-        <li key={i} className={`text-[11px] leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-          <span>{line.replace(/^[-•]\s*/, '')}</span>
-        </li>
-      ))}
-    </ul>
-  );
 
   return (
     <main className="resume-content max-w-[800px] mx-auto px-6 py-8 space-y-5" aria-label="Lucas Henrique Diniz resume">
@@ -451,9 +445,9 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
         <div className="space-y-3">
           {activeJobs.map(job => (
             <article key={job.id} className="experience-item">
-              <h3 className="text-xs font-bold">{getJobTitle(job)} - {job.institution}</h3>
+              <h3 className="text-xs font-bold">{getJobTitle(job)} - {getInstitution(job)}</h3>
               <p className="text-[10px]">{formatRange(job.startDate, job.endDate)}</p>
-              {renderBullets(getJobDescription(job))}
+              <BulletList text={getJobDescription(job)} isDark={isDark} />
             </article>
           ))}
         </div>
@@ -470,7 +464,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
                 <h3 className="text-xs font-bold">{proj!.name}</h3>
                 {proj!.url && <span className="text-[10px]">{proj!.url.replace('https://', '')}</span>}
               </div>
-              {renderBullets(currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description)}
+              <BulletList text={currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description} isDark={isDark} />
               <p className="text-[10px]">{t('ats.tech')}: {proj!.techStack.join(", ")}</p>
             </article>
           ))}
@@ -511,7 +505,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
         </h2>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
           {topCertificates.map(cert => (
-            <span key={cert.title}>- {cert.title} ({cert.issueDate})</span>
+            <span key={cert.title}>- {currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title} ({cert.issueDate})</span>
           ))}
         </div>
       </section>
@@ -560,17 +554,9 @@ export default function ResumePage() {
     }
   };
 
-  useEffect(() => {
-    const suffix = currentLang === "en" ? "Resume" : "Currículo";
-    document.title = `Lucas Diniz — ${suffix}`;
-    return () => {
-      document.title = "lucashdo — Lucas Henrique Diniz";
-    };
-  }, [currentLang]);
-
   return (
     <>
-      <SEO title="Currículo" description="Currículo de Lucas Diniz — Desenvolvedor full-stack com experiência em web, mobile e automação." url="/resume" />
+      <SEO title={t("seo.resume.title")} description={t("seo.resume.description")} url="/resume" />
       <div className={`min-h-screen pt-14 transition-colors duration-300 ${isDark ? "dark bg-canvas text-main" : "bg-canvas text-main"}`}>
       <div className="no-print print-hidden">
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />

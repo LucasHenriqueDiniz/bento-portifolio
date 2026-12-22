@@ -98,6 +98,15 @@ describe("ResumePdfDocument", () => {
     expect(ptRuns).not.toContain("Software Engineer");
   });
 
+  it("describes the certificates in the language of the PDF", async () => {
+    const en = extractTextRuns(decompressStreams(await renderPdfBytes("en"))).join("");
+    const pt = extractTextRuns(decompressStreams(await renderPdfBytes("pt"))).join("");
+
+    expect(en).toContain("Japanese Course (JLPT N5)");
+    expect(en).toContain("EF SET English Certificate");
+    expect(pt).toContain("Curso de Japonês (JLPT N5)");
+  });
+
   it("lists the skills from skillsData, the same lines as the web resume", async () => {
     const text = extractTextRuns(decompressStreams(await renderPdfBytes("en"))).join("");
 

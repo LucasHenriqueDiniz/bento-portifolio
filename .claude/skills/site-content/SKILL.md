@@ -48,7 +48,8 @@ overrides `image` for the ids it lists.
 - Only the first five `tags` of a job show on the home card; put the ones that matter first.
 - When the current job changes, so do `personSchema.ts` and `header.role` and `header.summary` in
   `src/i18n/locales/{pt,en}/resume.json`.
-- Education is in two files: `academicExperiences.ts` (resume) and `timelineData.ts` (home card).
+- Education: `academicExperiences.ts`, in both languages, for the resume and the home card. The card
+  shows `highlights` under the description.
 - Skills: `skillsData.ts` feeds the resume and the home Tech Stack card, which shows the `featured`
   ones.
 

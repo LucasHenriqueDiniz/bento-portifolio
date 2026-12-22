@@ -23,7 +23,7 @@ function contactLine(platform: string, label: string, url: string): string {
 export function homeMarkdown(): string {
   const featured = projects.filter((p) => p.featured).sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
   const lines = [
-    frontMatter("Lucas Diniz — Full-stack Developer", "Portfolio de Lucas Diniz, desenvolvedor full-stack."),
+    frontMatter("Lucas Diniz — Full-stack Developer", "Portfólio de Lucas Diniz, desenvolvedor full-stack."),
     "# Lucas Diniz",
     "",
     "Desenvolvedor full-stack apaixonado por código, design e transformar ideias em realidade.",

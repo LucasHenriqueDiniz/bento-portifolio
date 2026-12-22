@@ -6,6 +6,7 @@ import { WidgetCard } from "@/components/WidgetCard";
 import { CarouselProgress, useCarousel } from "@/components/CarouselProgress";
 import { fadeUpSoft } from "@/lib/animations";
 import { formatTimeAgo } from "@/lib/dateFormatter";
+import { formatCount } from "@/lib/numberFormat";
 
 interface SteamGame {
   name: string;
@@ -107,7 +108,7 @@ export const SteamCard = React.memo(function SteamCard({ steam, isLoading }: Ste
                 </p>
                 <p className="text-white text-[13px] font-bold leading-tight truncate">{game.name}</p>
                 <p className="text-white/70 text-[10px] font-medium mt-0.5 tabular-nums">
-                  {game.hoursPlayed}
+                  {formatCount(game.hoursPlayed, i18n.language)}
                   {t("steam.hours")}
                   {ago && ` · ${ago}`}
                 </p>

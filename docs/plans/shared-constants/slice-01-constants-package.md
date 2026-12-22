@@ -17,10 +17,8 @@ behind under `src/constants/` become re-export shims, so `src/constants/index.ts
 
 - Nothing outside the repo. `pnpm-workspace.yaml` already globs `artifacts/*`, so the package is
   picked up with no workspace edit.
-- 20 min reading `artifacts/portfolio/src/constants/` — 10 modules plus a README, of which 6 are
-  imported by the worker and 4 (`index`, `personSchema`, `publications`, `timelineData`) are not.
-  Note that `index.ts` does not re-export `timelineData`, so the barrel is not a complete picture of
-  the directory.
+- 20 min reading `artifacts/portfolio/src/constants/` — 10 modules, of which 6 are
+  imported by the worker and 4 (`index`, `personSchema`, `publications`, `voxelGame`) are not.
 
 ## Design constraint
 

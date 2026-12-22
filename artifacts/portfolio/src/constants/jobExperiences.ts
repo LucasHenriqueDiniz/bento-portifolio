@@ -3,6 +3,7 @@ export interface JobExperience {
   title: string;
   titleEn?: string;
   institution: string;
+  institutionEn?: string; // only when it is a description, not a name
   location?: string;
   url?: string;
   startDate: string; // YYYY-MM
@@ -10,6 +11,7 @@ export interface JobExperience {
   showInTimeline: boolean;
   tags: {
     label: string;
+    labelEn?: string;
     value?: string;
   }[];
   topTags: {
@@ -40,7 +42,7 @@ export const jobExperiences: JobExperience[] = [
       { label: "Python" },
       { label: "TypeScript" },
       { label: "Go" },
-      { label: "Dados" },
+      { label: "Dados", labelEn: "Data" },
     ],
     description: "Time de Engenharia/Dados da Appmax, fintech de pagamentos.",
     descriptionEn: "Engineering/Data team at Appmax, a payments fintech.",
@@ -60,10 +62,10 @@ export const jobExperiences: JobExperience[] = [
       { label: "Policia Federal" },
     ],
     tags: [
-      { label: "Automação" },
-      { label: "IT Support" },
+      { label: "Automação", labelEn: "Automation" },
+      { label: "Suporte de TI", labelEn: "IT Support" },
       { label: "Troubleshooting" },
-      { label: "Documentation" },
+      { label: "Documentação", labelEn: "Documentation" },
     ],
     description: "• Automatizei fluxos administrativos e relacionados ao RH, reduzindo tarefas manuais repetitivas em rotinas internas\n• Desenvolvi e melhorei ferramentas e scripts internos para apoiar operações de TI, documentação e organização de processos\n• Apoiei troubleshooting, suporte a usuários, rotinas de sistemas e documentação técnica em ambiente institucional\n• Apliquei desenvolvimento de software, automação e análise de sistemas para melhorar a eficiência operacional",
     descriptionEn: "• Automated administrative and HR-related workflows, cutting repetitive manual work in internal routines\n• Built and improved internal tools and scripts supporting IT operations, documentation and process organization\n• Supported troubleshooting, user support, systems routines and technical documentation in an institutional environment\n• Applied software development, automation and systems analysis to improve operational efficiency",
@@ -88,7 +90,7 @@ export const jobExperiences: JobExperience[] = [
       { label: "Next.js" },
       { label: "TypeScript" },
       { label: "PostgreSQL" },
-      { label: "Impacto Social" },
+      { label: "Impacto Social", labelEn: "Social Impact" },
     ],
     description: "Plataforma Reclame Mulher: conecta mulheres impactadas por obras de infraestrutura às empresas responsáveis.\n• Full stack em Next.js, TypeScript e Postgres, em produção\n• Fluxo de denúncias ponta a ponta, com autenticação e permissões por papel\n• Interface mobile-first pensada para usuárias com baixo letramento digital",
     descriptionEn: "Reclame Mulher platform: connects women affected by infrastructure works to the companies responsible.\n• Full stack in Next.js, TypeScript and Postgres, in production\n• End-to-end complaint flow, with authentication and role-based permissions\n• Mobile-first interface designed for users with low digital literacy",
@@ -199,6 +201,7 @@ export const jobExperiences: JobExperience[] = [
     title: "Designer Freelancer",
     titleEn: "Freelance Designer",
     institution: "Autônomo",
+    institutionEn: "Self-employed",
     url: "https://www.linkedin.com/in/lucas-diniz-ostroski/",
     startDate: "2019-01",
     endDate: "2020-12",

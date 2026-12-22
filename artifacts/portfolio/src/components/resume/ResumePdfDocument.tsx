@@ -141,7 +141,7 @@ export function ResumePdfDocument({ lang }: { lang: Lang }) {
           <View key={job.id} style={styles.item} wrap={false}>
             <View style={styles.itemTitleRow}>
               <Text style={styles.itemTitle}>
-                {localized(job, lang)} - {job.institution}
+                {localized(job, lang)} - {lang === "en" ? job.institutionEn || job.institution : job.institution}
               </Text>
               <Text style={styles.itemMeta}>{formatRange(job.startDate, job.endDate)}</Text>
             </View>
@@ -183,7 +183,7 @@ export function ResumePdfDocument({ lang }: { lang: Lang }) {
 
         <Text style={styles.sectionTitle}>{t("sections.certifications")}</Text>
         <Text style={styles.certLine}>
-          {topCertificates.map((cert) => `${cert.title} (${cert.issueDate})`).join("   •   ")}
+          {topCertificates.map((cert) => `${localized(cert, lang)} (${cert.issueDate})`).join("   •   ")}
         </Text>
 
         {publications.length > 0 && (

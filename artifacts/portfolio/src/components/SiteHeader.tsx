@@ -26,7 +26,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
       <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3">
         <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors hover:bg-panel/70">
           <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base bg-panel shadow-sm overflow-hidden">
-            <img src="/favicon.svg" alt="Site icon" className="h-5 w-5 object-contain" />
+            <img src="/favicon.svg" alt="" className="h-5 w-5 object-contain" />
           </span>
           <span className="font-bold text-[15px] tracking-tight text-main">
             lucas<span className="text-brand">hdo</span>
@@ -70,7 +70,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
             isFixed
             isDark={isDark}
             onToggleTheme={onToggleTheme}
-            items={links.map((l) => ({ label: l.label, ariaLabel: `Go to ${l.label}`, link: l.href }))}
+            items={links.map((l) => ({ label: l.label, ariaLabel: t("menu.goTo", { page: l.label }), link: l.href }))}
             socialItems={[
               { label: "GitHub", link: ContactLinks.github },
               { label: "LinkedIn", link: ContactLinks.linkedin },
@@ -79,7 +79,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
             displaySocials
             displayItemNumbering
             menuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
-            openMenuButtonColor="#1b1b1b"
+            openMenuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
             colors={isDark ? ["#2a2a2a", "#1f1f1f"] : ["#F2E9E2", "#D8C8B9"]}
             accentColor="#E07A5F"
           />

@@ -29,7 +29,7 @@ function lastYear(year?: string): string {
 }
 
 export default function ProjectsPage() {
-  const { t, i18n } = useTranslation("projects");
+  const { t, i18n } = useTranslation(["projects", "common"]);
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const isEn = currentLang === "en";
   const [query, setQuery] = useState("");
@@ -112,8 +112,8 @@ export default function ProjectsPage() {
   return (
     <>
       <SEO
-        title="Projetos"
-        description="Explore os projetos de Lucas Diniz — desde extensões de navegador até aplicações web e software."
+        title={t("common:seo.projects.title")}
+        description={t("common:seo.projects.description")}
         url="/projects"
       />
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />

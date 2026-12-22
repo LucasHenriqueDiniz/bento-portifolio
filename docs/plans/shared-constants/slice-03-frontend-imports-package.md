@@ -21,8 +21,8 @@ every `src/**` import of the six moved modules points at `@workspace/constants`,
 
 ## Design constraint
 
-the four modules that did not move (`personSchema`, `publications`,
-`timelineData`, and the directory README) stay under `src/constants/`. The directory does not
+the three modules that did not move (`personSchema`, `publications`
+and `voxelGame`) stay under `src/constants/`. The directory does not
 disappear; only the six shims do.
 
 ## Tests
@@ -36,7 +36,7 @@ disappear; only the six shims do.
 cd /Users/maxter/dev/pessoal/bento-portifolio/artifacts/portfolio && ls src/constants/ && grep -rn "constants/\(projects\|contacts\|jobExperiences\|academicExperiences\|skillsData\|languages\)" src functions ; echo "grep exit=$?"
 ```
 
-lists only `README.md`, `index.ts`, `personSchema.ts`, `publications.ts` and `timelineData.ts`, then
+lists only `index.ts`, `personSchema.ts`, `publications.ts`, `voxelGame.ts` and `links.test.ts`, then
 prints `grep exit=1` with no matching lines above it.
 
 ## If stuck

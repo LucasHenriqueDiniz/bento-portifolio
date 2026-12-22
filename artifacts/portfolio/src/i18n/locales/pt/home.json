@@ -153,6 +153,7 @@
     "episodes": "episódios",
     "chapters": "capítulos",
     "error": "Dados do MyAnimeList indisponíveis",
+    "retryDetails": "Tentar carregar os detalhes de novo",
     "empty": "Nenhum dado disponível"
   },
   "steam": {
