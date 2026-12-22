@@ -48,6 +48,7 @@ const request = (kv: ReturnType<typeof makeKv>, key = "test-key") =>
   onRequest({
     request: new Request("https://x.test/api/portfolio/workout"),
     env: { LYFTA_API_KEY: key, PORTFOLIO_CACHE: kv },
+    waitUntil: () => {},
   } as unknown as Parameters<typeof onRequest>[0]);
 
 beforeEach(() => {

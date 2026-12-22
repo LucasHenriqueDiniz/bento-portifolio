@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeEdgeCache } from "../lib/edgeCacheStub";
 import { onRequest } from "./[[path]]";
 
 function makeContext(url: string, env: Record<string, unknown> = {}) {
@@ -55,8 +56,13 @@ const details = (query: string, kv: ReturnType<typeof makeKv>) =>
   onRequest(makeContext(`https://x.test/api/portfolio/mal/details?${query}`, { PORTFOLIO_CACHE: kv }));
 
 describe("portfolio/mal/details lookup", () => {
+  beforeEach(() => {
+    (globalThis as unknown as { caches: unknown }).caches = { default: { match: async () => undefined, put: async () => {} } };
+  });
+
   afterEach(() => {
     vi.unstubAllGlobals();
+    Reflect.deleteProperty(globalThis, "caches");
   });
 
   it("looks a listed favourite up once and answers from KV after that", async () => {
@@ -94,5 +100,92 @@ describe("portfolio/mal/details lookup", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toHaveProperty("1.score", 8.75);
+  });
+});
+
+describe("portfolio/mal/details KV reads", () => {
+  const IDS = Array.from({ length: 10 }, (_, i) => i + 1);
+  const detail = { score: 8.75, synopsis: null, type: "TV", episodes: 26, chapters: null };
+  const favorites = { mal: JSON.stringify({ animeFavorites: IDS.map((malId) => ({ malId })), mangaFavorites: [] }) };
+
+  function countReads(kv: ReturnType<typeof makeKv>) {
+    const get = vi.fn(kv.get);
+    kv.get = get;
+    return get;
+  }
+
+  beforeEach(() => {
+    (globalThis as unknown as { caches: unknown }).caches = { default: makeEdgeCache() };
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    Reflect.deleteProperty(globalThis, "caches");
+  });
+
+  it("reads the favourites and each title once, whatever the combination of ids", async () => {
+    const upstream = stubJikan();
+    const kv = makeKv({ ...favorites, ...Object.fromEntries(IDS.map((id) => [`mal:detail:anime:${id}`, JSON.stringify(detail)])) });
+    const reads = countReads(kv);
+
+    for (let i = 0; i < 20; i++) {
+      const all = await (await details(`type=anime&ids=${IDS.join(",")}`, kv)).json();
+      expect(all).toEqual(Object.fromEntries(IDS.map((id) => [id, detail])));
+    }
+    expect(reads.mock.calls.length).toBeLessThanOrEqual(11);
+
+    for (const id of IDS) await details(`type=anime&ids=${id},${(id % 10) + 1}`, kv);
+    expect(reads.mock.calls.length).toBeLessThanOrEqual(11);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("leaves a title jikan-edge could not give alone for a minute", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const upstream = vi.fn(async () => new Response("{}", { status: 503 }));
+    vi.stubGlobal("fetch", upstream);
+    const kv = makeKv(storedFavorites);
+    const reads = countReads(kv);
+
+    for (let i = 0; i < 20; i++) expect(await (await details("type=anime&ids=1", kv)).json()).toEqual({});
+    expect(reads).toHaveBeenCalledTimes(2);
+    expect(upstream).toHaveBeenCalledTimes(1);
+
+    stubJikan();
+    vi.setSystemTime(Date.now() + 61_000);
+    expect(await (await details("type=anime&ids=1", kv)).json()).toEqual({ 1: detail });
+  });
+
+  it("reads KV once when there is no list of favourites", async () => {
+    const kv = makeKv({});
+    const reads = countReads(kv);
+
+    for (let i = 0; i < 20; i++) expect(await (await details("type=anime&ids=1", kv)).json()).toEqual({});
+
+    expect(reads).toHaveBeenCalledTimes(1);
+  });
+
+  it("still finds the titles when KV cannot be read, from the list portfolio/mal served", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.endsWith("/statistics")) return new Response(JSON.stringify({ data: {} }));
+        if (url.endsWith("/favorites")) return new Response(JSON.stringify({ data: { anime: [{ malId: 1, title: "Cowboy Bebop" }] } }));
+        return new Response(JSON.stringify({ data: { score: 8.75, type: "TV", episodes: 26 } }));
+      })
+    );
+    const kv = makeKv({});
+    kv.get = async () => {
+      throw new Error("KV unavailable");
+    };
+    // Served by another isolate, which shares the edge cache and not the memory of this one.
+    vi.resetModules();
+    const other = await import("./[[path]]");
+    await other.onRequest(makeContext("https://x.test/api/portfolio/mal", { PORTFOLIO_CACHE: kv }));
+
+    const res = await details("type=anime&ids=1", kv);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ 1: detail });
   });
 });

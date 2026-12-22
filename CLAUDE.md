@@ -42,9 +42,10 @@ A change is done when lint, typecheck and tests pass, which is what CI runs. Wha
   `noUnusedLocals` are `false`.
 
 `pnpm dev` does not run the functions: Vite proxies `/api` to production (`API_PROXY_TARGET` changes
-the target). So an edit in `functions/` does not show up there, and opening the home page counts a
-visit on the real counter. To exercise functions, use the tests beside `[[path]].ts`, or build and
-run `pnpm --dir artifacts/portfolio exec wrangler pages dev dist/public`, with secrets in `.dev.vars`.
+the target). So an edit in `functions/` does not show up there, and production answers 403 to the
+visit the home page sends, because it only counts visits from its own origin: the card shows the total
+without adding to it. To exercise functions, use the tests beside `[[path]].ts`, or build and run
+`pnpm --dir artifacts/portfolio exec wrangler pages dev dist/public`, with secrets in `.dev.vars`.
 
 ## Limits
 
@@ -60,8 +61,10 @@ run `pnpm --dir artifacts/portfolio exec wrangler pages dev dist/public`, with s
 
 ## Integrations
 
-Last.fm, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached with
-`cached()`/KV.
+Last.fm, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached at the
+edge and in KV. Last.fm goes through `cached()`, which waits for the source once the cache expires. The
+others go through `staleFirst()`, which answers with the last known copy and asks the source behind the
+response.
 
 MyAnimeList data comes from **jikan-edge** (`https://jikan.lucashdo.com/v1`), Lucas's own worker. Do
 not go back to the public Jikan API (`api.jikan.moe/v4`), and use the custom domain rather than the
