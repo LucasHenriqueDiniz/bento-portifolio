@@ -5,9 +5,9 @@ import SiteHeader from "@/components/SiteHeader";
 import SEO from "@/components/SEO";
 import { useTheme } from "@/hooks/useTheme";
 import {
-  useGetNowPlayingCached as useGetNowPlaying,
-  useGetTopArtistsCached as useGetTopArtists,
-  useGetTopTracksCached as useGetTopTracks,
+  useGetNowPlaying,
+  useGetTopArtists,
+  useGetTopTracks,
   useGetSteamDataCached as useGetSteamData,
   useGetLastWorkoutCached as useGetLastWorkout,
   useGetStatsCached as useGetStats,
@@ -153,15 +153,23 @@ function SocialCard({ contact, isDark }: { contact: typeof contacts[number]; isD
 
 /* ─── Projects CTA (col 6, rows 7-8) ───────────────── */
 
+// The featured projects fill the columns, 3 to 6, that the music cards leave free beside them. In the
+// two columns of a tablet, a single music card would leave the last row half empty instead.
+const FEATURED_SPAN: Record<number, string> = {
+  0: "lg:col-span-4",
+  1: "md:col-span-2 lg:col-span-3",
+  2: "lg:col-span-2",
+};
+
 /* ─── Home Page ───────────────────────────────────── */
 export default function Home() {
   const { i18n } = useTranslation('home');
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const { isDark, toggleTheme } = useTheme();
 
-  const { data: nowPlaying, isLoading: loadingNowPlaying } = useGetNowPlaying();
-  const { data: topArtists, isLoading: loadingTopArtists } = useGetTopArtists();
-  const { data: topTracks, isLoading: loadingTopTracks } = useGetTopTracks();
+  const { data: nowPlaying } = useGetNowPlaying();
+  const { data: topArtists } = useGetTopArtists();
+  const { data: topTracks } = useGetTopTracks();
   const { data: steamData, isLoading: loadingSteam } = useGetSteamData();
   const { data: workout, isLoading: loadingWorkout } = useGetLastWorkout();
   const { data: stats, isLoading: loadingStats } = useGetStats();
@@ -169,6 +177,11 @@ export default function Home() {
   const { data: wowCharacter } = useGetWowCharacter();
   const { data: recentCommits, isLoading: loadingCommits } = useGetRecentCommitsCached();
   const visits = useVisitorCount();
+
+  // A music card is on the page only while its source answers with current data.
+  const showTrack = Boolean(nowPlaying);
+  const showTopArtists = Boolean(topArtists?.length && topTracks?.length);
+  const musicCards = Number(showTrack) + Number(showTopArtists);
 
   const localizedFeaturedProjects = featuredProjects.map(p => ({
     id: p.id,
@@ -240,7 +253,7 @@ export default function Home() {
             </motion.div>
 
             {/* ── Col 3-4 ── */}
-            <motion.div custom={7} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-3 lg:row-start-1 lg:col-span-2 lg:row-span-2 h-auto lg:h-full min-h-[200px]">
+            <motion.div custom={7} variants={fadeUp} initial="hidden" animate="show" className={`lg:col-start-3 lg:row-start-1 ${FEATURED_SPAN[musicCards]} lg:row-span-2 h-auto lg:h-full min-h-[200px]`}>
               <FeaturedProjectsCard projects={localizedFeaturedProjects} />
             </motion.div>
 
@@ -261,9 +274,11 @@ export default function Home() {
             </motion.div>
 
             {/* ── Col 5 ── */}
-            <motion.div custom={12} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-5 lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]">
-              <AlbumArtCard nowPlaying={nowPlaying as any} isLoading={loadingNowPlaying} isDark={isDark} />
-            </motion.div>
+            {showTrack && (
+              <motion.div custom={12} variants={fadeUp} initial="hidden" animate="show" className={`${showTopArtists ? "lg:col-start-5" : "lg:col-start-6"} lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]`}>
+                <AlbumArtCard nowPlaying={nowPlaying as any} isLoading={false} isDark={isDark} />
+              </motion.div>
+            )}
 
             <motion.div custom={13} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-5 lg:row-start-3 lg:row-span-4 h-auto lg:h-full min-h-[200px]">
               <ExperienceCard />
@@ -274,9 +289,11 @@ export default function Home() {
             </motion.div>
 
             {/* ── Col 6 ── */}
-            <motion.div custom={15} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-6 lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]">
-              <TopArtistsCard topArtists={topArtists as any} topTracks={topTracks as any} isLoading={loadingTopArtists || loadingTopTracks} isDark={isDark} />
-            </motion.div>
+            {showTopArtists && (
+              <motion.div custom={15} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-6 lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]">
+                <TopArtistsCard topArtists={topArtists as any} topTracks={topTracks as any} isLoading={false} isDark={isDark} />
+              </motion.div>
+            )}
 
             <motion.div custom={16} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-6 lg:row-start-3 lg:row-span-1 h-auto lg:h-full min-h-[90px]">
               <div className="grid grid-cols-2 gap-2 h-full">

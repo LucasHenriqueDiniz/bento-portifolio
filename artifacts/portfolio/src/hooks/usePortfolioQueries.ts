@@ -13,6 +13,7 @@ import {
   getWowCharacter,
   getVisitorCount,
   incrementVisitorCount,
+  type NowPlaying,
 } from "@/lib/apiClient";
 
 const QUERY_STABILITY_OPTIONS = {
@@ -21,11 +22,6 @@ const QUERY_STABILITY_OPTIONS = {
   refetchOnReconnect: true,
   staleTime: 1000 * 60 * 5,
 } as const;
-
-const hasItems = <T>(value: T[] | undefined | null) => Array.isArray(value) && value.length > 0;
-
-const hasNowPlayingData = (data: Awaited<ReturnType<typeof getNowPlaying>> | undefined) =>
-  Boolean(data && (data.isPlaying || data.track || data.artist || data.album || data.albumArt || data.trackUrl));
 
 const hasSteamData = (data: Awaited<ReturnType<typeof getSteamData>> | undefined) =>
   Boolean(data && ((data.recentGames?.length ?? 0) > 0 || (data.totalGames ?? 0) > 0));
@@ -44,49 +40,41 @@ function usePersistOnSuccess<T>(queryKey: string, data: T | undefined) {
   }, [queryKey, data]);
 }
 
-export function useGetNowPlayingCached() {
-  const cached = getCache<Awaited<ReturnType<typeof getNowPlaying>>>("/api/portfolio/now-playing");
-  const query = useQuery({
+// The home hides a music card without data, so these keep no copy in the browser to stand in for a
+// source that failed, and a request that failed is not repeated.
+const MUSIC_QUERY_OPTIONS = { ...QUERY_STABILITY_OPTIONS, retry: false, retryOnMount: false } as const;
+
+// When the source stops answering, the API repeats the last track it had. After a week without a new
+// one, or without a date to tell its age, the track says nothing about today.
+const TRACK_IS_CURRENT_FOR_MS = 7 * 24 * 60 * 60 * 1000;
+
+const isCurrentTrack = ({ track, isPlaying, timestamp }: NowPlaying) =>
+  Boolean(track) && (isPlaying || (timestamp !== null && Date.now() - timestamp < TRACK_IS_CURRENT_FOR_MS));
+
+/** The track playing now or the last one played, or null when it is not current. */
+export function useGetNowPlaying() {
+  return useQuery({
     queryKey: ["/api/portfolio/now-playing"],
     queryFn: ({ signal }) => getNowPlaying({ signal }),
-    placeholderData: cached,
-    ...QUERY_STABILITY_OPTIONS,
+    select: (answer) => (isCurrentTrack(answer) ? answer : null),
+    ...MUSIC_QUERY_OPTIONS,
   });
-
-  const data = hasNowPlayingData(query.data) ? query.data : cached;
-  usePersistOnSuccess("/api/portfolio/now-playing", hasNowPlayingData(data) ? data : undefined);
-
-  return { ...query, data };
 }
 
-export function useGetTopArtistsCached() {
-  const cached = getCache<Awaited<ReturnType<typeof getTopArtists>>>("/api/portfolio/top-artists");
-  const query = useQuery({
+export function useGetTopArtists() {
+  return useQuery({
     queryKey: ["/api/portfolio/top-artists"],
     queryFn: ({ signal }) => getTopArtists({ signal }),
-    placeholderData: cached,
-    ...QUERY_STABILITY_OPTIONS,
+    ...MUSIC_QUERY_OPTIONS,
   });
-
-  const data = hasItems(query.data) ? query.data : cached;
-  usePersistOnSuccess("/api/portfolio/top-artists", hasItems(data) ? data : undefined);
-
-  return { ...query, data };
 }
 
-export function useGetTopTracksCached() {
-  const cached = getCache<Awaited<ReturnType<typeof getTopTracks>>>("/api/portfolio/top-tracks");
-  const query = useQuery({
+export function useGetTopTracks() {
+  return useQuery({
     queryKey: ["/api/portfolio/top-tracks"],
     queryFn: ({ signal }) => getTopTracks({ signal }),
-    placeholderData: cached,
-    ...QUERY_STABILITY_OPTIONS,
+    ...MUSIC_QUERY_OPTIONS,
   });
-
-  const data = hasItems(query.data) ? query.data : cached;
-  usePersistOnSuccess("/api/portfolio/top-tracks", hasItems(data) ? data : undefined);
-
-  return { ...query, data };
 }
 
 export function useGetSteamDataCached() {

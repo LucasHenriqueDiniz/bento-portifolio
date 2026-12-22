@@ -4,32 +4,49 @@ import { HelmetProvider } from "react-helmet-async";
 import "@/i18n";
 import Home from "./home";
 
-// Only the grid is under test: the cards are empty and nothing is fetched.
+const music = vi.hoisted(() => ({ track: false, artists: false, tracks: false }));
+
+// Only the grid is under test: the cards are empty, named after what they are, and nothing is fetched.
 vi.mock("@/components/home", async (importOriginal) =>
-  Object.fromEntries(Object.keys(await importOriginal<object>()).map((name) => [name, () => null]))
+  Object.fromEntries(Object.keys(await importOriginal<object>()).map((name) => [name, () => <i data-card={name} />]))
 );
-vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) =>
-  Object.fromEntries(
+vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) => ({
+  ...Object.fromEntries(
     Object.keys(await importOriginal<object>()).map((name) => [name, () => (name === "useVisitorCount" ? 0 : {})])
-  )
-);
+  ),
+  useGetNowPlaying: () => ({ data: music.track ? { track: "Tourniquet" } : null }),
+  useGetTopArtists: () => ({ data: music.artists ? [{ name: "Evanescence" }] : undefined }),
+  useGetTopTracks: () => ({ data: music.tracks ? [{ name: "Tourniquet" }] : undefined }),
+}));
 
 const GAP = 8; // gap-2
 const ROWS = 8; // lg:grid-rows-8
+const COLS = 6; // lg:grid-cols-6
 
-// jsdom lays nothing out, so this reads the numbers from the classes: a cell taller than the
-// rows it spans covers the card below it, which hid links on notebook screens.
-it("keeps every card inside its rows on the shortest desktop screen", () => {
+const BOTH = { track: true, artists: true, tracks: true };
+const NONE = { track: false, artists: false, tracks: false };
+
+function renderGrid(answers: typeof music) {
+  Object.assign(music, answers);
   const { container } = render(
     <HelmetProvider>
       <Home />
     </HelmetProvider>
   );
   const grid = container.querySelector(".lg\\:grid-rows-8")!;
+  return { container, grid, cells: [...grid.children] };
+}
+
+const numberIn = (className: string, pattern: RegExp) => Number(pattern.exec(className)?.[1] ?? 1);
+
+// jsdom lays nothing out, so this reads the numbers from the classes: a cell taller than the
+// rows it spans covers the card below it, which hid links on notebook screens.
+it("keeps every card inside its rows on the shortest desktop screen", () => {
+  const { container, grid, cells } = renderGrid(BOTH);
   const shortest = Number(/lg:h-\[max\([^\]]*,(\d+)px\)\]/.exec(grid.className)?.[1]);
   const row = (shortest - GAP * (ROWS - 1)) / ROWS;
 
-  const cells = [...grid.children].map(({ className }) => {
+  const heights = cells.map(({ className }) => {
     const span = Number(/lg:row-span-(\d)/.exec(className)?.[1]);
     return {
       className,
@@ -38,8 +55,36 @@ it("keeps every card inside its rows on the shortest desktop screen", () => {
     };
   });
 
-  expect(cells.length).toBeGreaterThan(0);
+  expect(heights.length).toBeGreaterThan(0);
   // A height of exactly one screen would leave the last row out of reach.
   expect(container.querySelector(".min-h-screen")?.className).not.toMatch(/(^|[\s:])h-screen/);
-  expect(cells.filter(({ minHeight, room }) => !(minHeight <= room))).toEqual([]);
+  expect(heights.filter(({ minHeight, room }) => !(minHeight <= room))).toEqual([]);
+});
+
+it.each([
+  ["both", BOTH, ["AlbumArtCard", "TopArtistsCard"]],
+  ["the track alone", { ...NONE, track: true }, ["AlbumArtCard"]],
+  ["the top lists alone", { ...BOTH, track: false }, ["TopArtistsCard"]],
+  ["none, with half of the top lists", { ...NONE, artists: true }, []],
+  ["none", NONE, []],
+])("leaves no hole in the grid with %s of the music cards", (_, answers, shown) => {
+  const { container, cells } = renderGrid(answers);
+
+  const desktop = Array.from({ length: ROWS * COLS }, () => 0);
+  let tablet = 0;
+  for (const { className } of cells) {
+    const col = numberIn(className, /lg:col-start-(\d)/);
+    const row = numberIn(className, /lg:row-start-(\d)/);
+    for (let r = row; r < row + numberIn(className, /lg:row-span-(\d)/); r++) {
+      for (let c = col; c < col + numberIn(className, /lg:col-span-(\d)/); c++) desktop[(r - 1) * COLS + c - 1]++;
+    }
+    // Two columns, filled in order: a wide card that does not start a row leaves a hole before it.
+    const wide = numberIn(className, /md:col-span-(\d)/);
+    if (wide === 2) expect(tablet % 2).toBe(0);
+    tablet += wide;
+  }
+
+  expect([...container.querySelectorAll("[data-card]")].map((card) => card.getAttribute("data-card")).filter((name) => /AlbumArt|TopArtists/.test(name!))).toEqual(shown);
+  expect(desktop).toEqual(Array.from({ length: ROWS * COLS }, () => 1));
+  expect(tablet % 2).toBe(0);
 });

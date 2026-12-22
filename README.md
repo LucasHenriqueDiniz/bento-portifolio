@@ -1,6 +1,6 @@
 # Bento Portfolio
 
-My personal portfolio, Bento-style: a grid of cards showing experience, projects, skills, social links, and live integrations (GitHub, Last.fm, Steam, MyAnimeList, weather, etc). React + Vite + TypeScript on the frontend, Cloudflare Pages Functions as the backend proxying external APIs — credentials never reach the client.
+My personal portfolio, Bento-style: a grid of cards showing experience, projects, skills, social links, and live integrations (GitHub, Steam, MyAnimeList, weather, etc). React + Vite + TypeScript on the frontend, Cloudflare Pages Functions as the backend proxying external APIs — credentials never reach the client.
 
 > Previous version: [old-lucas-portfolio](https://github.com/LucasHenriqueDiniz/old-lucas-portfolio)
 
