@@ -40,6 +40,8 @@ const ANSWERS: Array<[string, unknown]> = [
   ["store.steampowered.com", {}],
   ["my.lyfta.app", [{ title: "New workout", workout_perform_date: "2026-12-22 10:00:00", exercises: [] }]],
   ["oauth.battle.net", { access_token: "tok", expires_in: 86400 }],
+  ["/character-media", { assets: [{ key: "main-raw", value: "https://render.test/new.png" }] }],
+  ["/equipment", { equipped_items: [{ name: "Hat", slot: { type: "HEAD", name: "Head" }, quality: { type: "RARE" } }] }],
   ["api.blizzard.com", { name: "New", level: 31 }],
   ["/statistics", { data: { anime: { completed: 273 } } }],
   ["/favorites", { data: { anime: [{ malId: 1, title: "Cowboy Bebop" }], manga: [] } }],
@@ -122,6 +124,11 @@ describe.each(ROUTES)("portfolio/$route with a copy of its last answer", ({ rout
     expect(first.res.status).toBe(200);
     expect(await first.res.json()).toEqual(last);
     expect(await second.res.json()).toEqual(last);
+    // The page asks again when it sees the mark, so the browser must not answer from its own cache.
+    for (const { res } of [first, second]) {
+      expect(res.headers.get("x-portfolio-stale")).toBe("1");
+      expect(res.headers.get("cache-control")).toMatch(/\bmax-age=0\b/);
+    }
     expect(sources).toHaveBeenCalledTimes(calls);
   });
 
@@ -136,6 +143,7 @@ describe.each(ROUTES)("portfolio/$route with a copy of its last answer", ({ rout
 
     expect(await first.res.json()).toEqual(last);
     expect(await second.res.json()).toMatchObject(fresh);
+    expect(second.res.headers.has("x-portfolio-stale")).toBe(false);
     expect(sources).toHaveBeenCalledTimes(calls);
     expect(kv.puts).toEqual(writes);
   });
@@ -160,6 +168,33 @@ describe.each(ROUTES)("portfolio/$route with a copy of its last answer", ({ rout
     await (await visit(route, kv)).refreshed();
     expect(sources.mock.calls.length).toBeGreaterThan(calls);
   });
+});
+
+describe.each(ROUTES)("portfolio/$route with a copy that is not JSON", ({ route, kvKey, fresh }) => {
+  it("answers from the source and replaces the copy", async () => {
+    stubSources("up");
+    const kv = makeKv({ [kvKey]: '{"cut' });
+
+    const { res } = await visit(route, kv);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject(fresh);
+    expect(JSON.parse(kv.store.get(kvKey)!)).toMatchObject(fresh);
+  });
+});
+
+it("keeps the complete WoW character when the next one comes without gear", async () => {
+  const sources = stubSources("up");
+  const answer = sources.getMockImplementation()!;
+  sources.mockImplementation((input, init) =>
+    input.includes("/equipment") ? Promise.resolve(jsonResponse({}, 503)) : answer(input, init)
+  );
+  const complete = JSON.stringify({ character: { name: "Old" } });
+  const kv = makeKv({ "wow:last-character": complete });
+
+  await (await visit("wow", kv)).refreshed();
+
+  expect(kv.store.get("wow:last-character")).toBe(complete);
 });
 
 describe.each(ROUTES)("portfolio/$route when KV cannot be read", ({ route, fresh }) => {

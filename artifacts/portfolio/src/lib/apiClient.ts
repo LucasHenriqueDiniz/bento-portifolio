@@ -1,3 +1,5 @@
+import { noteStaleAnswer } from "@/lib/staleAnswer";
+
 export interface NowPlaying {
   isPlaying: boolean;
   timestamp: number | null;
@@ -127,7 +129,9 @@ const fetchJson = async <T>(path: string, init?: RequestInit): Promise<T> => {
     throw new Error(`Expected JSON from ${path}, got "${contentType || "no content-type"}"`);
   }
 
-  return (await res.json()) as T;
+  const data = (await res.json()) as T;
+  noteStaleAnswer(res, data);
+  return data;
 };
 
 export const getNowPlaying = (options?: RequestInit) =>

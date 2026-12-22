@@ -156,6 +156,23 @@ describe("portfolio/mal/details KV reads", () => {
     expect(await (await details("type=anime&ids=1", kv)).json()).toEqual({ 1: detail });
   });
 
+  it("lets the browser keep an answer with a title missing for a minute only", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    const missing = await details("type=anime&ids=1", makeKv(storedFavorites));
+    expect(missing.headers.get("cache-control")).toBe("public, max-age=60");
+  });
+
+  it("finds the titles in the stored list when portfolio/mal had to answer empty", async () => {
+    stubJikan();
+    const empty = { animeFavorites: [], mangaFavorites: [] };
+    await caches.default.put(
+      new Request("https://cache.local/portfolio/mal"),
+      new Response(JSON.stringify(empty), { headers: { "cache-control": "public, max-age=60" } })
+    );
+
+    expect(await (await details("type=anime&ids=1", makeKv(storedFavorites))).json()).toEqual({ 1: detail });
+  });
+
   it("reads KV once when there is no list of favourites", async () => {
     const kv = makeKv({});
     const reads = countReads(kv);

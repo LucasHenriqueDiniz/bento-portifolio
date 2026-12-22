@@ -8,7 +8,8 @@ export function makeEdgeCache() {
       return entry && entry.expiresAt > Date.now() ? new Response(entry.body, { headers: entry.headers }) : undefined;
     },
     put: async (key: Request, response: Response) => {
-      const maxAgeSec = Number(/max-age=(\d+)/.exec(response.headers.get("cache-control") ?? "")?.[1] ?? 0);
+      const cacheControl = response.headers.get("cache-control") ?? "";
+      const maxAgeSec = Number(/s-maxage=(\d+)/.exec(cacheControl)?.[1] ?? /max-age=(\d+)/.exec(cacheControl)?.[1] ?? 0);
       entries.set(key.url, {
         body: await response.text(),
         headers: [...response.headers],

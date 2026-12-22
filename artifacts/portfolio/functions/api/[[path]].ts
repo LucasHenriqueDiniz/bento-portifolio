@@ -77,6 +77,16 @@ async function readKv(kv: KVNamespace | undefined, key: string): Promise<string 
   }
 }
 
+// A stored value that is not JSON counts as nothing stored, so the source gets to replace it.
+function parseJson(text: string | null): any {
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
 async function readCache(cacheKey: string, ttlSec: number, env: Env): Promise<Response | null> {
   const hit = await caches.default.match(edgeKey(cacheKey));
   if (hit) return hit;
@@ -190,6 +200,8 @@ async function withLastKnown<T>(
   }
 }
 
+const STALE_HEADER = "x-portfolio-stale";
+
 // How long an answer that is not fresh stands in for the source before another visit asks it again.
 const RETRY_AFTER_SEC = 60;
 
@@ -221,12 +233,15 @@ async function staleFirst<T>(
     return fresh;
   };
 
-  const last = await readKv(env.PORTFOLIO_CACHE, kvKey);
+  const last = parseJson(await readKv(env.PORTFOLIO_CACHE, kvKey)) as T | undefined;
   if (!last) return refresh();
 
   // Stored before the refresh starts, for the refresh to overwrite: until it does, and for a
   // minute if it fails, the next visits take this copy instead of asking the source as well.
-  const stale = json(asStale(JSON.parse(last) as T), RETRY_AFTER_SEC);
+  // Only the edge keeps it: the page sees the mark and asks again for what the refresh brought.
+  const stale = json(asStale(last), RETRY_AFTER_SEC);
+  stale.headers.set("cache-control", `public, max-age=0, s-maxage=${RETRY_AFTER_SEC}`);
+  stale.headers.set(STALE_HEADER, "1");
   await caches.default.put(edgeKey(cacheKey), stale.clone());
   context.waitUntil(refresh().catch(() => undefined));
   return stale;
@@ -401,7 +416,7 @@ async function fetchJikanUserResource<T>(user: string, resource: "statistics" | 
   for (let i = 0; i <= retries; i++) {
     const res = await fetchWithTimeout(`${JIKAN_BASE}/users/${user}/${resource}`, { headers: JIKAN_HEADERS });
     if (res.status === 429 || res.status === 403) {
-      await delay(rateLimitDelayMs(res, i));
+      if (i < retries) await delay(rateLimitDelayMs(res, i));
       continue;
     }
     if (!res.ok) {
@@ -456,23 +471,22 @@ const writeEdge = (cacheKey: string, value: unknown, ttlSec: number) =>
 async function readKvThroughEdge(env: Env, key: string, ttlSec: number): Promise<any> {
   const atEdge = await readEdge(key);
   if (atEdge !== undefined) return atEdge;
-  const stored = await readKv(env.PORTFOLIO_CACHE, key);
-  if (!stored) return undefined;
-  let value: any;
-  try {
-    value = JSON.parse(stored);
-  } catch {
-    return undefined;
-  }
+  const value = parseJson(await readKv(env.PORTFOLIO_CACHE, key));
+  if (value === undefined) return undefined;
   await writeEdge(key, value, ttlSec);
   return value;
 }
 
 // The ids the MAL card can ask about: the favourites of the last payload `/mal` served.
 async function favoriteIds(env: Env, type: "anime" | "manga"): Promise<Set<number>> {
-  const served = (await readEdge(MAL_ROUTE)) ?? (await readKvThroughEdge(env, KV_MAL_KEY, FAVORITES_EDGE_TTL_SEC));
-  if (served === undefined) await writeEdge(KV_MAL_KEY, null, RETRY_AFTER_SEC);
+  const served = await readEdge(MAL_ROUTE);
   const payloads = [lastGoodMal, served];
+  // What `/mal` served may be the empty answer it gives when everything failed.
+  if (!served || !hasFavorites(served)) {
+    const stored = await readKvThroughEdge(env, KV_MAL_KEY, FAVORITES_EDGE_TTL_SEC);
+    if (stored === undefined) await writeEdge(KV_MAL_KEY, null, RETRY_AFTER_SEC);
+    payloads.push(stored);
+  }
   const favorites = payloads.flatMap((payload) => payload?.[type === "anime" ? "animeFavorites" : "mangaFavorites"] ?? []);
   return new Set(favorites.map((favorite: any) => Number(favorite.malId)));
 }
@@ -1004,7 +1018,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         await env.PORTFOLIO_CACHE?.put(detailKey(id), JSON.stringify(result), { expirationTtl: DETAIL_KV_TTL_SEC }).catch(() => undefined);
       }
 
-      return json(results, 300);
+      // With a title missing, only for as long as it takes to be asked about again.
+      return json(results, ids.every((id) => results[id]) ? 300 : RETRY_AFTER_SEC);
     }
 
     if (path === "portfolio/wow") {
@@ -1017,6 +1032,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       return await staleFirst(context, path, {
         ttlSec: 900,
         kvKey: KV_LAST_WOW_KEY,
+        // Gear and picture are optional calls: a character that came without them does not
+        // replace a complete one.
+        isWorthKeeping: ({ character }) => character.equipment.length > 0 && character.renderUrl !== null,
         produce: async () => ({ character: await fetchWowCharacter({ clientId, clientSecret }, region, slug) }),
       });
     }
