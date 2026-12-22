@@ -19,21 +19,6 @@ const fadeUp = (delay = 0) => ({
   transition: { delay, duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] as const },
 });
 
-const logoMap: Record<string, string> = {
-  "Lovable": "/timeline/lovable_dev_logo.webp",
-  "HubSpot Academy": "/timeline/hubspot_academy_logo.webp",
-  "EFSET": "/timeline/efset_logo.webp",
-  "LinkedIn Learning": "/timeline/linkedin_logo.webp",
-  "Include Gurias": "/timeline/include-gurias.webp",
-  "Seu IoT": "/timeline/seu-iot-logo.jpg",
-  "UERGS": "/timeline/uergs.webp",
-  "Unicive": "/timeline/unicive.webp",
-  "UniRitter": "/timeline/uniritter.webp",
-  "Microsoft": "/timeline/microsoft_logo.webp",
-  "Udemy": "/timeline/udemy_logo.webp",
-  "BotsChannel": "/timeline/botschanell-logo.webp",
-};
-
 const projectImageMap: Record<string, string> = {
   "heartopia-guide": "/projects/heartopiaguide.webp",
   "weeb-profile": "/projects/weebprofile.webp",
@@ -78,6 +63,18 @@ function SkillTag({ name, isDark }: { name: string; isDark: boolean }) {
     <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-md border ${isDark ? "bg-white/[0.03] border-white/10 text-gray-300" : "bg-gray-50 border-gray-200 text-gray-700"}`}>
       {name}
     </span>
+  );
+}
+
+// ─── Bullet List ─────────────────────────────────────────
+/** A description, one item per line. The data marks each line with "• ", which the list replaces. */
+function BulletList({ text, isDark, className = "text-[11px]" }: { text: string; isDark: boolean; className?: string }) {
+  return (
+    <ul className={`mt-1 space-y-0.5 list-disc pl-5 leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"} ${className}`}>
+      {text.split('\n').map((line, i) => (
+        <li key={i}>{line.replace(/^[-•]\s*/, '')}</li>
+      ))}
+    </ul>
   );
 }
 
@@ -133,13 +130,6 @@ function VisualResume({ isDark }: { isDark: boolean }) {
       return (
         <div className={`w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-gray-100"}`}>
           <img src={job.icon} alt="" className="w-full h-full object-cover" />
-        </div>
-      );
-    }
-    if (logoMap[job.institution]) {
-      return (
-        <div className={`w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-gray-100"}`}>
-          <img src={logoMap[job.institution]} alt="" className="w-full h-full object-cover" />
         </div>
       );
     }
@@ -231,7 +221,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                     <p className={`text-xs font-medium ${isDark ? "text-gray-400" : "text-gray-500"}`}>{job.institution}</p>
                   )}
                   <p className={`text-[10px] mb-1 ${isDark ? "text-gray-600" : "text-gray-400"}`}>{formatRange(job.startDate, job.endDate)}</p>
-                  <p className={`text-[12px] leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"}`}>{getJobDescription(job)}</p>
+                  <BulletList text={getJobDescription(job)} isDark={isDark} className="text-[12px]" />
                 </div>
               </div>
             </motion.div>
@@ -271,7 +261,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                   <div className="flex gap-1 flex-wrap mb-2">
                     {proj.techStack.slice(0, 3).map(t => <span key={t} className={`text-[9px] px-1.5 py-px rounded font-medium ${isDark ? "bg-white/10 text-gray-400" : "bg-gray-100 text-gray-600"}`}>{t}</span>)}
                   </div>
-                  <p className={`text-[11px] leading-relaxed line-clamp-2 ${isDark ? "text-gray-400" : "text-gray-600"}`}>{getProjectDescription(proj)}</p>
+                  <BulletList text={getProjectDescription(proj)} isDark={isDark} />
                 </div>
               </motion.a>
             );
@@ -300,9 +290,9 @@ function VisualResume({ isDark }: { isDark: boolean }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {activeEducation.map((ed, i) => (
             <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className={`flex gap-3 p-3 rounded-xl border ${isDark ? "bg-white/[0.02] border-white/8" : "bg-white border-gray-200"}`}>
-              {logoMap[ed.institution] ? (
+              {ed.icon?.startsWith("/") ? (
                 <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2" style={{ borderColor: isDark ? "rgba(61,114,204,0.3)" : "rgba(61,114,204,0.2)" }}>
-                  <img src={logoMap[ed.institution]} alt="" className="w-full h-full object-cover" />
+                  <img src={ed.icon} alt="" className="w-full h-full object-cover" />
                 </div>
               ) : (
                 <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border-2 ${isDark ? "bg-white/5" : "bg-gray-100"}`} style={{ borderColor: isDark ? "rgba(61,114,204,0.3)" : "rgba(61,114,204,0.2)" }}>
@@ -322,7 +312,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
       {/* ── LANGUAGES ── */}
       <section>
         <SectionTitle icon={FiCode} delay={0.35} isDark={isDark}>{t('sections.languages')}</SectionTitle>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-x-4 gap-y-2">
           {languages.map((lang) => (
             <div key={lang.name} className="flex items-center gap-2">
               <span className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>{lang.name}</span>
@@ -424,16 +414,6 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
   const getJobDescription = (job: any) => currentLang === 'en' ? (job.descriptionEn || job.description) : (job.description || job.descriptionEn);
   const getEducationTitle = (ed: any) => currentLang === 'en' ? (ed.titleEn || ed.title) : (ed.title || ed.titleEn);
 
-  const renderBullets = (text: string) => (
-    <ul className="mt-1 space-y-0.5 list-disc pl-5">
-      {text.split('\n').map((line, i) => (
-        <li key={i} className={`text-[11px] leading-relaxed ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-          <span>{line.replace(/^[-•]\s*/, '')}</span>
-        </li>
-      ))}
-    </ul>
-  );
-
   return (
     <main className="resume-content max-w-[800px] mx-auto px-6 py-8 space-y-5" aria-label="Lucas Henrique Diniz resume">
       <section className="resume-header">
@@ -453,7 +433,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
             <article key={job.id} className="experience-item">
               <h3 className="text-xs font-bold">{getJobTitle(job)} - {job.institution}</h3>
               <p className="text-[10px]">{formatRange(job.startDate, job.endDate)}</p>
-              {renderBullets(getJobDescription(job))}
+              <BulletList text={getJobDescription(job)} isDark={isDark} />
             </article>
           ))}
         </div>
@@ -470,7 +450,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
                 <h3 className="text-xs font-bold">{proj!.name}</h3>
                 {proj!.url && <span className="text-[10px]">{proj!.url.replace('https://', '')}</span>}
               </div>
-              {renderBullets(currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description)}
+              <BulletList text={currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description} isDark={isDark} />
               <p className="text-[10px]">{t('ats.tech')}: {proj!.techStack.join(", ")}</p>
             </article>
           ))}
