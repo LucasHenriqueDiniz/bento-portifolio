@@ -98,7 +98,7 @@ describe("the HTML of a page", () => {
       ["canonical", "https://lucashdo.com/projects/heartopia-guide"],
       ["description", "Built a production content platform with Next.js App Router and dynamic routes"],
       ["og:description", "Built a production content platform with Next.js App Router and dynamic routes"],
-      ["og:image", "https://lucashdo.com/projects/heartopia-hero.webp"],
+      ["og:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
       ["og:locale", "en_US"],
       ["og:site_name", "lucashdo"],
       ["og:title", "Heartopia Guide — Lucas Diniz"],
@@ -107,7 +107,7 @@ describe("the HTML of a page", () => {
       ["title", "Heartopia Guide — Lucas Diniz"],
       ["twitter:card", "summary_large_image"],
       ["twitter:description", "Built a production content platform with Next.js App Router and dynamic routes"],
-      ["twitter:image", "https://lucashdo.com/projects/heartopia-hero.webp"],
+      ["twitter:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
       ["twitter:site", "@lucashdo"],
       ["twitter:title", "Heartopia Guide — Lucas Diniz"],
     ]);
@@ -147,8 +147,7 @@ describe("the HTML of a page", () => {
       removeDefaultSeoTags();
       render(<App />);
 
-      await waitFor(() => expect(document.head.querySelectorAll(SEO_TAGS).length).toBeGreaterThan(1), { timeout: 10_000 });
-      expect(document.head.querySelectorAll("[data-default-seo]")).toHaveLength(0);
+      await waitFor(() => expect(document.head.querySelectorAll("[data-default-seo]")).toHaveLength(0), { timeout: 10_000 });
       expect(seoTags(document)).toEqual(seoTags(sent));
       expect(document.documentElement.lang).toBe(sent.documentElement.lang);
     },

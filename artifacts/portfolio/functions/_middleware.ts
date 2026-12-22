@@ -13,6 +13,7 @@ const markdownResponse = (body: string) =>
     headers: {
       "content-type": "text/markdown; charset=utf-8",
       "cache-control": "public, max-age=300",
+      vary: "Accept",
     },
   });
 
@@ -83,7 +84,7 @@ const pageResponse = async ({ request, env, next }: PageContext): Promise<Respon
 
     const head = pageHead(page ?? notFoundPage(lang), lang);
     const headers = new Headers(response.headers);
-    headers.append("vary", "Accept-Language");
+    headers.append("vary", "Accept, Accept-Language");
     // It names index.html, which stays the same when a page's texts or the language change.
     headers.delete("etag");
     return writeHead(new Response(response.body, { status: page ? 200 : 404, headers }), head);

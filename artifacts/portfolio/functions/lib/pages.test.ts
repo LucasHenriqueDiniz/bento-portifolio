@@ -34,11 +34,13 @@ describe.each(["pt", "en"] as const)("link previews of projects in %s", (lang) =
     expect(heads.filter(({ description }) => !/^[\p{L}\d]/u.test(description))).toEqual([]);
   });
 
+  // `sips -s format jpeg -s formatOptions 80 --resampleWidth 1200 <cover> --out public/projects/previews/<id>.jpg`
   it("have a full address to a picture that exists", () => {
     const pictures = heads.map(({ image }) => new URL(image));
 
     expect(pictures.filter(({ origin }) => origin !== "https://lucashdo.com")).toEqual([]);
     expect(pictures.filter(({ pathname }) => !fs.existsSync(path.join(root, "public", pathname)))).toEqual([]);
+    expect(pictures.filter(({ pathname }) => !/\.(jpg|png)$/.test(pathname))).toEqual([]);
   });
 });
 

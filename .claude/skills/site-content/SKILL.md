@@ -30,6 +30,9 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
 - Images go in `public/projects/` as WebP, about 1440 px wide, named after the project. `image` is the
   cover and `images` the gallery, cover included. With no good image, leave both out: the pages fall
   back to the initial.
+- A project with a cover also needs `public/projects/previews/<id>.jpg`, the cover in JPEG and 1200 px
+  wide, for link previews. A new cover means a new preview, which no test notices:
+  `sips -s format jpeg -s formatOptions 80 --resampleWidth 1200 <cover> --out <preview>`.
 - `/projects/<id>` and its sitemap entry are generated from the file. Changing an `id` breaks the
   public URL.
 

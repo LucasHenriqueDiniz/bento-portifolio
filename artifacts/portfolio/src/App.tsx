@@ -37,7 +37,14 @@ function Router() {
       >
         {/* Inside the keyed element, so going to another page starts clean. */}
         <ErrorBoundary>
-          <Suspense fallback={<div className="min-h-screen" />}>
+          <Suspense
+            fallback={
+              <div className="min-h-screen">
+                {/* The page being left took its title with it, and without one the tab shows the address. */}
+                <title>Lucas Diniz</title>
+              </div>
+            }
+          >
             <Switch>
               <Route path="/" component={Home} />
               <Route path="/projects" component={Projects} />

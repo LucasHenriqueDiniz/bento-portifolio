@@ -54,7 +54,8 @@ export function projectSeo(project: Project, lang: SiteLang): PageSeo {
   return {
     title: project.name,
     description: projectDescriptionLines(project, lang)[0],
-    image: project.images?.[0] ?? project.image,
+    // The cover in JPEG: LinkedIn is not known to read WebP, which most covers are.
+    image: project.image || project.images?.length ? `/projects/previews/${project.id}.jpg` : undefined,
     type: "article",
     url: `/projects/${project.id}`,
   };
