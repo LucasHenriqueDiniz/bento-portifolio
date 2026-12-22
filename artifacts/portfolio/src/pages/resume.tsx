@@ -547,7 +547,7 @@ export default function ResumePage() {
       toast({
         variant: "destructive",
         title: currentLang === "en" ? "Couldn't generate the PDF" : "Não foi possível gerar o PDF",
-        description: currentLang === "en" ? "Please try again in a moment." : "Tente novamente em instantes.",
+        description: currentLang === "en" ? "Reload the page and try again." : "Recarregue a página e tente de novo.",
       });
     } finally {
       setIsGeneratingPdf(false);

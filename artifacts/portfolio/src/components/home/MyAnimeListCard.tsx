@@ -6,7 +6,7 @@ import { WidgetCard } from "@/components/WidgetCard";
 import { PortalTooltip } from "@/components/PortalTooltip";
 import CountUp from "@/components/CountUp";
 import { useFlipLock } from "@/hooks/useFlipLock";
-import { getMalDetails, type MalDetail } from "@/lib/apiClient";
+import { useMalDetails } from "@/hooks/useMalDetails";
 
 interface ApiFavorite {
   malId: number;
@@ -44,36 +44,24 @@ interface MyAnimeListCardProps {
 
 const WAVE_INTERVAL_MS = 8000;
 const CARD_STAGGER_MS = 150;
+const NO_FAVORITES: ApiFavorite[] = [];
 
-function MalSkeleton() {
+function SynopsisSkeleton() {
   return (
-    <div className="space-y-2 animate-pulse">
-      <div className="flex items-start gap-3">
-        <div className="w-12 h-[72px] rounded-lg bg-field shrink-0" />
-        <div className="flex-1 min-w-0 space-y-1.5">
-          <div className="h-4 bg-field rounded w-3/4" />
-          <div className="h-3 bg-field rounded w-1/2" />
-          <div className="h-3 bg-field rounded w-1/3" />
-        </div>
-      </div>
-      <div className="border-t border-base pt-2 space-y-1.5">
-        <div className="h-3 bg-field rounded w-full" />
-        <div className="h-3 bg-field rounded w-5/6" />
-        <div className="h-3 bg-field rounded w-4/6" />
-      </div>
+    <div className="mt-2.5 border-t border-base pt-2 space-y-1.5 animate-pulse">
+      <div className="h-3 bg-field rounded w-full" />
+      <div className="h-3 bg-field rounded w-5/6" />
+      <div className="h-3 bg-field rounded w-4/6" />
     </div>
   );
 }
 
 function MalTooltipContent({ item, loading }: { item: ApiFavorite; loading: boolean }) {
-  if (loading) {
-    return <MalSkeleton />;
-  }
-
+  const { t } = useTranslation("home");
   const meta = [
     item.year ? String(item.year) : null,
     item.type ?? null,
-    item.episodes ? `${item.episodes} eps` : item.chapters ? `${item.chapters} ch` : null,
+    item.episodes ? `${item.episodes} eps` : item.chapters ? `${item.chapters} ${t("mal.chaptersShort")}` : null,
   ].filter(Boolean).join(" · ");
 
   return (
@@ -104,6 +92,7 @@ function MalTooltipContent({ item, loading }: { item: ApiFavorite; loading: bool
           )}
         </div>
       </div>
+      {loading && <SynopsisSkeleton />}
       {item.synopsis && (
         <p className="text-[12px] text-sub mt-2.5 leading-relaxed line-clamp-4 border-t border-base pt-2">
           {item.synopsis}
@@ -118,25 +107,29 @@ function CoverCard({
   backItem,
   flipped,
   onFlip,
-  detailItem,
-  detailLoading,
-  onHoverDetail,
+  malDetails: { details, loading, failed, load },
 }: {
   frontItem: ApiFavorite;
   backItem?: ApiFavorite;
   flipped: boolean;
   onFlip: () => void;
-  detailItem?: MalDetail;
-  detailLoading: boolean;
-  onHoverDetail: () => void;
+  malDetails: ReturnType<typeof useMalDetails>;
 }) {
+  // The side on show decides everything in the tooltip: its name, and the details looked up for it.
   const currentItem = flipped && backItem ? backItem : frontItem;
-  const mergedItem = detailItem ? { ...currentItem, ...detailItem } : currentItem;
+  const { malId } = currentItem;
+  const [isHovered, setIsHovered] = useState(false);
+
+  // Another try for the title being looked at, one each time it comes under the pointer.
+  useEffect(() => {
+    if (isHovered && failed.includes(malId)) load([malId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- with `failed` here it would never stop trying
+  }, [isHovered, malId]);
 
   return (
     <div className="flex-1 h-full min-w-0" style={{ perspective: "400px" }}>
       <PortalTooltip
-        content={<MalTooltipContent item={mergedItem} loading={detailLoading} />}
+        content={<MalTooltipContent item={{ ...currentItem, ...details[malId] }} loading={loading.includes(malId)} />}
         width={320}
         placement="top"
         offsetY={0}
@@ -148,7 +141,8 @@ function CoverCard({
             e.stopPropagation();
             onFlip();
           }}
-          onMouseEnter={onHoverDetail}
+          onMouseEnter={() => setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
         >
           <div
             className="relative w-full h-full transition-transform"
@@ -205,22 +199,17 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
   const hoveredRef = useRef<Set<number>>(new Set());
   const { runWithFlipLock } = useFlipLock(700);
 
-  // Detail states
-  const [animeDetails, setAnimeDetails] = useState<Record<number, MalDetail>>({});
-  const [mangaDetails, setMangaDetails] = useState<Record<number, MalDetail>>({});
-  const [animeDetailsLoading, setAnimeDetailsLoading] = useState(false);
-  const [mangaDetailsLoading, setMangaDetailsLoading] = useState(false);
-  const [animeDetailsFailed, setAnimeDetailsFailed] = useState(false);
-  const [mangaDetailsFailed, setMangaDetailsFailed] = useState(false);
-
   const handleFlip = () => {
     runWithFlipLock(() => setFlipped((f) => !f));
   };
 
   const anime = data?.animeStats;
   const manga = data?.mangaStats;
-  const animeFav = data?.animeFavorites ?? [];
-  const mangaFav = data?.mangaFavorites ?? [];
+  const animeFav = data?.animeFavorites ?? NO_FAVORITES;
+  const mangaFav = data?.mangaFavorites ?? NO_FAVORITES;
+  // The manga are on the other side of the card, so they let the anime go first.
+  const animeDetails = useMalDetails("anime", animeFav, 0);
+  const mangaDetails = useMalDetails("manga", mangaFav, 1000);
 
   const hasAnimeStats = Boolean(
     anime && ((anime.completed ?? 0) > 0 || (anime.watching ?? 0) > 0 || (anime.episodesWatched ?? 0) > 0)
@@ -235,114 +224,6 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
   const mangaFront = mangaFav.slice(0, 5);
   const mangaBack = mangaFav.slice(5, 10);
 
-  // Fetch anime details in background after basic data loads
-  useEffect(() => {
-    if (animeFav.length === 0 || animeDetailsLoading || Object.keys(animeDetails).length > 0) return;
-
-    const fetchAnimeDetails = async () => {
-      setAnimeDetailsLoading(true);
-      setAnimeDetailsFailed(false);
-      try {
-        const ids = animeFav.map((a) => a.malId);
-        const details = await getMalDetails("anime", ids);
-        setAnimeDetails(details);
-      } catch {
-        setAnimeDetailsFailed(true);
-      } finally {
-        setAnimeDetailsLoading(false);
-      }
-    };
-
-    fetchAnimeDetails();
-  }, [animeFav]);
-
-  // Fetch manga details in background after anime details (1s delay)
-  useEffect(() => {
-    if (mangaFav.length === 0 || mangaDetailsLoading || Object.keys(mangaDetails).length > 0) return;
-
-    const fetchMangaDetails = async () => {
-      // Wait for anime details to finish, then wait 1s more
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setMangaDetailsLoading(true);
-      setMangaDetailsFailed(false);
-      try {
-        const ids = mangaFav.map((m) => m.malId);
-        const details = await getMalDetails("manga", ids);
-        setMangaDetails(details);
-      } catch {
-        setMangaDetailsFailed(true);
-      } finally {
-        setMangaDetailsLoading(false);
-      }
-    };
-
-    fetchMangaDetails();
-  }, [mangaFav]);
-
-  // Retry on hover functions
-  const handleAnimeHoverDetail = useCallback((index: number) => {
-    if (animeDetailsFailed && !animeDetailsLoading) {
-      const item = animeFav[index];
-      if (!item) return;
-
-      setAnimeDetailsLoading(true);
-      setAnimeDetailsFailed(false);
-      getMalDetails("anime", [item.malId])
-        .then((details) => {
-          setAnimeDetails((prev) => ({ ...prev, ...details }));
-        })
-        .catch(() => setAnimeDetailsFailed(true))
-        .finally(() => setAnimeDetailsLoading(false));
-    }
-  }, [animeDetailsFailed, animeDetailsLoading, animeFav]);
-
-  const handleMangaHoverDetail = useCallback((index: number) => {
-    if (mangaDetailsFailed && !mangaDetailsLoading) {
-      const item = mangaFav[index];
-      if (!item) return;
-
-      setMangaDetailsLoading(true);
-      setMangaDetailsFailed(false);
-      getMalDetails("manga", [item.malId])
-        .then((details) => {
-          setMangaDetails((prev) => ({ ...prev, ...details }));
-        })
-        .catch(() => setMangaDetailsFailed(true))
-        .finally(() => setMangaDetailsLoading(false));
-    }
-  }, [mangaDetailsFailed, mangaDetailsLoading, mangaFav]);
-
-  // Full retry functions
-  const handleAnimeFullRetry = useCallback(() => {
-    if (!animeDetailsLoading) {
-      setAnimeDetails({});
-      setAnimeDetailsLoading(true);
-      setAnimeDetailsFailed(false);
-      const ids = animeFav.map((a) => a.malId);
-      getMalDetails("anime", ids)
-        .then((details) => {
-          setAnimeDetails(details);
-        })
-        .catch(() => setAnimeDetailsFailed(true))
-        .finally(() => setAnimeDetailsLoading(false));
-    }
-  }, [animeDetailsLoading, animeFav]);
-
-  const handleMangaFullRetry = useCallback(() => {
-    if (!mangaDetailsLoading) {
-      setMangaDetails({});
-      setMangaDetailsLoading(true);
-      setMangaDetailsFailed(false);
-      const ids = mangaFav.map((m) => m.malId);
-      getMalDetails("manga", ids)
-        .then((details) => {
-          setMangaDetails(details);
-        })
-        .catch(() => setMangaDetailsFailed(true))
-        .finally(() => setMangaDetailsLoading(false));
-    }
-  }, [mangaDetailsLoading, mangaFav]);
-
   // Wave flip: all 5 cards flip in sequence with 150ms delay, driven by 1 timer
   useEffect(() => {
     if (!hasData) return;
@@ -355,7 +236,7 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
       targets.forEach((backItem, i) => {
         if (!backItem) return;
         setTimeout(() => {
-          if (hoveredRef.current.has(i)) return; // skip if hovered
+          if (hoveredRef.current.has(isAnimeVisible ? i : i + 5)) return; // skip if hovered
           setters((prev) => {
             const next = [...prev];
             next[i] = !next[i];
@@ -415,9 +296,9 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
               <div className="inline-flex items-center gap-1.5">
                 <SiMyanimelist size={12} className="text-brand" />
                 <span className="text-[9px] font-semibold text-brand uppercase tracking-wider">{t("mal.anime")}</span>
-                {animeDetailsFailed && (
+                {animeDetails.failed.length > 0 && (
                   <button
-                    onClick={(e) => { e.stopPropagation(); handleAnimeFullRetry(); }}
+                    onClick={(e) => { e.stopPropagation(); animeDetails.load(animeDetails.failed); }}
                     className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-red-500/10 hover:bg-red-500/20 transition-colors"
                     title={t("mal.retryDetails")}
                   >
@@ -469,9 +350,7 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                     backItem={animeBack[i]}
                     flipped={animeFlips[i]}
                     onFlip={() => toggleAnimeFlip(i)}
-                    detailItem={animeDetails[item.malId]}
-                    detailLoading={animeDetailsLoading && !animeDetails[item.malId]}
-                    onHoverDetail={() => handleAnimeHoverDetail(i)}
+                    malDetails={animeDetails}
                   />
                 </div>
               ))}
@@ -487,9 +366,9 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
               <div className="inline-flex items-center gap-1.5">
                 <SiMyanimelist size={12} className="text-brand" />
                 <span className="text-[9px] font-semibold text-brand uppercase tracking-wider">{t("mal.manga")}</span>
-                {mangaDetailsFailed && (
+                {mangaDetails.failed.length > 0 && (
                   <button
-                    onClick={(e) => { e.stopPropagation(); handleMangaFullRetry(); }}
+                    onClick={(e) => { e.stopPropagation(); mangaDetails.load(mangaDetails.failed); }}
                     className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-red-500/10 hover:bg-red-500/20 transition-colors"
                     title={t("mal.retryDetails")}
                   >
@@ -541,9 +420,7 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                     backItem={mangaBack[i]}
                     flipped={mangaFlips[i]}
                     onFlip={() => toggleMangaFlip(i)}
-                    detailItem={mangaDetails[item.malId]}
-                    detailLoading={mangaDetailsLoading && !mangaDetails[item.malId]}
-                    onHoverDetail={() => handleMangaHoverDetail(i)}
+                    malDetails={mangaDetails}
                   />
                 </div>
               ))}

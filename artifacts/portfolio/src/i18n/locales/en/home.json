@@ -152,6 +152,7 @@
     "reading": "reading",
     "episodes": "episodes",
     "chapters": "chapters",
+    "chaptersShort": "ch",
     "retryDetails": "Try loading the details again",
     "error": "MyAnimeList data unavailable",
     "empty": "No data available"

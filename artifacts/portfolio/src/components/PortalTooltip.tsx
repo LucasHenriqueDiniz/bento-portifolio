@@ -30,10 +30,10 @@ export const PortalTooltip: React.FC<PortalTooltipProps> = ({
 
   useEffect(() => {
     if (!show || !triggerRef.current) return;
-    
-    // Small delay to let the tooltip render so we can measure its height
-    const timer = requestAnimationFrame(() => {
-      const rect = triggerRef.current!.getBoundingClientRect();
+
+    const place = () => {
+      const rect = triggerRef.current?.getBoundingClientRect();
+      if (!rect) return;
       const tooltipEl = tooltipRef.current;
       const tooltipH = tooltipEl?.offsetHeight ?? 140;
       
@@ -59,9 +59,20 @@ export const PortalTooltip: React.FC<PortalTooltipProps> = ({
       top += offsetY;
       left += offsetX;
       setPos({ top, left });
+    };
+
+    // The content can change while it is open, and it grows down over the trigger if it stays put.
+    const observer = new ResizeObserver(place);
+    // Small delay to let the tooltip render so we can measure its height
+    const timer = requestAnimationFrame(() => {
+      place();
+      if (tooltipRef.current) observer.observe(tooltipRef.current);
     });
-    
-    return () => cancelAnimationFrame(timer);
+
+    return () => {
+      cancelAnimationFrame(timer);
+      observer.disconnect();
+    };
   }, [show, width, placement, offsetX, offsetY]);
 
   // The tooltip is fixed where the trigger was when it opened, so it goes when the page moves.
