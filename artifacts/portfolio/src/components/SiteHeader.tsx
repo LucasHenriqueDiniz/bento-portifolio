@@ -70,7 +70,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
             isFixed
             isDark={isDark}
             onToggleTheme={onToggleTheme}
-            items={links.map((l) => ({ label: l.label, ariaLabel: `Go to ${l.label}`, link: l.href }))}
+            items={links.map((l) => ({ label: l.label, ariaLabel: t("menu.goTo", { page: l.label }), link: l.href }))}
             socialItems={[
               { label: "GitHub", link: ContactLinks.github },
               { label: "LinkedIn", link: ContactLinks.linkedin },

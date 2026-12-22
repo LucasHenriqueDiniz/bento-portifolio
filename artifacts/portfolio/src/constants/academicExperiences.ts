@@ -1,5 +1,6 @@
 export interface Certificate {
   title: string;
+  titleEn?: string; // only when `title` is a description in Portuguese, not the certificate's own name
   issuer: string;
   issueDate: string; // YYYY-MM
   url?: string;
@@ -25,6 +26,9 @@ export interface AcademicExperience {
   }[];
   description: string;
   descriptionEn?: string;
+  /** Short topics shown under the description on the home card. */
+  highlights?: string[];
+  highlightsEn?: string[];
   icon?: string; // lucide-react icon name or logo path
 }
 
@@ -49,8 +53,10 @@ export const academicExperiences: AcademicExperience[] = [
       { label: "Microcontrollers" },
       { label: "Assembly" },
     ],
-    description: "Participei de projetos acadêmicos focados em programação de baixo nível, desenvolvimento de algoritmos e sistemas embarcados. Experiência prática com microcontroladores e fundamentos de IA.",
+    description: "Participei de projetos acadêmicos focados em programação de baixo nível, desenvolvimento de algoritmos e sistemas embarcados. Experiência prática com microcontroladores e fundamentos de inteligência artificial.",
     descriptionEn: "Participated in academic projects focused on low-level programming, algorithm development and embedded systems. Hands-on experience with microcontrollers and AI fundamentals.",
+    highlights: ["Microcontroladores e Embedded Systems", "Algoritmos avançados", "Sistemas operacionais"],
+    highlightsEn: ["Microcontrollers and Embedded Systems", "Advanced algorithms", "Operating systems"],
   },
   {
     id: "unicv",
@@ -73,8 +79,10 @@ export const academicExperiences: AcademicExperience[] = [
       { label: "Databases" },
       { label: "Software Architecture" },
     ],
-    description: "Foco em arquitetura robusta de sistemas, desenvolvimento escalável e implementação de metodologia ágil. Imersão profunda em padrões de design e engenharia de software moderna. Conclusão prevista para 2027.",
-    descriptionEn: "Focus on robust system architecture, scalable development and agile methodology implementation. Deep dive into design patterns and modern software engineering.",
+    description: "Foco em arquitetura de sistemas robustos, desenvolvimento escalável e implementação de metodologias ágeis. Aprofundamento em padrões de design e engenharia de software moderna. Conclusão prevista para 2027.",
+    descriptionEn: "Focus on robust system architecture, scalable development and agile methodology implementation. Deep dive into design patterns and modern software engineering. Expected graduation in 2027.",
+    highlights: ["Arquitetura de Software", "Metodologias Ágeis", "Padrões de Design"],
+    highlightsEn: ["Software Architecture", "Agile Methodologies", "Design Patterns"],
   },
   {
     id: "belart-estetica",
@@ -152,6 +160,7 @@ export const certificates: Certificate[] = [
   },
   {
     title: "Curso de Japonês (JLPT N5)",
+    titleEn: "Japanese Course (JLPT N5)",
     issuer: "Tokyo Sakura Gaoka Institute",
     issueDate: "2026-02",
     url: "/documents/tokyo-sakura-gaoka.pdf",
@@ -159,6 +168,7 @@ export const certificates: Certificate[] = [
   },
   {
     title: "Certificado EF SET Inglês 78/100 (C2 Domínio Pleno)",
+    titleEn: "EF SET English Certificate 78/100 (C2 Proficient)",
     issuer: "EF SET",
     issueDate: "2024-11",
     url: "https://cert.efset.org/pt/LfJe4z",

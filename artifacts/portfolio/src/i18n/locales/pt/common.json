@@ -18,6 +18,46 @@
     "themeDark": "Mudar para o tema escuro",
     "switchLanguage": "Mudar para inglês (EN)"
   },
+  "menu": {
+    "label": "Menu",
+    "close": "Fechar",
+    "openMenu": "Abrir menu",
+    "closeMenu": "Fechar menu",
+    "closeOverlay": "Fechar menu pelo fundo",
+    "goTo": "Ir para {{page}}",
+    "themeLight": "Tema claro",
+    "themeDark": "Tema escuro",
+    "socials": "Redes sociais"
+  },
+  "seo": {
+    "default": {
+      "title": "Lucas Diniz — Desenvolvedor full-stack",
+      "description": "Portfólio de Lucas Diniz — Desenvolvedor full-stack apaixonado por código, design e transformar ideias em realidade."
+    },
+    "projects": {
+      "title": "Projetos",
+      "description": "Explore os projetos de Lucas Diniz — desde extensões de navegador até aplicações web e software."
+    },
+    "resume": {
+      "title": "Currículo",
+      "description": "Currículo de Lucas Diniz — Desenvolvedor full-stack com experiência em web, mobile e automação."
+    },
+    "contact": {
+      "title": "Contato",
+      "description": "Entre em contato com Lucas Diniz — disponível para colaborações, freelas e oportunidades."
+    },
+    "gallery": {
+      "title": "Galeria",
+      "description": "Galeria de arte e ilustrações de Lucas Diniz — desenhos digitais e concept art."
+    },
+    "donate": {
+      "title": "Doar",
+      "description": "Apoie o trabalho de Lucas Diniz — doações via Pix, Ko-fi, Buy Me a Coffee e mais."
+    },
+    "notFound": {
+      "title": "Página não encontrada"
+    }
+  },
   "status": {
     "current": "Atual",
     "loading": "Carregando...",

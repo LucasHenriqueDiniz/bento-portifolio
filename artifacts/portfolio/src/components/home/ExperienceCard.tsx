@@ -4,8 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight, Award, Briefcase, ChevronDown, GraduationCap } from "lucide-react";
 import { Card } from "@/components/Card";
 import { jobExperiences } from "@/constants/jobExperiences";
-import { timelineAcademicExperiences } from "@/constants/timelineData";
-import { certificates } from "@/constants/academicExperiences";
+import { academicExperiences, certificates } from "@/constants/academicExperiences";
 
 type Tab = "work" | "education";
 
@@ -56,19 +55,22 @@ export function ExperienceCard() {
       start: job.startDate,
       end: job.endDate ?? null,
       description: lang === "en" ? job.descriptionEn || job.description : job.description,
-      tags: job.tags.map((tag) => tag.label),
+      tags: job.tags.map((tag) => (lang === "en" ? tag.labelEn || tag.label : tag.label)),
     }));
 
-  const education: Entry[] = timelineAcademicExperiences.map((edu) => ({
-    id: edu.id,
-    title: edu.degree,
-    place: edu.institution,
-    logo: edu.logo,
-    start: edu.startDate,
-    end: edu.endDate,
-    description: edu.description,
-    tags: edu.highlights ?? [],
-  }));
+  const education: Entry[] = academicExperiences
+    .filter((edu) => edu.showInTimeline)
+    .sort((a, b) => b.startDate.localeCompare(a.startDate))
+    .map((edu) => ({
+      id: edu.id,
+      title: lang === "en" ? edu.titleEn || edu.title : edu.title,
+      place: edu.institution,
+      logo: edu.icon?.startsWith("/") ? edu.icon : undefined,
+      start: edu.startDate,
+      end: edu.endDate ?? null,
+      description: lang === "en" ? edu.descriptionEn || edu.description : edu.description,
+      tags: (lang === "en" ? edu.highlightsEn || edu.highlights : edu.highlights) ?? [],
+    }));
 
   const entries = tab === "work" ? work : education;
   // Nothing chosen yet: the first entry of the tab is the open one.
@@ -245,7 +247,9 @@ export function ExperienceCard() {
                         className="group flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-panel-hover transition-colors"
                       >
                         <span className="min-w-0">
-                          <span className="block truncate text-[10px] font-semibold text-main">{certificate.title}</span>
+                          <span className="block truncate text-[10px] font-semibold text-main">
+                            {lang === "en" ? certificate.titleEn || certificate.title : certificate.title}
+                          </span>
                           <span className="block truncate text-[9px] text-faint">
                             {certificate.issuer} · {certificate.issueDate.slice(0, 4)}
                           </span>

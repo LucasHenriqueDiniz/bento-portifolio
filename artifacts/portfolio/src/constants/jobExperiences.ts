@@ -10,6 +10,7 @@ export interface JobExperience {
   showInTimeline: boolean;
   tags: {
     label: string;
+    labelEn?: string;
     value?: string;
   }[];
   topTags: {
@@ -40,7 +41,7 @@ export const jobExperiences: JobExperience[] = [
       { label: "Python" },
       { label: "TypeScript" },
       { label: "Go" },
-      { label: "Dados" },
+      { label: "Dados", labelEn: "Data" },
     ],
     description: "Time de Engenharia/Dados da Appmax, fintech de pagamentos.",
     descriptionEn: "Engineering/Data team at Appmax, a payments fintech.",
@@ -60,7 +61,7 @@ export const jobExperiences: JobExperience[] = [
       { label: "Policia Federal" },
     ],
     tags: [
-      { label: "Automação" },
+      { label: "Automação", labelEn: "Automation" },
       { label: "IT Support" },
       { label: "Troubleshooting" },
       { label: "Documentation" },
@@ -88,7 +89,7 @@ export const jobExperiences: JobExperience[] = [
       { label: "Next.js" },
       { label: "TypeScript" },
       { label: "PostgreSQL" },
-      { label: "Impacto Social" },
+      { label: "Impacto Social", labelEn: "Social Impact" },
     ],
     description: "Plataforma Reclame Mulher: conecta mulheres impactadas por obras de infraestrutura às empresas responsáveis.\n• Full stack em Next.js, TypeScript e Postgres, em produção\n• Fluxo de denúncias ponta a ponta, com autenticação e permissões por papel\n• Interface mobile-first pensada para usuárias com baixo letramento digital",
     descriptionEn: "Reclame Mulher platform: connects women affected by infrastructure works to the companies responsible.\n• Full stack in Next.js, TypeScript and Postgres, in production\n• End-to-end complaint flow, with authentication and role-based permissions\n• Mobile-first interface designed for users with low digital literacy",

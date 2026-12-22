@@ -99,7 +99,7 @@ const artYears: Record<string, string> = {
 };
 
 export default function GalleryPage() {
-  const { t } = useTranslation("gallery");
+  const { t } = useTranslation(["gallery", "common"]);
   const { isDark, toggleTheme } = useTheme();
   const [activeItem, setActiveItem] = useState<MasonryItem | null>(null);
   const [pendingNsfwItem, setPendingNsfwItem] = useState<MasonryItem | null>(null);
@@ -128,7 +128,7 @@ export default function GalleryPage() {
 
   return (
     <>
-      <SEO title="Galeria" description="Galeria de arte e ilustrações de Lucas Diniz — desenhos digitais e concept art." url="/gallery" />
+      <SEO title={t("common:seo.gallery.title")} description={t("common:seo.gallery.description")} url="/gallery" />
       <div className={`min-h-screen w-full pt-14 bg-canvas text-main transition-colors duration-300 ${isDark ? "dark" : ""}`}>
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 

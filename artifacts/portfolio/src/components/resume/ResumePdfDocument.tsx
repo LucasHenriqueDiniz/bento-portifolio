@@ -183,7 +183,7 @@ export function ResumePdfDocument({ lang }: { lang: Lang }) {
 
         <Text style={styles.sectionTitle}>{t("sections.certifications")}</Text>
         <Text style={styles.certLine}>
-          {topCertificates.map((cert) => `${cert.title} (${cert.issueDate})`).join("   •   ")}
+          {topCertificates.map((cert) => `${localized(cert, lang)} (${cert.issueDate})`).join("   •   ")}
         </Text>
 
         {publications.length > 0 && (

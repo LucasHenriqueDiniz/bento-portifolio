@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useTranslation } from 'react-i18next';
 import { FiPrinter, FiGithub, FiMail, FiExternalLink, FiAward, FiBriefcase, FiCode, FiFileText, FiLayout, FiLoader } from "react-icons/fi";
 import { Linkedin, Palette, MessageSquare } from "lucide-react";
@@ -331,7 +331,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           {certificates.map((cert) => (
             <a key={cert.title} href={cert.url} target="_blank" rel="noreferrer" className={`flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group ${isDark ? "text-gray-300" : "text-gray-700"}`}>
               <span className="text-brand">•</span>
-              <span className="flex-1 truncate">{cert.title}</span>
+              <span className="flex-1 truncate">{currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title}</span>
               <span className={`text-[10px] shrink-0 ${isDark ? "text-gray-600" : "text-gray-400"}`}>({cert.issueDate})</span>
               {cert.url && <FiExternalLink size={10} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />}
             </a>
@@ -491,7 +491,7 @@ function ATSResume({ isDark = false }: { isDark?: boolean }) {
         </h2>
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
           {topCertificates.map(cert => (
-            <span key={cert.title}>- {cert.title} ({cert.issueDate})</span>
+            <span key={cert.title}>- {currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title} ({cert.issueDate})</span>
           ))}
         </div>
       </section>
@@ -540,17 +540,9 @@ export default function ResumePage() {
     }
   };
 
-  useEffect(() => {
-    const suffix = currentLang === "en" ? "Resume" : "Currículo";
-    document.title = `Lucas Diniz — ${suffix}`;
-    return () => {
-      document.title = "lucashdo — Lucas Henrique Diniz";
-    };
-  }, [currentLang]);
-
   return (
     <>
-      <SEO title="Currículo" description="Currículo de Lucas Diniz — Desenvolvedor full-stack com experiência em web, mobile e automação." url="/resume" />
+      <SEO title={t("seo.resume.title")} description={t("seo.resume.description")} url="/resume" />
       <div className={`min-h-screen pt-14 transition-colors duration-300 ${isDark ? "dark bg-canvas text-main" : "bg-canvas text-main"}`}>
       <div className="no-print print-hidden">
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />

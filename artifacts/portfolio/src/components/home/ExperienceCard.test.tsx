@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import i18n from "@/i18n";
 import { jobExperiences } from "@/constants/jobExperiences";
-import { timelineAcademicExperiences } from "@/constants/timelineData";
+import { academicExperiences } from "@/constants/academicExperiences";
 import { ExperienceCard, monthsBetween } from "./ExperienceCard";
 
 beforeEach(async () => {
@@ -10,6 +10,7 @@ beforeEach(async () => {
 });
 
 const shownJobs = jobExperiences.filter((job) => job.showInTimeline);
+const currentCourse = academicExperiences.find((course) => course.id === "unicv")!;
 
 describe("ExperienceCard", () => {
   it("lists every job marked for the timeline, with the first one open", () => {
@@ -35,9 +36,24 @@ describe("ExperienceCard", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Educação" }));
 
     expect(screen.getByRole("tab", { name: "Educação" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("button", { expanded: true })).toHaveTextContent(timelineAcademicExperiences[0].degree);
+    expect(screen.getByRole("button", { expanded: true })).toHaveTextContent(currentCourse.title);
     expect(screen.getByText("Certificações")).toBeInTheDocument();
     expect(screen.queryByText(shownJobs[0].title)).not.toBeInTheDocument();
+  });
+
+  it("shows courses, certificates and tags in English to who reads the site in English", async () => {
+    await i18n.changeLanguage("en");
+    render(<ExperienceCard />);
+    expect(screen.getByText("Data")).toBeInTheDocument();
+    expect(screen.queryByText("Dados")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Education" }));
+
+    expect(screen.getByRole("button", { expanded: true })).toHaveTextContent("Software Engineering");
+    expect(screen.getByText(currentCourse.descriptionEn!)).toBeInTheDocument();
+    expect(screen.getByText("Agile Methodologies")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Computer Engineering/ })).toBeInTheDocument();
+    expect(screen.getByText("Japanese Course (JLPT N5)")).toBeInTheDocument();
   });
 
   it("counts months with both ends included, in local time", () => {

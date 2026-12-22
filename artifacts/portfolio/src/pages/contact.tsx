@@ -42,13 +42,13 @@ const contacts = [
 
 export default function ContactPage() {
   const { isDark, toggleTheme } = useTheme();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation("common");
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const isEn = currentLang === "en";
 
   return (
     <>
-      <SEO title="Contato" description="Entre em contato com Lucas Diniz — disponível para colaborações, freelas e oportunidades." url="/contact" />
+      <SEO title={t("seo.contact.title")} description={t("seo.contact.description")} url="/contact" />
       <div className={`min-h-screen bg-canvas text-main transition-colors duration-300 ${isDark ? "dark" : ""}`}>
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 

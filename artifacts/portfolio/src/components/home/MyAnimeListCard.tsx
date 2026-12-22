@@ -442,11 +442,11 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                 {[
                   { to: anime.completed, label: t("mal.completed"), dur: 1.0 },
                   { to: anime.watching, label: t("mal.watching"), dur: 0.6 },
-                  { to: anime.episodesWatched, label: t("mal.episodes"), dur: 1.4, sep: "," },
+                  { to: anime.episodesWatched, label: t("mal.episodes"), dur: 1.4 },
                 ].map((s, i) => (
                   <div key={s.label} className={i > 0 ? "border-l border-base pl-3" : ""}>
                     <p className="text-[18px] font-black leading-none text-main">
-                      <CountUp to={s.to} separator={s.sep ?? ""} duration={s.dur} />
+                      <CountUp to={s.to} duration={s.dur} />
                     </p>
                     <p className="text-[8px] font-semibold uppercase tracking-wider text-faint mt-0.5">{s.label}</p>
                   </div>
@@ -514,11 +514,11 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
                 {[
                   { to: manga.completed, label: t("mal.completed"), dur: 1.0 },
                   { to: manga.reading, label: t("mal.reading"), dur: 0.6 },
-                  { to: manga.chaptersRead, label: t("mal.chapters"), dur: 1.4, sep: "," },
+                  { to: manga.chaptersRead, label: t("mal.chapters"), dur: 1.4 },
                 ].map((s, i) => (
                   <div key={s.label} className={i > 0 ? "border-l border-base pl-3" : ""}>
                     <p className="text-[18px] font-black leading-none text-main">
-                      <CountUp to={s.to} separator={s.sep ?? ""} duration={s.dur} />
+                      <CountUp to={s.to} duration={s.dur} />
                     </p>
                     <p className="text-[8px] font-semibold uppercase tracking-wider text-faint mt-0.5">{s.label}</p>
                   </div>

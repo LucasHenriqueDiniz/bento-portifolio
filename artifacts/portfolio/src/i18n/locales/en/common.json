@@ -18,6 +18,46 @@
     "themeDark": "Switch to dark theme",
     "switchLanguage": "Switch to Portuguese (PT)"
   },
+  "menu": {
+    "label": "Menu",
+    "close": "Close",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "closeOverlay": "Close menu overlay",
+    "goTo": "Go to {{page}}",
+    "themeLight": "Light theme",
+    "themeDark": "Dark theme",
+    "socials": "Socials"
+  },
+  "seo": {
+    "default": {
+      "title": "Lucas Diniz — Full-stack Developer",
+      "description": "Portfolio of Lucas Diniz — Full-stack developer passionate about code, design and turning ideas into reality."
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "Explore the projects of Lucas Diniz — from browser extensions to web apps and software."
+    },
+    "resume": {
+      "title": "Resume",
+      "description": "Resume of Lucas Diniz — Full-stack developer with experience in web, mobile and automation."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Get in touch with Lucas Diniz — available for collaborations, freelance work and opportunities."
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "Gallery of art and illustrations by Lucas Diniz — digital drawings and concept art."
+    },
+    "donate": {
+      "title": "Donate",
+      "description": "Support the work of Lucas Diniz — donations via Pix, Ko-fi, Buy Me a Coffee and more."
+    },
+    "notFound": {
+      "title": "Page not found"
+    }
+  },
   "status": {
     "current": "Current",
     "loading": "Loading...",

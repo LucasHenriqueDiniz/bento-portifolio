@@ -12,9 +12,6 @@ interface SEOProps {
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const defaultTitle = "Lucas Diniz — Full-stack Developer";
-const defaultDescription =
-  "Portfolio de Lucas Diniz — Desenvolvedor full-stack apaixonado por código, design e transformar ideias em realidade.";
 const defaultImage = "https://lucashdo.com/ogImage.png";
 const siteUrl = "https://lucashdo.com";
 
@@ -28,12 +25,12 @@ export default function SEO({
   noindex = false,
   structuredData,
 }: SEOProps) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation("common");
   // A page read in English must not say it is Portuguese, or screen readers read the
   // English text with Portuguese pronunciation. Pages that know their language pass it.
   const pageLang = lang ?? (i18n.language?.startsWith("en") ? "en" : "pt-BR");
-  const fullTitle = title ? `${title} — Lucas Diniz` : defaultTitle;
-  const metaDescription = description || defaultDescription;
+  const fullTitle = title ? `${title} — Lucas Diniz` : t("seo.default.title");
+  const metaDescription = description || t("seo.default.description");
   const metaImage = image || defaultImage;
   const metaUrl = url ? `${siteUrl}${url}` : siteUrl;
   const jsonLdBlocks = structuredData

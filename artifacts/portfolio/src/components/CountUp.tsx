@@ -1,5 +1,7 @@
 import { useInView, useMotionValue, useSpring } from "framer-motion";
 import { useCallback, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { formatCount } from "@/lib/numberFormat";
 
 interface CountUpProps {
   to: number;
@@ -9,7 +11,6 @@ interface CountUpProps {
   duration?: number;
   className?: string;
   startWhen?: boolean;
-  separator?: string;
   onStart?: () => void;
   onEnd?: () => void;
   minDigits?: number;
@@ -23,11 +24,11 @@ export default function CountUp({
   duration = 2,
   className = "",
   startWhen = true,
-  separator = "",
   onStart,
   onEnd,
   minDigits,
 }: CountUpProps) {
+  const { i18n } = useTranslation();
   const ref = useRef<HTMLSpanElement>(null);
   const motionValue = useMotionValue(direction === "down" ? to : from);
 
@@ -53,32 +54,21 @@ export default function CountUp({
   const maxDecimals = Math.max(getDecimalPlaces(from), getDecimalPlaces(to));
 
   const formatValue = useCallback(
-    (latest: number) => {
-      const hasDecimals = maxDecimals > 0;
-      const options: Intl.NumberFormatOptions = {
-        useGrouping: !!separator,
-        minimumFractionDigits: hasDecimals ? maxDecimals : 0,
-        maximumFractionDigits: hasDecimals ? maxDecimals : 0,
-      };
-      let formattedNumber = Intl.NumberFormat("en-US", options).format(latest);
-      if (separator) formattedNumber = formattedNumber.replace(/,/g, separator);
-      
-      if (minDigits !== undefined && minDigits > 0) {
-        const [intPart, decPart] = formattedNumber.split(".");
-        const paddedInt = intPart.padStart(minDigits, "0");
-        formattedNumber = decPart ? `${paddedInt}.${decPart}` : paddedInt;
-      }
-      
-      return formattedNumber;
-    },
-    [maxDecimals, separator, minDigits],
+    (latest: number) =>
+      formatCount(latest, i18n.language, {
+        minimumFractionDigits: maxDecimals,
+        maximumFractionDigits: maxDecimals,
+        minimumIntegerDigits: minDigits,
+      }),
+    [maxDecimals, i18n.language, minDigits],
   );
 
+  // Writes the value on screen, not the starting one: it also runs when the language changes.
   useEffect(() => {
     if (ref.current) {
-      ref.current.textContent = formatValue(direction === "down" ? to : from);
+      ref.current.textContent = formatValue(springValue.get());
     }
-  }, [from, to, direction, formatValue]);
+  }, [springValue, formatValue]);
 
   useEffect(() => {
     if (isInView && startWhen) {
