@@ -28,6 +28,12 @@
     "title": "404 Página Não Encontrada",
     "message": "Você se perdeu? Volte para o início."
   },
+  "errorScreen": {
+    "title": "Algo quebrou por aqui",
+    "message": "Esta página não abriu direito. Recarregar costuma resolver.",
+    "reload": "Recarregar",
+    "home": "Ir para o início"
+  },
   "footer": {
     "generatedFrom": "Gerado a partir de"
   }
