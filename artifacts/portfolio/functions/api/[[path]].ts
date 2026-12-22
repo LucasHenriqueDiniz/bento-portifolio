@@ -1,4 +1,4 @@
-import { fetchRecentCommits } from "../lib/github";
+import { fetchRecentCommits, GITHUB_TIMEOUT_MS } from "../lib/github";
 import { fetchWowCharacter } from "../lib/wow";
 
 type Env = {
@@ -61,6 +61,62 @@ const json = (data: unknown, maxAgeSec: number) =>
 // copy for its full ten-minute life, left now-playing up to ten minutes behind.
 const KV_CACHE_MIN_TTL_SEC = 300;
 
+// How long the edge keeps what it read from KV. Short, because the KV copy may be near its own end.
+const KV_COPY_EDGE_TTL_SEC = 60;
+
+const cacheKv = (env: Env, ttlSec: number) => (ttlSec >= KV_CACHE_MIN_TTL_SEC ? env.PORTFOLIO_CACHE : undefined);
+
+const edgeKey = (cacheKey: string) => new Request(new URL(`https://cache.local/${cacheKey}`), { method: "GET" });
+
+// A read that fails counts as a miss: KV must not take down a route whose source is working.
+async function readKv(kv: KVNamespace | undefined, key: string): Promise<string | null> {
+  try {
+    return (await kv?.get(key, { type: "text" })) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// A stored value that is not JSON counts as nothing stored, so the source gets to replace it.
+function parseJson(text: string | null): any {
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+async function readCache(cacheKey: string, ttlSec: number, env: Env): Promise<Response | null> {
+  const hit = await caches.default.match(edgeKey(cacheKey));
+  if (hit) return hit;
+
+  const kvCached = await readKv(cacheKv(env, ttlSec), cacheKey);
+  if (!kvCached) return null;
+  const answer = (maxAgeSec: number) =>
+    new Response(kvCached, {
+      headers: {
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": `public, max-age=${maxAgeSec}`,
+      },
+    });
+  // KV reads are metered and edge cache reads are not: repeated requests take one read a minute.
+  await caches.default.put(edgeKey(cacheKey), answer(KV_COPY_EDGE_TTL_SEC));
+  return answer(ttlSec);
+}
+
+async function writeCache(cacheKey: string, ttlSec: number, env: Env, fresh: Response): Promise<void> {
+  if (!fresh.ok) return;
+  await caches.default.put(edgeKey(cacheKey), fresh.clone());
+  const kv = cacheKv(env, ttlSec);
+  if (!kv) return;
+  const text = await fresh.clone().text();
+  if (text) {
+    // A failed write of the cache copy must not cost the visitor the fresh answer.
+    await kv.put(cacheKey, text, { expirationTtl: Math.max(ttlSec * 2, 600) }).catch(() => undefined);
+  }
+}
+
 async function cached(
   request: Request,
   cacheKey: string,
@@ -68,34 +124,11 @@ async function cached(
   env: Env,
   producer: () => Promise<Response>
 ): Promise<Response> {
-  const key = new Request(new URL(`https://cache.local/${cacheKey}`), { method: "GET" });
-  const hit = await caches.default.match(key);
+  const hit = await readCache(cacheKey, ttlSec, env);
   if (hit) return hit;
 
-  const kv = ttlSec >= KV_CACHE_MIN_TTL_SEC ? env.PORTFOLIO_CACHE : undefined;
-  if (kv) {
-    const kvCached = await kv.get(cacheKey, { type: "text" });
-    if (kvCached) {
-      return new Response(kvCached, {
-        headers: {
-          "content-type": "application/json; charset=utf-8",
-          "cache-control": `public, max-age=${ttlSec}`,
-        },
-      });
-    }
-  }
-
   const fresh = await producer();
-  if (fresh.ok) {
-    await caches.default.put(key, fresh.clone());
-    if (kv) {
-      const text = await fresh.clone().text();
-      if (text) {
-        // A failed write of the cache copy must not cost the visitor the fresh answer.
-        await kv.put(cacheKey, text, { expirationTtl: Math.max(ttlSec * 2, 600) }).catch(() => undefined);
-      }
-    }
-  }
+  await writeCache(cacheKey, ttlSec, env, fresh);
   return fresh;
 }
 
@@ -126,8 +159,30 @@ const rateLimitDelayMs = (res: Response, attempt: number) => {
     : 1000 + attempt * 500;
 };
 
-// The last payload that carried real data, kept without expiry so a card shows what
-// was last true instead of going blank when the upstream fails or comes back empty.
+// Asks the source and keeps the answer under `kvKey`, without expiry: the last payload that
+// carried real data, for a card to show instead of going blank.
+async function produceAndRemember<T>(
+  env: Env,
+  kvKey: string,
+  maxAgeSec: number,
+  produce: () => Promise<T>,
+  isWorthKeeping: (fresh: T) => boolean = () => true
+): Promise<Response> {
+  try {
+    const fresh = await produce();
+    // A failed write of the fallback copy must not cost the visitor the fresh answer.
+    if (isWorthKeeping(fresh)) await putIfChanged(env, kvKey, JSON.stringify(fresh)).catch(() => undefined);
+    return json(fresh, maxAgeSec);
+  } catch (error) {
+    // Without this line a source that keeps failing is invisible: the card shows the last
+    // data and nothing says why (`wrangler pages deployment tail` prints it). The messages
+    // thrown here carry status and error codes, never a key.
+    console.warn(`${kvKey}: ${error instanceof Error ? error.message : String(error)}`);
+    throw error;
+  }
+}
+
+// The last known payload when the upstream fails or comes back empty.
 // `asStale` rewrites the fields that only make sense live ("playing now").
 async function withLastKnown<T>(
   env: Env,
@@ -137,19 +192,59 @@ async function withLastKnown<T>(
   asStale: (last: T) => T = (last) => last
 ): Promise<Response> {
   try {
-    const fresh = await produce();
-    // A failed write of the fallback copy must not cost the visitor the fresh answer.
-    await putIfChanged(env, kvKey, JSON.stringify(fresh)).catch(() => undefined);
-    return json(fresh, maxAgeSec);
+    return await produceAndRemember(env, kvKey, maxAgeSec, produce);
   } catch (error) {
-    // Without this line a source that keeps failing is invisible: the card shows the last
-    // data and nothing says why (`wrangler pages deployment tail` prints it). The messages
-    // thrown here carry status and error codes, never a key.
-    console.warn(`${kvKey}: ${error instanceof Error ? error.message : String(error)}`);
-    const last = env.PORTFOLIO_CACHE ? await env.PORTFOLIO_CACHE.get(kvKey, { type: "text" }) : null;
+    const last = await readKv(env.PORTFOLIO_CACHE, kvKey);
     if (last) return json(asStale(JSON.parse(last) as T), maxAgeSec);
     throw error;
   }
+}
+
+const STALE_HEADER = "x-portfolio-stale";
+
+// How long an answer that is not fresh stands in for the source before another visit asks it again.
+const RETRY_AFTER_SEC = 60;
+
+interface StaleFirstRoute<T> {
+  ttlSec: number;
+  /** Where the last known payload is kept. */
+  kvKey: string;
+  produce: () => Promise<T>;
+  /** Rewrites the fields that only make sense live ("playing now"). */
+  asStale?: (last: T) => T;
+  /** Whether a fresh payload replaces the last known one. Every payload does by default. */
+  isWorthKeeping?: (fresh: T) => boolean;
+}
+
+// Once the cached answer expires, the last known one goes out at once and the source is asked
+// behind the response, so a visitor waits for the source only when nothing was ever stored.
+async function staleFirst<T>(
+  context: EventContext<Env, string, unknown>,
+  cacheKey: string,
+  { ttlSec, kvKey, produce, asStale = (last) => last, isWorthKeeping }: StaleFirstRoute<T>
+): Promise<Response> {
+  const { env } = context;
+  const hit = await readCache(cacheKey, ttlSec, env);
+  if (hit) return hit;
+
+  const refresh = async () => {
+    const fresh = await produceAndRemember(env, kvKey, ttlSec, produce, isWorthKeeping);
+    await writeCache(cacheKey, ttlSec, env, fresh);
+    return fresh;
+  };
+
+  const last = parseJson(await readKv(env.PORTFOLIO_CACHE, kvKey)) as T | undefined;
+  if (!last) return refresh();
+
+  // Stored before the refresh starts, for the refresh to overwrite: until it does, and for a
+  // minute if it fails, the next visits take this copy instead of asking the source as well.
+  // Only the edge keeps it: the page sees the mark and asks again for what the refresh brought.
+  const stale = json(asStale(last), RETRY_AFTER_SEC);
+  stale.headers.set("cache-control", `public, max-age=0, s-maxage=${RETRY_AFTER_SEC}`);
+  stale.headers.set(STALE_HEADER, "1");
+  await caches.default.put(edgeKey(cacheKey), stale.clone());
+  context.waitUntil(refresh().catch(() => undefined));
+  return stale;
 }
 
 const LASTFM_PLACEHOLDER_ART = "2a96cbd8b46e442fc41c2b86b821562f";
@@ -241,7 +336,7 @@ async function fetchDeezerArtwork(artist: string, track: string): Promise<string
 // 429 seen from the edge), so a lookup that worked once can fail on the next refresh.
 // Art already found for this same track is kept rather than searched for again.
 async function rememberedArt(env: Env, track: string, artist: string | null): Promise<string | null> {
-  const raw = env.PORTFOLIO_CACHE ? await env.PORTFOLIO_CACHE.get(KV_LAST_TRACK_KEY, { type: "text" }) : null;
+  const raw = await readKv(env.PORTFOLIO_CACHE, KV_LAST_TRACK_KEY);
   if (!raw) return null;
   try {
     const last = JSON.parse(raw) as { track?: unknown; artist?: unknown; albumArt?: unknown };
@@ -321,7 +416,7 @@ async function fetchJikanUserResource<T>(user: string, resource: "statistics" | 
   for (let i = 0; i <= retries; i++) {
     const res = await fetchWithTimeout(`${JIKAN_BASE}/users/${user}/${resource}`, { headers: JIKAN_HEADERS });
     if (res.status === 429 || res.status === 403) {
-      await delay(rateLimitDelayMs(res, i));
+      if (i < retries) await delay(rateLimitDelayMs(res, i));
       continue;
     }
     if (!res.ok) {
@@ -347,10 +442,51 @@ async function fetchJikanDetails(type: "anime" | "manga", id: number, retries = 
   return null;
 }
 
+const MAL_ROUTE = "portfolio/mal";
+const EMPTY_MAL = {
+  animeStats: { completed: 0, watching: 0, episodesWatched: 0 },
+  mangaStats: { completed: 0, reading: 0, chaptersRead: 0 },
+  animeFavorites: [],
+  mangaFavorites: [],
+};
+
+const hasFavorites = (payload: { animeFavorites: unknown[]; mangaFavorites: unknown[] }) =>
+  payload.animeFavorites.length > 0 || payload.mangaFavorites.length > 0;
+
+const FAVORITES_EDGE_TTL_SEC = 300;
+const DETAIL_KV_TTL_SEC = 7 * 24 * 3600;
+const DETAIL_EDGE_TTL_SEC = 24 * 3600;
+
+// Undefined when the edge has nothing under the key; null is a stored "there is none".
+async function readEdge(cacheKey: string): Promise<any> {
+  const hit = await caches.default.match(edgeKey(cacheKey));
+  return hit ? hit.json() : undefined;
+}
+
+const writeEdge = (cacheKey: string, value: unknown, ttlSec: number) =>
+  caches.default.put(edgeKey(cacheKey), json(value, ttlSec));
+
+// `/mal/details` needs several KV values on every request. KV reads are metered and edge cache
+// reads are not, so each value goes through the edge cache.
+async function readKvThroughEdge(env: Env, key: string, ttlSec: number): Promise<any> {
+  const atEdge = await readEdge(key);
+  if (atEdge !== undefined) return atEdge;
+  const value = parseJson(await readKv(env.PORTFOLIO_CACHE, key));
+  if (value === undefined) return undefined;
+  await writeEdge(key, value, ttlSec);
+  return value;
+}
+
 // The ids the MAL card can ask about: the favourites of the last payload `/mal` served.
 async function favoriteIds(env: Env, type: "anime" | "manga"): Promise<Set<number>> {
-  const stored = env.PORTFOLIO_CACHE ? await env.PORTFOLIO_CACHE.get(KV_MAL_KEY, { type: "text" }) : null;
-  const payloads = [lastGoodMal, stored ? JSON.parse(stored) : null];
+  const served = await readEdge(MAL_ROUTE);
+  const payloads = [lastGoodMal, served];
+  // What `/mal` served may be the empty answer it gives when everything failed.
+  if (!served || !hasFavorites(served)) {
+    const stored = await readKvThroughEdge(env, KV_MAL_KEY, FAVORITES_EDGE_TTL_SEC);
+    if (stored === undefined) await writeEdge(KV_MAL_KEY, null, RETRY_AFTER_SEC);
+    payloads.push(stored);
+  }
   const favorites = payloads.flatMap((payload) => payload?.[type === "anime" ? "animeFavorites" : "mangaFavorites"] ?? []);
   return new Set(favorites.map((favorite: any) => Number(favorite.malId)));
 }
@@ -393,20 +529,65 @@ async function readVisits(db: D1Database, env: Env): Promise<number> {
   return row ? row.value : kvVisitorCount(env);
 }
 
+const visitorCount = (env: Env) => (env.PORTFOLIO_DB ? readVisits(env.PORTFOLIO_DB, env) : kvVisitorCount(env));
+
+async function countVisit(env: Env): Promise<number> {
+  if (env.PORTFOLIO_DB) return addVisit(env.PORTFOLIO_DB, env);
+  // No database bound (plain local dev): the old, non-atomic KV counter.
+  if (!env.PORTFOLIO_CACHE) return 0;
+  const count = (await kvVisitorCount(env)) + 1;
+  await env.PORTFOLIO_CACHE.put(VISITOR_KEY, String(count));
+  return count;
+}
+
+// One home connection gets a whole IPv6 /64, and its devices change address inside it.
+const visitorNetwork = (address: string) => {
+  if (!address.includes(":")) return address;
+  const [head, tail] = address.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const zeros = Array<string>(8 - left.length - right.length).fill("0");
+  return [...left, ...zeros, ...right].slice(0, 4).join(":");
+};
+
+// Only a digest of the address and the day is stored, and only in the edge cache.
+async function visitMark(address: string): Promise<Request> {
+  const day = isoDate(new Date());
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${day} ${visitorNetwork(address)}`));
+  const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  return edgeKey(`visit/${hex}`);
+}
+
+// Counts an address once a day, give or take: the edge cache may forget it sooner.
+async function countVisitOnce(env: Env, address: string): Promise<number> {
+  const mark = await visitMark(address);
+  if (await caches.default.match(mark)) return visitorCount(env);
+
+  // Marked before counting, so requests that arrive together are less likely to all count.
+  await caches.default.put(mark, json(true, 24 * 3600));
+  try {
+    return await countVisit(env);
+  } catch (error) {
+    await caches.default.delete(mark);
+    throw error;
+  }
+}
+
 const textOrNull = (value: unknown) => (typeof value === "string" && value ? value : null);
 
 export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
-  const path = new URL(request.url).pathname.replace(/^\/api\/?/, "");
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/api\/?/, "");
 
   if (request.method === "POST" && path === "portfolio/visitors/increment") {
+    // Browsers send Origin on every POST, the site's own included.
+    const origin = request.headers.get("Origin");
+    if (origin && origin !== url.origin) return new Response("Forbidden", { status: 403 });
     try {
-      if (env.PORTFOLIO_DB) return json({ count: await addVisit(env.PORTFOLIO_DB, env) }, 0);
-      // No database bound (plain local dev): the old, non-atomic KV counter.
-      if (!env.PORTFOLIO_CACHE) return json({ count: 0 }, 0);
-      const count = (await kvVisitorCount(env)) + 1;
-      await env.PORTFOLIO_CACHE.put(VISITOR_KEY, String(count));
-      return json({ count }, 0);
+      // Cloudflare sets this header; without it (plain local dev) every request counts.
+      const address = request.headers.get("CF-Connecting-IP");
+      return json({ count: await (address ? countVisitOnce(env, address) : countVisit(env)) }, 0);
     } catch {
       return new Response("Upstream error", { status: 502 });
     }
@@ -499,143 +680,138 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
 
     if (path === "portfolio/steam") {
-      return await cached(request, path, 120, env, async () => {
-        const key = env.STEAM_API_KEY ?? "";
-        const id = env.STEAM_ID ?? "";
-        if (!key || !id) return json({ username: "unknown", avatarUrl: null, currentGame: null, totalGames: 0, recentGames: [] }, 60);
-        return withLastKnown(
-          env,
-          KV_LAST_STEAM_KEY,
-          120,
-          async () => {
-            const [profileRes, recentRes, ownedRes] = await Promise.all([
-              fetchWithTimeout(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${key}&steamids=${id}`),
-              fetchWithTimeout(`https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v0001/?key=${key}&steamid=${id}&count=5&format=json`),
-              fetchWithTimeout(`https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${key}&steamid=${id}&include_appinfo=true&include_played_free_games=true&format=json`),
-            ]);
-            if (!profileRes.ok || !recentRes.ok || !ownedRes.ok) {
-              throw new Error(`steam request failed (${profileRes.status}/${recentRes.status}/${ownedRes.status})`);
-            }
-            const profileJson = (await profileRes.json()) as any;
-            const recentJson = (await recentRes.json()) as any;
-            const ownedJson = (await ownedRes.json()) as any;
-            const player = profileJson?.response?.players?.[0];
-            const owned: SteamApiGame[] = Array.isArray(ownedJson?.response?.games) ? ownedJson.response.games : [];
-            const recent: SteamApiGame[] = Array.isArray(recentJson?.response?.games) ? recentJson.response.games : [];
-            const lastPlayedByApp = new Map(owned.map((g) => [String(g.appid), Number(g.rtime_last_played) || 0]));
+      const key = env.STEAM_API_KEY ?? "";
+      const id = env.STEAM_ID ?? "";
+      if (!key || !id) return json({ username: "unknown", avatarUrl: null, currentGame: null, totalGames: 0, recentGames: [] }, 60);
+      return await staleFirst(context, path, {
+        ttlSec: 120,
+        kvKey: KV_LAST_STEAM_KEY,
+        asStale: (last) => ({ ...last, currentGame: null }),
+        produce: async () => {
+          const [profileRes, recentRes, ownedRes] = await Promise.all([
+            fetchWithTimeout(`https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${key}&steamids=${id}`),
+            fetchWithTimeout(`https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v0001/?key=${key}&steamid=${id}&count=5&format=json`),
+            fetchWithTimeout(`https://api.steampowered.com/IPlayerService/GetOwnedGames/v0001/?key=${key}&steamid=${id}&include_appinfo=true&include_played_free_games=true&format=json`),
+          ]);
+          if (!profileRes.ok || !recentRes.ok || !ownedRes.ok) {
+            throw new Error(`steam request failed (${profileRes.status}/${recentRes.status}/${ownedRes.status})`);
+          }
+          const profileJson = (await profileRes.json()) as any;
+          const recentJson = (await recentRes.json()) as any;
+          const ownedJson = (await ownedRes.json()) as any;
+          const player = profileJson?.response?.players?.[0];
+          const owned: SteamApiGame[] = Array.isArray(ownedJson?.response?.games) ? ownedJson.response.games : [];
+          const recent: SteamApiGame[] = Array.isArray(recentJson?.response?.games) ? recentJson.response.games : [];
+          const lastPlayedByApp = new Map(owned.map((g) => [String(g.appid), Number(g.rtime_last_played) || 0]));
 
-            // GetRecentlyPlayedGames only covers the last two weeks. Past that, the owned
-            // library ordered by last launch still says what was played last.
-            const lastPlayed = recent.length
-              ? recent
-              : owned
-                  .filter((g) => (lastPlayedByApp.get(String(g.appid)) ?? 0) > 0)
-                  .sort((a, b) => (lastPlayedByApp.get(String(b.appid)) ?? 0) - (lastPlayedByApp.get(String(a.appid)) ?? 0));
-            const picked = lastPlayed.slice(0, 5);
-            const headers = await Promise.all(picked.map((g) => fetchSteamHeaderImage(g.appid)));
-            const recentGames = picked.map((g, i) => toSteamGame(g, lastPlayedByApp.get(String(g.appid)), headers[i]));
-            if (!recentGames.length) throw new Error("steam returned no played games");
+          // GetRecentlyPlayedGames only covers the last two weeks. Past that, the owned
+          // library ordered by last launch still says what was played last.
+          const lastPlayed = recent.length
+            ? recent
+            : owned
+                .filter((g) => (lastPlayedByApp.get(String(g.appid)) ?? 0) > 0)
+                .sort((a, b) => (lastPlayedByApp.get(String(b.appid)) ?? 0) - (lastPlayedByApp.get(String(a.appid)) ?? 0));
+          const picked = lastPlayed.slice(0, 5);
+          const headers = await Promise.all(picked.map((g) => fetchSteamHeaderImage(g.appid)));
+          const recentGames = picked.map((g, i) => toSteamGame(g, lastPlayedByApp.get(String(g.appid)), headers[i]));
+          if (!recentGames.length) throw new Error("steam returned no played games");
 
-            return {
-              username: player?.personaname ?? "unknown",
-              avatarUrl: player?.avatarfull ?? null,
-              currentGame: player?.gameextrainfo ?? null,
-              totalGames: ownedJson?.response?.game_count ?? owned.length,
-              recentGames,
-            };
-          },
-          (last) => ({ ...last, currentGame: null })
-        );
+          return {
+            username: player?.personaname ?? "unknown",
+            avatarUrl: player?.avatarfull ?? null,
+            currentGame: player?.gameextrainfo ?? null,
+            totalGames: ownedJson?.response?.game_count ?? owned.length,
+            recentGames,
+          };
+        },
       });
     }
 
     if (path === "portfolio/workout") {
-      return await cached(request, path, 300, env, async () => {
-        const key = env.LYFTA_API_KEY ?? "";
-        // Without a key there is no workout to show. This used to answer with a made-up
-        // "Push" session (bench press 100 kg), which the card displayed as real.
-        if (!key) return json(EMPTY_WORKOUT, 300);
-        return withLastKnown(
-          env,
-          KV_LAST_WORKOUT_KEY,
-          300,
-          async () => {
-            const r = await fetchWithTimeout("https://my.lyfta.app/api/v1/workouts?limit=5&page=1", {
-              headers: { Authorization: `Bearer ${key}` },
-            });
-            if (!r.ok) throw new Error(`lyfta workouts request failed (${r.status})`);
-            const body = (await r.json()) as any;
-            const workouts = (Array.isArray(body) ? body : body?.workouts ?? []) as any[];
-            const w = workouts[0];
-            if (!w) throw new Error("no workouts");
-            const rawExercises = w.exercises ?? [];
-            const exercises = (Array.isArray(rawExercises) ? rawExercises : [rawExercises]).slice(0, 6).map((ex: any) => {
-              const setsArr: any[] = Array.isArray(ex.sets) ? ex.sets : [];
-              const sets = setsArr.length || Number(ex.sets_count ?? 3);
-              const weight = setsArr.length ? Math.max(...setsArr.map((s: any) => Number(s.weight ?? 0))) : Number(ex.weight ?? 0);
-              const reps = setsArr.length ? Math.max(...setsArr.map((s: any) => Number(s.reps ?? 0))) : Number(ex.reps ?? 10);
-              return {
-                name: ex.excercise_name ?? ex.exercise_name ?? ex.name ?? "Exercise",
-                sets,
-                reps,
-                weight,
-                exercise_image: ex.exercise_image ?? "",
-              };
-            });
-            const calcVolume = exercises.reduce((acc: number, ex: any) => acc + ex.sets * ex.reps * ex.weight, 0);
-
-            // Monday to Sunday of the current week
-            const firstDay = startOfWeek(new Date());
-            const lastDay = new Date(firstDay);
-            lastDay.setDate(firstDay.getDate() + 6);
-            lastDay.setHours(23, 59, 59, 999);
-
-            const weekWorkouts = workouts.filter((wo) => {
-              const woDate = new Date(wo.workout_perform_date ?? 0);
-              return woDate >= firstDay && woDate <= lastDay;
-            });
-
-            const weekWorkoutCount = weekWorkouts.length;
-            const weekTotalVolume = weekWorkouts.reduce((a: number, wo: any) => a + Number(wo.total_volume ?? wo.totalLiftedWeight ?? 0), 0);
-            const weekAvgDuration = weekWorkoutCount > 0
-              ? Math.round(weekWorkouts.reduce((a: number, wo: any) => a + Number(wo.duration ?? 0), 0) / weekWorkoutCount)
-              : 0;
-
+      const key = env.LYFTA_API_KEY ?? "";
+      // Without a key there is no workout to show. This used to answer with a made-up
+      // "Push" session (bench press 100 kg), which the card displayed as real.
+      if (!key) return json(EMPTY_WORKOUT, 300);
+      return await staleFirst(context, path, {
+        ttlSec: 300,
+        kvKey: KV_LAST_WORKOUT_KEY,
+        // The stored week totals belong to the week they were counted in. When even the
+        // latest workout predates this Monday, nothing was trained this week.
+        asStale: (last) => (last.date < isoDate(startOfWeek(new Date())) ? { ...last, weeklyStats: EMPTY_WORKOUT.weeklyStats } : last),
+        produce: async () => {
+          const r = await fetchWithTimeout("https://my.lyfta.app/api/v1/workouts?limit=5&page=1", {
+            headers: { Authorization: `Bearer ${key}` },
+          });
+          if (!r.ok) throw new Error(`lyfta workouts request failed (${r.status})`);
+          const body = (await r.json()) as any;
+          const workouts = (Array.isArray(body) ? body : body?.workouts ?? []) as any[];
+          const w = workouts[0];
+          if (!w) throw new Error("no workouts");
+          const rawExercises = w.exercises ?? [];
+          const exercises = (Array.isArray(rawExercises) ? rawExercises : [rawExercises]).slice(0, 6).map((ex: any) => {
+            const setsArr: any[] = Array.isArray(ex.sets) ? ex.sets : [];
+            const sets = setsArr.length || Number(ex.sets_count ?? 3);
+            const weight = setsArr.length ? Math.max(...setsArr.map((s: any) => Number(s.weight ?? 0))) : Number(ex.weight ?? 0);
+            const reps = setsArr.length ? Math.max(...setsArr.map((s: any) => Number(s.reps ?? 0))) : Number(ex.reps ?? 10);
             return {
-              date: (w.workout_perform_date ?? new Date().toISOString()).split(/[T ]/)[0],
-              type: w.title ?? "Workout",
-              duration: Number(w.duration ?? 60),
-              totalVolume: Number(w.total_volume ?? w.totalLiftedWeight ?? calcVolume),
-              exercises,
-              weeklyStats: {
-                workoutsThisWeek: weekWorkoutCount,
-                totalVolumeThisWeek: weekTotalVolume,
-                avgDuration: weekAvgDuration,
-                streak: 0,
-              },
+              name: ex.excercise_name ?? ex.exercise_name ?? ex.name ?? "Exercise",
+              sets,
+              reps,
+              weight,
+              exercise_image: ex.exercise_image ?? "",
             };
-          },
-          // The stored week totals belong to the week they were counted in. When even the
-          // latest workout predates this Monday, nothing was trained this week.
-          (last) => (last.date < isoDate(startOfWeek(new Date())) ? { ...last, weeklyStats: EMPTY_WORKOUT.weeklyStats } : last)
-        );
+          });
+          const calcVolume = exercises.reduce((acc: number, ex: any) => acc + ex.sets * ex.reps * ex.weight, 0);
+
+          // Monday to Sunday of the current week
+          const firstDay = startOfWeek(new Date());
+          const lastDay = new Date(firstDay);
+          lastDay.setDate(firstDay.getDate() + 6);
+          lastDay.setHours(23, 59, 59, 999);
+
+          const weekWorkouts = workouts.filter((wo) => {
+            const woDate = new Date(wo.workout_perform_date ?? 0);
+            return woDate >= firstDay && woDate <= lastDay;
+          });
+
+          const weekWorkoutCount = weekWorkouts.length;
+          const weekTotalVolume = weekWorkouts.reduce((a: number, wo: any) => a + Number(wo.total_volume ?? wo.totalLiftedWeight ?? 0), 0);
+          const weekAvgDuration = weekWorkoutCount > 0
+            ? Math.round(weekWorkouts.reduce((a: number, wo: any) => a + Number(wo.duration ?? 0), 0) / weekWorkoutCount)
+            : 0;
+
+          return {
+            date: (w.workout_perform_date ?? new Date().toISOString()).split(/[T ]/)[0],
+            type: w.title ?? "Workout",
+            duration: Number(w.duration ?? 60),
+            totalVolume: Number(w.total_volume ?? w.totalLiftedWeight ?? calcVolume),
+            exercises,
+            weeklyStats: {
+              workoutsThisWeek: weekWorkoutCount,
+              totalVolumeThisWeek: weekTotalVolume,
+              avgDuration: weekAvgDuration,
+              streak: 0,
+            },
+          };
+        },
       });
     }
 
     if (path === "portfolio/stats") {
-      return await cached(request, path, 600, env, async () =>
-        withLastKnown(env, KV_LAST_STATS_KEY, 600, async () => {
+      return await staleFirst(context, path, {
+        ttlSec: 600,
+        kvKey: KV_LAST_STATS_KEY,
+        produce: async () => {
           const userName = env.GITHUB_USERNAME ?? "LucasHenriqueDiniz";
           const pat = env.GITHUB_PAT ?? "";
           const authHeaders = {
             "User-Agent": "portfolio-app/1.0",
             ...(pat ? { Authorization: `Bearer ${pat}` } : {}),
           };
-          // No timeout on the GitHub calls: this route has taken about 20 seconds in production and
-          // still answered, so a short one could leave the card on the last stats for good.
+          const signal = AbortSignal.timeout(GITHUB_TIMEOUT_MS);
           const [userRes, reposRes] = await Promise.all([
-            fetch(`https://api.github.com/users/${userName}`, { headers: authHeaders }),
-            fetch(`https://api.github.com/users/${userName}/repos?per_page=100&sort=pushed`, { headers: authHeaders }),
+            fetch(`https://api.github.com/users/${userName}`, { headers: authHeaders, signal }),
+            fetch(`https://api.github.com/users/${userName}/repos?per_page=100&sort=pushed`, { headers: authHeaders, signal }),
           ]);
           if (!userRes.ok || !reposRes.ok) throw new Error(`github stats request failed (${userRes.status}/${reposRes.status})`);
           const user = (await userRes.json()) as any;
@@ -684,6 +860,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
               method: "POST",
               headers: { ...authHeaders, "Content-Type": "application/json" },
               body: JSON.stringify({ query: gqlQuery, variables: { login: userName } }),
+              signal,
             });
             const gqlJson = (await gqlRes.json()) as any;
             const collection = gqlJson?.data?.user?.contributionsCollection;
@@ -734,74 +911,69 @@ export const onRequest: PagesFunction<Env> = async (context) => {
             contributionDays,
             topLanguages,
           };
-        })
-      );
+        },
+      });
     }
 
-    if (path === "portfolio/mal") {
+    if (path === MAL_ROUTE) {
       const user = env.MAL_USERNAME ?? "Amayacrab";
 
       // Cached like the other routes: it used to call jikan-edge on every request
       // (~0.9 s each) and rewrite the KV fallback copy every time.
       try {
-        return await cached(request, path, 900, env, async () => {
-          type JikanEdgeFavorite = { malId: number; title: string; url?: string; startYear?: number | null; imageUrl?: string | null };
-          const [statsJson, favsJson] = await Promise.all([
-            fetchJikanUserResource<{ data?: { anime?: { completed?: number; watching?: number; episodesWatched?: number | null }; manga?: { completed?: number; reading?: number; chaptersRead?: number | null } } }>(user, "statistics"),
-            fetchJikanUserResource<{ data?: { anime?: JikanEdgeFavorite[]; manga?: JikanEdgeFavorite[] } }>(user, "favorites"),
-          ]);
+        return await staleFirst(context, path, {
+          ttlSec: 900,
+          kvKey: KV_MAL_KEY,
+          isWorthKeeping: hasFavorites,
+          produce: async () => {
+            type JikanEdgeFavorite = { malId: number; title: string; url?: string; startYear?: number | null; imageUrl?: string | null };
+            const [statsJson, favsJson] = await Promise.all([
+              fetchJikanUserResource<{ data?: { anime?: { completed?: number; watching?: number; episodesWatched?: number | null }; manga?: { completed?: number; reading?: number; chaptersRead?: number | null } } }>(user, "statistics"),
+              fetchJikanUserResource<{ data?: { anime?: JikanEdgeFavorite[]; manga?: JikanEdgeFavorite[] } }>(user, "favorites"),
+            ]);
 
-          const anime = statsJson.data?.anime;
-          const manga = statsJson.data?.manga;
-          const favAnime = Array.isArray(favsJson.data?.anime) ? favsJson.data?.anime : [];
-          const favManga = Array.isArray(favsJson.data?.manga) ? favsJson.data?.manga : [];
+            const anime = statsJson.data?.anime;
+            const manga = statsJson.data?.manga;
+            const favAnime = Array.isArray(favsJson.data?.anime) ? favsJson.data?.anime : [];
+            const favManga = Array.isArray(favsJson.data?.manga) ? favsJson.data?.manga : [];
 
-          // Return basic data only - details fetched separately via /mal/details
-          const toBasic = (type: "anime" | "manga") => (a: JikanEdgeFavorite) => ({
-            malId: a.malId,
-            title: a.title,
-            year: a.startYear ?? null,
-            imageUrl: a.imageUrl ?? null,
-            url: a.url ?? `https://myanimelist.net/${type}/${a.malId}`,
-          });
+            // Return basic data only - details fetched separately via /mal/details
+            const toBasic = (type: "anime" | "manga") => (a: JikanEdgeFavorite) => ({
+              malId: a.malId,
+              title: a.title,
+              year: a.startYear ?? null,
+              imageUrl: a.imageUrl ?? null,
+              url: a.url ?? `https://myanimelist.net/${type}/${a.malId}`,
+            });
 
-          const payload = {
-            animeStats: {
-              completed: anime?.completed ?? 0,
-              watching: anime?.watching ?? 0,
-              episodesWatched: anime?.episodesWatched ?? 0,
-            },
-            mangaStats: {
-              completed: manga?.completed ?? 0,
-              reading: manga?.reading ?? 0,
-              chaptersRead: manga?.chaptersRead ?? 0,
-            },
-            animeFavorites: favAnime.slice(0, 10).map(toBasic("anime")),
-            mangaFavorites: favManga.slice(0, 10).map(toBasic("manga")),
-          };
+            const payload = {
+              animeStats: {
+                completed: anime?.completed ?? 0,
+                watching: anime?.watching ?? 0,
+                episodesWatched: anime?.episodesWatched ?? 0,
+              },
+              mangaStats: {
+                completed: manga?.completed ?? 0,
+                reading: manga?.reading ?? 0,
+                chaptersRead: manga?.chaptersRead ?? 0,
+              },
+              animeFavorites: favAnime.slice(0, 10).map(toBasic("anime")),
+              mangaFavorites: favManga.slice(0, 10).map(toBasic("manga")),
+            };
 
-          if (payload.animeFavorites.length || payload.mangaFavorites.length) {
-            lastGoodMal = payload;
-            await putIfChanged(env, KV_MAL_KEY, JSON.stringify(payload)).catch(() => undefined);
-          }
-
-          return json(payload, 900);
+            if (hasFavorites(payload)) lastGoodMal = payload;
+            return payload;
+          },
         });
       } catch {
-        if (lastGoodMal) return json(lastGoodMal, 300);
-        if (env.PORTFOLIO_CACHE) {
-          const kvFallback = await env.PORTFOLIO_CACHE.get(KV_MAL_KEY, { type: "text" });
-          if (kvFallback) {
-            lastGoodMal = JSON.parse(kvFallback);
-            return json(lastGoodMal, 300);
-          }
-        }
-        return json({ animeStats: { completed: 0, watching: 0, episodesWatched: 0 }, mangaStats: { completed: 0, reading: 0, chaptersRead: 0 }, animeFavorites: [], mangaFavorites: [] }, 30);
+        // Nothing stored and no answer: kept for a minute too, so the next visit does not wait again.
+        const fallback = json(lastGoodMal ?? EMPTY_MAL, RETRY_AFTER_SEC);
+        await caches.default.put(edgeKey(path), fallback.clone());
+        return fallback;
       }
     }
 
     if (path.startsWith("portfolio/mal/details")) {
-      const url = new URL(request.url);
       const type = url.searchParams.get("type");
       const idsParam = url.searchParams.get("ids");
       if (!type || !idsParam) return new Response("Missing type or ids", { status: 400 });
@@ -816,91 +988,77 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       }
       const favorites = await favoriteIds(env, type);
       const ids = [...new Set(requestedIds)].filter((id) => favorites.has(id));
+      const detailKey = (id: number) => `mal:detail:${type}:${id}`;
+      const stored = await Promise.all(ids.map((id) => readKvThroughEdge(env, detailKey(id), DETAIL_EDGE_TTL_SEC)));
       const results: Record<number, any> = {};
-      
-      // Check KV cache first
-      const kvCacheKeys = ids.map((id) => `mal:detail:${type}:${id}`);
-      const cachedResults: Record<number, any> = {};
-      
-      if (env.PORTFOLIO_CACHE) {
-        const kv = env.PORTFOLIO_CACHE;
-        const stored = await Promise.all(kvCacheKeys.map((key) => kv.get(key, { type: "text" })));
-        stored.forEach((value, i) => {
-          if (!value) return;
-          try {
-            cachedResults[ids[i]] = JSON.parse(value);
-          } catch { /* ignore */ }
-        });
-      }
-      
+      stored.forEach((detail, i) => {
+        if (detail) results[ids[i]] = detail;
+      });
+
       // Fetch missing details with 1s delay between requests
-      const missingIds = ids.filter((id) => !cachedResults[id]);
+      const missingIds = ids.filter((_id, i) => stored[i] === undefined);
       for (let i = 0; i < missingIds.length; i++) {
         const id = missingIds[i];
         if (i > 0) await delay(1000); // 1s delay between requests
-        
+
         const details = await fetchJikanDetails(type, id, 1);
-        if (details) {
-          const result = {
-            score: details?.score ?? null,
-            synopsis: details?.synopsis ?? null,
-            type: details?.type ?? null,
-            episodes: type === "anime" ? (details?.episodes ?? null) : null,
-            chapters: type === "manga" ? (details?.chapters ?? null) : null,
-          };
-          results[id] = result;
-          
-          // Cache in KV for 7 days
-          if (env.PORTFOLIO_CACHE) {
-            await env.PORTFOLIO_CACHE.put(
-              `mal:detail:${type}:${id}`,
-              JSON.stringify(result),
-              { expirationTtl: 604800 } // 7 days
-            ).catch(() => undefined);
-          }
+        if (!details) {
+          await writeEdge(detailKey(id), null, RETRY_AFTER_SEC);
+          continue;
         }
+        const result = {
+          score: details?.score ?? null,
+          synopsis: details?.synopsis ?? null,
+          type: details?.type ?? null,
+          episodes: type === "anime" ? (details?.episodes ?? null) : null,
+          chapters: type === "manga" ? (details?.chapters ?? null) : null,
+        };
+        results[id] = result;
+        await writeEdge(detailKey(id), result, DETAIL_EDGE_TTL_SEC);
+        await env.PORTFOLIO_CACHE?.put(detailKey(id), JSON.stringify(result), { expirationTtl: DETAIL_KV_TTL_SEC }).catch(() => undefined);
       }
-      
-      // Merge cached + fresh results
-      const finalResults: Record<number, any> = { ...cachedResults, ...results };
-      return json(finalResults, 300);
+
+      // With a title missing, only for as long as it takes to be asked about again.
+      return json(results, ids.every((id) => results[id]) ? 300 : RETRY_AFTER_SEC);
     }
 
     if (path === "portfolio/wow") {
-      return await cached(request, path, 900, env, async () => {
-        const clientId = env.BATTLENET_CLIENT_ID ?? "";
-        const clientSecret = env.BATTLENET_CLIENT_SECRET ?? "";
-        // No application credentials: no character to show, and the card says so.
-        if (!clientId || !clientSecret) return json({ character: null }, 300);
-        const region = (env.WOW_REGION ?? "us").toLowerCase();
-        const slug = (env.WOW_CHARACTER ?? "pequeno-ibuprofeno").trim().toLowerCase().replace(/\s+/g, "-");
-        return withLastKnown(env, KV_LAST_WOW_KEY, 900, async () => ({
-          character: await fetchWowCharacter({ clientId, clientSecret }, region, slug),
-        }));
+      const clientId = env.BATTLENET_CLIENT_ID ?? "";
+      const clientSecret = env.BATTLENET_CLIENT_SECRET ?? "";
+      // No application credentials: no character to show, and the card says so.
+      if (!clientId || !clientSecret) return json({ character: null }, 300);
+      const region = (env.WOW_REGION ?? "us").toLowerCase();
+      const slug = (env.WOW_CHARACTER ?? "pequeno-ibuprofeno").trim().toLowerCase().replace(/\s+/g, "-");
+      return await staleFirst(context, path, {
+        ttlSec: 900,
+        kvKey: KV_LAST_WOW_KEY,
+        // Gear and picture are optional calls: a character that came without them does not
+        // replace a complete one.
+        isWorthKeeping: ({ character }) => character.equipment.length > 0 && character.renderUrl !== null,
+        produce: async () => ({ character: await fetchWowCharacter({ clientId, clientSecret }, region, slug) }),
       });
     }
 
     if (path === "portfolio/commits") {
-      return await cached(request, path, 600, env, async () =>
-        withLastKnown(env, KV_LAST_COMMITS_KEY, 600, async () => {
+      return await staleFirst(context, path, {
+        ttlSec: 600,
+        kvKey: KV_LAST_COMMITS_KEY,
+        produce: async () => {
           const commits = await fetchRecentCommits(env.GITHUB_USERNAME ?? "LucasHenriqueDiniz", env.GITHUB_PAT ?? "");
           // An empty answer is not worth remembering over the last real one.
           if (commits.length === 0) throw new Error("no public commits found");
           return { commits };
-        })
-      );
+        },
+      });
     }
 
     if (path === "portfolio/visitors") {
-      if (env.PORTFOLIO_DB) return json({ count: await readVisits(env.PORTFOLIO_DB, env) }, 0);
-      return json({ count: await kvVisitorCount(env) }, 0);
+      return json({ count: await visitorCount(env) }, 0);
     }
 
     return new Response("Not found", { status: 404 });
   } catch {
-    if (path === "portfolio/mal") {
-      return json({ animeStats: { completed: 0, watching: 0, episodesWatched: 0 }, mangaStats: { completed: 0, reading: 0, chaptersRead: 0 }, animeFavorites: [], mangaFavorites: [] }, 60);
-    }
+    if (path === MAL_ROUTE) return json(EMPTY_MAL, 60);
     return new Response("Upstream error", { status: 502 });
   }
 };

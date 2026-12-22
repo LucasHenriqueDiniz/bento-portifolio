@@ -22,6 +22,13 @@ interface SearchItem {
 }
 
 /**
+ * The most a route waits for GitHub, all its calls together. The stats have taken about 20 seconds in
+ * production and still arrived, and Cloudflare stops a refresh 30 seconds after the response it runs
+ * behind, so the limit sits between the two.
+ */
+export const GITHUB_TIMEOUT_MS = 25_000;
+
+/**
  * Reads the last `limit` public commits by `userName`. `is:public` keeps private
  * repositories out of the search even when the token can read them, and the filter
  * after it is the same rule applied to the answer: a private commit message must never
@@ -37,6 +44,7 @@ export async function fetchRecentCommits(userName: string, pat: string, limit = 
         Accept: "application/vnd.github+json",
         ...(pat ? { Authorization: `Bearer ${pat}` } : {}),
       },
+      signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     }
   );
   if (!res.ok) throw new Error(`GitHub commit search answered ${res.status}`);

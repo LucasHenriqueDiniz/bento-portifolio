@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { makeEdgeCache } from "../lib/edgeCacheStub";
 import { onRequest } from "./[[path]]";
 
 function makeKvStub(initial: Record<string, string> = {}) {
@@ -133,5 +134,86 @@ describe("portfolio/visitors on D1", () => {
 
     await expect(read({ PORTFOLIO_DB: makeDbStub(900), PORTFOLIO_CACHE: makeKvStub({ "visitor-count": "860" }) })).resolves.toEqual({ count: 900 });
     await expect(read({ PORTFOLIO_DB: makeDbStub(), PORTFOLIO_CACHE: makeKvStub({ "visitor-count": "860" }) })).resolves.toEqual({ count: 860 });
+  });
+});
+
+describe("portfolio/visitors/increment per visitor", () => {
+  let edge: ReturnType<typeof makeEdgeCache>;
+
+  const post = async (db: ReturnType<typeof makeDbStub>, headers: Record<string, string>, site = "https://x.test") => {
+    const res = await onRequest({
+      request: new Request(`${site}/api/portfolio/visitors/increment`, { method: "POST", headers }),
+      env: { PORTFOLIO_DB: db, PORTFOLIO_CACHE: makeKvStub() },
+    } as any);
+    return { status: res.status, count: res.ok ? ((await res.json()) as { count: number }).count : null };
+  };
+  const from = (address: string) => ({ "CF-Connecting-IP": address });
+
+  beforeEach(() => {
+    edge = makeEdgeCache();
+    (globalThis as unknown as { caches: unknown }).caches = { default: edge };
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Reflect.deleteProperty(globalThis, "caches");
+  });
+
+  it.each(["https://other.test", "null"])("refuses a visit sent with the Origin %s", async (origin) => {
+    const db = makeDbStub(100);
+
+    expect((await post(db, { Origin: origin })).status).toBe(403);
+    expect(db.state.value).toBe(100);
+  });
+
+  it.each(["https://lucashdo.com", "https://preview.example.pages.dev", "http://localhost:8788"])(
+    "counts a visit sent by the site itself on %s",
+    async (site) => {
+      await expect(post(makeDbStub(100), { Origin: site }, site)).resolves.toEqual({ status: 200, count: 101 });
+    }
+  );
+
+  it("counts an address once a day and answers its other requests with the current total", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-22T23:50:00Z") });
+    const db = makeDbStub(100);
+
+    await expect(post(db, from("203.0.113.7"))).resolves.toEqual({ status: 200, count: 101 });
+    await expect(post(db, from("203.0.113.8"))).resolves.toEqual({ status: 200, count: 102 });
+    await expect(post(db, from("203.0.113.7"))).resolves.toEqual({ status: 200, count: 102 });
+    expect(db.state.value).toBe(102);
+
+    vi.setSystemTime(new Date("2026-12-23T00:10:00Z"));
+    await expect(post(db, from("203.0.113.7"))).resolves.toEqual({ status: 200, count: 103 });
+  });
+
+  it("takes the addresses of one IPv6 /64 for one visitor", async () => {
+    const db = makeDbStub(100);
+
+    await post(db, from("2001:db8:0:1:aaaa:bbbb:cccc:dddd"));
+    await post(db, from("2001:db8:0:1::5"));
+    expect(db.state.value).toBe(101);
+
+    await post(db, from("2001:db8:0:2::5"));
+    await post(db, from("2001:db8::5"));
+    expect(db.state.value).toBe(103);
+  });
+
+  it("keeps no address in the cache", async () => {
+    await post(makeDbStub(100), from("203.0.113.7"));
+
+    expect(edge.entries.size).toBe(1);
+    expect(JSON.stringify([...edge.entries])).not.toContain("203.0.113.7");
+  });
+
+  it("lets a visit that failed to count try again", async () => {
+    const db = makeDbStub(100);
+    const { prepare } = db;
+    db.prepare = () => {
+      throw new Error("D1 unavailable");
+    };
+    expect((await post(db, from("203.0.113.7"))).status).toBe(502);
+
+    db.prepare = prepare;
+    await expect(post(db, from("203.0.113.7"))).resolves.toEqual({ status: 200, count: 101 });
   });
 });

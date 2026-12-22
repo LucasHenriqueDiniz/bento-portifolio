@@ -62,6 +62,7 @@ const request = (kv: ReturnType<typeof makeKv>) =>
   onRequest({
     request: new Request("https://x.test/api/portfolio/stats"),
     env: { GITHUB_USERNAME: "lucas", GITHUB_PAT: "pat", PORTFOLIO_CACHE: kv },
+    waitUntil: () => {},
   } as unknown as Parameters<typeof onRequest>[0]);
 
 const LAST_STATS = JSON.stringify({ githubRepos: 80, githubContributions: 5000 });
@@ -72,6 +73,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(globalThis, "caches");
 });
@@ -98,21 +100,27 @@ describe("portfolio/stats", () => {
     expect(kv.store.get("github:last-stats")).toBe(LAST_STATS);
   });
 
-  it("waits for a slow GitHub instead of going back to the last stats", async () => {
+  it("waits for a GitHub that takes 20 seconds when there are no last stats", async () => {
     vi.useFakeTimers();
+    // The real one runs on a clock that fake timers do not move.
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), ms);
+      return controller.signal;
+    });
     vi.stubGlobal(
       "fetch",
       vi.fn((url: string, init: RequestInit = {}) => {
         const body = url.endsWith("/graphql") ? contributions : url.includes("/repos?") ? repos : { public_repos: 82 };
         return new Promise<Response>((resolve, reject) => {
           init.signal?.addEventListener("abort", () => reject(new Error("aborted")));
-          setTimeout(() => resolve(jsonResponse(body)), 20_000);
+          setTimeout(() => resolve(jsonResponse(body)), 10_000);
         });
       })
     );
 
-    const pending = request(makeKv({ "github:last-stats": LAST_STATS }));
-    await vi.advanceTimersByTimeAsync(60_000);
+    const pending = request(makeKv());
+    await vi.advanceTimersByTimeAsync(20_000);
 
     expect(((await (await pending).json()) as StatsBody).githubRepos).toBe(82);
   });
