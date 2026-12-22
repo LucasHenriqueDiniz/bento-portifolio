@@ -26,6 +26,8 @@ interface DonateMethod {
   url: string;
   icon: typeof FiCoffee;
   color: string;
+  /** What reads on a button of that color. */
+  buttonText: string;
 }
 
 const methods: DonateMethod[] = [
@@ -38,6 +40,7 @@ const methods: DonateMethod[] = [
     url: "https://ko-fi.com/lucashenriquediniz",
     icon: FiCoffee,
     color: "#FF5E5B",
+    buttonText: "#111111",
   },
   {
     id: "buymeacoffee",
@@ -48,6 +51,7 @@ const methods: DonateMethod[] = [
     url: "https://buymeacoffee.com/lucashenriquediniz",
     icon: FiCreditCard,
     color: "#FFAC04",
+    buttonText: "#111111",
   },
   {
     id: "paypal",
@@ -58,6 +62,7 @@ const methods: DonateMethod[] = [
     url: "https://www.paypal.com/donate/?hosted_button_id=QSRGBPBHH3XQU",
     icon: FiSmartphone,
     color: "#003087",
+    buttonText: "#ffffff",
   },
 ];
 
@@ -135,11 +140,11 @@ export default function DonatePage() {
           <h1 className="text-[clamp(2.1rem,5.7vw,3.8rem)] font-black tracking-tighter leading-[0.95] mb-4">
             {currentLang === "en" ? "Help" : "Ajude"}{" "}
             {forcedProject ? (
-              <span className="inline-flex px-3 py-1 rounded-xl bg-brand text-black">{forcedProject}</span>
+              <span className="inline-flex px-3 py-1 rounded-xl bg-brand text-on-brand">{forcedProject}</span>
             ) : (
               <RotatingText
                 texts={rotatingProjectNames}
-                mainClassName="inline-flex px-3 py-1 rounded-xl bg-brand text-black align-middle"
+                mainClassName="inline-flex px-3 py-1 rounded-xl bg-brand text-on-brand align-middle"
                 splitLevelClassName="overflow-hidden"
                 staggerFrom="last"
                 staggerDuration={0.02}
@@ -187,8 +192,8 @@ export default function DonatePage() {
                   href={method.url}
                   target="_blank"
                   rel="noreferrer"
-                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-[12px] font-bold text-white transition-all hover:opacity-90 hover:scale-[1.01]"
-                    style={{ backgroundColor: method.color }}
+                    className="inline-flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-[12px] font-bold transition-all hover:opacity-90 hover:scale-[1.01]"
+                    style={{ backgroundColor: method.color, color: method.buttonText }}
                   >
                   <span>{currentLang === "en" ? "Donate" : "Doar"}</span>
                   <FiExternalLink size={12} />
@@ -226,7 +231,7 @@ export default function DonatePage() {
                     </code>
                     <button
                       onClick={copyPix}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-black text-[11px] font-black hover:brightness-110 transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand text-on-brand text-[11px] font-black hover:brightness-110 transition-colors"
                     >
                       <AnimatePresence mode="wait">
                         {copied ? (

@@ -142,7 +142,7 @@ export function FeaturedProjectsCard({ projects }: FeaturedProjectsCardProps) {
             <button
               type="button"
               onClick={() => setLocation(`/projects/${project.id}`)}
-              className="group inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="group inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1.5 rounded-lg bg-brand text-on-brand hover:bg-brand-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {t("project.view")}
               <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />

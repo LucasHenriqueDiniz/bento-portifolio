@@ -84,7 +84,7 @@ export default function ContactPage() {
                 <div className="mt-7 flex flex-wrap gap-3">
                   <a
                     href={`mailto:${ContactLinks.email}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-black text-white transition-all hover:bg-brand-hover hover:-translate-y-0.5"
+                    className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-black text-on-brand transition-all hover:bg-brand-hover hover:-translate-y-0.5"
                   >
                     <Mail size={15} /> {isEn ? "Send email" : "Enviar email"}
                   </a>

@@ -272,7 +272,7 @@ export default function Masonry({
             )}
             {item.nsfw && (
               <div className="absolute inset-0 rounded-[10px] bg-black/45 flex items-center justify-center p-2">
-                <div className="px-3 py-2 rounded-lg border border-white/20 bg-black/55 text-[10px] font-bold uppercase tracking-[0.13em] text-white/90 text-center">
+                <div className="px-3 py-2 rounded-lg border border-white/20 bg-black/60 text-[10px] font-bold uppercase tracking-[0.13em] text-white/90 text-center">
                   {nsfwLabel}
                 </div>
               </div>
@@ -281,7 +281,7 @@ export default function Masonry({
               <div className="color-overlay absolute inset-0 rounded-[10px] bg-gradient-to-tr from-pink-500/50 to-sky-500/50 opacity-0 pointer-events-none" />
             )}
             {item.year && (
-              <div className="absolute left-2.5 bottom-2.5 rounded-md border border-white/20 bg-black/55 px-2 py-1 text-[10px] font-bold tracking-[0.08em] text-white/90">
+              <div className="absolute left-2.5 bottom-2.5 rounded-md border border-white/20 bg-black/60 px-2 py-1 text-[10px] font-bold tracking-[0.08em] text-white/90">
                 {item.year}
               </div>
             )}

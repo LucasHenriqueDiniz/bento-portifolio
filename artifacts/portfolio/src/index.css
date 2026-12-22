@@ -77,7 +77,12 @@
 @utility text-dim        { color: var(--text-placeholder); }
 @utility text-inverse    { color: var(--text-inverse); }
 
-@utility text-brand      { color: var(--accent); }
+/* Text takes the darker orange. An icon, alone or beside that text, keeps the brand's own. */
+@utility text-brand {
+  color: var(--accent-text);
+  &:is(svg), & > :where(svg) { color: var(--accent); }
+}
+@utility text-on-brand   { color: var(--text-on-accent); }
 @utility bg-brand        { background-color: var(--accent); }
 @utility bg-brand-hover  { background-color: var(--accent-hover); }
 @utility bg-brand-subtle { background-color: var(--accent-subtle); }
@@ -98,6 +103,9 @@
   --accent-hover: #C96A50;
   --accent-subtle: rgba(224, 122, 95, 0.10);
   --accent-glow: 224, 122, 95;
+  /* The accent is 2.7:1 on the canvas, too faint for text: this is the same hue, darker */
+  --accent-text: #B83C14;
+  --text-on-accent: #111111;
 
   /* Backgrounds */
   --bg-canvas: #f5f5f5;
@@ -115,18 +123,18 @@
   --border-hover: #ddd;
   --border-inverse: #282828;
 
-  /* Text */
+  /* Text, from strongest to weakest. The weakest still has 4.5:1 on the canvas (WCAG AA) */
   --text-main: #111111;
-  --text-sub: #666666;
-  --text-faint: #888888;
-  --text-placeholder: #aaaaaa;
+  --text-sub: #555555;
+  --text-faint: #666666;
+  --text-placeholder: #707070;
   --text-inverse: #eeeeee;
 
-  /* Status */
-  --status-completed: #22c55e;
-  --status-progress: #f59e0b;
-  --status-experimental: #8b5cf6;
-  --status-discontinued: #ef4444;
+  /* Status, used as text */
+  --status-completed: #15803d;
+  --status-progress: #a16207;
+  --status-experimental: #7c3aed;
+  --status-discontinued: #c81e1e;
 
   /* Legacy shadcn tokens (kept for compatibility) */
   --button-outline: rgba(0,0,0, .08);
@@ -200,6 +208,7 @@
   --accent-hover: #FF6A4C;
   --accent-subtle: rgba(255, 122, 92, 0.1);
   --accent-glow: 255, 122, 92;
+  --accent-text: #FF7A5C;
 
   /* Backgrounds */
   --bg-canvas: #0d0d0d;
@@ -220,9 +229,15 @@
   /* Text */
   --text-main: #eeeeee;
   --text-sub: #aaaaaa;
-  --text-faint: #666666;
-  --text-placeholder: #444444;
+  --text-faint: #8c8c8c;
+  --text-placeholder: #828282;
   --text-inverse: #111111;
+
+  /* Status, used as text */
+  --status-completed: #22c55e;
+  --status-progress: #f59e0b;
+  --status-experimental: #a78bfa;
+  --status-discontinued: #f87171;
 
   /* Legacy shadcn */
   --button-outline: rgba(255,255,255, .10);

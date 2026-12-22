@@ -81,7 +81,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
             menuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
             openMenuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
             colors={isDark ? ["#2a2a2a", "#1f1f1f"] : ["#F2E9E2", "#D8C8B9"]}
-            accentColor="#E07A5F"
+            accentColor="var(--accent-text)"
           />
         </div>
       </div>

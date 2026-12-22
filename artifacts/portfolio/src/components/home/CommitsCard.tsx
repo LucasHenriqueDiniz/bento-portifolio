@@ -71,7 +71,7 @@ export function CommitsCard({ commits, isLoading }: CommitsCardProps) {
                     />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[11px] font-semibold leading-tight text-main transition-colors group-hover:text-[var(--accent)]">
+                    <span className="block truncate text-[11px] font-semibold leading-tight text-main transition-colors group-hover:text-brand">
                       {commit.message}
                     </span>
                     <span className="mt-0.5 flex items-center gap-1 text-[9px] leading-tight text-faint">

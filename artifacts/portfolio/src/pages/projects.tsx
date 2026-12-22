@@ -208,7 +208,7 @@ export default function ProjectsPage() {
                     aria-pressed={active}
                     className={`cursor-pointer rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors ${
                       active
-                        ? "border-brand bg-brand text-white"
+                        ? "border-brand bg-brand text-on-brand"
                         : "border-base bg-transparent text-sub hover:border-hovered hover:text-main"
                     }`}
                   >
@@ -227,7 +227,7 @@ export default function ProjectsPage() {
                   setQuery("");
                   setActiveTag("all");
                 }}
-                className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-white transition-colors hover:bg-brand-hover"
+                className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-on-brand transition-colors hover:bg-brand-hover"
               >
                 {t("index.clearFilters")}
               </button>
@@ -345,7 +345,7 @@ export default function ProjectsPage() {
                     className="flex items-center gap-5 border-b border-ghost px-2 py-2.5 transition-colors hover:bg-panel-hover"
                     style={index % 2 ? { backgroundColor: "var(--elevate-1)" } : undefined}
                   >
-                    <div className="w-[30px] flex-none font-mono text-[12px] font-semibold text-dim">
+                    <div className="w-[30px] flex-none font-mono text-[12px] font-semibold text-faint">
                       {numberOf(project)}
                     </div>
                     <div className="w-[150px] flex-none text-[13px] font-semibold uppercase tracking-wide text-main sm:w-[190px]">

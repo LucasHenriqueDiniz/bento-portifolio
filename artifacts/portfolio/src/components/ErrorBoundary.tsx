@@ -23,7 +23,7 @@ function ErrorScreen() {
             <button
               type="button"
               onClick={reloadPage}
-              className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-black transition-colors hover:bg-brand-hover"
+              className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-[13px] font-bold text-on-brand transition-colors hover:bg-brand-hover"
             >
               {t("errorScreen.reload")}
             </button>
