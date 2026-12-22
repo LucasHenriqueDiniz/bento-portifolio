@@ -1,34 +1,43 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import { HelmetProvider } from "react-helmet-async";
 import i18n from "@/i18n";
-import * as staleChunk from "@/lib/staleChunk";
 import { ErrorBoundary } from "./ErrorBoundary";
 
 const Broken = ({ message }: { message: string }): never => {
   throw new Error(message);
 };
 
-const show = (message: string) =>
-  render(
-    <ErrorBoundary>
-      <Broken message={message} />
-    </ErrorBoundary>
+// Waits for the check that comes before a reload.
+const show = async (message: string) => {
+  const view = render(
+    <HelmetProvider>
+      <ErrorBoundary>
+        <Broken message={message} />
+      </ErrorBoundary>
+    </HelmetProvider>
   );
+  await act(async () => {});
+  return view;
+};
 
-let reload: ReturnType<typeof vi.spyOn>;
+const reload = vi.fn();
+const siteAnswers = vi.fn();
 
 beforeEach(async () => {
   sessionStorage.clear();
   localStorage.clear();
-  vi.restoreAllMocks();
+  reload.mockReset();
+  siteAnswers.mockReset().mockResolvedValue(new Response());
   vi.spyOn(console, "error").mockImplementation(() => {}); // React logs every caught error.
-  reload = vi.spyOn(staleChunk, "reloadPage").mockImplementation(() => {});
+  vi.stubGlobal("fetch", siteAnswers);
+  vi.stubGlobal("location", { ...window.location, pathname: "/projects", reload });
   await i18n.changeLanguage("pt");
 });
 
 describe("ErrorBoundary", () => {
-  it("shows a way out when a part of the page breaks", () => {
-    show("boom");
+  it("shows a way out when a part of the page breaks", async () => {
+    await show("boom");
 
     expect(screen.getByRole("alert")).toHaveTextContent("Algo quebrou por aqui");
     expect(screen.getByRole("button", { name: "Recarregar" })).toBeInTheDocument();
@@ -41,30 +50,30 @@ describe("ErrorBoundary", () => {
     "error loading dynamically imported module: https://lucashdo.com/assets/projects-abc.js",
     "Importing a module script failed.",
     "Unable to preload CSS for /assets/projects-abc.css",
-  ])("reloads once when a page's file is gone, then shows the message (%s)", (message) => {
-    const first = show(message);
+  ])("reloads once when a page's file is gone, then shows the message (%s)", async (message) => {
+    const first = await show(message);
     expect(reload).toHaveBeenCalledOnce();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     first.unmount();
 
-    show(message);
+    await show(message);
     expect(reload).toHaveBeenCalledOnce();
     expect(screen.getByRole("alert")).toBeInTheDocument();
   });
 
-  it("keeps the visitor's theme when the page never mounted", () => {
-    document.documentElement.classList.remove("dark");
-    localStorage.setItem("portfolio-theme", "dark");
-    show("boom");
-
-    expect(document.documentElement).toHaveClass("dark");
-  });
-
-  it("does not reload while offline", () => {
-    vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
-    show("Importing a module script failed.");
+  it("does not reload when the site is out of reach", async () => {
+    siteAnswers.mockRejectedValue(new TypeError("Failed to fetch"));
+    await show("Importing a module script failed.");
 
     expect(reload).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("keeps the visitor's theme when the page never mounted", async () => {
+    document.documentElement.classList.remove("dark");
+    localStorage.setItem("portfolio-theme", "dark");
+    await show("boom");
+
+    expect(document.documentElement).toHaveClass("dark");
   });
 });
