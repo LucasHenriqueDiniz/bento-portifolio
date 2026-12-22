@@ -80,7 +80,7 @@ export function AboutCard() {
           </div>
         </div>
 
-        <motion.p {...rise(0.3)} className="mt-2.5 flex-1 text-[11px] leading-relaxed text-sub">
+        <motion.p {...rise(0.3)} className="mt-2.5 flex-1 text-[11px] leading-relaxed lg:max-xl:leading-snug text-sub">
           {t("about.descriptionPrefix")}
           <a href="/projects" className="font-semibold text-brand underline decoration-brand/30 underline-offset-2 hover:decoration-brand">
             {t("about.codingLabel")}

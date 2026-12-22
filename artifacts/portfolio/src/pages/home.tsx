@@ -185,15 +185,18 @@ export default function Home() {
   return (
     <>
       <SEO structuredData={personSchema} />
-      <div className={`min-h-screen lg:h-screen flex flex-col font-sans overflow-y-auto lg:overflow-hidden transition-colors duration-300 pt-14 bg-canvas text-main ${isDark ? "dark" : ""}`}>
+      <div className={`min-h-screen flex flex-col font-sans overflow-y-auto transition-colors duration-300 pt-14 bg-canvas text-main ${isDark ? "dark" : ""}`}>
       {/* ── NAV ── */}
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
       {/* ── BENTO GRID (6 cols × 8 rows) ── */}
-      <BentoSection className="flex-1 min-w-0 lg:overflow-hidden">
+      <BentoSection className="flex-1 min-w-0">
         <CardGlowProvider>
-        <div className="w-full h-auto lg:h-full p-2">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 lg:grid-rows-8 gap-2 h-auto lg:h-full">
+        <div className="w-full p-2">
+          {/* From lg the grid fills the screen below the header (56px, plus 16px of padding), down
+              to 824px: eight rows shorter than that no longer hold the cards' min-h, and each card
+              runs over the one below it. On a shorter screen the page scrolls instead. */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 lg:grid-rows-8 gap-2 h-auto lg:h-[max(calc(100vh-72px),824px)]">
 
             {/* ── Col 1 ── */}
             <motion.div custom={0} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-1 lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[200px]">
