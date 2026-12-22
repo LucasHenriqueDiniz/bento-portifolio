@@ -36,14 +36,19 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
-    fallbackLng: 'pt',
+    supportedLngs: ['pt', 'en'],
+    fallbackLng: 'en',
     interpolation: {
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage', 'navigator', 'htmlTag'],
+      // No htmlTag: index.html is always "pt-BR", which would win over the fallback.
+      order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
       lookupLocalStorage: 'i18nextLng',
+      // "pt-BR" becomes "pt" before the match. i18next takes the first exact match it finds, so
+      // a browser set to pt-BR, then en, would open in English.
+      convertDetectedLanguage: (lng) => lng.split('-')[0],
     },
     ns: ['common', 'home', 'resume', 'projects', 'gallery'],
     defaultNS: 'common',

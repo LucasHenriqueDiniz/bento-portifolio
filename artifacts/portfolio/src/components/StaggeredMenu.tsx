@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { gsap } from "gsap";
 import { Moon, Sun, Linkedin } from "lucide-react";
 import { SiInstagram, SiGithub } from "react-icons/si";
+import { LanguageSwitcher } from "@/i18n/LanguageSwitcher";
 
 export interface StaggeredMenuItem {
   label: string;
@@ -203,6 +204,7 @@ export default function StaggeredMenu({
             {isDark ? <Sun size={16} /> : <Moon size={16} />}
             <span>{isDark ? "Light" : "Dark"}</span>
           </button>
+          <LanguageSwitcher isDark={isDark} className="gap-2 px-4 py-2 text-sm" />
         </div>
 
         {displaySocials && socialItems.length > 0 && (

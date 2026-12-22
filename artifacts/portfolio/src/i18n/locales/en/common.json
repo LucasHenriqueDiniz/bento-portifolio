@@ -15,7 +15,8 @@
     "view": "View",
     "viewFull": "View full",
     "themeLight": "Switch to light theme",
-    "themeDark": "Switch to dark theme"
+    "themeDark": "Switch to dark theme",
+    "switchLanguage": "Switch to Portuguese (PT)"
   },
   "status": {
     "current": "Current",

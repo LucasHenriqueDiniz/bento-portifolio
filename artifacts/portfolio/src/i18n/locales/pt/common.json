@@ -15,7 +15,8 @@
     "view": "Ver",
     "viewFull": "Ver completo",
     "themeLight": "Mudar para o tema claro",
-    "themeDark": "Mudar para o tema escuro"
+    "themeDark": "Mudar para o tema escuro",
+    "switchLanguage": "Mudar para inglês (EN)"
   },
   "status": {
     "current": "Atual",
