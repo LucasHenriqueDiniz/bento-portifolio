@@ -51,7 +51,7 @@ export default function ProjectsPage() {
         p.name,
         isEn ? p.descriptionEn : p.description,
         isEn ? p.highlightEn : p.highlight,
-        (isEn ? p.typeEn : p.type) ?? "",
+        isEn ? p.typeEn : p.type,
         (isEn ? p.roleEn : p.role) ?? "",
         p.year ?? "",
         p.techStack.join(" "),

@@ -40,6 +40,19 @@ describe.each(["pt", "en"] as const)("link previews of projects in %s", (lang) =
   });
 });
 
+describe("titles of projects", () => {
+  const titleOf = (id: string, lang: "pt" | "en") => pageHead(findPage(`/projects/${id}`, lang) ?? {}, lang).title;
+
+  it.each([
+    ["jikan-edge", "Jikan Edge: projeto de API de anime e mangá — Lucas Diniz", "Jikan Edge: Anime and manga API project — Lucas Diniz"],
+    ["funsona", "FunSona: projeto de plataforma de quizzes — Lucas Diniz", "FunSona: Quiz platform project — Lucas Diniz"],
+    ["botschannel", "BotsChannel: projeto de SaaS de automação de chatbots — Lucas Diniz", "BotsChannel: Chatbot automation SaaS project — Lucas Diniz"],
+  ])("say what %s is, and that the page is about the project", (id, pt, en) => {
+    expect(titleOf(id, "pt")).toBe(pt);
+    expect(titleOf(id, "en")).toBe(en);
+  });
+});
+
 describe("structured data", () => {
   const blocksOf = (id: string) => pageHead(findPage(`/projects/${id}`, "en") ?? {}, "en").structuredData;
 

@@ -73,7 +73,7 @@ export function AboutCard() {
           <div className="min-w-0">
             {/* The home page's only h1: without it the page had no top-level heading. */}
             <motion.h1 {...rise(0.12)} className="text-[15px] font-black leading-tight tracking-tight text-main">
-              {t("about.greeting")} <span className="text-brand">{t("about.name")}</span>
+              {t("about.greeting")} <span className="whitespace-nowrap text-brand">{t("about.name")}</span>
             </motion.h1>
             <p className="mt-0.5 h-[14px] text-[10px] text-faint whitespace-nowrap" aria-label={t("about.role")}>
               <span aria-hidden>{typed}</span>

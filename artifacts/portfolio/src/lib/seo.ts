@@ -54,9 +54,20 @@ export function projectDescriptionLines(project: Project, lang: SiteLang): strin
     .filter(Boolean);
 }
 
+/**
+ * What the project is, and that this page is about it: its own site is the one to come first in a
+ * search for its name.
+ */
+function projectTitle({ name, type, typeEn }: Project, lang: SiteLang): string {
+  if (lang === "en") return `${name}: ${typeEn} project`;
+  // In the middle of the sentence it loses its capital, unless it is an acronym ("API", "SaaS").
+  const kind = /^\p{Lu}\S*\p{Lu}/u.test(type) ? type : type[0].toLowerCase() + type.slice(1);
+  return `${name}: projeto de ${kind}`;
+}
+
 export function projectSeo(project: Project, lang: SiteLang): PageSeo {
   return {
-    title: project.name,
+    title: projectTitle(project, lang),
     description: projectDescriptionLines(project, lang)[0],
     // The cover in JPEG: LinkedIn is not known to read WebP, which most covers are.
     image: project.image || project.images?.length ? `/projects/previews/${project.id}.jpg` : undefined,

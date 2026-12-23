@@ -7,27 +7,47 @@ const dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(dirname, "..");
 const SITE_URL = "https://lucashdo.com";
 
-// The files whose content each page shows. A page's lastmod is the date of the last
-// commit that touched any of them, so it moves only when the page really changed.
-// It used to be the build date for every URL, which told crawlers nothing and left
-// the committed sitemap.xml modified after every build.
-const PROJECT_SOURCES = ["src/constants/projects.ts", "public/projects"];
+// The files with what each page says. A page's lastmod is the date of the last commit that touched
+// any of them, so it moves when the content changed. Search engines stop reading a lastmod that moves
+// with every deploy, so the code of the pages is left out where the texts are not in it. So are the
+// descriptions for search results, in common.json, a file every page shares.
+const texts = (name) => ["pt", "en"].map((lang) => `src/i18n/locales/${lang}/${name}.json`);
+const PROJECTS_FILE = "src/constants/projects.ts";
+const CAREER = ["jobExperiences", "academicExperiences", "skillsData"].map((name) => `src/constants/${name}.ts`);
 const ROUTE_SOURCES = {
-  "/": ["src/pages/home.tsx", "src/components/home", "src/constants", "functions/api"],
-  "/projects": ["src/pages/projects.tsx", ...PROJECT_SOURCES],
-  "/resume": ["src/pages/resume.tsx", "src/components/resume", "src/constants"],
+  "/": [PROJECTS_FILE, ...CAREER, "src/constants/contacts.ts", "src/constants/personSchema.ts", "src/constants/voxelGame.ts", "src/components/home/PolaroidStack.tsx", ...texts("home")],
+  "/projects": [PROJECTS_FILE, ...texts("projects")],
+  "/resume": [PROJECTS_FILE, ...CAREER, "src/constants/languages.ts", "src/constants/publications.ts", ...texts("resume")],
   "/contact": ["src/pages/contact.tsx", "src/constants/contacts.ts"],
-  "/gallery": ["src/pages/gallery.tsx", "src/components/gallery", "public/gallery"],
+  "/gallery": ["src/pages/gallery.tsx", "src/components/gallery/AboutCharacterCard.tsx", "public/gallery", ...texts("gallery")],
   "/donate": ["src/pages/donate.tsx"],
   "/games/voxel-zombie": ["src/pages/voxel-game.tsx", "src/constants/voxelGame.ts", "public/games/voxel-zombie"],
 };
-const PROJECT_DETAIL_SOURCES = ["src/pages/project-detail.tsx", ...PROJECT_SOURCES];
+
+/**
+ * The projects in the text of projects.ts: the lines each one takes, its first and last included,
+ * without the braces around them, which change when a neighbor comes or goes, and its pictures.
+ */
+export function listProjects(projectsSource) {
+  const lines = projectsSource.split("\n");
+  return [...projectsSource.matchAll(/id:\s*"([^"]+)"/g)].map((match) => {
+    const first = projectsSource.slice(0, match.index).split("\n").length;
+    const length = lines.slice(first).findIndex((line) => /^ {2}\}/.test(line));
+    const last = length < 0 ? lines.length : first + length;
+    const text = lines.slice(first - 1, last).join("\n");
+    const images = [...text.matchAll(/"(\/projects\/[^"]+\.\w+)"/g)].map((image) => `public${image[1]}`);
+    return { id: match[1], first, last, images: [...new Set(images)] };
+  });
+}
 
 export function listRoutes(projectsSource) {
-  const projectIds = [...projectsSource.matchAll(/id:\s*"([^"]+)"/g)].map((m) => m[1]);
   return [
     ...Object.keys(ROUTE_SOURCES).map((route) => ({ route, sources: ROUTE_SOURCES[route] })),
-    ...projectIds.map((id) => ({ route: `/projects/${id}`, sources: PROJECT_DETAIL_SOURCES })),
+    ...listProjects(projectsSource).map(({ id, first, last, images }) => ({
+      route: `/projects/${id}`,
+      sources: images,
+      lines: { file: PROJECTS_FILE, first, last },
+    })),
   ];
 }
 
@@ -62,6 +82,17 @@ export function lastCommitDate(paths, cwd = root) {
   }
 }
 
+/** Date (YYYY-MM-DD) of the last commit that changed some lines of a file, or took lines from there. */
+export function lastLinesDate({ file, first, last }, cwd = root) {
+  try {
+    if (isShallow(cwd)) return null;
+    const out = git(["log", "-1", "--format=%cs", "-s", `-L${first},${last}:${file}`], cwd);
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
+  } catch {
+    return null;
+  }
+}
+
 export function renderSitemap(entries) {
   const urls = entries
     .map(
@@ -85,10 +116,11 @@ ${urls}
 export function generateSitemap(outFile = path.join(root, "dist/public/sitemap.xml")) {
   if (!ensureHistory()) console.warn("sitemap: no git history available, writing it without lastmod");
   const projectsSource = readFileSync(path.join(root, "src/constants/projects.ts"), "utf-8");
-  const entries = listRoutes(projectsSource).map(({ route, sources }) => ({
-    route,
-    lastmod: lastCommitDate(sources),
-  }));
+  const entries = listRoutes(projectsSource).map(({ route, sources, lines }) => {
+    // A project shares its file with all the others, so what counts is its own lines.
+    const dates = [lines ? lastLinesDate(lines) : null, sources.length ? lastCommitDate(sources) : null];
+    return { route, lastmod: dates.filter(Boolean).sort().pop() ?? null };
+  });
   mkdirSync(path.dirname(outFile), { recursive: true });
   writeFileSync(outFile, renderSitemap(entries));
   const dated = entries.filter((entry) => entry.lastmod).length;

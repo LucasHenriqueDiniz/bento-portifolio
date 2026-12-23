@@ -36,6 +36,13 @@ function storeLabel(storeUrl: string, isEn: boolean): string {
   return isEn ? "Download" : "Baixar";
 }
 
+/** Button text for a project's live address: the address, so it is clear where it leads. */
+function siteLabel(url: string, isEn: boolean): string {
+  const { hostname } = new URL(url);
+  if (hostname === "marketplace.visualstudio.com") return isEn ? "Get it on the VS Code Marketplace" : "Ver no VS Code Marketplace";
+  return `${isEn ? "Visit" : "Visitar"} ${hostname}`;
+}
+
 export default function ProjectDetailPage() {
   const [, params] = useRoute("/projects/:id");
   const { i18n } = useTranslation(["home", "common"]);
@@ -206,11 +213,11 @@ export default function ProjectDetailPage() {
               <a
                 href={project.url}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand text-on-brand text-[13px] font-bold hover:bg-brand-hover transition-colors shadow-lg shadow-accent/20"
               >
                 <FiExternalLink size={14} />
-                {currentLang === "en" ? "Visit Project" : "Visitar Projeto"}
+                {siteLabel(project.url, currentLang === "en")}
               </a>
             )}
             {project.storeUrl && (

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 // @ts-expect-error plain .mjs build script, no type declarations
-import { ensureHistory, lastCommitDate, listRoutes, renderSitemap } from "./generate-sitemap.mjs";
+import { ensureHistory, lastCommitDate, lastLinesDate, listProjects, listRoutes, renderSitemap } from "./generate-sitemap.mjs";
 
 const git = (cwd: string, args: string[], date?: string) =>
   execFileSync("git", args, {
@@ -19,8 +19,8 @@ function makeRepo() {
   git(dir, ["config", "user.email", "test@example.com"]);
   git(dir, ["config", "user.name", "Test"]);
   git(dir, ["config", "commit.gpgsign", "false"]);
-  const commit = (file: string, date: string) => {
-    fs.writeFileSync(path.join(dir, file), date);
+  const commit = (file: string, date: string, text = date) => {
+    fs.writeFileSync(path.join(dir, file), text);
     git(dir, ["add", file]);
     git(dir, ["commit", "-q", "--no-verify", "-m", file], `${date}T12:00:00Z`);
   };
@@ -65,6 +65,26 @@ describe("sitemap", () => {
 
     expect(ensureHistory(shallow)).toBe(true);
     expect(lastCommitDate(["home.tsx"], shallow)).toBe("2026-01-10");
+  });
+
+  it("dates a project by its own lines, whatever happens to its neighbors", () => {
+    const { dir, commit } = makeRepo();
+    const project = (id: string, name: string) => `  {\n    id: "${id}",\n    name: "${name}",\n    image: "/projects/${id}.webp",\n  },\n`;
+    const file = (...projects: string[]) => `export const projects = [\n${projects.join("")}];\n`;
+    const datesOf = (source: string) =>
+      listProjects(source).map(({ id, first, last }: { id: string; first: number; last: number }) => [id, lastLinesDate({ file: "projects.ts", first, last }, dir)]);
+
+    commit("projects.ts", "2026-01-10", file(project("alpha", "Alpha"), project("beta", "Beta")));
+    commit("projects.ts", "2026-02-20", file(project("alpha", "Alpha"), project("beta", "Beta, renamed")));
+    const source = file(project("alpha", "Alpha"), project("new", "New"), project("beta", "Beta, renamed"));
+    commit("projects.ts", "2026-03-05", source);
+
+    expect(datesOf(source)).toEqual([["alpha", "2026-01-10"], ["new", "2026-03-05"], ["beta", "2026-02-20"]]);
+
+    const shorter = source.replace('    name: "Alpha",\n', "");
+    commit("projects.ts", "2026-04-01", shorter);
+    expect(datesOf(shorter)).toEqual([["alpha", "2026-04-01"], ["new", "2026-03-05"], ["beta", "2026-02-20"]]);
+    expect(listProjects(source)[0].images).toEqual(["public/projects/alpha.webp"]);
   });
 
   it("lists the static pages and one page per project", () => {

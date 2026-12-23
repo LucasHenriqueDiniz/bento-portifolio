@@ -110,20 +110,20 @@ describe("the HTML of a page", () => {
     expect(doc.documentElement.lang).toBe("en");
     expect(seoTags(doc)).toEqual([
       ["canonical", "https://lucashdo.com/projects/heartopia-guide"],
-      ["description", "Built a production content platform with Next.js App Router and dynamic routes"],
-      ["og:description", "Built a production content platform with Next.js App Router and dynamic routes"],
+      ["description", "Built heartopia.guide, a guide site for the game Heartopia, with Next.js App Router and dynamic routes"],
+      ["og:description", "Built heartopia.guide, a guide site for the game Heartopia, with Next.js App Router and dynamic routes"],
       ["og:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
       ["og:locale", "en_US"],
       ["og:site_name", "lucashdo"],
-      ["og:title", "Heartopia Guide — Lucas Diniz"],
+      ["og:title", "Heartopia Guide: Game guide site project — Lucas Diniz"],
       ["og:type", "article"],
       ["og:url", "https://lucashdo.com/projects/heartopia-guide"],
-      ["title", "Heartopia Guide — Lucas Diniz"],
+      ["title", "Heartopia Guide: Game guide site project — Lucas Diniz"],
       ["twitter:card", "summary_large_image"],
-      ["twitter:description", "Built a production content platform with Next.js App Router and dynamic routes"],
+      ["twitter:description", "Built heartopia.guide, a guide site for the game Heartopia, with Next.js App Router and dynamic routes"],
       ["twitter:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
       ["twitter:site", "@lucashdo"],
-      ["twitter:title", "Heartopia Guide — Lucas Diniz"],
+      ["twitter:title", "Heartopia Guide: Game guide site project — Lucas Diniz"],
     ]);
   });
 

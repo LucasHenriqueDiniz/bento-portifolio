@@ -25,6 +25,8 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
 - Write Portuguese and English together: `description`/`descriptionEn`, `highlight`/`highlightEn`,
   `role`/`roleEn`, `type`/`typeEn`. Descriptions are `• ` bullets joined with `\n`; the first one
   becomes the page's meta description, and `highlight` is the line on the home card.
+- `type`/`typeEn` say what the project is in a few words, up to 40 characters ("API de anime e mangá"), and go in the
+  page's title: "Jikan Edge: projeto de API de anime e mangá".
 - The home carousel shows `featured` projects by ascending `priority` and stops at 9
   (`featuredProjects`). Count them before featuring another: the one with the highest number drops off.
 - Images go in `public/projects/` as WebP, about 1440 px wide, named after the project. `image` is the
