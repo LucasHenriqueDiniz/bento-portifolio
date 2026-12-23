@@ -72,7 +72,7 @@ export default function ContactPage() {
                   </p>
                 </div>
                 <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-                  {isEn ? "Let's build something" : "Bora criar algo"}
+                  {isEn ? "Let's build something" : "Bora criar algo"}{" "}
                   <span className="block text-brand">{isEn ? "great together." : "muito bom juntos."}</span>
                 </h1>
                 <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-sub sm:text-base">
