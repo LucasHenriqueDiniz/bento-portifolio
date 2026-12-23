@@ -62,7 +62,7 @@ it("has no tech stack card, not even in the place of a card without data", () =>
   const { names } = cardsWith({ useGetWowCharacterCached: NOTHING });
 
   expect(names).not.toContain("wow");
-  expect(names).toHaveLength(11);
+  expect(names).toHaveLength(10);
 });
 
 it.each([
@@ -91,18 +91,18 @@ it.each([
 });
 
 it("has one arrangement on the site, and the choice between the two only on a preview", () => {
-  visit("https://lucashdo.com/?home=b");
+  visit("https://lucashdo.com/?home=a");
   cardsWith();
   expect(screen.queryByRole("group", { name: /Arrumação/ })).not.toBeInTheDocument();
-  expect(document.querySelector("[data-card=hello]")).toBeNull();
+  expect(document.querySelector("[data-card=hello]")).not.toBeNull();
 });
 
 it("remembers on a preview the arrangement picked", () => {
   visit("https://branch.lucashdo-portfolio.pages.dev/");
   cardsWith();
 
-  fireEvent.click(screen.getByRole("button", { name: /^B/ }));
+  fireEvent.click(screen.getByRole("button", { name: /^A/ }));
 
-  expect(document.querySelector("[data-card=hello]")).not.toBeNull();
-  expect(localStorage.getItem("home-arrangement")).toBe("b");
+  expect(document.querySelector("[data-card=hello]")).toBeNull();
+  expect(localStorage.getItem("preview-home")).toBe("a");
 });

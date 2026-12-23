@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import i18n from "@/i18n";
 import { GitHubCard, lastWeeks } from "./GitHubCard";
 
@@ -30,8 +30,12 @@ describe("GitHubCard", () => {
 
     const cells = container.querySelectorAll(".gh-cell");
     expect(cells).toHaveLength(28);
-    expect(container.querySelector(".gh-cell-today")).toHaveAttribute("title", "8 contribuições · 28 de nov.");
-    expect(cells[1]).toHaveAttribute("title", "1 contribuição · 2 de nov.");
+    fireEvent.pointerOver(container.querySelector(".gh-cell-today")!);
+    expect(screen.getByText("contribuições em 28 de nov")).toBeInTheDocument();
+    fireEvent.pointerOver(cells[1]);
+    expect(screen.getByText("contribuição em 2 de nov")).toBeInTheDocument();
+    fireEvent.pointerOut(cells[1], { relatedTarget: document.body });
+    expect(screen.getByText("contribuições no último ano")).toBeInTheDocument();
     expect(screen.getByTitle("recorde 23")).toHaveTextContent("2dias");
   });
 

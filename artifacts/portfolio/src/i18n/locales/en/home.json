@@ -11,8 +11,7 @@
     "descriptionSuffix": " and turning ideas into real things, built carefully and with a personality of their own."
   },
   "projectsCta": {
-    "subtitle": "View all projects",
-    "count": "projects"
+    "all": "see all {{count}}"
   },
   "galleryCta": {
     "title": "Gallery",
@@ -102,21 +101,22 @@
     "streakDays_other": "days",
     "best": "best {{count}}",
     "calendar": "Contributions in the last {{weeks}} weeks",
-    "onDay_one": "{{count}} contribution",
-    "onDay_other": "{{count}} contributions"
+    "onDayShort_one": "contribution on",
+    "onDayShort_other": "contributions on"
   },
   "timeline": {
-    "workTitle": "Work Experience",
-    "educationTitle": "Education",
-    "flipWork": "work",
-    "flipEducation": "education",
-    "viewFullCV": "View Full CV",
+    "viewFullCV": "See the full résumé",
     "present": "Present",
     "certificates": "Certifications",
     "tabWork": "Work",
     "tabEducation": "Education",
     "yearsShort": "{{count}}y",
-    "monthsShort": "{{count}}mo"
+    "monthsShort": "{{count}}mo",
+    "workingNow": "Working now",
+    "studyingNow": "Studying now",
+    "since": "since {{date}}",
+    "certificateCount_one": "{{count}} certificate",
+    "certificateCount_other": "{{count}} certificates"
   },
   "mal": {
     "anime": "Anime",
@@ -167,7 +167,6 @@
     "next": "Next",
     "pause": "Pause",
     "play": "Play",
-    "goTo": "Go to",
     "openSite": "Open site"
   },
   "currentlyWorking": {
@@ -181,11 +180,18 @@
     "stars": "stars"
   },
   "photos": {
-    "goTo": "Go to photo {{index}}"
+    "title": "Photos",
+    "open": "Open the {{count}} photos",
+    "hint": "Drag the photos around, or tap one to see it up close",
+    "hintFront": "Tap again to put it back on the table",
+    "close": "Close the photos",
+    "putBack": "Put it back on the table"
   },
   "album": {
     "listening": "Listening",
-    "lastPlayed": "Last played"
+    "lastPlayed": "Last played",
+    "most": "Most played this month",
+    "back": "Back to the record"
   },
   "wow": {
     "empty": "Character unavailable",

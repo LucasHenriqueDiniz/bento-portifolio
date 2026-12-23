@@ -17,7 +17,6 @@ import {
 } from "@/hooks/usePortfolioQueries";
 import {
   AboutCard,
-  CodeCard,
   ExperienceCard,
   GalleryCard,
   GitHubCard,
@@ -31,11 +30,13 @@ import {
   WorkoutCard,
   WowCard,
 } from "@/components/home";
-import { ArrangementSwitch, useArrangement } from "@/components/home/ArrangementSwitch";
-import { cardsOf, gridAreas, type CardName } from "@/components/home/arrangements";
+import { ARRANGEMENTS, cardsOf, gridAreas, type ArrangementName, type CardName } from "@/components/home/arrangements";
 import { BentoSection } from "@/components/BentoSection";
 import { CardGlowProvider } from "@/components/CardGlowContext";
+import { PreviewChoice, usePreviewChoice } from "@/components/PreviewChoice";
 import { homeSeo } from "@/lib/seo";
+
+const NAMES = Object.keys(ARRANGEMENTS) as ArrangementName[];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 14 },
@@ -47,7 +48,7 @@ const fadeUp = {
 
 export default function Home() {
   const { isDark, toggleTheme } = useTheme();
-  const { name: arrangement, pick } = useArrangement();
+  const { choice: arrangement, pick } = usePreviewChoice("home", NAMES, "b");
 
   const { data: nowPlaying, isLoading: loadingTrack } = useGetNowPlaying();
   const { data: topArtists, isLoading: loadingArtists } = useGetTopArtists();
@@ -72,19 +73,18 @@ export default function Home() {
 
   const cards: Record<CardName, ReactNode> = {
     about: <AboutCard />,
-    hello: <HelloCard visits={visits} />,
+    hello: <HelloCard visits={visits} onToggleTheme={toggleTheme} />,
     projects: <ProjectsCard />,
-    code: <CodeCard stats={stats} commits={commits} isLoading={loadingStats} />,
     github: <GitHubCard stats={stats} commits={commits} isLoading={loadingStats} />,
     wow: <WowCard character={wowCharacter} isLoading={loadingWow} />,
     experience: <ExperienceCard />,
-    anime: <MyAnimeListCard data={mal as any} isLoading={loadingMal} isDark={isDark} />,
-    photos: <PolaroidStack isDark={isDark} />,
+    anime: <MyAnimeListCard data={mal as any} isLoading={loadingMal} />,
+    photos: <PolaroidStack />,
     gallery: <GalleryCard />,
     music: <MusicCard nowPlaying={nowPlaying} topArtists={topArtists} topTracks={topTracks} hasLists={hasLists} isLoading={loadingMusic} />,
-    steam: <SteamCard steam={steam as any} isLoading={loadingSteam} isDark={isDark} />,
+    steam: <SteamCard steam={steam as any} isLoading={loadingSteam} />,
     workout: <WorkoutCard workout={workout} isLoading={loadingWorkout} />,
-    sky: <SkyCard visits={visits} />,
+    sky: <SkyCard visits={visits} onToggleTheme={toggleTheme} />,
   };
 
   return (
@@ -117,7 +117,14 @@ export default function Home() {
             </div>
           </CardGlowProvider>
         </BentoSection>
-        {pick && <ArrangementSwitch name={arrangement} onPick={pick} />}
+        {pick && (
+          <PreviewChoice
+            label="Arrumação da home"
+            options={NAMES.map((id) => ({ id, text: `${id.toUpperCase()} · ${cardsOf(id).length} cartões` }))}
+            choice={arrangement}
+            onPick={pick}
+          />
+        )}
       </div>
     </>
   );

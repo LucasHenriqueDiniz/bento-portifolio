@@ -16,14 +16,15 @@ const SLIDES = [
 
 /**
  * The way into the gallery: its drawings fading into one another, each drifting
- * slowly while it is up, under a bar per drawing that fills as its turn runs.
+ * slowly while it is up, under a bar per drawing that fills as its turn runs. The mouse going across
+ * leafs through them.
  */
 export function GalleryCard() {
   const { t } = useTranslation("home");
   const still = useReducedMotion() ?? false;
   const [paused, setPaused] = useState(false);
   const onScreen = useIsOnScreenAlready();
-  const { index } = useCarousel(SLIDES.length, paused || still);
+  const { index, setIndex } = useCarousel(SLIDES.length, paused || still);
   useReady(SLIDES[(index + 1) % SLIDES.length]);
 
   return (
@@ -31,6 +32,10 @@ export function GalleryCard() {
       <a
         href="/gallery"
         onMouseEnter={() => setPaused(true)}
+        onMouseMove={(e) => {
+          const box = e.currentTarget.getBoundingClientRect();
+          setIndex(Math.min(SLIDES.length - 1, Math.max(0, Math.floor(((e.clientX - box.left) / box.width) * SLIDES.length))));
+        }}
         onMouseLeave={() => setPaused(false)}
         className="group relative block h-full overflow-hidden bg-[#181413]"
       >
@@ -43,7 +48,7 @@ export function GalleryCard() {
             initial={{ opacity: onScreen ? 1 : 0, scale: 1.14 }}
             animate={{ opacity: 1, scale: 1.02 }}
             exit={{ opacity: 0 }}
-            transition={{ opacity: { duration: 0.9 }, scale: { duration: CAROUSEL_SLIDE_MS / 1000 + 1, ease: "linear" } }}
+            transition={{ opacity: { duration: paused ? 0.25 : 0.9 }, scale: { duration: CAROUSEL_SLIDE_MS / 1000 + 1, ease: "linear" } }}
           />
         </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-black/35" />

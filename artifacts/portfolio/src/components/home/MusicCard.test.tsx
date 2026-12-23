@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import i18n from "@/i18n";
 import type { NowPlaying } from "@/lib/apiClient";
 import { MusicCard } from "./MusicCard";
@@ -54,5 +54,17 @@ describe("MusicCard", () => {
     rerender(renderCard({}));
     expect(screen.getByText("Tourniquet")).toBeInTheDocument();
     expect(screen.queryByText("Amy Lee")).not.toBeInTheDocument();
+  });
+
+  it("turns to the top lists and back, with the side out of sight out of reach", () => {
+    const { container } = render(renderCard({}, true));
+    const inReach = () => [...container.querySelectorAll(".flip-side:not([inert])")].map((side) => side.textContent);
+    expect(inReach()).toEqual([expect.stringContaining("Tourniquet")]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Mais ouvidas do mês" }));
+    expect(inReach()).toEqual([expect.stringContaining("Amy Lee")]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Voltar ao disco" }));
+    expect(inReach()).toEqual([expect.stringContaining("Tourniquet")]);
   });
 });

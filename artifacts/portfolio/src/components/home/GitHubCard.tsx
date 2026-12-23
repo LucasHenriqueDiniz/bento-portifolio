@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SiGithub } from "react-icons/si";
 import { Flame } from "lucide-react";
@@ -77,7 +77,8 @@ function Commits({ commits }: { commits: RecentCommit[] }) {
 
 /**
  * The work day by day: the contributions of the year, a calendar of the last weeks in the site's accent
- * color that fills in as a wave, and the last commits under it.
+ * color that fills in as a wave, and the last commits under it. The number tells of the day under the
+ * pointer, and another wave leaves from a day that is touched.
  */
 export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelProps) {
   const { t, i18n } = useTranslation("home");
@@ -86,6 +87,9 @@ export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelPr
   const today = days[days.length - 1]?.date;
   const monthLabel = useMemo(() => new Intl.DateTimeFormat(i18n.language, { month: "short" }), [i18n.language]);
   const dateLabel = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short" }), [i18n.language]);
+
+  const [reading, setReading] = useState<number[] | null>(null);
+  const [wave, setWave] = useState({ from: [0, 3], turn: 0 });
 
   if (!stats || (!days.length && !stats.githubRepos)) {
     return (
@@ -97,6 +101,12 @@ export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelPr
   }
 
   const noonOf = (date: string) => new Date(`${date}T12:00:00`);
+  /** The day under the pointer, and where in the calendar it is. */
+  const dayAt = (target: EventTarget) => {
+    const cell = (target as HTMLElement).dataset;
+    return cell.at ? cell.at.split(",").map(Number) : null;
+  };
+  const day = reading && columns[reading[0]]?.[reading[1]];
   return (
     <div className="flex h-full min-w-0 flex-col p-3.5">
       <div className="github-body flex min-h-0 gap-4">
@@ -106,9 +116,12 @@ export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelPr
             {t("github.title")}
           </span>
           <p className="mt-1.5 text-[27px] font-black leading-none tracking-tight text-main tabular-nums">
-            <CountUp to={stats.githubContributions ?? 0} duration={1.4} />
+            {day && day.count}
+            <CountUp to={stats.githubContributions ?? 0} duration={1.4} className={day ? "hidden" : undefined} />
           </p>
-          <p className="mt-0.5 text-[10px] leading-tight text-faint">{t("github.contribsLastYear")}</p>
+          <p className="mt-0.5 text-[10px] leading-tight text-faint">
+            {day ? `${t("github.onDayShort", { count: day.count })} ${dateLabel.format(noonOf(day.date)).replace(".", "")}` : t("github.contribsLastYear")}
+          </p>
           <p className="mt-1.5 flex items-center gap-1 text-[11px] text-sub" title={t("github.best", { count: stats.longestStreak ?? 0 })}>
             <Flame size={12} aria-hidden className={stats.currentStreak ? "text-brand" : "text-faint"} />
             <span className="font-bold text-main tabular-nums">{stats.currentStreak ?? 0}</span>
@@ -137,18 +150,29 @@ export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelPr
               );
             })}
           </div>
-          <div className="mt-1 flex items-start gap-[2px]" role="img" aria-label={t("github.calendar", { weeks: columns.length })}>
+          <div
+            key={wave.turn}
+            className="mt-1 flex items-start gap-[2px]"
+            role="img"
+            aria-label={t("github.calendar", { weeks: columns.length })}
+            onPointerOver={(e) => setReading(dayAt(e.target))}
+            onPointerLeave={() => setReading(null)}
+            onClick={(e) => {
+              const from = dayAt(e.target);
+              if (from) setWave(({ turn }) => ({ from, turn: turn + 1 }));
+            }}
+          >
             {columns.map((week, w) => (
               <div key={week[0]?.date ?? w} className="flex min-w-0 flex-1 flex-col gap-[2px]">
-                {week.map((day) => {
+                {week.map((day, d) => {
                   const level = levelOf(day.count);
                   return (
                     <span
                       key={day.date}
-                      title={`${t("github.onDay", { count: day.count })} · ${dateLabel.format(noonOf(day.date))}`}
+                      data-at={`${w},${d}`}
                       className={`gh-cell aspect-square rounded-[3px] ${day.date === today ? "gh-cell-today" : ""}`}
                       style={{
-                        animationDelay: `${w * 22}ms`,
+                        animationDelay: `${Math.hypot(w - wave.from[0], d - wave.from[1]) * 22}ms`,
                         backgroundColor: level ? `rgba(var(--accent-glow), ${LEVEL_OPACITY[level]})` : "var(--bg-field)",
                       }}
                     />

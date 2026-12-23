@@ -1,7 +1,6 @@
 export { AboutCard } from "./AboutCard";
 export { HelloCard } from "./HelloCard";
 export { ProjectsCard } from "./ProjectsCard";
-export { CodeCard } from "./CodeCard";
 export { GitHubCard } from "./GitHubCard";
 export { WowCard } from "./WowCard";
 export { ExperienceCard } from "./ExperienceCard";

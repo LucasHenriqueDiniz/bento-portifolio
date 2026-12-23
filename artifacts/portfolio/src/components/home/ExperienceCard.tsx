@@ -1,264 +1,227 @@
-import { useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
-import { ArrowUpRight, Award, Briefcase, ChevronDown, GraduationCap } from "lucide-react";
+import { ArrowUpRight, Award, Briefcase, GraduationCap, Palette } from "lucide-react";
 import { Card } from "@/components/Card";
 import { jobExperiences } from "@/constants/jobExperiences";
 import { academicExperiences, certificates } from "@/constants/academicExperiences";
+import { axisOf, lanesOf, monthsBetween, roomsOf, type Span } from "./timeline";
 
-type Tab = "work" | "education";
-
-interface Entry {
+interface Entry extends Span {
   id: string;
+  kind: "work" | "study";
   title: string;
   place: string;
   logo?: string;
-  start: string;
-  end: string | null;
+  icon: typeof Briefcase;
   description?: string;
 }
 
-/** "2026-08" as a local date. `new Date("2026-08")` is UTC and lands in July in Brazil. */
-const monthOf = (value: string) => {
-  const [year, month] = value.split("-").map(Number);
-  return new Date(year, (month || 1) - 1, 1);
-};
+const logoOf = (icon?: string) => (icon?.startsWith("/") ? icon : undefined);
+/** "UERGS - Universidade Estadual do Rio Grande do Sul" goes by its first part, on a bar. */
+const shortName = (place: string) => place.split(" - ")[0];
 
-/** Whole months from `start` to `end`, counting both ends, as the résumé convention does. */
-export const monthsBetween = (start: string, end: string | null, now = new Date()) => {
-  const from = monthOf(start);
-  const to = end ? monthOf(end) : now;
-  return Math.max(1, (to.getFullYear() - from.getFullYear()) * 12 + (to.getMonth() - from.getMonth()) + 1);
-};
+// About what a logo and each letter of a name take of the axis, to choose the side of the bar for them.
+const LOGO = 0.07;
+const LETTER = 0.016;
+
+function entriesIn(lang: "pt" | "en"): Entry[] {
+  const en = lang === "en";
+  const work = jobExperiences
+    .filter((job) => job.showInTimeline)
+    .map((job): Entry => ({
+      id: job.id,
+      kind: "work",
+      title: (en && job.titleEn) || job.title,
+      place: (en && job.institutionEn) || job.institution,
+      logo: logoOf(job.icon),
+      icon: job.icon === "Palette" ? Palette : Briefcase,
+      start: job.startDate,
+      end: job.endDate ?? null,
+      description: (en && job.descriptionEn) || job.description,
+    }));
+  const study = academicExperiences
+    .filter((course) => course.showInTimeline)
+    .map((course): Entry => ({
+      id: course.id,
+      kind: "study",
+      title: (en && course.titleEn) || course.title,
+      place: course.institution,
+      logo: logoOf(course.icon),
+      icon: GraduationCap,
+      start: course.startDate,
+      end: course.endDate ?? null,
+      description: (en && course.descriptionEn) || course.description,
+    }));
+  return [...work, ...study];
+}
+
+/** The certificates that can be opened, by the year they came in. */
+const AWARDS = [...new Set(certificates.map(({ issueDate }) => issueDate.slice(0, 4)))]
+  .map((year) => ({ year, items: certificates.filter(({ issueDate, url }) => url && issueDate.startsWith(year)) }))
+  .filter(({ items }) => items.length > 0);
+
+function Logo({ entry, className }: { entry: Entry; className: string }) {
+  const Icon = entry.icon;
+  return (
+    <span className={`timeline-logo ${className}`}>
+      {entry.logo ? <img src={entry.logo} alt="" loading="lazy" /> : <Icon size="60%" aria-hidden />}
+    </span>
+  );
+}
 
 /**
- * Work and education on one rail: a tab for each, the entries in order with the current
- * ones lit, and one entry open at a time showing what it was.
+ * Work and studies on one line of time that ends today: each as a bar as long as it lasted, over the years
+ * the work and under them the studies, and at the end, where the bars of today run into, where he is now.
+ * Reaching for a bar tells what it was there.
  */
 export function ExperienceCard() {
   const { t, i18n } = useTranslation("home");
-  const still = useReducedMotion() ?? false;
-  const lang = i18n.language?.split("-")[0] === "en" ? "en" : "pt";
+  const lang = i18n.language?.startsWith("en") ? "en" : "pt";
   const locale = lang === "en" ? "en-US" : "pt-BR";
-  const [tab, setTab] = useState<Tab>("work");
-  const [openId, setOpenId] = useState<string | null>(null);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [picked, setPicked] = useState<string | null>(null);
 
-  const work: Entry[] = jobExperiences
-    .filter((job) => job.showInTimeline)
-    .map((job) => ({
-      id: job.id,
-      title: lang === "en" ? job.titleEn || job.title : job.title,
-      place: lang === "en" ? job.institutionEn || job.institution : job.institution,
-      logo: job.icon?.startsWith("/") ? job.icon : undefined,
-      start: job.startDate,
-      end: job.endDate ?? null,
-      description: lang === "en" ? job.descriptionEn || job.description : job.description,
-    }));
+  const entries = entriesIn(lang);
+  const axis = axisOf(entries);
+  const of = (kind: Entry["kind"]) => entries.filter((entry) => entry.kind === kind);
+  const shown = entries.find(({ id }) => id === picked);
+  const award = AWARDS.find(({ year }) => year === picked);
 
-  const education: Entry[] = academicExperiences
-    .filter((edu) => edu.showInTimeline)
-    .sort((a, b) => b.startDate.localeCompare(a.startDate))
-    .map((edu) => ({
-      id: edu.id,
-      title: lang === "en" ? edu.titleEn || edu.title : edu.title,
-      place: edu.institution,
-      logo: edu.icon?.startsWith("/") ? edu.icon : undefined,
-      start: edu.startDate,
-      end: edu.endDate ?? null,
-      description: lang === "en" ? edu.descriptionEn || edu.description : edu.description,
-    }));
-
-  const entries = tab === "work" ? work : education;
-  // Nothing chosen yet: the first entry of the tab is the open one.
-  const open = openId && entries.some((entry) => entry.id === openId) ? openId : entries[0]?.id;
-
-  const monthYear = (value: string) =>
-    monthOf(value).toLocaleDateString(locale, { month: "short", year: "numeric" }).replace(".", "");
-  const range = (entry: Entry) =>
-    `${monthYear(entry.start)} — ${entry.end ? monthYear(entry.end) : t("timeline.present")}`;
-  const duration = (entry: Entry) => {
-    // The server's HTML is made at build time, and a job still going on would stop counting there.
-    if (!entry.end && typeof window === "undefined") return "";
-    const months = monthsBetween(entry.start, entry.end);
+  const monthYear = (month: string) => {
+    const [year, number] = month.split("-").map(Number);
+    return new Date(year, number - 1, 1).toLocaleDateString(locale, { month: "short", year: "numeric" }).replace(/\.? de |\. /, " ");
+  };
+  const range = ({ start, end }: Span) => `${monthYear(start)} — ${end ? monthYear(end) : t("timeline.present")}`;
+  const duration = ({ start, end }: Span) => {
+    const months = monthsBetween(start, end);
     const years = Math.floor(months / 12);
-    const rest = months % 12;
-    return [years ? t("timeline.yearsShort", { count: years }) : "", rest ? t("timeline.monthsShort", { count: rest }) : ""]
+    return [years && t("timeline.yearsShort", { count: years }), months % 12 && t("timeline.monthsShort", { count: months % 12 })]
       .filter(Boolean)
       .join(" ");
   };
+  /** What puts something in the panel: the mouse over it, the keyboard on it or a tap. */
+  const picks = (id: string) => ({
+    onPointerEnter: () => setPicked(id),
+    onFocus: () => setPicked(id),
+    onClick: () => setPicked(id),
+    "data-picked": picked === id,
+  });
 
-  const tabs: Array<{ id: Tab; label: string; icon: typeof Briefcase }> = [
-    { id: "work", label: t("timeline.tabWork"), icon: Briefcase },
-    { id: "education", label: t("timeline.tabEducation"), icon: GraduationCap },
-  ];
+  const lanes = (kind: Entry["kind"]) => (
+    <ol className="timeline-lanes" aria-label={t(kind === "work" ? "timeline.tabWork" : "timeline.tabEducation")}>
+      {lanesOf(of(kind)).map((lane, row) => {
+        const bars = lane.map((entry) => ({ ...axis.of(entry), needs: LOGO + shortName(entry.place).length * LETTER }));
+        const rooms = roomsOf(bars);
+        return lane.map((entry, i) => {
+          const { from, to, side } = rooms[i];
+          return (
+            <li key={entry.id} style={{ gridRow: row + 1, marginLeft: `${from * 100}%`, width: `${(to - from) * 100}%` }}>
+              <button
+                type="button"
+                className="timeline-bar"
+                style={{ ["--long" as string]: `${((bars[i].to - bars[i].from) / (to - from)) * 100}%` }}
+                data-kind={kind}
+                data-side={side}
+                data-now={entry.end === null}
+                aria-label={`${entry.title}, ${entry.place}, ${range(entry)}`}
+                {...picks(entry.id)}
+              >
+                <Logo entry={entry} className="h-full" />
+                <span className="timeline-name">{shortName(entry.place)}</span>
+              </button>
+            </li>
+          );
+        });
+      })}
+    </ol>
+  );
 
   return (
-    <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
-      <div className="h-full flex flex-col p-3.5">
-        <div role="tablist" aria-label={t("timeline.workTitle")} className="relative grid grid-cols-2 rounded-full bg-field p-0.5 shrink-0">
-          {tabs.map(({ id, label, icon: Icon }) => {
-            const selected = tab === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                onClick={() => setTab(id)}
-                className="relative z-10 flex items-center justify-center gap-1.5 rounded-full py-1.5 text-[10px] font-semibold uppercase tracking-wider transition-colors"
-                style={{ color: selected ? "var(--accent-text)" : "var(--text-faint)" }}
-              >
-                {selected && (
-                  <motion.span
-                    layoutId="experience-tab"
-                    className="absolute inset-0 -z-10 rounded-full bg-panel border border-base shadow-sm"
-                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
-                  />
-                )}
-                <Icon size={11} aria-hidden className="home-tab-icon" />
-                {label}
-              </button>
-            );
-          })}
-        </div>
-
-        <div
-          ref={scrollRef}
-          role="tabpanel"
-          className="relative flex-1 min-h-0 overflow-y-auto custom-scrollbar mt-3 -mr-1.5 pr-1.5"
-        >
-          <motion.ol
-            key={tab}
-            initial={still ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="relative"
-          >
-            {/* The rail, drawn from the top down behind the logos. */}
-            <motion.span
-              aria-hidden
-              className="absolute left-[13px] top-3 bottom-3 w-px origin-top"
-              style={{ background: "linear-gradient(180deg, var(--accent), var(--border-base) 35%, transparent)" }}
-              initial={still ? false : { scaleY: 0 }}
-              animate={{ scaleY: 1 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            />
-
-            {entries.map((entry, index) => {
-              const current = entry.end === null;
-              const expanded = open === entry.id;
-              const Fallback = tab === "work" ? Briefcase : GraduationCap;
+    <Card className="h-full border border-base bg-panel" glowColor="var(--accent-glow)">
+      <div
+        className="timeline"
+        onPointerLeave={(e) => e.pointerType === "mouse" && setPicked(null)}
+        onKeyDown={(e) => e.key === "Escape" && setPicked(null)}
+      >
+        <div className="timeline-chart" data-reading={picked !== null}>
+          {lanes("work")}
+          <div className="timeline-years" aria-hidden>
+            {axis.years.map(({ year, from, width }) => (
+              <span key={year} style={{ left: `${from * 100}%`, width: `${width * 100}%` }}>
+                <span>{year}</span>
+              </span>
+            ))}
+          </div>
+          {lanes("study")}
+          <ul className="timeline-awards" aria-label={t("timeline.certificates")}>
+            {AWARDS.map(({ year, items }) => {
+              const { from, width } = axis.years.find((one) => one.year === Number(year))!;
               return (
-                <motion.li
-                  key={entry.id}
-                  initial={still ? false : { opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.08 + index * 0.05, duration: 0.3 }}
-                  className="relative"
-                >
-                  <button
-                    type="button"
-                    aria-expanded={expanded}
-                    onClick={() => setOpenId(entry.id)}
-                    className="group w-full flex items-start gap-2.5 py-1.5 text-left"
-                  >
-                    <span
-                      className="relative z-10 mt-0.5 flex h-[27px] w-[27px] shrink-0 items-center justify-center overflow-hidden rounded-lg bg-field border transition-colors"
-                      style={{ borderColor: expanded || current ? "var(--accent)" : "var(--border-base)" }}
-                    >
-                      {entry.logo ? (
-                        <img src={entry.logo} alt="" loading="lazy" className="h-full w-full object-cover" />
-                      ) : (
-                        <Fallback size={12} className="text-faint" aria-hidden />
-                      )}
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-1.5">
-                        <span className={`min-w-0 text-[11px] font-bold leading-tight text-main ${expanded ? "" : "line-clamp-2"}`}>
-                          {entry.title}
-                        </span>
-                        {current && (
-                          <span className="relative flex h-1.5 w-1.5 shrink-0" title={t("timeline.present")}>
-                            {!still && <span className="absolute inset-0 rounded-full bg-[var(--accent)] opacity-60 animate-ping" />}
-                            <span className="relative h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                          </span>
-                        )}
-                      </span>
-                      <span className="mt-0.5 block truncate text-[10px] leading-tight text-sub">{entry.place}</span>
-                      <span className="mt-0.5 block text-[10px] leading-tight text-faint tabular-nums">
-                        {[range(entry), duration(entry)].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                    <ChevronDown
-                      size={12}
-                      aria-hidden
-                      className={`mt-1 shrink-0 text-faint transition-transform duration-300 ${expanded ? "rotate-180" : "opacity-0 group-hover:opacity-100"}`}
-                    />
+                <li key={year} style={{ left: `${(from + width / 2) * 100}%` }}>
+                  <button type="button" aria-label={`${t("timeline.certificateCount", { count: items.length })}, ${year}`} {...picks(year)}>
+                    <Award size={12} aria-hidden />
+                    <span className="tabular-nums">{items.length}</span>
                   </button>
-
-                  <AnimatePresence initial={false}>
-                    {expanded && entry.description && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <div className="ml-[37px] pb-2">
-                          <p className="text-[11px] leading-relaxed text-sub line-clamp-5">{entry.description}</p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.li>
+                </li>
               );
             })}
-          </motion.ol>
-
-          {tab === "education" && (
-            <div className="mt-2 border-t border-base pt-2">
-              <p className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-faint">
-                <Award size={10} aria-hidden />
-                {t("timeline.certificates")}
-              </p>
-              <ul>
-                {certificates
-                  .filter((certificate) => certificate.url)
-                  .map((certificate) => (
-                    <li key={certificate.title}>
-                      <a
-                        href={certificate.url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group flex items-center justify-between gap-2 rounded-lg px-1.5 py-1 hover:bg-panel-hover transition-colors"
-                      >
-                        <span className="min-w-0">
-                          <span className="block truncate text-[10px] font-semibold text-main">
-                            {lang === "en" ? certificate.titleEn || certificate.title : certificate.title}
-                          </span>
-                          <span className="block truncate text-[10px] text-faint">
-                            {certificate.issuer} · {certificate.issueDate.slice(0, 4)}
-                          </span>
-                        </span>
-                        <ArrowUpRight size={11} aria-hidden className="shrink-0 text-faint opacity-0 group-hover:opacity-100 transition-opacity" />
-                      </a>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          )}
+          </ul>
         </div>
 
-        <Link
-          href="/resume"
-          className="group mt-2 flex shrink-0 items-center justify-between border-t border-base pt-2 text-[10px] font-semibold text-faint hover:text-brand transition-colors"
-        >
-          {t("timeline.viewFullCV")}
-          <ArrowUpRight size={12} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </Link>
+        <div className="timeline-panel" aria-live="polite">
+          {award ? (
+            <div key={award.year} className="timeline-story">
+              <p className="timeline-label" data-kind="study">
+                {t("timeline.certificateCount", { count: award.items.length })} · {award.year}
+              </p>
+              <ul className="mt-1 space-y-1">
+                {award.items.map((certificate) => (
+                  <li key={certificate.title}>
+                    <a href={certificate.url} target="_blank" rel="noreferrer" className="group block text-[11px] leading-tight">
+                      <span className="line-clamp-1 font-bold text-main group-hover:text-brand">
+                        {(lang === "en" && certificate.titleEn) || certificate.title}
+                      </span>
+                      <span className="text-faint">{certificate.issuer}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : shown ? (
+            <div key={shown.id} className="timeline-story">
+              <p className="timeline-label" data-kind={shown.kind}>
+                {range(shown)} · {duration(shown)}
+              </p>
+              <p className="mt-1 text-[13px] font-extrabold leading-tight text-main">{shown.title}</p>
+              <p className="text-[11px] font-medium leading-tight text-sub">{shown.place}</p>
+              <p className="timeline-text">{shown.description?.replace(/^[•\s]+/, "").replace(/\s*\n[•\s]*/g, ". ")}</p>
+            </div>
+          ) : (
+            <ul className="timeline-now">
+              {entries
+                .filter(({ end }) => end === null)
+                .map((entry) => (
+                  <li key={entry.id}>
+                    <Logo entry={entry} className="h-9 w-9" />
+                    <span className="min-w-0">
+                      <span className="timeline-label" data-kind={entry.kind}>
+                        <span aria-hidden className="timeline-pulse" />
+                        {t(entry.kind === "work" ? "timeline.workingNow" : "timeline.studyingNow")}
+                      </span>
+                      <span className="mt-0.5 block text-[12.5px] font-extrabold leading-[1.15] tracking-[-0.01em] text-main">{entry.title}</span>
+                      <span className="block text-[11px] leading-tight text-sub">
+                        {shortName(entry.place)} · {t("timeline.since", { date: monthYear(entry.start) })}
+                      </span>
+                    </span>
+                  </li>
+                ))}
+            </ul>
+          )}
+          <Link href="/resume" className="timeline-resume group">
+            {t("timeline.viewFullCV")}
+            <ArrowUpRight size={12} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
       </div>
     </Card>
   );

@@ -7,7 +7,6 @@ export const CARDS = {
   A: "about",
   H: "hello",
   P: "projects",
-  C: "code",
   W: "wow",
   E: "experience",
   G: "github",
@@ -34,76 +33,81 @@ export const ARRANGEMENTS = {
   a: {
     wide: `
       A A P P W W
-      E G G N N D
-      E M M T Y D
-      E S S T Y K`,
+      D D P P N N
+      G G E E E M
+      T T Y Y K S`,
     tablet: `
-      A A P P
-      W W N N
-      E G G D
-      E M M D
-      E S S Y
-      T T K Y`,
+      A A A A
+      P P N N
+      P P W W
+      E E E M
+      D D G G
+      T T K S
+      Y Y Y Y`,
     phone: `
       A A
       A A
       P P
       P P
+      P P
+      P P
+      E E
+      E E
+      E E
       W W
       W W
-      E E
-      E E
-      E E
-      G G
-      G G
       N N
       N N
+      M S
+      M S
       D Y
       D Y
-      M M
-      M M
-      S T
-      S T
+      G G
+      G G
+      T T
+      T T
       K K`,
-    heirs: { W: "P", M: "GS", S: "MG", T: "Y" },
+    heirs: { W: "N", M: "ES", S: "KM", T: "YG" },
   },
   b: {
     wide: `
-      H H C C C C
-      H H N N E D
-      H H M M E D
-      W W S T Y Y`,
+      H H P P N N
+      H H P P D S
+      H H E E E M
+      W W G G T Y`,
     tablet: `
       H H H H
       H H H H
-      C C C C
-      W W N N
-      E M M D
-      E Y Y D
-      S S T T`,
+      P P N N
+      P P D S
+      E E E M
+      W W G G
+      T T Y Y`,
     phone: `
       H H
       H H
       H H
       H H
-      C C
-      C C
-      C C
-      C C
+      P P
+      P P
+      P P
+      P P
+      E E
+      E E
+      E E
       W W
       W W
-      E E
-      E E
-      E E
       N N
       N N
+      M S
+      M S
       D Y
       D Y
-      M M
-      M M
-      S T
-      S T`,
-    heirs: { W: "H", M: "N", S: "TY", T: "YS" },
+      G G
+      G G
+      T T
+      T T`,
+    heirs: { W: "H", M: "E", S: "DM", T: "YG" },
   },
 } satisfies Record<string, Arrangement>;
 

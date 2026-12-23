@@ -58,28 +58,43 @@ describe.each([
 });
 
 describe("ProjectsCard", () => {
-  const [first, second] = featuredProjects;
+  const [first, second, third] = featuredProjects;
+  const open = () => document.querySelector(".towel[data-open=true]")!;
 
-  it("advances by itself, and with the arrow keys while it has focus", () => {
+  it("goes on to the next project by itself, and to the one that is reached for", () => {
     vi.useFakeTimers();
     render(<ProjectsCard />);
-    const tab = (name: string) => screen.getByRole("tab", { name: `Ir para ${name}` });
-    expect(tab(first.name)).toHaveAttribute("aria-selected", "true");
+    expect(open()).toHaveTextContent(first.highlight);
 
     act(() => vi.advanceTimersByTime(6000));
-    expect(tab(second.name)).toHaveAttribute("aria-selected", "true");
+    expect(open()).toHaveTextContent(second.name);
 
-    fireEvent.keyDown(screen.getByRole("region"), { key: "ArrowLeft" });
-    expect(tab(first.name)).toHaveAttribute("aria-selected", "true");
+    fireEvent.focus(screen.getByRole("link", { name: new RegExp(`^${third.name}`) }));
+    expect(open()).toHaveTextContent(third.name);
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(open()).toHaveTextContent(third.name);
     vi.useRealTimers();
   });
 
-  it("opens the project on show, all of them and the one being built", () => {
+  it("goes to each project on it, to all of them and to the one being built", () => {
     render(<ProjectsCard />);
 
-    expect(screen.getByRole("link", { name: "Ver projeto" })).toHaveAttribute("href", `/projects/${first.id}`);
-    expect(screen.getByRole("link", { name: `${projects.length} projetos: Ver todos os projetos` })).toHaveAttribute("href", "/projects");
+    for (const { id, name } of featuredProjects.slice(0, 5)) {
+      expect(screen.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", `/projects/${id}`);
+    }
+    expect(screen.getByRole("link", { name: `ver os ${projects.length}` })).toHaveAttribute("href", "/projects");
     expect(screen.getByRole("link", { name: /^Em desenvolvimento: / })).toHaveAttribute("href", "/games/voxel-zombie");
+  });
+});
+
+describe("HelloCard", () => {
+  it("changes the theme when the sun is touched", () => {
+    const onToggleTheme = vi.fn();
+    render(<HelloCard visits={1217} onToggleTheme={onToggleTheme} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /dia pela noite/ }));
+
+    expect(onToggleTheme).toHaveBeenCalledOnce();
   });
 });
 

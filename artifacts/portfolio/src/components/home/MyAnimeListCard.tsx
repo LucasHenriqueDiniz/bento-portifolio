@@ -2,6 +2,8 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SiMyanimelist } from "react-icons/si";
 import { Star, AlertCircle, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { Card } from "@/components/Card";
+import { Flip } from "@/components/Flip";
 import { WidgetCard } from "@/components/WidgetCard";
 import { PortalTooltip } from "@/components/PortalTooltip";
 import CountUp from "@/components/CountUp";
@@ -39,7 +41,6 @@ interface MalApiData {
 interface MyAnimeListCardProps {
   data: MalApiData | undefined;
   isLoading: boolean;
-  isDark: boolean;
 }
 
 const WAVE_INTERVAL_MS = 8000;
@@ -127,7 +128,7 @@ function CoverCard({
   }, [isHovered, malId]);
 
   return (
-    <div className="flex-1 h-full min-w-0" style={{ perspective: "400px" }}>
+    <div className="flex-1 h-full min-w-0">
       <PortalTooltip
         content={<MalTooltipContent item={{ ...currentItem, ...details[malId] }} loading={loading.includes(malId)} />}
         width={320}
@@ -136,7 +137,7 @@ function CoverCard({
         className="w-full h-full"
       >
         <div
-          className="relative w-full h-full rounded-lg overflow-hidden group cursor-pointer"
+          className="cover"
           onClick={(e) => {
             e.stopPropagation();
             onFlip();
@@ -144,53 +145,18 @@ function CoverCard({
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
         >
-          <div
-            className="relative w-full h-full transition-transform"
-            style={{
-              transformStyle: "preserve-3d",
-              transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
-              transition: "transform 0.6s cubic-bezier(0.4, 0.0, 0.2, 1)",
-              willChange: "transform",
-            }}
-          >
-            {/* FRONT */}
-            <div
-              className="absolute inset-0"
-              style={{ backfaceVisibility: "hidden" }}
-            >
-              <img
-                src={frontItem.imageUrl}
-                alt={frontItem.title}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            {/* BACK */}
-            {backItem && (
-              <div
-                className="absolute inset-0"
-                style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
-              >
-                <img
-                  src={backItem.imageUrl}
-                  alt={backItem.title}
-                  className="w-full h-full object-cover"
-                  loading="lazy"
-                />
-              </div>
-            )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-          </div>
+          <Flip turned={flipped} front={<Cover item={frontItem} />} back={backItem && <Cover item={backItem} />} />
         </div>
       </PortalTooltip>
     </div>
   );
 }
 
+const Cover = ({ item }: { item: ApiFavorite }) => <img src={item.imageUrl} alt={item.title} className="h-full w-full rounded-lg object-cover" loading="lazy" />;
+
 export const MyAnimeListCard = React.memo(function MyAnimeListCard({
   data,
   isLoading,
-  isDark,
 }: MyAnimeListCardProps) {
   const { t } = useTranslation("home");
   const [flipped, setFlipped] = useState(false);
@@ -297,96 +263,84 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
     },
   ];
 
-  return (
-    <WidgetCard
-      isLoading={isLoading}
-      error={!hasData && !isLoading ? t("mal.error") : null}
-      loadingIcon={<SiMyanimelist size={28} className="text-brand" />}
-      emptyIcon={<SiMyanimelist size={24} className="text-brand" />}
-      emptyMessage={t("mal.error")}
-      className="h-full cursor-pointer rounded-2xl overflow-hidden"
-      style={{
-        border: `1px solid var(--border-base)`,
-      }}
-      glowColor="var(--accent-glow)"
-      onClick={handleFlip}
-      allowOverflow={true}
-    >
-      {hasData && (
-        <div
-          className="relative w-full h-full transition-transform duration-700"
-          style={{
-            transformStyle: "preserve-3d",
-            transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
-          }}
-        >
-          {sides.map(({ name, title, other, stats, front, back, flips, toggle, details }, side) => {
-            const covers = (inFront: ApiFavorite[], behind: ApiFavorite[], className: string) => (
-              <div className={`min-h-0 flex-1 gap-1.5 ${className}`}>
-                {inFront.map((item, i) => (
-                  <div
-                    key={item.malId}
-                    className="flex-1 min-w-0"
-                    onMouseEnter={() => hoveredRef.current.add(i + side * 5)}
-                    onMouseLeave={() => hoveredRef.current.delete(i + side * 5)}
-                  >
-                    <CoverCard frontItem={item} backItem={behind[i]} flipped={flips[i]} onFlip={() => toggle(i)} malDetails={details} />
-                  </div>
-                ))}
-              </div>
-            );
-            return (
-              <div
-                key={name}
-                className="absolute inset-0 flex flex-col gap-2 rounded-2xl bg-panel p-3"
-                style={{ backfaceVisibility: "hidden", transform: side ? "rotateY(180deg)" : undefined }}
-              >
-                <div className="flex shrink-0 items-center gap-2.5">
-                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
-                    <SiMyanimelist size={13} aria-hidden />
-                    {title}
+  if (!hasData) {
+    return (
+      <WidgetCard
+        isLoading={isLoading}
+        error={t("mal.error")}
+        loadingIcon={<SiMyanimelist size={28} className="text-brand" />}
+        emptyIcon={<SiMyanimelist size={24} className="text-brand" />}
+        className="h-full border border-base bg-panel"
+        glowColor="var(--accent-glow)"
+      >
+        {null}
+      </WidgetCard>
+    );
+  }
+
+  const [animeSide, mangaSide] = sides.map(({ name, title, other, stats, front, back, flips, toggle, details }, side) => {
+    const covers = (inFront: ApiFavorite[], behind: ApiFavorite[], className: string) => (
+      <div className={`min-h-0 flex-1 gap-1.5 ${className}`}>
+        {inFront.map((item, i) => (
+          <div
+            key={item.malId}
+            className="flex-1 min-w-0"
+            onMouseEnter={() => hoveredRef.current.add(i + side * 5)}
+            onMouseLeave={() => hoveredRef.current.delete(i + side * 5)}
+          >
+            <CoverCard frontItem={item} backItem={behind[i]} flipped={flips[i]} onFlip={() => toggle(i)} malDetails={details} />
+          </div>
+        ))}
+      </div>
+    );
+    return (
+      <Card key={name} className="h-full cursor-pointer border border-base bg-panel" glowColor="var(--accent-glow)" onClick={handleFlip}>
+        <div className="flex h-full flex-col gap-2 p-3">
+          <div className="flex shrink-0 items-center gap-2.5">
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-bold text-main">
+              <SiMyanimelist size={14} aria-hidden className="text-brand" />
+              {title}
+            </span>
+            {stats && (
+              <p className="min-w-0 flex-1 truncate text-[11px] text-faint">
+                {stats.map(({ value, label }, i) => (
+                  <span key={label}>
+                    {i > 0 && " · "}
+                    <span className="font-bold text-main tabular-nums">
+                      <CountUp to={value} duration={1} />
+                    </span>{" "}
+                    {label}
                   </span>
-                  {stats && (
-                    <p className="min-w-0 flex-1 truncate text-[11px] text-faint">
-                      {stats.map(({ value, label }, i) => (
-                        <span key={label}>
-                          {i > 0 && " · "}
-                          <span className="font-bold text-main tabular-nums">
-                            <CountUp to={value} duration={1} />
-                          </span>{" "}
-                          {label}
-                        </span>
-                      ))}
-                    </p>
-                  )}
-                  {details.failed.length > 0 && (
-                    <button
-                      onClick={(e) => { e.stopPropagation(); details.load(details.failed); }}
-                      className="flex shrink-0 items-center gap-0.5 rounded-full bg-red-500/10 px-1.5 py-0.5 transition-colors hover:bg-red-500/20"
-                      title={t("mal.retryDetails")}
-                    >
-                      <AlertCircle size={10} className="text-red-500" />
-                      <RefreshCw size={8} className="text-red-500 animate-spin" />
-                    </button>
-                  )}
-                  <button
-                    onClick={(e) => { e.stopPropagation(); handleFlip(); }}
-                    className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-field px-2 py-0.5 text-[10px] font-medium text-faint transition-colors hover:bg-panel-hover"
-                  >
-                    {other}
-                    {side ? <ChevronLeft size={10} aria-hidden /> : <ChevronRight size={10} aria-hidden />}
-                  </button>
-                </div>
-                {covers(front, back, "flex")}
-                {/* With the height for two rows, the ones behind the covers are on show as well. */}
-                {back.length > 0 && covers(back, front, "home-second-row")}
-              </div>
-            );
-          })}
+                ))}
+              </p>
+            )}
+            {details.failed.length > 0 && (
+              <button
+                onClick={(e) => { e.stopPropagation(); details.load(details.failed); }}
+                className="flex shrink-0 items-center gap-0.5 rounded-full bg-red-500/10 px-1.5 py-0.5 transition-colors hover:bg-red-500/20"
+                title={t("mal.retryDetails")}
+              >
+                <AlertCircle size={10} className="text-red-500" />
+                <RefreshCw size={8} className="text-red-500 animate-spin" />
+              </button>
+            )}
+            <button
+              onClick={(e) => { e.stopPropagation(); handleFlip(); }}
+              className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-field px-2 py-0.5 text-[10px] font-medium text-faint transition-colors hover:bg-panel-hover"
+            >
+              {other}
+              {side ? <ChevronLeft size={10} aria-hidden /> : <ChevronRight size={10} aria-hidden />}
+            </button>
+          </div>
+          {covers(front, back, "flex")}
+          {/* With the height for two rows, the ones behind the covers are on show as well. */}
+          {back.length > 0 && covers(back, front, "home-second-row")}
         </div>
-      )}
-    </WidgetCard>
-  );
+      </Card>
+    );
+  });
+
+  return <Flip turned={flipped} front={animeSide} back={mangaSide} />;
 });
 
 export default MyAnimeListCard;

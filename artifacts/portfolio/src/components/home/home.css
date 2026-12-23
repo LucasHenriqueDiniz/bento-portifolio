@@ -9,8 +9,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: minmax(90px, auto);
 }
-.home-cell, .home-part { container: card / size; min-width: 0; min-height: 0; }
-.home-cell[data-card="experience"] { container: none; } /* On a phone it is as tall as its list. */
+.home-cell { container: card / size; min-width: 0; min-height: 0; }
 @media (min-width: 700px) {
   .home-grid { grid-template-areas: var(--tablet); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(188px, auto); }
 }
@@ -23,7 +22,6 @@
     height: calc(max(100svh - 72px, 640px) / var(--zoom));
     zoom: var(--zoom);
   }
-  .home-cell[data-card="experience"] { container: card / size; }
 }
 @media (min-width: 1480px) and (min-height: 800px) { .home-grid { --zoom: 1.08; } }
 @media (min-width: 1600px) and (min-height: 870px) { .home-grid { --zoom: 1.17; } }
@@ -46,8 +44,6 @@
   .home-second-row { display: flex; }
 }
 
-@container card (max-width: 215px) { .home-tab-icon { display: none; } }
-@container card (max-height: 160px) { .home-brief { -webkit-line-clamp: 1; } }
 /* With the height of two cards the calendar gets the whole width, under the numbers. */
 @container card (min-height: 320px) {
   .github-body { flex-direction: column; gap: 12px; }
@@ -59,11 +55,6 @@
   .github-totals > * { margin: 0; }
   .github-calendar { flex: none; }
 }
-
-/* The names of the projects run only for whoever reaches for them. */
-.home-names { mask: linear-gradient(90deg, #000 40%, transparent); }
-.home-names .marquee-x { animation-play-state: paused; }
-.home-names:hover .marquee-x { animation-play-state: running; }
 
 /* ── The sky over Porto Alegre: by day in the light theme, at night in the dark one ── */
 .home-sky {

@@ -27,8 +27,8 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
   becomes the page's meta description, and `highlight` is the line on the home card.
 - `type`/`typeEn` say what the project is in a few words, up to 40 characters ("API de anime e mangá"), and go in the
   page's title: "Jikan Edge: projeto de API de anime e mangá".
-- The home carousel shows `featured` projects by ascending `priority` and stops at 9
-  (`featuredProjects`). Count them before featuring another: the one with the highest number drops off.
+- The home shows the first 5 `featured` projects by ascending `priority`, and the projects page has the featured ones
+  first, up to 9 (`featuredProjects`). Count them before featuring another: the one with the highest number drops off.
 - Images go in `public/projects/` as WebP, about 1440 px wide, named after the project. `image` is the
   cover and `images` the gallery, cover included. With no good image, leave both out: the pages fall
   back to the initial.
@@ -58,6 +58,9 @@ overrides `image` for the ids it lists.
 - When the current job changes, so do `personSchema.ts` and `header.role` and `header.summary` in
   `src/i18n/locales/{pt,en}/resume.json`.
 - Education: `academicExperiences.ts`, in both languages, for the resume and the home card.
+- The home draws jobs, courses and certificates on a line of time by their dates (`showInTimeline`). On a bar the
+  name of a place goes up to its first " - ", and one longer than some 20 letters may not fit.
+- The home's photos are listed in `src/components/home/photos.ts`, with their size and a caption in both languages.
 - Skills: `skillsData.ts` feeds the resume.
 
 ## Done when

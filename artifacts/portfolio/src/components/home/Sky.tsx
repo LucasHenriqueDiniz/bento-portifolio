@@ -22,16 +22,19 @@ interface SkyProps {
   /** Where the sun or the moon is, and the clouds, as classes. */
   sun: string;
   clouds: string[];
+  /** Touching the sun or the moon brings the other one. */
+  onSun?: () => void;
   className?: string;
   children: ReactNode;
 }
 
 /** The sky over Porto Alegre right now, behind what is in it. */
-export function Sky({ code, sun, clouds, className = "", children }: SkyProps) {
+export function Sky({ code, sun, clouds, onSun, className = "", children }: SkyProps) {
+  const { t } = useTranslation("common");
   return (
     <div className={`home-sky ${className}`} data-weather={skyOf(code)}>
       <span aria-hidden className="home-stars" />
-      <span aria-hidden className={`home-sun ${sun}`} />
+      <button type="button" onClick={onSun} aria-label={t("buttons.dayAndNight")} title={t("buttons.dayAndNight")} className={`home-sun ${sun}`} />
       {clouds.map((place) => (
         <svg key={place} viewBox="0 0 200 76" aria-hidden="true" focusable="false" className={`home-cloud ${place}`}>
           <path d={CLOUD} />

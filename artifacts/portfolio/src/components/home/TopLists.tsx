@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Headphones } from "lucide-react";
@@ -9,6 +9,8 @@ type Tab = "artists" | "tracks";
 interface TopListsProps {
   topArtists: TopArtist[] | undefined;
   topTracks: TopTrack[] | undefined;
+  /** What else goes in the line of the tabs. */
+  children?: ReactNode;
 }
 
 interface Row {
@@ -47,7 +49,7 @@ const initialsOf = (name: string) => {
  * The five artists and the five tracks played most this month, a tab for each. Every
  * row carries a bar of its plays against the first place.
  */
-export function TopLists({ topArtists, topTracks }: TopListsProps) {
+export function TopLists({ topArtists, topTracks, children }: TopListsProps) {
   const { t, i18n } = useTranslation("home");
   const still = useReducedMotion() ?? false;
   const [tab, setTab] = useState<Tab>("artists");
@@ -95,10 +97,12 @@ export function TopLists({ topArtists, topTracks }: TopListsProps) {
   return (
     <div className="flex h-full flex-col px-3 py-2.5">
       <div className="flex items-center justify-between gap-2 shrink-0">
-        <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-faint">
-          <Headphones size={12} className="text-brand" aria-hidden />
-          {t("artists.subtitle").replace(/^·\s*/, "")}
-        </p>
+        {children ?? (
+          <p className="flex items-center gap-1.5 text-[10px] font-semibold text-faint">
+            <Headphones size={12} className="text-brand" aria-hidden />
+            {t("artists.subtitle").replace(/^·\s*/, "")}
+          </p>
+        )}
         <div role="tablist" className="flex rounded-full bg-field p-0.5">
           {(["artists", "tracks"] as const).map((id) => {
             const selected = tab === id;

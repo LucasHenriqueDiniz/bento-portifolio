@@ -44,7 +44,8 @@ interface WowCardProps {
 /**
  * A World of Warcraft: Forever character, as the scene Blizzard's armory builds: the
  * backdrop of its race, a shadow on the ground and the render standing on it, under
- * gold trim, with the level, the name, race and class, and the professions.
+ * gold trim, with the level, the name, race and class, and the professions. The scene has some depth under
+ * the mouse, and a touch gives the light of a level up.
  */
 export function WowCard({ character, sample = false, isLoading = false }: WowCardProps) {
   const { t } = useTranslation("home");
@@ -52,6 +53,7 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
   // Not every race has a backdrop on Blizzard's server; without one the card keeps its
   // plain dark ground.
   const [backdropFailed, setBackdropFailed] = useState(false);
+  const [levelUps, setLevelUps] = useState(0);
 
   if (!character) {
     return (
@@ -69,7 +71,7 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
   const armoryUrl = `https://worldofwarcraft.blizzard.com/forever/${character.region}/armory/character/${character.slug}`;
 
   return (
-    <Card className="h-full" glowColor="232, 197, 106" glowIntensity={1.2}>
+    <Card className="wow h-full" glowColor="232, 197, 106" glowIntensity={1.2} onClick={() => setLevelUps((n) => n + 1)}>
       <div className="h-full" style={{ borderRadius: "inherit" }}>
         <div
           className="relative h-full overflow-hidden text-white"
@@ -89,7 +91,7 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
               initial={{ opacity: 0, scale: 1.12 }}
               animate={{ opacity: 1, scale: 1.06 }}
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[60%_52%]"
+              className="wow-far pointer-events-none absolute inset-0 h-full w-full object-cover object-[60%_52%]"
             />
           )}
           {/* Darkens the left, where the text sits, and the edges. */}
@@ -120,7 +122,7 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
           {/* Blizzard's render is a 1600x1200 canvas with the character small in its
               middle, so it is zoomed in on rather than fitted. */}
           {character.renderUrl && (
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-[50%]">
+            <div className="wow-near pointer-events-none absolute inset-y-0 right-0 w-[50%]">
               <img
                 src={SHADOW_URL}
                 alt=""
@@ -143,6 +145,8 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
               </div>
             </div>
           )}
+
+          {levelUps > 0 && <span key={levelUps} aria-hidden className="wow-level-up" />}
 
           <div className="relative h-full w-[56%] p-4 flex flex-col">
             <div className="flex items-center gap-2">

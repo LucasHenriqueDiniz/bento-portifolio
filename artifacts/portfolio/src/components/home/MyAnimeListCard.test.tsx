@@ -23,7 +23,7 @@ const detailsOf = (ids: number[]): Record<number, MalDetail> =>
   );
 
 const renderCard = () =>
-  render(<MyAnimeListCard data={{ animeFavorites, mangaFavorites }} isLoading={false} isDark />);
+  render(<MyAnimeListCard data={{ animeFavorites, mangaFavorites }} isLoading={false} />);
 /** The cover in the first row: the second one, for a taller card, has the same titles. */
 const coverOf = (title: string) => screen.getAllByAltText(title)[0];
 const RETRY = "Tentar carregar os detalhes de novo";
@@ -45,7 +45,7 @@ describe("MyAnimeListCard", () => {
     await waitFor(() => expect(getMalDetails).toHaveBeenCalledWith(type, expect.anything()), { timeout: 3000 });
     const cover = coverOf(front);
 
-    fireEvent.mouseEnter(cover.closest(".group")!.parentElement!);
+    fireEvent.mouseEnter(cover.closest(".cover")!.parentElement!);
     await waitFor(() => expect(tooltip()).toHaveTextContent(`Synopsis ${frontId}`));
     expect(tooltip()).toHaveTextContent(`${front}${2000 + frontId} · TV · ${100 + frontId} eps`);
 
@@ -61,7 +61,7 @@ describe("MyAnimeListCard", () => {
     await screen.findByTitle(RETRY);
     const cover = coverOf("Anime 2");
 
-    fireEvent.mouseEnter(cover.closest(".group")!);
+    fireEvent.mouseEnter(cover.closest(".cover")!);
     await waitFor(() => expect(getMalDetails).toHaveBeenLastCalledWith("anime", [2]));
     fireEvent.click(cover);
     await waitFor(() => expect(getMalDetails).toHaveBeenLastCalledWith("anime", [7]));
@@ -82,7 +82,7 @@ describe("MyAnimeListCard", () => {
     const { rerender } = renderCard();
     await screen.findByTitle(RETRY);
 
-    rerender(<MyAnimeListCard data={{ animeFavorites: animeFavorites.filter((item) => item.malId !== 3) }} isLoading={false} isDark />);
+    rerender(<MyAnimeListCard data={{ animeFavorites: animeFavorites.filter((item) => item.malId !== 3) }} isLoading={false} />);
 
     expect(screen.queryByTitle(RETRY)).not.toBeInTheDocument();
   });
@@ -92,7 +92,7 @@ describe("MyAnimeListCard", () => {
     renderCard();
     await waitFor(() => expect(getMalDetails).toHaveBeenCalled());
 
-    fireEvent.mouseEnter(coverOf("Anime 1").closest(".group")!.parentElement!);
+    fireEvent.mouseEnter(coverOf("Anime 1").closest(".cover")!.parentElement!);
 
     await waitFor(() => expect(tooltip()).toHaveTextContent("Anime 12001"));
   });
@@ -102,7 +102,7 @@ describe("MyAnimeListCard", () => {
     try {
       renderCard();
       const turned = (title: string) =>
-        coverOf(title).closest<HTMLElement>(".group")!.firstElementChild!.getAttribute("style")!.includes("180deg");
+        coverOf(title).closest<HTMLElement>(".flip")!.dataset.turned === "true";
       fireEvent.click(screen.getByRole("button", { name: "mangá" }));
       fireEvent.mouseEnter(coverOf("Manga 12").closest(".flex-1.min-w-0:not(.h-full)")!);
 

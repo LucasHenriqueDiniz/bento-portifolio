@@ -112,6 +112,7 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
               >
                 <span className="relative flex-1 min-h-0 flex items-end">
                   <motion.span
+                    whileTap={{ scaleY: 0.72 }}
                     initial={{ scaleY: still ? 1 : 0 }}
                     animate={{ scaleY: 1 }}
                     transition={{ delay: 0.15 + i * 0.07, type: "spring", stiffness: 140, damping: 16 }}

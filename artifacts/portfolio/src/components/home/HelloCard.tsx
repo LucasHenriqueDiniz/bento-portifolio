@@ -8,19 +8,20 @@ import { Sky, useSky } from "./Sky";
 
 interface HelloCardProps {
   visits: number | undefined;
+  onToggleTheme?: () => void;
 }
 
 /**
  * The introduction as a stretch of the projects' beach: who this is, up in the sky that is over Porto
  * Alegre right now, with its hour and weather, and the crab down on the sand, where the visits are written.
  */
-export function HelloCard({ visits }: HelloCardProps) {
+export function HelloCard({ visits, onToggleTheme }: HelloCardProps) {
   const { t, i18n } = useTranslation("home");
   const { code, description, temperature, time, city } = useSky();
 
   return (
     <Card className="h-full" glowColor="255, 200, 100" glowIntensity={1.4}>
-      <Sky code={code} sun="right-8 top-7 h-14 w-14" clouds={["right-[4%] top-[13%]", "left-[34%] top-[3%]", "left-[-6%] top-[46%]"]}>
+      <Sky code={code} onSun={onToggleTheme} sun="right-8 top-7 h-14 w-14" clouds={["right-[4%] top-[13%]", "left-[34%] top-[3%]", "left-[-6%] top-[46%]"]}>
         <div aria-hidden className="home-shore [--shore:31%] min-[1200px]:[--shore:40%]">
           <span className="home-sea" />
           <span className="home-sea" />

@@ -16,7 +16,8 @@
     "viewFull": "View full",
     "themeLight": "Switch to light theme",
     "themeDark": "Switch to dark theme",
-    "switchLanguage": "Switch to Portuguese (PT)"
+    "switchLanguage": "Switch to Portuguese (PT)",
+    "dayAndNight": "Trade day for night, or night for day"
   },
   "menu": {
     "label": "Menu",

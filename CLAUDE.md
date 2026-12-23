@@ -16,11 +16,15 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
 - `src/lib/`: utilities with no UI in them.
 - `src/components/beach/`: the world of the projects and the 404. `/projects` and `/projects/<id>` are one
   page (`src/pages/projects.tsx`): a map with every project, and each project seen from the sand.
-  `useTravel.ts` moves between the two without loading anything, `useSigns.ts` shows what a filter found,
+  `useTravel.ts` moves between the two without loading anything, the way into a project and back being in
+  `entrances.ts` (and the camera that walks up to a sign in `camera.ts`), `useSigns.ts` shows what a filter found,
   and `fit.ts` and `beach.css` share the widths at which a sign says more.
 - `src/components/home/`: the cards of the home. Where each one goes is drawn in `arrangements.ts`, one
   letter per cell, and a card without data gives its place to a neighbor. On a wide screen the grid is the
-  whole screen, with no scroll.
+  whole screen, with no scroll. What moves inside each card is in `cards.css`, and `timeline.ts` has the line
+  of time of work and studies, which draws itself from the entries in `src/constants/`.
+- `src/components/PreviewChoice.tsx`: versions of something for Lucas to choose from, on previews only. It goes
+  when he picks one, with what was not picked.
 - `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.
 - `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits, ListenBrainz and WoW
   clients are in `functions/lib/`.

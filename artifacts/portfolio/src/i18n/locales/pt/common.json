@@ -16,7 +16,8 @@
     "viewFull": "Ver completo",
     "themeLight": "Mudar para o tema claro",
     "themeDark": "Mudar para o tema escuro",
-    "switchLanguage": "Mudar para inglês (EN)"
+    "switchLanguage": "Mudar para inglês (EN)",
+    "dayAndNight": "Trocar o dia pela noite, ou a noite pelo dia"
   },
   "menu": {
     "label": "Menu",

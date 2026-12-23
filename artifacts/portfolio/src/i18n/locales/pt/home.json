@@ -11,8 +11,7 @@
     "descriptionSuffix": " e tirar projeto do papel até virar algo que funcione de verdade."
   },
   "projectsCta": {
-    "subtitle": "Ver todos os projetos",
-    "count": "projetos"
+    "all": "ver os {{count}}"
   },
   "galleryCta": {
     "title": "Galeria",
@@ -102,21 +101,22 @@
     "streakDays_other": "dias",
     "best": "recorde {{count}}",
     "calendar": "Contribuições das últimas {{weeks}} semanas",
-    "onDay_one": "{{count}} contribuição",
-    "onDay_other": "{{count}} contribuições"
+    "onDayShort_one": "contribuição em",
+    "onDayShort_other": "contribuições em"
   },
   "timeline": {
-    "workTitle": "Experiência Profissional",
-    "educationTitle": "Educação",
-    "flipWork": "trabalho",
-    "flipEducation": "educação",
-    "viewFullCV": "Ver CV Completo",
+    "viewFullCV": "Ver currículo completo",
     "present": "Atual",
     "certificates": "Certificações",
     "tabWork": "Trabalho",
     "tabEducation": "Educação",
     "yearsShort": "{{count}}a",
-    "monthsShort": "{{count}}m"
+    "monthsShort": "{{count}}m",
+    "workingNow": "Trabalho agora",
+    "studyingNow": "Estudo agora",
+    "since": "desde {{date}}",
+    "certificateCount_one": "{{count}} certificado",
+    "certificateCount_other": "{{count}} certificados"
   },
   "mal": {
     "anime": "Anime",
@@ -167,7 +167,6 @@
     "next": "Próximo",
     "pause": "Pausar",
     "play": "Reproduzir",
-    "goTo": "Ir para",
     "openSite": "Abrir site"
   },
   "currentlyWorking": {
@@ -181,11 +180,18 @@
     "stars": "stars"
   },
   "photos": {
-    "goTo": "Ir para foto {{index}}"
+    "title": "Fotos",
+    "open": "Abrir as {{count}} fotos",
+    "hint": "Arraste as fotos, ou toque numa para ver de perto",
+    "hintFront": "Toque de novo para devolver à mesa",
+    "close": "Fechar as fotos",
+    "putBack": "Devolver à mesa"
   },
   "album": {
     "listening": "Ouvindo",
-    "lastPlayed": "Ouvi por último"
+    "lastPlayed": "Ouvi por último",
+    "most": "Mais ouvidas do mês",
+    "back": "Voltar ao disco"
   },
   "wow": {
     "empty": "Personagem indisponível",
