@@ -1,138 +1,125 @@
-import { motion } from "framer-motion";
-import { Link } from "wouter";
-import { Linkedin, Mail, Github, Instagram, ArrowUpRight, MessageCircleHeart } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Check, Copy, Github, Instagram, Linkedin, Mail, Send } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SEO from "@/components/SEO";
+import { SiteFooter } from "@/components/SiteFooter";
+import { Decor } from "@/components/beach/Decor";
+import { Scene } from "@/components/beach/Scene";
+import { Crab } from "@/components/crab/Crab";
+import { useCopy } from "@/hooks/useCopy";
 import { useTheme } from "@/hooks/useTheme";
 import { ContactLinks } from "@/constants";
 
-const reveal = {
-  initial: { opacity: 0, y: 16 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] as const },
-};
-
-const contacts = [
-  {
-    label: "Email",
-    value: ContactLinks.email,
-    href: `mailto:${ContactLinks.email}`,
-    icon: Mail,
-  },
-  {
-    label: "GitHub",
-    value: "LucasHenriqueDiniz",
-    href: ContactLinks.github,
-    icon: Github,
-  },
-  {
-    label: "LinkedIn",
-    value: "lucas-diniz-ostroski",
-    href: ContactLinks.linkedin,
-    icon: Linkedin,
-  },
-  {
-    label: "Instagram",
-    value: "lucasdinizostroski",
-    href: ContactLinks.instagram,
-    icon: Instagram,
-  },
+const PROFILES = [
+  { name: "GitHub", handle: "LucasHenriqueDiniz", href: ContactLinks.github, icon: Github },
+  { name: "LinkedIn", handle: "lucas-diniz-ostroski", href: ContactLinks.linkedin, icon: Linkedin },
+  { name: "Instagram", handle: "lucasdinizostroski", href: ContactLinks.instagram, icon: Instagram },
 ];
 
+// Longer than this, some email apps do not open what the link has.
+const LONGEST = 1_500;
+
+/** Over the corner of the stamp, as the post office leaves it. */
+function Postmark() {
+  return (
+    <svg viewBox="0 0 230 110" className="postmark" aria-hidden="true">
+      <g fill="none" stroke="currentColor" strokeWidth="2.5">
+        <circle cx="55" cy="55" r="51" />
+        <circle cx="55" cy="55" r="31" />
+        <path d="M112 30q14-9 28 0t28 0 28 0 28 0M114 47q14-9 28 0t28 0 28 0 28 0M114 64q14-9 28 0t28 0 28 0 28 0M112 81q14-9 28 0t28 0 28 0 28 0" />
+      </g>
+      <path id="postmark-round" d="M55 55m-37 0a37 37 0 1 1 74 0a37 37 0 1 1-74 0" fill="none" />
+      <text fontSize="12.5" fontWeight="700" letterSpacing="1.6" fill="currentColor">
+        <textPath href="#postmark-round">PORTO ALEGRE • RS • BRASIL •</textPath>
+      </text>
+    </svg>
+  );
+}
+
+/** A postcard on the beach: the visitor writes on it and it opens in their own email, or picks another address. */
 export default function ContactPage() {
   const { isDark, toggleTheme } = useTheme();
-  const { t, i18n } = useTranslation("common");
-  const currentLang = i18n.language?.split("-")[0] || "pt";
-  const isEn = currentLang === "en";
+  const { t } = useTranslation("common");
+  const [text, setText] = useState("");
+  const [isWriting, setIsWriting] = useState(false);
+  const [wasOpened, setWasOpened] = useState(false);
+  const { copied, copy } = useCopy(ContactLinks.email);
+
+  const email = `mailto:${ContactLinks.email}?subject=${encodeURIComponent(t("contact.subject"))}${text.trim() && `&body=${encodeURIComponent(text)}`}`;
 
   return (
     <>
       <SEO title={t("seo.contact.title")} description={t("seo.contact.description")} url="/contact" />
-      <div className="min-h-screen bg-canvas text-main transition-colors duration-300">
-      <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
+      <div className="beach contact" data-hour="dawn">
+        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onBeach />
+        <Scene />
 
-      <main className="relative min-h-[100svh] w-full pt-24 sm:pt-28">
-        <div className="pointer-events-none absolute inset-0 bg-canvas" />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_8%,rgba(224,122,95,0.16),transparent_38%),radial-gradient(circle_at_88%_14%,rgba(224,122,95,0.10),transparent_34%),radial-gradient(circle_at_50%_100%,rgba(224,122,95,0.08),transparent_42%)]" />
-
-        <div className="relative mx-auto flex min-h-[calc(100svh-7rem)] w-full max-w-[980px] items-stretch px-4 pb-8 sm:px-6 sm:pb-10">
-          <motion.section
-            {...reveal}
-            className="relative my-3 w-full overflow-hidden rounded-3xl border border-base bg-panel shadow-token-md"
-          >
-            <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full bg-brand-subtle blur-3xl" />
-            <div className="absolute -left-20 bottom-0 h-56 w-56 rounded-full bg-brand-subtle blur-3xl" />
-
-            <div className="relative grid h-full lg:grid-cols-[1.2fr_0.8fr]">
-              <div className="flex min-h-[320px] flex-col justify-center p-6 sm:min-h-[420px] sm:p-9 lg:min-h-[500px] lg:p-11">
-                <div className="w-fit">
-                  <p className="inline-flex items-center gap-2 rounded-full border border-brand bg-brand-subtle px-3 py-1 text-[11px] font-black uppercase tracking-[0.16em] text-brand">
-                    <MessageCircleHeart size={13} /> {isEn ? "Contact" : "Contato"}
-                  </p>
-                </div>
-                <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-                  {isEn ? "Let's build something" : "Bora criar algo"}{" "}
-                  <span className="block text-brand">{isEn ? "great together." : "muito bom juntos."}</span>
-                </h1>
-                <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-sub sm:text-base">
-                  {isEn
-                    ? "Open to freelance, partnerships, digital products, community projects, or just saying hi. If you have an idea, let's talk."
-                    : 'Aberto para freelance, parceria, produto digital, comunidade ou um simples "oi". Se você tem ideia, me chama e vamos construir.'}
-                </p>
-
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <a
-                    href={`mailto:${ContactLinks.email}`}
-                    className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-2.5 text-sm font-black text-on-brand transition-all hover:bg-brand-hover hover:-translate-y-0.5"
-                  >
-                    <Mail size={15} /> {isEn ? "Send email" : "Enviar email"}
-                  </a>
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-2 rounded-xl border border-base bg-panel-hover px-5 py-2.5 text-sm font-bold text-sub transition-colors hover:text-main"
-                  >
-                    {isEn ? "Back to home" : "Voltar para home"}
-                  </Link>
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-center border-t border-base bg-(--bg-panel-hover)/60 p-5 sm:p-6 lg:border-l lg:border-t-0 lg:p-7">
-                <p className="text-[11px] font-black uppercase tracking-[0.18em] text-faint">{isEn ? "Channels" : "Canais"}</p>
-                <div className="mt-4 space-y-2.5 lg:max-w-[320px]">
-                  {contacts.map((item, idx) => {
-                    const Icon = item.icon;
-                    return (
-                      <motion.a
-                        key={item.label}
-                        href={item.href}
-                        target={item.href.startsWith("http") ? "_blank" : undefined}
-                        rel={item.href.startsWith("http") ? "noreferrer" : undefined}
-                        initial={{ opacity: 0, x: 16 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.1 + idx * 0.05, duration: 0.35 }}
-                        className="group grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl border border-base bg-panel px-3.5 py-3 transition-all hover:border-hovered hover:bg-panel"
-                      >
-                        <span className="rounded-lg border border-(--accent)/20 bg-(--accent)/10 p-1.5 text-brand">
-                          <Icon size={15} />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="text-[10px] font-black uppercase tracking-[0.14em] text-faint">{item.label}</p>
-                          <p className="truncate text-[13px] font-semibold text-main">{item.value}</p>
-                        </div>
-                        <ArrowUpRight size={14} className="shrink-0 text-faint transition-all group-hover:text-brand group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                      </motion.a>
-                    );
-                  })}
-                </div>
-
-                <p className="mt-4 text-[11px] text-sub">{isEn ? "Average reply: within 24h by email" : "Resposta média: em até 24h por email"}</p>
+        <main>
+          <section className="postcard" data-opened={wasOpened || undefined}>
+            <div className="postcard-message">
+              <h1 className="beach-title">{t("contact.title")}</h1>
+              <p>{t("contact.invite")}</p>
+              <textarea
+                aria-label={t("contact.message")}
+                placeholder={t("contact.placeholder")}
+                rows={5}
+                maxLength={LONGEST}
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                onFocus={() => setIsWriting(true)}
+                onBlur={() => setIsWriting(false)}
+              />
+              <div className="postcard-send">
+                <a href={email} className="beach-button" onClick={() => setWasOpened(true)}>
+                  <Send size={17} aria-hidden />
+                  {t("contact.open")}
+                </a>
+                <p role="status">{wasOpened && t("contact.notOpened")}</p>
               </div>
             </div>
-          </motion.section>
+
+            <div className="postcard-address">
+              <div className="postcard-stamp" aria-hidden="true">
+                <span>
+                  <Decor kind="parasol" />
+                </span>
+                <Postmark />
+              </div>
+              <h2>{t("contact.to")}</h2>
+              <ul>
+                <li>
+                  <a href={`mailto:${ContactLinks.email}`} aria-label={`Email: ${ContactLinks.email}`}>
+                    <Mail size={18} aria-hidden />
+                    <span>{ContactLinks.email}</span>
+                  </a>
+                  <button type="button" onClick={copy} aria-label={t("contact.copy")} title={t("contact.copy")}>
+                    {copied ? <Check size={18} aria-hidden /> : <Copy size={17} aria-hidden />}
+                  </button>
+                  <span role="status" className="sr-only">{copied && t("contact.copied")}</span>
+                </li>
+                {PROFILES.map(({ name, handle, href, icon: Icon }) => (
+                  <li key={name}>
+                    <a href={href} target="_blank" rel="noreferrer" aria-label={`${name}: ${handle}`}>
+                      <Icon size={18} aria-hidden />
+                      <span>{handle}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        </main>
+
+        <div className="beach-sand">
+          <div className="beach-dune" aria-hidden="true" />
+          <Decor kind="bottle" colors={["#3aa87c", "#fffaf0"]} className="contact-bottle" />
+          <div className="contact-crab" aria-hidden="true">
+            <Crab alive mood={wasOpened || copied ? "happy" : isWriting ? "point" : "wave"} />
+          </div>
+          <SiteFooter className="contact-foot" />
         </div>
-      </main>
-    </div>
+      </div>
     </>
   );
 }

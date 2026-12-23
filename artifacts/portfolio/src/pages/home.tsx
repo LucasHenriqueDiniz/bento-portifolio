@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { motion } from "framer-motion";
 import SiteHeader from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import SEO from "@/components/SEO";
 import { useTheme } from "@/hooks/useTheme";
 import {
@@ -117,6 +118,8 @@ export default function Home() {
             </div>
           </CardGlowProvider>
         </BentoSection>
+        {/* A wide screen is all grid, with nothing after it. */}
+        <SiteFooter className="-mt-1 pb-3 text-sub min-[1200px]:hidden" />
         {pick && (
           <PreviewChoice
             label="Arrumação da home"

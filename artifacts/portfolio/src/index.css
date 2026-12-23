@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./components/crab/crab.css";
 @import "./components/beach/beach.css";
+@import "./components/beach/postcard.css";
 @import "./components/home/home.css";
 @import "./components/home/cards.css";
 @plugin "@tailwindcss/typography";

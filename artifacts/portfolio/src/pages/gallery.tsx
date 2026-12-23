@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ExternalLink, X } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import SEO from "@/components/SEO";
 import Masonry, { type MasonryItem } from "@/components/Masonry";
 import { AboutCharacterCard } from "@/components/gallery/AboutCharacterCard";
@@ -173,6 +174,7 @@ export default function GalleryPage() {
             nsfwLabel={t("nsfwOverlay")}
           />
         </div>
+        <SiteFooter className="relative z-10 mt-6 text-sub" />
       </div>
 
       <AlertDialog open={Boolean(pendingNsfwItem)} onOpenChange={(open) => !open && setPendingNsfwItem(null)}>

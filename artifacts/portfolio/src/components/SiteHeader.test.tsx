@@ -19,6 +19,12 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("button", { name: "Mudar para o tema escuro" })).toBeInTheDocument();
   });
 
+  it("leaves the donations out of the menu", () => {
+    const { container } = render(<SiteHeader isDark onToggleTheme={vi.fn()} />);
+    expect(container.ownerDocument.querySelector('a[href="/projects"]')).not.toBeNull();
+    expect(container.ownerDocument.querySelector('a[href="/donate"]')).toBeNull();
+  });
+
   // Phones get only this menu: the header's own language button is hidden there.
   it("switches the language from the mobile menu, and keeps the choice", async () => {
     render(<SiteHeader isDark onToggleTheme={vi.fn()} />);

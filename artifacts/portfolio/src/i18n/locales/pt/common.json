@@ -3,8 +3,7 @@
     "home": "Home",
     "projects": "Projetos",
     "resume": "Currículo",
-    "contact": "Contato",
-    "donate": "Doar"
+    "contact": "Contato"
   },
   "buttons": {
     "back": "Voltar",
@@ -79,6 +78,19 @@
     "home": "Ir para o início"
   },
   "footer": {
-    "generatedFrom": "Gerado a partir de"
+    "generatedFrom": "Gerado a partir de",
+    "donate": "Apoiar meus projetos"
+  },
+  "contact": {
+    "title": "Manda um oi",
+    "invite": "Freelance, parceria, projeto de comunidade ou só conversa. Costumo responder em até 24 horas.",
+    "message": "Sua mensagem",
+    "placeholder": "Oi, Lucas! Vi o seu site e…",
+    "subject": "Oi, Lucas",
+    "open": "Abrir no meu email",
+    "notOpened": "Não abriu nada? Copie o endereço ao lado e escreva de onde preferir.",
+    "to": "Para o Lucas",
+    "copy": "Copiar o email",
+    "copied": "Email copiado"
   }
 }

@@ -3,8 +3,7 @@
     "home": "Home",
     "projects": "Projects",
     "resume": "Resume",
-    "contact": "Contact",
-    "donate": "Donate"
+    "contact": "Contact"
   },
   "buttons": {
     "back": "Back",
@@ -79,6 +78,19 @@
     "home": "Go to the home page"
   },
   "footer": {
-    "generatedFrom": "Generated from"
+    "generatedFrom": "Generated from",
+    "donate": "Support my projects"
+  },
+  "contact": {
+    "title": "Say hi",
+    "invite": "Freelance work, a partnership, a community project or just a chat. I usually reply within 24 hours.",
+    "message": "Your message",
+    "placeholder": "Hi, Lucas! I saw your site and…",
+    "subject": "Hi, Lucas",
+    "open": "Open in my email",
+    "notOpened": "Nothing opened? Copy the address and write from wherever you like.",
+    "to": "To Lucas",
+    "copy": "Copy the email address",
+    "copied": "Email address copied"
   }
 }

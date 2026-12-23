@@ -18,11 +18,15 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   page (`src/pages/projects.tsx`): a map with every project, and each project seen from the sand.
   `useTravel.ts` moves between the two without loading anything, the way into a project and back being in
   `entrances.ts` (and the camera that walks up to a sign in `camera.ts`), `useSigns.ts` shows what a filter found,
-  and `fit.ts` and `beach.css` share the widths at which a sign says more.
+  and `fit.ts` and `beach.css` share the widths at which a sign says more. `look.ts` says where each project
+  is: the hour, the weather and the place, drawn in `Scene.tsx`. The contact page is a postcard on the same beach
+  (`postcard.css`).
 - `src/components/home/`: the cards of the home. Where each one goes is drawn in `arrangements.ts`, one
   letter per cell, and a card without data gives its place to a neighbor. On a wide screen the grid is the
   whole screen, with no scroll. What moves inside each card is in `cards.css`, and `timeline.ts` has the line
   of time of work and studies, which draws itself from the entries in `src/constants/`.
+- `src/components/SiteFooter.tsx`: the way to `/donate`, which is not in the menu. The home on a wide screen has no
+  footer, since it does not scroll.
 - `src/components/PreviewChoice.tsx`: versions of something for Lucas to choose from, on previews only. It goes
   when he picks one, with what was not picked.
 - `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.

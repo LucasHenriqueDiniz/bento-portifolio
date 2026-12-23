@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { FiPrinter, FiGithub, FiMail, FiExternalLink, FiAward, FiBriefcase, FiCode, FiFileText, FiLayout, FiLoader } from "react-icons/fi";
 import { Linkedin, Palette, MessageSquare } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
+import { SiteFooter } from "@/components/SiteFooter";
 import SEO from "@/components/SEO";
 import { useTheme } from "@/hooks/useTheme";
 import { useToast } from "@/hooks/use-toast";
@@ -48,9 +49,9 @@ const lucideIconMap: Record<string, any> = {
 // ─── Section Title Component ─────────────────────────────
 function SectionTitle({ children, icon: Icon, delay = 0 }: { children: React.ReactNode; icon?: any; delay?: number }) {
   return (
-    <motion.div {...fadeUp(delay)} className="flex items-center gap-2 mb-3">
-      {Icon && <Icon size={14} className="text-brand" />}
-      <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-brand">
+    <motion.div {...fadeUp(delay)} className="flex items-center gap-2.5 mb-4">
+      {Icon && <Icon size={17} className="text-brand" />}
+      <h2 className="text-[18px] font-extrabold tracking-tight text-main">
         {children}
       </h2>
       <div className="flex-1 h-px ml-2" style={{ backgroundColor: "var(--accent-subtle)" }} />
@@ -61,7 +62,7 @@ function SectionTitle({ children, icon: Icon, delay = 0 }: { children: React.Rea
 // ─── Skill Tag ───────────────────────────────────────────
 function SkillTag({ name }: { name: string }) {
   return (
-    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md border bg-field border-base text-sub">
+    <span className="text-[13px] font-medium px-2.5 py-1 rounded-lg border bg-field border-base text-sub">
       {name}
     </span>
   );
@@ -71,7 +72,7 @@ function SkillTag({ name }: { name: string }) {
 const BULLET = /^[-•]\s*/;
 
 /** A description: the lines the data marks with "• " are a list, and a line without it introduces them. */
-function BulletList({ text, className = "text-[11px]" }: { text: string; className?: string }) {
+function BulletList({ text, className = "text-[14px]" }: { text: string; className?: string }) {
   const lines = text.split('\n');
   const points = lines.filter((line) => BULLET.test(line));
   return (
@@ -174,24 +175,24 @@ function VisualResume() {
   const getProjectDescription = (proj: any) => currentLang === 'en' ? (proj.descriptionEn || proj.description) : (proj.description || proj.descriptionEn);
 
   return (
-    <div className="max-w-[900px] mx-auto px-6 py-8 space-y-6">
+    <div className="max-w-[900px] mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-10">
       {/* ── HEADER ── */}
-      <motion.section {...fadeUp(0)} className="flex gap-5 items-start">
-        <img src="/selfie.webp" alt="Lucas" className="w-24 h-24 rounded-xl object-cover border-2 shrink-0 border-brand" />
+      <motion.section {...fadeUp(0)} className="flex flex-col gap-5 items-start sm:flex-row">
+        <img src="/selfie.webp" alt="Lucas" className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-2 shrink-0 border-brand" />
         <div className="flex-1 min-w-0">
-          <h1 className="text-3xl font-black tracking-tight text-black dark:text-white">Lucas Henrique Diniz</h1>
-          <p className="text-sm font-bold mt-1 text-brand">{t('header.role')}</p>
-          <p className="text-[13px] leading-relaxed mt-2 text-sub">{t('header.summary')}</p>
+          <h1 className="text-[32px] sm:text-[38px] leading-none font-black tracking-tight text-main">Lucas Henrique Diniz</h1>
+          <p className="text-[16px] font-bold mt-1 text-brand">{t('header.role')}</p>
+          <p className="text-[15px] leading-relaxed mt-2 text-sub">{t('header.summary')}</p>
           
-          <div className="flex flex-wrap gap-4 mt-3 text-xs">
-            <a href={`mailto:${ContactLinks.email}`} className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
-              <FiMail size={12} style={{ color: "#EA4335" }} /> <span>{ContactLinks.email}</span>
+          <div className="flex flex-wrap gap-x-5 mt-2 text-[14px]">
+            <a href={`mailto:${ContactLinks.email}`} className="flex min-h-9 items-center gap-2 underline-offset-4 hover:underline text-main pointer-coarse:min-h-11">
+              <FiMail size={15} style={{ color: "#EA4335" }} /> <span>{ContactLinks.email}</span>
             </a>
-            <a href={ContactLinks.github} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
-              <FiGithub size={12} className="text-[#333] dark:text-[#ccc]" /> <span>github.com/LucasHenriqueDiniz</span>
+            <a href={ContactLinks.github} target="_blank" rel="noreferrer" className="flex min-h-9 items-center gap-2 underline-offset-4 hover:underline text-main pointer-coarse:min-h-11">
+              <FiGithub size={15} className="text-[#333] dark:text-[#ccc]" /> <span>github.com/LucasHenriqueDiniz</span>
             </a>
-            <a href={ContactLinks.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
-              <Linkedin size={12} style={{ color: "#0A66C2" }} /> <span>linkedin.com/in/lucas-diniz-ostroski</span>
+            <a href={ContactLinks.linkedin} target="_blank" rel="noreferrer" className="flex min-h-9 items-center gap-2 underline-offset-4 hover:underline text-main pointer-coarse:min-h-11">
+              <Linkedin size={15} style={{ color: "#0A66C2" }} /> <span>linkedin.com/in/lucas-diniz-ostroski</span>
             </a>
           </div>
         </div>
@@ -210,7 +211,7 @@ function VisualResume() {
             <motion.div
               key={job.id}
               {...fadeUp(0.08 + i * 0.03)}
-              className="relative z-10 ml-9 rounded-2xl border p-3.5 transition-colors bg-white border-base dark:bg-white/[0.02] dark:border-white/10"
+              className="relative z-10 ml-9 rounded-2xl border p-4 bg-panel border-base"
             >
               <div className="absolute -left-[31px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-brand bg-canvas shadow-[0_0_0_3px_var(--color-canvas)]" />
 
@@ -219,20 +220,20 @@ function VisualResume() {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-bold text-black dark:text-white">{getJobTitle(job)}</h3>
+                    <h3 className="text-[16px] font-bold leading-snug text-main">{getJobTitle(job)}</h3>
                     {!job.endDate && (
-                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded text-brand bg-(--accent)/10">
+                      <span className="text-[12px] font-bold px-2 py-0.5 rounded-md text-brand bg-(--accent)/10">
                         {t('common:status.current')}
                       </span>
                     )}
                   </div>
                   {job.url ? (
-                    <a href={job.url} target="_blank" rel="noreferrer" className="text-xs font-medium hover:underline text-sub">{getInstitution(job)}</a>
+                    <a href={job.url} target="_blank" rel="noreferrer" className="text-[14px] font-medium hover:underline text-sub">{getInstitution(job)}</a>
                   ) : (
-                    <p className="text-xs font-medium text-sub">{getInstitution(job)}</p>
+                    <p className="text-[14px] font-medium text-sub">{getInstitution(job)}</p>
                   )}
-                  <p className="text-[10px] mb-1 text-faint">{formatRange(job.startDate, job.endDate)}</p>
-                  <BulletList text={getJobDescription(job)} className="text-[12px]" />
+                  <p className="text-[13px] mb-1.5 text-faint">{formatRange(job.startDate, job.endDate)}</p>
+                  <BulletList text={getJobDescription(job)} />
                 </div>
               </div>
             </motion.div>
@@ -242,33 +243,32 @@ function VisualResume() {
 
       {/* ── PROJECTS ── */}
       <section>
-        <motion.div {...fadeUp(0.15)} className="flex items-center gap-2 mb-3">
-          <FiCode size={14} className="text-brand" />
-          <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-brand">
+        <motion.div {...fadeUp(0.15)} className="flex items-center gap-2.5 mb-4">
+          <FiCode size={17} className="text-brand" />
+          <h2 className="text-[18px] font-extrabold tracking-tight text-main">
             {t('sections.projects')}
           </h2>
           <div className="flex-1 h-px ml-2" style={{ backgroundColor: "var(--accent-subtle)" }} />
           <a
             href="/projects"
             aria-label={currentLang === "en" ? "View all projects" : "Ver todos os projetos"}
-            className="inline-flex items-center justify-center rounded-md border p-1.5 transition-colors border-base text-faint hover:text-main hover:border-hovered"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border transition-colors border-base text-sub hover:text-main hover:border-hovered pointer-coarse:h-11 pointer-coarse:w-11"
           >
-            <FiExternalLink size={12} />
+            <FiExternalLink size={15} />
           </a>
         </motion.div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {featuredProjects.map((proj, i) => {
             const imageSrc = projectImageMap[proj.id] || proj.image || "/logo.svg";
             return (
-              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className="group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg bg-white border-base hover:border-(--accent)/30 dark:bg-white/[0.02] dark:border-white/8 dark:hover:border-(--accent)/30">
-                <div className="relative h-28 overflow-hidden bg-gray-100 dark:bg-gray-800">
-                  <img src={imageSrc} alt={proj.name} className="w-full h-full object-cover transition-transform group-hover:scale-110" onError={(e) => { (e.target as HTMLImageElement).src = "/logo.svg"; }} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                  <div className="absolute bottom-2 left-2 right-2"><h3 className="text-sm font-bold text-white truncate">{proj.name}</h3></div>
+              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className="group block rounded-2xl border overflow-hidden transition-colors bg-panel border-base hover:border-(--accent)/50 md:last:odd:col-span-2 md:last:odd:grid md:last:odd:grid-cols-2">
+                <div className="h-40 overflow-hidden bg-gray-100 dark:bg-gray-800 md:group-last:group-odd:h-full">
+                  <img src={imageSrc} alt="" className="w-full h-full object-cover object-left-top transition-transform duration-300 group-hover:scale-105" onError={(e) => { (e.target as HTMLImageElement).src = "/logo.svg"; }} />
                 </div>
-                <div className="p-3">
-                  <div className="flex gap-1 flex-wrap mb-2">
-                    {proj.techStack.slice(0, 3).map(t => <span key={t} className="text-[9px] px-1.5 py-px rounded font-medium text-sub bg-gray-100 dark:bg-white/10">{t}</span>)}
+                <div className="p-4">
+                  <h3 className="mb-2 text-[16px] font-bold leading-snug text-main">{proj.name}</h3>
+                  <div className="flex gap-1.5 flex-wrap mb-2">
+                    {proj.techStack.slice(0, 3).map(t => <span key={t} className="text-[12px] px-2 py-0.5 rounded-md font-medium text-sub bg-gray-100 dark:bg-white/10">{t}</span>)}
                   </div>
                   <BulletList text={getProjectDescription(proj)} />
                 </div>
@@ -283,9 +283,9 @@ function VisualResume() {
         <SectionTitle icon={FiLayout} delay={0.22}>{t('sections.skills')}</SectionTitle>
         <div className="space-y-2.5">
           {skillsByCategory.map((group) => (
-            <motion.div key={group.category} {...fadeUp(0.24)} className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-bold uppercase tracking-wider shrink-0 w-20 text-faint">{t(`categories.${group.category}`)}</span>
-              <div className="flex flex-wrap gap-1">
+            <motion.div key={group.category} {...fadeUp(0.24)} className="flex items-baseline gap-x-2 gap-y-1.5 flex-wrap sm:flex-nowrap">
+              <span className="text-[14px] font-semibold shrink-0 w-full sm:w-28 text-sub">{t(`categories.${group.category}`)}</span>
+              <div className="flex flex-wrap gap-1.5">
                 {group.skills.map(s => <SkillTag key={s.name} name={s.name} />)}
               </div>
             </motion.div>
@@ -298,7 +298,7 @@ function VisualResume() {
         <SectionTitle icon={FiAward} delay={0.28}>{t('sections.education')}</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {activeEducation.map((ed, i) => (
-            <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className="flex gap-3 p-3 rounded-xl border bg-white border-base dark:bg-white/[0.02] dark:border-white/8">
+            <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className="flex gap-3.5 p-4 rounded-2xl border bg-panel border-base">
               {ed.icon?.startsWith("/") ? (
                 <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-[rgba(61,114,204,0.2)] dark:border-[rgba(61,114,204,0.3)]">
                   <img src={ed.icon} alt="" className="w-full h-full object-cover" />
@@ -309,9 +309,9 @@ function VisualResume() {
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold text-black dark:text-white">{getEducationTitle(ed)}</h3>
-                <p className="text-xs text-sub">{ed.institution}</p>
-                <p className="text-[10px] text-faint">{formatRange(ed.startDate, ed.endDate)}</p>
+                <h3 className="text-[15px] font-bold leading-snug text-main">{getEducationTitle(ed)}</h3>
+                <p className="text-[14px] text-sub">{ed.institution}</p>
+                <p className="text-[13px] text-faint">{formatRange(ed.startDate, ed.endDate)}</p>
               </div>
             </motion.div>
           ))}
@@ -324,8 +324,8 @@ function VisualResume() {
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {languages.map((lang) => (
             <div key={lang.name} className="flex items-center gap-2">
-              <span className="text-sm font-medium text-main">{lang.name}</span>
-              <span className="text-[10px] font-semibold px-2 py-px rounded text-sub bg-gray-100 dark:bg-white/10">
+              <span className="text-[15px] font-medium text-main">{lang.name}</span>
+              <span className="text-[13px] font-medium px-2 py-0.5 rounded-md text-sub bg-gray-100 dark:bg-white/10">
                 {currentLang === 'en' ? lang.levelLabel.en : lang.levelLabel.pt}
               </span>
             </div>
@@ -338,11 +338,11 @@ function VisualResume() {
         <SectionTitle icon={FiAward} delay={0.40}>{t('sections.certifications')}</SectionTitle>
         <div className="grid grid-cols-1 gap-y-1">
           {certificates.map((cert) => (
-            <a key={cert.title} href={cert.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group text-main">
+            <a key={cert.title} href={cert.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[14px] py-1 underline-offset-4 hover:underline group text-main pointer-coarse:min-h-11">
               <span className="text-brand">•</span>
-              <span className="flex-1 truncate">{currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title}</span>
-              <span className="text-[10px] shrink-0 text-faint">({cert.issueDate})</span>
-              {cert.url && <FiExternalLink size={10} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />}
+              <span className="min-w-0 flex-1">{currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title}</span>
+              <span className="text-[13px] shrink-0 text-faint">({cert.issueDate})</span>
+              {cert.url && <FiExternalLink size={13} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />}
             </a>
           ))}
         </div>
@@ -359,16 +359,16 @@ function VisualResume() {
                 <>
                   <span className="text-brand">•</span>
                   <span className="flex-1">{publication.title}</span>
-                  {source && <span className="text-[10px] shrink-0 text-faint">({source})</span>}
+                  {source && <span className="text-[13px] shrink-0 text-faint">({source})</span>}
                 </>
               );
               return publication.url ? (
-                <a key={publication.title} href={publication.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group text-main">
+                <a key={publication.title} href={publication.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[14px] py-1 underline-offset-4 hover:underline group text-main pointer-coarse:min-h-11">
                   {content}
-                  <FiExternalLink size={10} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />
+                  <FiExternalLink size={13} className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0 text-brand" />
                 </a>
               ) : (
-                <div key={publication.title} className="flex items-center gap-2 text-[11px] py-1 text-main">
+                <div key={publication.title} className="flex items-center gap-2 text-[14px] py-1 text-main">
                   {content}
                 </div>
               );
@@ -425,53 +425,53 @@ function ATSResume() {
   const getEducationTitle = (ed: any) => currentLang === 'en' ? (ed.titleEn || ed.title) : (ed.title || ed.titleEn);
 
   return (
-    <main className="resume-content max-w-[800px] mx-auto px-6 py-8 space-y-5" aria-label="Lucas Henrique Diniz resume">
+    <div className="resume-content max-w-[800px] mx-auto px-5 py-7 sm:my-8 sm:p-10 space-y-6 bg-panel text-main sm:rounded-md sm:border sm:border-base sm:shadow-token-md">
       <section className="resume-header">
-        <h1 className="text-2xl font-black">Lucas Henrique Diniz</h1>
-        <p className="text-sm font-bold mt-0.5">{t('header.role')}</p>
-        <p className="text-xs mt-1">
+        <h1 className="text-[28px] leading-tight font-black">Lucas Henrique Diniz</h1>
+        <p className="text-[15px] font-bold mt-0.5">{t('header.role')}</p>
+        <p className="text-[13px] mt-1 text-sub">
           {ContactLinks.email} | github.com/LucasHenriqueDiniz | linkedin.com/in/lucas-diniz-ostroski
         </p>
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
+        <h2 className="text-[15px] font-extrabold border-b border-current/40 pb-1 mb-3">
           {t('sections.experience')}
         </h2>
         <div className="space-y-3">
           {activeJobs.map(job => (
             <article key={job.id} className="experience-item">
-              <h3 className="text-xs font-bold">{getJobTitle(job)} - {getInstitution(job)}</h3>
-              <p className="text-[10px]">{formatRange(job.startDate, job.endDate)}</p>
-              <BulletList text={getJobDescription(job)} />
+              <h3 className="text-[14px] font-bold">{getJobTitle(job)} - {getInstitution(job)}</h3>
+              <p className="text-[13px] text-sub">{formatRange(job.startDate, job.endDate)}</p>
+              <BulletList text={getJobDescription(job)} className="text-[13px]" />
             </article>
           ))}
         </div>
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
+        <h2 className="text-[15px] font-extrabold border-b border-current/40 pb-1 mb-3">
           {t('sections.projects')}
         </h2>
         <div className="space-y-2.5">
           {atsProjects.map(proj => (
             <article key={proj!.id} className="project-item">
-              <div className="flex items-baseline justify-between">
-                <h3 className="text-xs font-bold">{proj!.name}</h3>
-                {proj!.url && <span className="text-[10px]">{proj!.url.replace('https://', '')}</span>}
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <h3 className="text-[14px] font-bold">{proj!.name}</h3>
+                {proj!.url && <span className="text-[13px] text-sub">{proj!.url.replace('https://', '')}</span>}
               </div>
-              <BulletList text={currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description} />
-              <p className="text-[10px]">{t('ats.tech')}: {proj!.techStack.join(", ")}</p>
+              <BulletList text={currentLang === 'en' && proj!.descriptionEn ? proj!.descriptionEn : proj!.description} className="text-[13px]" />
+              <p className="mt-1 text-[13px] text-sub">{t('ats.tech')}: {proj!.techStack.join(", ")}</p>
             </article>
           ))}
         </div>
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
+        <h2 className="text-[15px] font-extrabold border-b border-current/40 pb-1 mb-3">
           {t('sections.skills')}
         </h2>
-        <div className="space-y-1 text-[11px]">
+        <div className="space-y-1 text-[13px]">
           {resumeSkillLines().map((line) => (
             <p key={line.key}><span className="font-semibold">{t(`ats.skills.${line.key}`)}:</span> {line.skills.join(", ")}</p>
           ))}
@@ -479,27 +479,27 @@ function ATSResume() {
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
+        <h2 className="text-[15px] font-extrabold border-b border-current/40 pb-1 mb-3">
           {t('sections.education')}
         </h2>
         <div className="space-y-1.5">
           {activeEducation.map(ed => (
             <article key={ed.id} className="flex items-baseline justify-between gap-2">
               <div>
-                <span className="text-xs font-bold">{getEducationTitle(ed)}</span>
-                <span className="text-[11px]"> - {ed.institution}</span>
+                <span className="text-[14px] font-bold">{getEducationTitle(ed)}</span>
+                <span className="text-[13px]"> - {ed.institution}</span>
               </div>
-              <span className="text-[10px] shrink-0">{formatRange(ed.startDate, ed.endDate)}</span>
+              <span className="text-[13px] text-sub shrink-0">{formatRange(ed.startDate, ed.endDate)}</span>
             </article>
           ))}
         </div>
       </section>
 
       <section>
-        <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
+        <h2 className="text-[15px] font-extrabold border-b border-current/40 pb-1 mb-3">
           {t('sections.certifications')}
         </h2>
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
           {topCertificates.map(cert => (
             <span key={cert.title}>- {currentLang === 'en' ? (cert.titleEn || cert.title) : cert.title} ({cert.issueDate})</span>
           ))}
@@ -508,10 +508,10 @@ function ATSResume() {
 
       {publications.length > 0 && (
         <section>
-          <h2 className="text-sm font-black uppercase tracking-widest border-b border-current pb-1 mb-2">
+          <h2 className="text-[15px] font-extrabold border-b border-current/40 pb-1 mb-3">
             {t('sections.publications')}
           </h2>
-          <div className="space-y-1 text-[11px]">
+          <div className="space-y-1 text-[13px]">
             {publications.map(publication => {
               const source = formatPublicationSource(publication);
               return (
@@ -521,9 +521,10 @@ function ATSResume() {
           </div>
         </section>
       )}
-    </main>
+    </div>
   );
 }
+
 // ─── Main Page ───────────────────────────────────────────
 export default function ResumePage() {
   const { isDark, toggleTheme } = useTheme();
@@ -563,7 +564,8 @@ export default function ResumePage() {
           <div className="flex items-center gap-1 p-1 rounded-xl border border-base bg-panel">
             <button
               onClick={() => setFormat("visual")}
-              className={`px-3 py-1.5 text-xs font-semibold border transition-colors rounded-l-xl rounded-r-md ${
+              aria-pressed={format === "visual"}
+              className={`min-h-9 px-4 text-[13px] font-semibold border transition-colors rounded-lg ${
                 format === "visual"
                   ? "bg-brand text-on-brand border-brand"
                   : "text-sub border-transparent hover:text-main"
@@ -573,7 +575,8 @@ export default function ResumePage() {
             </button>
             <button
               onClick={() => setFormat("ats")}
-              className={`px-3 py-1.5 text-xs font-semibold border transition-colors rounded-r-xl rounded-l-md ${
+              aria-pressed={format === "ats"}
+              className={`min-h-9 px-4 text-[13px] font-semibold border transition-colors rounded-lg ${
                 format === "ats"
                   ? "bg-brand text-on-brand border-brand"
                   : "text-sub border-transparent hover:text-main"
@@ -586,7 +589,7 @@ export default function ResumePage() {
           <button
             onClick={handleDownloadPdf}
             disabled={isGeneratingPdf}
-            className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors disabled:opacity-60 disabled:cursor-wait text-sub border-base hover:text-main"
+            className="flex min-h-10 items-center gap-2 text-[13px] font-semibold px-3.5 rounded-lg border transition-colors disabled:opacity-60 disabled:cursor-wait text-sub border-base hover:text-main"
             title={currentLang === 'en' ? 'Download ATS PDF' : 'Baixar PDF ATS'}
           >
             {isGeneratingPdf ? <FiLoader size={13} className="animate-spin" /> : <FiPrinter size={13} />}
@@ -600,11 +603,11 @@ export default function ResumePage() {
       </header>
 
       {/* Screen-only: switches between visual and ATS view */}
-      <div className="screen-only">
+      <main className="screen-only">
         <motion.div key={format} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
           {format === "visual" ? <VisualResume /> : <ATSResume />}
         </motion.div>
-      </div>
+      </main>
 
       {/* Print-only: always ATS, always in the browser's DOM. The server's HTML goes without it, or it
           would say the whole resume twice. */}
@@ -614,8 +617,9 @@ export default function ResumePage() {
         </div>
       )}
 
-      <div className="no-print print-hidden text-center text-[10px] py-6 border-t border-base text-faint">
+      <div className="no-print print-hidden text-center text-[13px] pt-5 pb-4 border-t border-base text-faint">
         {t('footer.generatedFrom')} <span className="font-semibold text-brand">lucashdo.com</span>
+        <SiteFooter />
       </div>
     </div>
     </>
