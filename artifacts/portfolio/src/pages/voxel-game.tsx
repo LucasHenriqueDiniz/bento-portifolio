@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import { ArrowLeft, Bone, Camera, CloudMoon, Hammer, Radio } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
+import { useIsOnScreenAlready } from "@/components/FirstPage";
 import SEO from "@/components/SEO";
 import { useTheme } from "@/hooks/useTheme";
 import { voxelGame } from "@/constants/voxelGame";
@@ -41,6 +43,7 @@ export default function VoxelGamePage() {
   const { isDark, toggleTheme } = useTheme();
   const { i18n } = useTranslation();
   const still = useReducedMotion() ?? false;
+  const [builtAlready] = useState(useIsOnScreenAlready());
   const lang = i18n.language?.split("-")[0] === "en" ? "en" : "pt";
   const copy = {
     back: { pt: "Voltar", en: "Back" },
@@ -81,7 +84,7 @@ export default function VoxelGamePage() {
               {WALL.map((cell, i) => (
                 <span
                   key={i}
-                  className={`aspect-square rounded-[2px] ${still || cell === "gone" ? "" : "gh-cell"}`}
+                  className={`aspect-square rounded-[2px] ${still || builtAlready || cell === "gone" ? "" : "gh-cell"}`}
                   style={{
                     background: cell === "solid" ? "#2a3038" : cell === "blood" ? "#8f1d1d" : "transparent",
                     animationDelay: `${((i % COLS) * 18 + Math.floor(i / COLS) * 40) / 1000}s`,
