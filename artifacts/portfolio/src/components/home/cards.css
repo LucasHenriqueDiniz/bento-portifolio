@@ -12,6 +12,33 @@
 /* ── The projects as towels in a pile ── */
 .towels { display: flex; height: 100%; min-height: 0; flex-direction: column; --towel-ink: #1c1633; --towel-soft: #433c5e; }
 .dark .towels { --towel-ink: #fff6e6; --towel-soft: #ddd2e2; }
+.folded { position: relative; display: flex; height: 100%; min-width: 0; flex: 1; align-items: stretch; margin: 0 6px 0 16px; }
+.folded a { position: relative; flex: 1; }
+.folded a::before { content: ""; position: absolute; inset: 11px 1px 9px; border-radius: 2px; background: var(--towel); transform-origin: bottom; transition: transform 0.18s; }
+.dark .folded a::before { background: color-mix(in oklab, var(--towel) 60%, #171326); }
+.folded a:hover::before { transform: scaleY(1.5); transition-duration: 0.05s; }
+/* The name hangs over the first towel, to the side with more room, so that none runs out of the card. */
+.folded span {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% - 4px);
+  left: 0;
+  padding: 4px 9px;
+  border-radius: 8px;
+  color: var(--text-main);
+  background: var(--bg-panel);
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.22);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.15s, transform 0.15s;
+}
+.folded a:nth-child(n + 13) span { left: auto; right: 0; }
+.folded a:hover span { opacity: 1; transform: none; }
+@media (pointer: coarse) { .folded { pointer-events: none; } }
 .towel-pile { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 .towel {
   position: relative;

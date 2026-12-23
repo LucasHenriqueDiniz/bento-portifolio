@@ -11,11 +11,12 @@ import { featuredProjects, projects } from "@/constants";
 import { voxelGame } from "@/constants/voxelGame";
 
 const SHOWN = featuredProjects.slice(0, 5);
+const FOLDED = projects.filter((project) => !SHOWN.includes(project));
 
 /**
  * The first projects as towels piled up, each in the color it has on the beach of the projects page. One is
  * open, with its picture and what it is: it goes on to the next by itself, and to the one the mouse or the
- * keyboard reaches for.
+ * keyboard reaches for. The others are the folded towels at the top, which say their name under the mouse.
  */
 export function ProjectsCard() {
   const { t, i18n } = useTranslation("home");
@@ -33,8 +34,16 @@ export function ProjectsCard() {
         onFocus={() => setPaused(true)}
         onBlur={() => setPaused(false)}
       >
-        <div className="flex h-9 shrink-0 items-center justify-between pl-4 pr-1.5 pointer-coarse:h-11">
+        <div className="flex h-9 shrink-0 items-center pl-4 pr-1.5 pointer-coarse:h-11">
           <h2 className="text-[13px] font-extrabold text-main">{t("projectsPage.title")}</h2>
+          {/* A shortcut of the mouse's: the projects page has them all for the keyboard and for screen readers. */}
+          <div className="folded" aria-hidden="true">
+            {FOLDED.map((project) => (
+              <Link key={project.id} href={`/projects/${project.id}`} tabIndex={-1} style={{ ["--towel" as string]: lookOf(project).sky }}>
+                <span>{project.name}</span>
+              </Link>
+            ))}
+          </div>
           <Link
             href="/projects"
             className="group inline-flex h-full items-center gap-1 rounded-lg px-2.5 text-[12px] font-semibold text-brand outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--accent)"
