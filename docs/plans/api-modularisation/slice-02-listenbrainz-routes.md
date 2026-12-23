@@ -21,7 +21,7 @@ from `functions/api/routes/listenbrainz.ts`, registered in the table from slice 
 - The existing 122 stay green.
 - New: `now-playing` for an account without music returns the same response it returns today.
   Read the current behaviour from the code before writing the expectation — do not assume it 502s.
-- New: `top-artists` and `top-tracks` each pass their cache key to `cached()` unchanged, so the KV
+- New: `top-artists` and `top-tracks` each pass their cache key to `staleFirst()` unchanged, so the KV
   entries written before the move keep being read after it.
 
 ## Done when

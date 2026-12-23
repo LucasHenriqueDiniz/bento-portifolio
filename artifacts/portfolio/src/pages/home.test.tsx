@@ -4,7 +4,7 @@ import { HelmetProvider } from "react-helmet-async";
 import "@/i18n";
 import Home from "./home";
 
-const music = vi.hoisted(() => ({ track: false, artists: false, tracks: false }));
+const music = vi.hoisted(() => ({ track: false, artists: false, tracks: false, isLoading: false }));
 
 // Only the grid is under test: the cards are empty, named after what they are, and nothing is fetched.
 vi.mock("@/components/home", async (importOriginal) =>
@@ -14,17 +14,17 @@ vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) => ({
   ...Object.fromEntries(
     Object.keys(await importOriginal<object>()).map((name) => [name, () => (name === "useVisitorCount" ? 0 : {})])
   ),
-  useGetNowPlaying: () => ({ data: music.track ? { track: "Tourniquet" } : null }),
-  useGetTopArtists: () => ({ data: music.artists ? [{ name: "Evanescence" }] : undefined }),
-  useGetTopTracks: () => ({ data: music.tracks ? [{ name: "Tourniquet" }] : undefined }),
+  useGetNowPlaying: () => ({ isLoading: music.isLoading, data: music.track ? { track: "Tourniquet" } : null }),
+  useGetTopArtists: () => ({ isLoading: music.isLoading, data: music.artists ? [{ name: "Evanescence" }] : undefined }),
+  useGetTopTracks: () => ({ isLoading: music.isLoading, data: music.tracks ? [{ name: "Tourniquet" }] : undefined }),
 }));
 
 const GAP = 8; // gap-2
 const ROWS = 8; // lg:grid-rows-8
 const COLS = 6; // lg:grid-cols-6
 
-const BOTH = { track: true, artists: true, tracks: true };
-const NONE = { track: false, artists: false, tracks: false };
+const BOTH = { track: true, artists: true, tracks: true, isLoading: false };
+const NONE = { track: false, artists: false, tracks: false, isLoading: false };
 
 function renderGrid(answers: typeof music) {
   Object.assign(music, answers);
@@ -63,6 +63,7 @@ it("keeps every card inside its rows on the shortest desktop screen", () => {
 
 it.each([
   ["both", BOTH, ["AlbumArtCard", "TopArtistsCard"]],
+  ["both, still waiting for the first answer,", { ...NONE, isLoading: true }, ["AlbumArtCard", "TopArtistsCard"]],
   ["the track alone", { ...NONE, track: true }, ["AlbumArtCard"]],
   ["the top lists alone", { ...BOTH, track: false }, ["TopArtistsCard"]],
   ["none, with half of the top lists", { ...NONE, artists: true }, []],

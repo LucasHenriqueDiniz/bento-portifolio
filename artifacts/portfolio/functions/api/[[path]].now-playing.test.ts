@@ -92,11 +92,19 @@ function stubUpstream({
   return calls;
 }
 
-const request = (kv: ReturnType<typeof makeKv>) =>
-  onRequest({
+// The answer to a visit, once what it left running behind it is over.
+async function request(kv: ReturnType<typeof makeKv>) {
+  const background: Array<Promise<unknown>> = [];
+  const res = await onRequest({
     request: new Request("https://x.test/api/portfolio/now-playing"),
     env: { LISTENBRAINZ_USERNAME: "someone", PORTFOLIO_CACHE: kv },
+    waitUntil: (work: Promise<unknown>) => background.push(work),
   } as unknown as Parameters<typeof onRequest>[0]);
+  await Promise.all(background);
+  return res;
+}
+
+const remembered = (kv: ReturnType<typeof makeKv>) => JSON.parse(kv.store.get(LAST_TRACK_KEY)!) as NowPlayingBody;
 
 beforeEach(() => {
   (globalThis as unknown as { caches: unknown }).caches = { default: { match: async () => undefined, put: async () => {} } };
@@ -140,8 +148,7 @@ describe("portfolio/now-playing", () => {
     expect(calls.some((url) => url.includes("/listens"))).toBe(false);
   });
 
-  it("knows how old a track is when ListenBrainz fails while it plays, and writes it only once", async () => {
-    vi.spyOn(console, "warn").mockImplementation(() => {});
+  it("dates a track that is playing from when it was first seen, and writes it only once", async () => {
     vi.useFakeTimers({ now: LISTENED_AT * 1000, toFake: ["Date"] });
     const kv = makeKv();
     const put = vi.spyOn(kv, "put");
@@ -151,13 +158,18 @@ describe("portfolio/now-playing", () => {
     vi.setSystemTime((LISTENED_AT + 60) * 1000);
     await request(kv);
     expect(put).toHaveBeenCalledOnce();
+    expect(remembered(kv)).toMatchObject({ track: "Going Under", isPlaying: true, timestamp: LISTENED_AT * 1000 });
 
-    stubUpstream({ playing: () => jsonResponse({ code: 503 }, 503) });
-    expect(await (await request(kv)).json()).toMatchObject({ track: "Going Under", isPlaying: false, timestamp: LISTENED_AT * 1000 });
+    // Nobody visited in between, so nothing says that it stopped. It is playing once more.
+    vi.setSystemTime((LISTENED_AT + 5 * 3600) * 1000);
+    await request(kv);
+    expect(remembered(kv).timestamp).toBe((LISTENED_AT + 5 * 3600) * 1000);
   });
 
   it.each([
-    ["the video on YouTube Music", "https://music.youtube.com/watch?v=abc", "https://music.youtube.com/watch?v=abc"],
+    ["the video on YouTube Music", "https://music.youtube.com/watch?v=a-b_c", "https://music.youtube.com/watch?v=a-b_c"],
+    ["the video alone, without the playlist", "https://www.youtube.com/watch?list=PL123&v=abc&index=4", "https://www.youtube.com/watch?v=abc"],
+    ["nothing, for a playlist", "https://music.youtube.com/playlist?list=PL123", null],
     ["nothing, for a private music server", "http://192.168.0.10:4533/track/abc", null],
     ["nothing, for something that is not a page", "javascript:alert(1)//https://music.youtube.com/", null],
   ])("links the track to %s", async (_case, origin_url, trackUrl) => {
@@ -168,18 +180,18 @@ describe("portfolio/now-playing", () => {
   });
 
   it.each([
-    ["does not exist yet", { playing: noAccount, latest: noAccount }],
-    ["has no music yet", { latest: () => listens() }],
-  ])("answers without a track, and remembers none, when the account %s", async (_case, upstream) => {
+    ["does not exist", { playing: noAccount, latest: noAccount }],
+    ["has no music", { latest: () => listens() }],
+  ])("answers without a track, and forgets the last one, when the account %s", async (_case, upstream) => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     stubUpstream(upstream);
-    const kv = makeKv();
+    const kv = makeKv({ [LAST_TRACK_KEY]: JSON.stringify({ track: "Tourniquet", artist: "Evanescence" }) });
 
+    await request(kv);
     const res = await request(kv);
 
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ isPlaying: false, track: null });
-    expect(kv.store.size).toBe(0);
   });
 
   it("waits out the rate limit, for as long as ListenBrainz says, and asks again", async () => {
@@ -243,9 +255,9 @@ describe("portfolio/now-playing", () => {
       }),
     });
 
-    const body = (await (await request(kv)).json()) as NowPlayingBody;
+    await request(kv);
 
-    expect(body.albumArt).toBe(ARTWORK);
+    expect(remembered(kv)).toMatchObject({ albumArt: ARTWORK, timestamp: LISTENED_AT * 1000 });
     expect(calls.some((url) => url.startsWith("https://itunes.apple.com") || url.startsWith("https://api.deezer.com"))).toBe(false);
   });
 
@@ -255,9 +267,9 @@ describe("portfolio/now-playing", () => {
       [LAST_TRACK_KEY]: JSON.stringify({ track: "Bring Me to Life", artist: "Evanescence", albumArt: ARTWORK }),
     });
 
-    const body = (await (await request(kv)).json()) as NowPlayingBody;
+    await request(kv);
 
-    expect(body.albumArt).toBeNull();
+    expect(remembered(kv)).toMatchObject({ artist: "Amy Lee", albumArt: null });
   });
 
   it("still answers with the track when no art exists anywhere", async () => {
@@ -277,7 +289,7 @@ describe("portfolio/now-playing", () => {
 
     const body = await (await request(kv)).json();
 
-    expect(JSON.parse(kv.store.get(LAST_TRACK_KEY)!)).toEqual(body);
+    expect(remembered(kv)).toEqual(body);
   });
 
   it("serves the last known track, no longer playing, and logs why, when ListenBrainz fails", async () => {

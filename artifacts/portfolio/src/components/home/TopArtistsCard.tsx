@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Headphones } from "lucide-react";
@@ -68,6 +68,8 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
   const still = useReducedMotion() ?? false;
   const [tab, setTab] = useState<Tab>("artists");
   const [images, setImages] = useState<Record<string, string>>({});
+  const [failedCovers, setFailedCovers] = useState<string[]>([]);
+  const lookedUp = useRef(new Set<string>());
 
   const artists = Array.isArray(topArtists) ? topArtists : [];
   const tracks = Array.isArray(topTracks) ? topTracks : [];
@@ -89,16 +91,17 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
     imageKey: `${track.artist} ${track.name}`,
   }));
 
-  const wanted = [...artistRows, ...trackRows].filter((row) => !row.cover).map((row) => row.imageKey).join("|");
+  const usable = (cover: string | null | undefined) => (cover && !failedCovers.includes(cover) ? cover : null);
+
+  const wanted = [...artistRows, ...trackRows].filter((row) => !usable(row.cover)).map((row) => row.imageKey).join("|");
   useEffect(() => {
-    let mounted = true;
     wanted.split("|").filter(Boolean).forEach(async (term) => {
+      // The list grows with each cover that fails, and iTunes takes few requests a minute.
+      if (lookedUp.current.has(term)) return;
+      lookedUp.current.add(term);
       const cover = await fetchCover(term);
-      if (cover && mounted) setImages((prev) => ({ ...prev, [term]: cover }));
+      if (cover) setImages((prev) => ({ ...prev, [term]: cover }));
     });
-    return () => {
-      mounted = false;
-    };
   }, [wanted]);
 
   const rows = tab === "artists" ? artistRows : trackRows;
@@ -156,7 +159,7 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
         ) : (
           <ol key={tab} className="mt-2 flex-1 min-h-0 flex flex-col justify-between">
             {rows.map((row, i) => {
-              const cover = row.cover ?? images[row.imageKey];
+              const cover = usable(row.cover) ?? usable(images[row.imageKey]);
               const hue = hueOf(row.title);
               return (
                 <motion.li
@@ -194,7 +197,13 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
                       style={{ background: `linear-gradient(135deg, hsl(${hue}, 70%, 52%), hsl(${(hue + 40) % 360}, 70%, 42%))` }}
                     >
                       {cover ? (
-                        <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
+                        <img
+                          src={cover}
+                          alt=""
+                          loading="lazy"
+                          className="h-full w-full object-cover"
+                          onError={() => setFailedCovers((prev) => [...prev, cover])}
+                        />
                       ) : (
                         <span className="text-[8px] font-bold text-white">{initialsOf(row.title)}</span>
                       )}

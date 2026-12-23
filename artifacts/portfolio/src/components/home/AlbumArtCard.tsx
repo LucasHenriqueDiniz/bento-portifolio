@@ -46,14 +46,14 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
       error={!track ? t("album.empty") : null}
       loadingIcon={<Headphones size={28} className="text-brand" />}
       emptyIcon={<Headphones size={24} className="text-brand" />}
-      className="rounded-2xl overflow-hidden relative h-full"
+      // Below lg the card gives the row its height: square from the start, so that the page does not jump
+      // when the track arrives, nor when its art does, which from the Cover Art Archive takes seconds.
+      className="rounded-2xl overflow-hidden relative h-full aspect-square lg:aspect-auto bg-panel"
       style={{ border: "1px solid var(--border-base)" }}
       glowColor="var(--accent-glow)"
     >
       {track && (
-        // Below lg the art gives the card its height: square from the start, so that the page does not
-        // jump when the art arrives, which from the Cover Art Archive takes seconds.
-        <motion.div custom={4} variants={fadeUpSoft} initial="hidden" animate="show" className="relative w-full h-full aspect-square lg:aspect-auto overflow-hidden bg-gradient-to-br from-(--accent)/45 via-[#33160f] to-black">
+        <motion.div custom={4} variants={fadeUpSoft} initial="hidden" animate="show" className="absolute inset-0 overflow-hidden bg-gradient-to-br from-(--accent)/45 via-[#33160f] to-black">
           {art ? (
             <img
               src={art}

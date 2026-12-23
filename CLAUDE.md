@@ -65,9 +65,8 @@ without adding to it. To exercise functions, use the tests beside `[[path]].ts`,
 ## Integrations
 
 ListenBrainz, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached at the
-edge and in KV. ListenBrainz goes through `cached()`, which waits for the source once the cache expires. The
-others go through `staleFirst()`, which answers with the last known copy and asks the source behind the
-response.
+edge and in KV, through `staleFirst()`: once the cache expires, it answers with the last known copy and asks
+the source behind the response.
 
 MyAnimeList data comes from **jikan-edge** (`https://jikan.lucashdo.com/v1`), Lucas's own worker. Do
 not go back to the public Jikan API (`api.jikan.moe/v4`), and use the custom domain rather than the

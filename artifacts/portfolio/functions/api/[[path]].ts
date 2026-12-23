@@ -117,27 +117,14 @@ async function writeCache(cacheKey: string, ttlSec: number, env: Env, fresh: Res
   }
 }
 
-async function cached(
-  request: Request,
-  cacheKey: string,
-  ttlSec: number,
-  env: Env,
-  producer: () => Promise<Response>
-): Promise<Response> {
-  const hit = await readCache(cacheKey, ttlSec, env);
-  if (hit) return hit;
-
-  const fresh = await producer();
-  await writeCache(cacheKey, ttlSec, env, fresh);
-  return fresh;
-}
-
 // Writes only when the value changed: a route refreshed every 30 seconds would
-// otherwise spend a KV write (1,000 a day on the free plan) on every refresh.
-async function putIfChanged(env: Env, key: string, value: string, expirationTtl?: number): Promise<void> {
-  if (!env.PORTFOLIO_CACHE) return;
-  const stored = await env.PORTFOLIO_CACHE.get(key, { type: "text" });
-  if (stored !== value) await env.PORTFOLIO_CACHE.put(key, value, { expirationTtl });
+// otherwise spend a KV write (1,000 a day on the free plan) on every refresh. A value
+// kept for a limited time is always written, for its time to start over.
+async function remember(env: Env, key: string, value: string, keepForSec?: number): Promise<void> {
+  const kv = env.PORTFOLIO_CACHE;
+  if (!kv) return;
+  if (!keepForSec && (await kv.get(key, { type: "text" })) === value) return;
+  await kv.put(key, value, { expirationTtl: keepForSec });
 }
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -181,25 +168,13 @@ async function produceAndRemember<T>(
   try {
     const fresh = await produce();
     // A failed write of the fallback copy must not cost the visitor the fresh answer.
-    if (isWorthKeeping(fresh)) await putIfChanged(env, kvKey, JSON.stringify(fresh), keepForSec).catch(() => undefined);
+    if (isWorthKeeping(fresh)) await remember(env, kvKey, JSON.stringify(fresh), keepForSec).catch(() => undefined);
     return json(fresh, ttlSec);
   } catch (error) {
     // Without this line a source that keeps failing is invisible: the card shows the last
     // data and nothing says why (`wrangler pages deployment tail` prints it). The messages
     // thrown here carry status and error codes, never a key.
     console.warn(`${kvKey}: ${error instanceof Error ? error.message : String(error)}`);
-    throw error;
-  }
-}
-
-// The last known payload when the source fails.
-async function withLastKnown<T>(env: Env, route: RememberedRoute<T>): Promise<Response> {
-  const { ttlSec, kvKey, asStale = (last) => last } = route;
-  try {
-    return await produceAndRemember(env, route);
-  } catch (error) {
-    const last = await readKv(env.PORTFOLIO_CACHE, kvKey);
-    if (last) return json(asStale(JSON.parse(last) as T), ttlSec);
     throw error;
   }
 }
@@ -249,11 +224,10 @@ const listenbrainzUser = (env: Env) => env.LISTENBRAINZ_USERNAME?.trim() || "Ama
 
 // ListenBrainz counts the month once a day. The last lists carry no date, so they stand in for it
 // for three days and no more: later than that they could be another month's.
-const TOP_LISTS = {
-  ttlSec: 3600,
-  keepForSec: 3 * 24 * 3600,
-  isWorthKeeping: (list: unknown[]) => list.length > 0,
-};
+const TOP_LISTS = { ttlSec: 3600, keepForSec: 3 * 24 * 3600 };
+
+// Past this, a track that is playing and was already playing when last seen is playing once more.
+const SAME_PLAY_MS = 60 * 60 * 1000;
 
 const EMPTY_NOW_PLAYING = {
   isPlaying: false,
@@ -323,11 +297,12 @@ async function produceNowPlaying(env: Env): Promise<ListenedTrack | typeof EMPTY
 
   const { track, artist } = latest;
   const last = await lastTrackIfSame(latest, env);
+  const firstSeen = last?.isPlaying && last.timestamp && Date.now() - last.timestamp < SAME_PLAY_MS ? last.timestamp : Date.now();
   return {
     ...latest,
     // A track that is playing has no date. It gets the time it was first seen, for its age to be
-    // known if the source fails later.
-    timestamp: latest.timestamp ?? (last?.isPlaying ? last.timestamp : null) ?? Date.now(),
+    // known when it is only the last known one.
+    timestamp: latest.timestamp ?? firstSeen,
     // iTunes rate-limits the egress addresses Cloudflare shares between tenants (403 and
     // 429 seen from the edge), so a lookup that worked once can fail on the next refresh.
     // Art already found for this same track is kept rather than searched for again.
@@ -592,27 +567,28 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   try {
     if (path === "portfolio/now-playing") {
-      return await cached(request, path, 30, env, () =>
-        withLastKnown(env, {
-          ttlSec: 30,
-          kvKey: KV_LAST_TRACK_KEY,
-          produce: () => produceNowPlaying(env),
-          asStale: (last) => ({ ...last, isPlaying: false }),
-          isWorthKeeping: ({ track }) => track !== null,
-        })
-      );
+      return await staleFirst(context, path, {
+        ttlSec: 30,
+        kvKey: KV_LAST_TRACK_KEY,
+        produce: () => produceNowPlaying(env),
+        asStale: (last) => ({ ...last, isPlaying: false }),
+      });
     }
 
     if (path === "portfolio/top-artists") {
-      return await cached(request, path, TOP_LISTS.ttlSec, env, () =>
-        withLastKnown(env, { ...TOP_LISTS, kvKey: KV_LAST_TOP_ARTISTS_KEY, produce: () => fetchTopArtists(listenbrainzUser(env)) })
-      );
+      return await staleFirst(context, path, {
+        ...TOP_LISTS,
+        kvKey: KV_LAST_TOP_ARTISTS_KEY,
+        produce: () => fetchTopArtists(listenbrainzUser(env)),
+      });
     }
 
     if (path === "portfolio/top-tracks") {
-      return await cached(request, path, TOP_LISTS.ttlSec, env, () =>
-        withLastKnown(env, { ...TOP_LISTS, kvKey: KV_LAST_TOP_TRACKS_KEY, produce: () => fetchTopTracks(listenbrainzUser(env)) })
-      );
+      return await staleFirst(context, path, {
+        ...TOP_LISTS,
+        kvKey: KV_LAST_TOP_TRACKS_KEY,
+        produce: () => fetchTopTracks(listenbrainzUser(env)),
+      });
     }
 
     if (path === "portfolio/steam") {

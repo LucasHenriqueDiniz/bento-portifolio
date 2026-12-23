@@ -28,10 +28,11 @@ const recentTrack = (name: string, mbid_mapping?: typeof COVER) => ({
 
 const topOfMonth = (list: object) => ({ payload: { to_ts: Date.now() / 1000 + 86_400, ...list } });
 
-const request = (route: string, kv: ReturnType<typeof makeKv>) =>
+const request = (route: string, kv: ReturnType<typeof makeKv>, waitUntil?: (work: Promise<unknown>) => void) =>
   onRequest({
     request: new Request(`https://x.test/api/portfolio/${route}`),
     env: { LISTENBRAINZ_USERNAME: "someone", PORTFOLIO_CACHE: kv },
+    waitUntil,
   } as unknown as Parameters<typeof onRequest>[0]);
 
 beforeEach(() => {
@@ -110,24 +111,20 @@ describe("route cache", () => {
     expect(await res.json()).toMatchObject(expected);
   });
 
-  it("waits for ListenBrainz even with a last known track to show", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack("Going Under", COVER))));
-    const kv = makeKv({ "listenbrainz:last-track": JSON.stringify({ isPlaying: false, track: "Tourniquet" }) });
-
-    const body = (await (await request("now-playing", kv)).json()) as { track: string };
-
-    expect(body.track).toBe("Going Under");
-  });
-
   it("rewrites the last known track only when it changed", async () => {
     let track = "Tourniquet";
     vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack(track, COVER))));
     const kv = makeKv();
+    const refresh = async () => {
+      const background: Array<Promise<unknown>> = [];
+      await request("now-playing", kv, (work) => background.push(work));
+      await Promise.all(background);
+    };
 
-    await request("now-playing", kv);
-    await request("now-playing", kv);
+    await refresh();
+    await refresh();
     track = "Going Under";
-    await request("now-playing", kv);
+    await refresh();
 
     expect(kv.puts.filter((key) => key === "listenbrainz:last-track")).toHaveLength(2);
   });

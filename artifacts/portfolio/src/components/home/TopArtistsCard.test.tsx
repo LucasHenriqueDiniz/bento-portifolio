@@ -34,3 +34,16 @@ it("shows the cover a track came with, and looks up only the ones that are missi
   expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(tracks.map(({ url }) => url));
   expect(error).not.toHaveBeenCalled(); // Two rows with one key.
 });
+
+it("looks up a cover that does not load, and shows the initials when that one does not either", async () => {
+  const { container } = render(<TopArtistsCard topArtists={artists} topTracks={tracks.slice(0, 1)} isLoading={false} isDark />);
+  fireEvent.click(screen.getByRole("tab", { name: "Músicas" }));
+
+  fireEvent.error(container.querySelector("img")!);
+  await waitFor(() => expect(container.querySelector("img")?.src).toBe(FOUND));
+  expect(fetch).toHaveBeenCalledTimes(2); // The artist, and now the track.
+
+  fireEvent.error(container.querySelector("img")!);
+  expect(container.querySelector("img")).toBeNull();
+  expect(screen.getByText("TO")).toBeInTheDocument();
+});

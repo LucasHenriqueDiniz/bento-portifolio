@@ -3,14 +3,11 @@ import { onRequest } from "./[[path]]";
 
 function makeKv(seed: Record<string, string> = {}) {
   const store = new Map(Object.entries(seed));
-  const lifetimes: Record<string, number | undefined> = {};
   return {
     store,
-    lifetimes,
     get: async (key: string) => store.get(key) ?? null,
-    put: async (key: string, value: string, options?: { expirationTtl?: number }) => {
+    put: async (key: string, value: string, _options?: { expirationTtl?: number }) => {
       store.set(key, value);
-      lifetimes[key] = options?.expirationTtl;
     },
   };
 }
@@ -18,11 +15,17 @@ function makeKv(seed: Record<string, string> = {}) {
 const stubListenBrainz = (body: unknown, status = 200) =>
   vi.stubGlobal("fetch", vi.fn(async () => new Response(status === 204 ? null : JSON.stringify(body), { status })));
 
-const request = (route: string, kv = makeKv(), user = "someone") =>
-  onRequest({
+// The answer to a visit, once what it left running behind it is over.
+async function request(route: string, kv = makeKv(), user = "someone") {
+  const background: Array<Promise<unknown>> = [];
+  const res = await onRequest({
     request: new Request(`https://x.test/api/portfolio/${route}`),
     env: { LISTENBRAINZ_USERNAME: user, PORTFOLIO_CACHE: kv },
+    waitUntil: (work: Promise<unknown>) => background.push(work),
   } as unknown as Parameters<typeof onRequest>[0]);
+  await Promise.all(background);
+  return res;
+}
 
 const NOW = "2026-12-22T12:00:00Z";
 const seconds = (date: string) => Date.parse(date) / 1000;
@@ -105,20 +108,21 @@ describe.each([
   });
 
   it.each([
-    ["has no statistics yet", null, 204],
-    ["does not exist yet", NO_ACCOUNT, 404],
+    ["has no statistics", null, 204],
+    ["does not exist", NO_ACCOUNT, 404],
     ["played nothing", month(what, []), 200],
     ["was last counted in a month that is over", month(what, list, "2026-12-01T00:00:00Z"), 200],
-  ])("is an empty list when the account %s", async (_case, body, status) => {
+  ])("is an empty list, in the place of the last one, when the account %s", async (_case, body, status) => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     stubListenBrainz(body, status);
-    const kv = makeKv();
+    const kv = makeKv({ [key]: JSON.stringify([{ name: "Last month's" }]) });
 
+    await request(route, kv);
     const res = await request(route, kv);
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual([]);
-    expect(kv.store.has(key)).toBe(false);
+    expect(kv.store.get(key)).toBe("[]");
   });
 
   it("still shows the month that ended yesterday, until the new one is counted", async () => {
@@ -128,17 +132,24 @@ describe.each([
     expect(await (await request(route)).json()).toHaveLength(2);
   });
 
-  it("shows the last list when ListenBrainz fails, for three days", async () => {
+  it("keeps the last list for three days after ListenBrainz last gave it, changed or not", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const kv = makeKv();
+    const put = vi.spyOn(kv, "put");
+    const visitAnHourLater = () => {
+      kv.store.delete(`portfolio/${route}`);
+      return request(route, kv);
+    };
     stubListenBrainz(month(what, list));
     const counted = await (await request(route, kv)).json();
-    expect(kv.lifetimes[key]).toBe(3 * 24 * 3600);
-
-    kv.store.delete(`portfolio/${route}`); // The hour of the cached answer is over.
+    await visitAnHourLater();
     stubListenBrainz({ code: 503, error: "Service unavailable" }, 503);
 
-    expect(await (await request(route, kv)).json()).toEqual(counted);
+    expect(await (await visitAnHourLater()).json()).toEqual(counted);
+    expect(put.mock.calls.filter(([name]) => name === key).map(([, , options]) => options)).toEqual([
+      { expirationTtl: 3 * 24 * 3600 },
+      { expirationTtl: 3 * 24 * 3600 },
+    ]);
   });
 
   it("is an upstream error, logged and kept out of the cache, when there is no last list", async () => {

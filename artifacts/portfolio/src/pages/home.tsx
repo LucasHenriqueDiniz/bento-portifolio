@@ -167,9 +167,9 @@ export default function Home() {
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const { isDark, toggleTheme } = useTheme();
 
-  const { data: nowPlaying } = useGetNowPlaying();
-  const { data: topArtists } = useGetTopArtists();
-  const { data: topTracks } = useGetTopTracks();
+  const { data: nowPlaying, isLoading: loadingTrack } = useGetNowPlaying();
+  const { data: topArtists, isLoading: loadingArtists } = useGetTopArtists();
+  const { data: topTracks, isLoading: loadingTracks } = useGetTopTracks();
   const { data: steamData, isLoading: loadingSteam } = useGetSteamData();
   const { data: workout, isLoading: loadingWorkout } = useGetLastWorkout();
   const { data: stats, isLoading: loadingStats } = useGetStats();
@@ -178,9 +178,10 @@ export default function Home() {
   const { data: recentCommits, isLoading: loadingCommits } = useGetRecentCommitsCached();
   const visits = useVisitorCount();
 
-  // A music card is on the page only while its source answers with current data.
-  const showTrack = Boolean(nowPlaying);
-  const showTopArtists = Boolean(topArtists?.length && topTracks?.length);
+  // A music card is on the page only while its source answers with current data. Until the first
+  // answer it holds its place, for the page not to move when the data arrives.
+  const showTrack = loadingTrack || Boolean(nowPlaying);
+  const showTopArtists = (loadingArtists || Boolean(topArtists?.length)) && (loadingTracks || Boolean(topTracks?.length));
   const musicCards = Number(showTrack) + Number(showTopArtists);
 
   const localizedFeaturedProjects = featuredProjects.map(p => ({
@@ -276,7 +277,7 @@ export default function Home() {
             {/* ── Col 5 ── */}
             {showTrack && (
               <motion.div custom={12} variants={fadeUp} initial="hidden" animate="show" className={`${showTopArtists ? "lg:col-start-5" : "lg:col-start-6"} lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]`}>
-                <AlbumArtCard nowPlaying={nowPlaying as any} isLoading={false} isDark={isDark} />
+                <AlbumArtCard nowPlaying={nowPlaying as any} isLoading={loadingTrack} isDark={isDark} />
               </motion.div>
             )}
 
@@ -290,8 +291,8 @@ export default function Home() {
 
             {/* ── Col 6 ── */}
             {showTopArtists && (
-              <motion.div custom={15} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-6 lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]">
-                <TopArtistsCard topArtists={topArtists as any} topTracks={topTracks as any} isLoading={false} isDark={isDark} />
+              <motion.div custom={15} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-6 lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[196px]">
+                <TopArtistsCard topArtists={topArtists as any} topTracks={topTracks as any} isLoading={loadingArtists || loadingTracks} isDark={isDark} />
               </motion.div>
             )}
 
