@@ -184,6 +184,9 @@ export default function Home() {
   const showTrack = loadingTrack || Boolean(nowPlaying);
   const showTopArtists = (loadingArtists || Boolean(topArtists?.length)) && (loadingTracks || Boolean(topTracks?.length));
   const musicCards = Number(showTrack) + Number(showTopArtists);
+  // On a desktop the track moves to the last column when the top lists have nothing to show, so it
+  // waits, out of sight, to know its column.
+  const trackColumn = loadingArtists || loadingTracks ? "lg:invisible" : "";
 
   const localizedFeaturedProjects = featuredProjects.map(p => ({
     id: p.id,
@@ -277,7 +280,7 @@ export default function Home() {
 
             {/* ── Col 5 ── */}
             {showTrack && (
-              <motion.div custom={12} variants={fadeUp} initial="hidden" animate="show" className={`${showTopArtists ? "lg:col-start-5" : "lg:col-start-6"} lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]`}>
+              <motion.div custom={12} variants={fadeUp} initial="hidden" animate="show" className={`${showTopArtists ? "lg:col-start-5" : "lg:col-start-6"} ${trackColumn} lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]`}>
                 <AlbumArtCard nowPlaying={nowPlaying as any} isLoading={loadingTrack} isDark={isDark} />
               </motion.div>
             )}
