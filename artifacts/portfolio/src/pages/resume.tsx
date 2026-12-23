@@ -606,10 +606,13 @@ export default function ResumePage() {
         </motion.div>
       </div>
 
-      {/* Print-only: always ATS, always in DOM */}
-      <div className="print-only">
-        <ATSResume />
-      </div>
+      {/* Print-only: always ATS, always in the browser's DOM. The server's HTML goes without it, or it
+          would say the whole resume twice. */}
+      {typeof document !== "undefined" && (
+        <div className="print-only">
+          <ATSResume />
+        </div>
+      )}
 
       <div className="no-print print-hidden text-center text-[10px] py-6 border-t border-base text-faint">
         {t('footer.generatedFrom')} <span className="font-semibold text-brand">lucashdo.com</span>
