@@ -38,7 +38,6 @@
 }
 .folded a:nth-child(n + 13) span { left: auto; right: 0; }
 .folded a:hover span { opacity: 1; transform: none; }
-@media (pointer: coarse) { .folded { pointer-events: none; } }
 .towel-pile { display: flex; flex: 1; min-height: 0; flex-direction: column; }
 .towel {
   position: relative;
@@ -118,6 +117,7 @@
   font-weight: 600;
   color: var(--towel-soft);
 }
+.towel-site::after { content: ""; position: absolute; inset: -13px -10px; }
 .towel[data-open="true"] .towel-site { display: inline-flex; }
 .towel-site:hover { color: var(--towel-ink); text-decoration: underline; text-underline-offset: 3px; }
 .towel-next { display: flex; height: 32px; flex-shrink: 0; align-items: center; gap: 7px; padding: 0 16px; font-size: 11px; outline: none; }
@@ -260,6 +260,7 @@
 .timeline-awards { position: relative; height: 16px; }
 .timeline-awards li { position: absolute; transform: translateX(-50%); }
 .timeline-awards button { display: flex; height: 16px; align-items: center; gap: 1px; padding: 0 5px; border-radius: 9px; background: var(--study-soft); color: var(--study); font-size: 10px; font-weight: 700; outline: none; }
+.timeline-awards button::after { content: ""; position: absolute; inset: -6px -5px; }
 .timeline-awards button[data-picked="true"] { box-shadow: 0 0 0 2px var(--study); }
 .timeline-panel { position: relative; min-height: 104px; flex-shrink: 0; }
 .timeline-label { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; line-height: 1.2; color: var(--accent-text); }
@@ -280,6 +281,15 @@
   .timeline-text { -webkit-line-clamp: 3; }
 }
 @container card (max-width: 519px) { .timeline-name { font-size: 10px; letter-spacing: -0.01em; } .timeline-bar { column-gap: 3px; } }
+/* Under a finger, as tall as there is room for. */
+@media (pointer: coarse) {
+  .folded { pointer-events: none; }
+  .towel-next { height: 44px; }
+  .timeline-lanes { gap: 1px; }
+  .timeline-bar { height: 25px; border-radius: 13px; }
+  .timeline-bar .timeline-name { line-height: 25px; }
+  .timeline-bar .timeline-logo { height: 21px; }
+}
 
 /* ── Depth and light, for the mouse ── */
 .home-cloud, .home-sun, .wow-far, .wow-near { transition: translate 0.35s ease-out; }

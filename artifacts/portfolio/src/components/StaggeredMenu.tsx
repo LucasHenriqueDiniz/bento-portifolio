@@ -143,7 +143,7 @@ export default function StaggeredMenu({
           type="button"
           aria-label={t(open ? "menu.closeMenu" : "menu.openMenu")}
           onClick={toggle}
-          className={`pointer-events-auto inline-flex items-center gap-2 text-sm font-semibold ${open ? "text-main" : closedColor}`}
+          className={`pointer-events-auto -mr-2 inline-flex min-h-11 items-center gap-2 px-2 text-sm font-semibold ${open ? "text-main" : closedColor}`}
         >
           {t(open ? "menu.close" : "menu.label")}
           <span ref={iconRef} className="relative w-3.5 h-3.5 inline-flex items-center justify-center">

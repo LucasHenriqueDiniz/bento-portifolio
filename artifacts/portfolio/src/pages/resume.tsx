@@ -228,7 +228,7 @@ function VisualResume() {
                     )}
                   </div>
                   {job.url ? (
-                    <a href={job.url} target="_blank" rel="noreferrer" className="text-[14px] font-medium hover:underline text-sub">{getInstitution(job)}</a>
+                    <a href={job.url} target="_blank" rel="noreferrer" className="relative text-[14px] font-medium hover:underline text-sub after:absolute after:-inset-x-2 after:-inset-y-3.5">{getInstitution(job)}</a>
                   ) : (
                     <p className="text-[14px] font-medium text-sub">{getInstitution(job)}</p>
                   )}
@@ -425,7 +425,7 @@ function ATSResume() {
   const getEducationTitle = (ed: any) => currentLang === 'en' ? (ed.titleEn || ed.title) : (ed.title || ed.titleEn);
 
   return (
-    <div className="resume-content max-w-[800px] mx-auto px-5 py-7 sm:my-8 sm:p-10 space-y-6 bg-panel text-main sm:rounded-md sm:border sm:border-base sm:shadow-token-md">
+    <div className="resume-content max-w-[800px] mx-auto px-5 py-7 sm:my-8 sm:p-10 space-y-6 bg-panel text-main sm:rounded-md sm:border sm:border-base sm:shadow-token-md print:border-0">
       <section className="resume-header">
         <h1 className="text-[28px] leading-tight font-black">Lucas Henrique Diniz</h1>
         <p className="text-[15px] font-bold mt-0.5">{t('header.role')}</p>
@@ -559,13 +559,13 @@ export default function ResumePage() {
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
       </div>
 
-      <header className="no-print print-hidden sticky top-14 z-40 h-14 border-b border-base bg-header backdrop-blur-sm">
+      <header className="no-print print-hidden sticky top-14 z-40 h-14 pointer-coarse:h-16 border-b border-base bg-header backdrop-blur-sm">
         <div className="max-w-[900px] mx-auto px-6 h-full flex items-center justify-between">
           <div className="flex items-center gap-1 p-1 rounded-xl border border-base bg-panel">
             <button
               onClick={() => setFormat("visual")}
               aria-pressed={format === "visual"}
-              className={`min-h-9 px-4 text-[13px] font-semibold border transition-colors rounded-lg ${
+              className={`min-h-9 px-4 text-[13px] font-semibold border pointer-coarse:min-h-11 transition-colors rounded-lg ${
                 format === "visual"
                   ? "bg-brand text-on-brand border-brand"
                   : "text-sub border-transparent hover:text-main"
@@ -576,7 +576,7 @@ export default function ResumePage() {
             <button
               onClick={() => setFormat("ats")}
               aria-pressed={format === "ats"}
-              className={`min-h-9 px-4 text-[13px] font-semibold border transition-colors rounded-lg ${
+              className={`min-h-9 px-4 text-[13px] font-semibold border pointer-coarse:min-h-11 transition-colors rounded-lg ${
                 format === "ats"
                   ? "bg-brand text-on-brand border-brand"
                   : "text-sub border-transparent hover:text-main"
@@ -589,7 +589,7 @@ export default function ResumePage() {
           <button
             onClick={handleDownloadPdf}
             disabled={isGeneratingPdf}
-            className="flex min-h-10 items-center gap-2 text-[13px] font-semibold px-3.5 rounded-lg border transition-colors disabled:opacity-60 disabled:cursor-wait text-sub border-base hover:text-main"
+            className="flex min-h-10 items-center gap-2 text-[13px] pointer-coarse:min-h-11 font-semibold px-3.5 rounded-lg border transition-colors disabled:opacity-60 disabled:cursor-wait text-sub border-base hover:text-main"
             title={currentLang === 'en' ? 'Download ATS PDF' : 'Baixar PDF ATS'}
           >
             {isGeneratingPdf ? <FiLoader size={13} className="animate-spin" /> : <FiPrinter size={13} />}

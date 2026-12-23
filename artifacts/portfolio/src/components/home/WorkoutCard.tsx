@@ -112,7 +112,6 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
               >
                 <span className="relative flex-1 min-h-0 flex items-end">
                   <motion.span
-                    whileTap={{ scaleY: 0.72 }}
                     initial={{ scaleY: still ? 1 : 0 }}
                     animate={{ scaleY: 1 }}
                     transition={{ delay: 0.15 + i * 0.07, type: "spring", stiffness: 140, damping: 16 }}
@@ -123,7 +122,7 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
                         : { background: "linear-gradient(180deg, var(--accent) 0%, rgba(var(--accent-glow), 0.55) 100%)" }),
                       boxShadow: isActive && !bodyweight ? "0 0 14px -2px rgba(var(--accent-glow), 0.75)" : undefined,
                     }}
-                    className={`w-full origin-bottom rounded-t-[5px] transition-[opacity,box-shadow] duration-300 ${
+                    className={`w-full origin-bottom rounded-t-[5px] transition-[opacity,box-shadow,scale] duration-300 group-active:scale-y-[0.72] ${
                       bodyweight ? "border border-b-0 border-dashed border-brand bg-brand-subtle" : ""
                     } ${isActive ? "opacity-100" : "opacity-40"} group-focus-visible:ring-2 group-focus-visible:ring-(--accent)`}
                   />

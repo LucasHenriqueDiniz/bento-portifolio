@@ -7,6 +7,7 @@ import { ProjectsCard } from "./ProjectsCard";
 import { SkyCard } from "./SkyCard";
 import { skyOf } from "./Sky";
 import { WowCard, raceBackdropUrl } from "./WowCard";
+import { shortName } from "@/components/beach/shelf";
 import { featuredProjects, projects } from "@/constants";
 import { WOW_CHARACTER } from "@/test/fixtures/wowCharacter";
 
@@ -16,6 +17,7 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", async () => Response.json({ current: { temperature_2m: 25.6, weather_code: 61 } }));
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -37,7 +39,6 @@ describe.each([
 
     act(() => vi.advanceTimersByTime(34 * 40));
     expect(typed).toHaveTextContent("Desenvolvedor full-stack");
-    vi.useRealTimers();
   });
 
   it("is the heading the home page is named by", () => {
@@ -67,20 +68,19 @@ describe("ProjectsCard", () => {
     expect(open()).toHaveTextContent(first.highlight);
 
     act(() => vi.advanceTimersByTime(6000));
-    expect(open()).toHaveTextContent(second.name);
+    expect(open()).toHaveTextContent(second.highlight);
 
-    fireEvent.focus(screen.getByRole("link", { name: new RegExp(`^${third.name}`) }));
-    expect(open()).toHaveTextContent(third.name);
+    fireEvent.focus(screen.getByRole("link", { name: new RegExp(`^${shortName(third)}`) }));
+    expect(open()).toHaveTextContent(third.highlight);
     act(() => vi.advanceTimersByTime(20_000));
-    expect(open()).toHaveTextContent(third.name);
-    vi.useRealTimers();
+    expect(open()).toHaveTextContent(third.highlight);
   });
 
   it("goes to each project on it, to all of them and to the one being built", () => {
     render(<ProjectsCard />);
 
-    for (const { id, name } of featuredProjects.slice(0, 5)) {
-      expect(screen.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveAttribute("href", `/projects/${id}`);
+    for (const project of featuredProjects.slice(0, 5)) {
+      expect(screen.getByRole("link", { name: new RegExp(`^${shortName(project)}`) })).toHaveAttribute("href", `/projects/${project.id}`);
     }
     expect(screen.getByRole("link", { name: `ver os ${projects.length}` })).toHaveAttribute("href", "/projects");
     expect(screen.getByRole("link", { name: /^Em desenvolvimento: / })).toHaveAttribute("href", "/games/voxel-zombie");

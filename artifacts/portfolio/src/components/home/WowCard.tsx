@@ -182,7 +182,7 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
                   href={armoryUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="block text-[17px] font-black leading-[1.1] tracking-tight bg-clip-text text-transparent outline-none focus-visible:underline hover:brightness-125"
+                  className="block text-[17px] font-black leading-[1.1] tracking-tight bg-clip-text text-transparent rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[#ffe9a8] focus-visible:ring-offset-4 focus-visible:ring-offset-black/60 hover:brightness-125"
                   style={{ backgroundImage: `linear-gradient(180deg, #fff3c4, ${GOLD} 55%, #b8862e)` }}
                   aria-label={`${character.name} ${character.surname}: ${t("wow.openArmory")}`}
                 >
