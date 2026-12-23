@@ -1,279 +1,128 @@
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FiSearch } from "react-icons/fi";
+import { useLocation, useRoute } from "wouter";
 import SiteHeader from "@/components/SiteHeader";
 import SEO from "@/components/SEO";
-import { Decor } from "@/components/beach/Decor";
-import { EVENING_SKIES, MORNING_SKY, lookOf } from "@/components/beach/look";
-import { Sand } from "@/components/beach/Sand";
+import { BeachMap } from "@/components/beach/BeachMap";
+import { MORNING_SKY, lookOf } from "@/components/beach/look";
+import { ProjectView } from "@/components/beach/ProjectView";
 import { Scene } from "@/components/beach/Scene";
-import { ArchiveSign, FeaturedStop } from "@/components/beach/Signs";
-import { useBeachWalk, useMoment, useNobodyThere } from "@/components/beach/useBeachWalk";
-import type { Place } from "@/components/beach/walk";
+import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors, type Filter } from "@/components/beach/shelf";
+import { Shore } from "@/components/beach/Shore";
+import { useTravel } from "@/components/beach/useTravel";
+import { projects } from "@/constants";
 import { useTheme } from "@/hooks/useTheme";
-import { projects, type Project } from "@/constants";
+import { projectSeo } from "@/lib/seo";
+import NotFound from "./not-found";
 
-type ProjectTag = "all" | "website" | "software" | "extension";
+const byId = (id: string) => projects.find((project) => project.id === id);
+const addressOf = (id: string) => (id ? `/projects/${id}` : "/projects");
 
-const GREETS_FOR_MS = 4_000;
-const ASLEEP_AFTER_MS = 40_000;
+/** What was picked, kept while the visitor goes in and out of projects, and in the map's address. */
+function useFilter(isMap: boolean) {
+  const [filter, setFilter] = useState<Filter>(NO_FILTER);
+  const [isRead, setIsRead] = useState(false);
 
-/** Years are stored as "2025" or "2025-2026"; returns every year mentioned. */
-function parseYears(year?: string): number[] {
-  if (!year) return [];
-  return year.split("-").map((part) => Number(part.trim())).filter((n) => Number.isFinite(n) && n > 1990);
-}
-
-function lastYear(year?: string): string {
-  const years = parseYears(year);
-  return years.length ? String(years[years.length - 1]) : "—";
-}
-
-/** The evening falls along the archive: `share` is how far along it a project is, from 0 to 1. */
-function eveningSky(share: number): string {
-  const at = share * (EVENING_SKIES.length - 1);
-  const i = Math.min(Math.floor(at), EVENING_SKIES.length - 2);
-  return `color-mix(in oklab, ${EVENING_SKIES[i]}, ${EVENING_SKIES[i + 1]} ${Math.round((at - i) * 100)}%)`;
-}
-
-export default function ProjectsPage() {
-  const { t, i18n } = useTranslation(["projects", "common"]);
-  const lang = i18n.language?.split("-")[0] === "en" ? "en" : "pt";
-  const isEn = lang === "en";
-  const [query, setQuery] = useState("");
-  const [activeTag, setActiveTag] = useState<ProjectTag>("all");
-  const { isDark, toggleTheme } = useTheme();
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return projects.filter((p) => {
-      if (activeTag !== "all" && p.category !== activeTag) return false;
-      if (!q) return true;
-      const localized = [
-        p.name,
-        isEn ? p.descriptionEn : p.description,
-        isEn ? p.highlightEn : p.highlight,
-        isEn ? p.typeEn : p.type,
-        (isEn ? p.roleEn : p.role) ?? "",
-        p.year ?? "",
-        p.techStack.join(" "),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return localized.includes(q);
-    });
-  }, [query, activeTag, isEn]);
-
-  const featured = useMemo(
-    () =>
-      filtered
-        .filter((p) => p.featured)
-        .sort((a, b) => (a.priority ?? 999) - (b.priority ?? 999)),
-    [filtered]
-  );
-
-  const rest = useMemo(
-    () =>
-      filtered
-        .filter((p) => !p.featured)
-        .sort((a, b) => {
-          const byYear = (parseYears(b.year).pop() ?? 0) - (parseYears(a.year).pop() ?? 0);
-          return byYear !== 0 ? byYear : (a.priority ?? 999) - (b.priority ?? 999);
-        }),
-    [filtered]
-  );
-
-  const stats = useMemo(() => {
-    const allYears = projects.flatMap((p) => parseYears(p.year));
-    const span = allYears.length ? Math.max(...allYears) - Math.min(...allYears) + 1 : 0;
-    return {
-      total: projects.length,
-      live: projects.filter((p) => Boolean(p.url)).length,
-      years: span,
-    };
+  // After mounting: the server's HTML has every project, whatever the address asks for.
+  useEffect(() => {
+    if (window.location.search) setFilter(filterFromSearch(window.location.search));
+    setIsRead(true);
   }, []);
+  useEffect(() => {
+    if (!isMap || !isRead) return;
+    const { pathname, search } = window.location;
+    const wanted = filterToSearch(filter);
+    if (search !== wanted) window.history.replaceState(window.history.state, "", pathname + wanted);
+  }, [filter, isMap, isRead]);
 
-  const categoryTags = useMemo(
-    () =>
-      [
-        { value: "all", label: t("index.all") },
-        { value: "website", label: t("index.categories.website") },
-        { value: "software", label: t("index.categories.software") },
-        { value: "extension", label: t("index.categories.extension") },
-      ] as const,
-    [t]
+  return [filter, setFilter] as const;
+}
+
+/**
+ * The projects, as one beach: seen from above with all of them on it, or from the sand in front of one.
+ * Both addresses are this page, so going from one to the other moves what is on the screen and loads nothing.
+ */
+function Beach({ open }: { open: string }) {
+  const { t, i18n } = useTranslation(["projects", "common"]);
+  const isEn = i18n.language?.split("-")[0] === "en";
+  const lang = isEn ? "en" : "pt";
+  const { isDark, toggleTheme } = useTheme();
+  const [, navigate] = useLocation();
+  const world = useRef<HTMLDivElement>(null);
+
+  const [{ at, from }, setTrip] = useState<{ at: string; from: string | null }>({ at: open, from: null });
+  if (at !== open) setTrip({ at: open, from: at });
+  useTravel(world, { at, from }, () => setTrip((trip) => ({ ...trip, from: null })));
+
+  const [filter, setFilter] = useFilter(at === "");
+  const found = useMemo(() => find(filter, lang), [filter, lang]);
+  const project = byId(at);
+  const { previous, next } = neighbors(at, found);
+
+  // Once seen, the map stays behind the projects as it was left. An address of a project does not bring it.
+  const [hasMap, setHasMap] = useState(open === "");
+  if (!hasMap && at === "") setHasMap(true);
+
+  const go = useCallback(
+    (id: string) => {
+      const cameFromMap = Boolean((window.history.state as { fromMap?: boolean } | null)?.fromMap);
+      if (id === "" && cameFromMap) return window.history.back();
+      // From the map, however many projects were seen, the browser's Back goes to the map.
+      navigate(addressOf(id), { replace: cameFromMap && id !== "", state: cameFromMap && id !== "" ? { fromMap: true } : null });
+    },
+    [navigate]
   );
 
-  const root = useRef<HTMLElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
-  const names = useRef<HTMLOListElement>(null);
-  const crab = useRef<HTMLDivElement>(null);
-  const beach = useMemo(() => ({ root, stage, track, names, crab }), []);
-  const places = useMemo<Place[]>(
-    () => [
-      { id: "", kind: "panel", sky: MORNING_SKY },
-      ...featured.map((project) => ({ id: project.id, kind: "panel" as const, sky: lookOf(project).sky })),
-      ...rest.map((project, i) => ({ id: project.id, kind: "sign" as const, sky: eveningSky(i / Math.max(1, rest.length - 1)) })),
-    ],
-    [featured, rest]
-  );
-  const { current, resting, goTo, visit, turn } = useBeachWalk(beach, places);
-  const greets = useMoment(resting && current === 0, GREETS_FOR_MS);
-  const nobodyThere = useNobodyThere(ASLEEP_AFTER_MS);
+  useEffect(() => {
+    if (at === "") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
+      if ((event.target as HTMLElement).closest?.("input, textarea, select, aside")) return;
+      if (event.key === "Escape") go("");
+      else if (event.key === "ArrowRight" && next) go(next.id);
+      else if (event.key === "ArrowLeft" && previous) go(previous.id);
+      else return;
+      event.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [at, next, previous, go]);
 
-  const namesInTheSand = useMemo(
-    () => [{ id: "", name: t("beach.start") }, ...[...featured, ...rest].map(({ id, name }) => ({ id, name: name.split(" - ")[0] }))],
-    [featured, rest, t]
-  );
-
-  const isFiltered = activeTag !== "all" || query.trim() !== "";
-  const signProps = (project: Project, i: number) => ({
-    project,
-    number: projects.indexOf(project) + 1,
-    year: lastYear(project.year),
-    lang: lang as "pt" | "en",
-    current: current === i,
-    near: Math.abs(current - i) <= (i > featured.length ? 10 : 2),
-  });
+  const sky = project ? lookOf(project).sky : MORNING_SKY;
+  const day = project ? SHELF.indexOf(project) / (SHELF.length - 1) : 0;
+  const views = [from, at].filter((id): id is string => Boolean(id)).map((id) => byId(id)!);
 
   return (
     <>
-      <SEO
-        title={t("common:seo.projects.title")}
-        description={t("common:seo.projects.description")}
-        url="/projects"
-      />
-      <div className="beach">
+      {project ? (
+        <SEO {...projectSeo(project, lang)} />
+      ) : (
+        <SEO title={t("common:seo.projects.title")} description={t("common:seo.projects.description")} url="/projects" />
+      )}
+      <div
+        ref={world}
+        className="beach world"
+        data-at={at ? "project" : "map"}
+        style={{ ["--sky-a" as string]: sky, ["--day" as string]: day.toFixed(3) }}
+      >
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onBeach />
-
-        <main ref={root} className="beach-walk">
-          <div ref={stage} className="beach-stage">
-            <Scene />
-
-            <div ref={track} className="beach-track">
-              {/* ─── The start: what this is, and how to find something in it ─── */}
-              <section data-place className="beach-intro">
-                <p className="beach-eyebrow">{t("index.eyebrow")}</p>
-                <h1 className="beach-title">{t("title")}</h1>
-                <p className="beach-lead">{t("index.lead")}</p>
-
-                <dl className="beach-numbers">
-                  {[
-                    { value: stats.total, label: t("index.stats.total") },
-                    { value: stats.live, label: t("index.stats.live") },
-                    { value: stats.years, label: t("index.stats.years") },
-                  ].map(({ value, label }) => (
-                    <div key={label} className="flex flex-col-reverse">
-                      <dt>{label}</dt>
-                      <dd className="beach-title">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-
-                <form
-                  className="beach-find"
-                  role="search"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    if (filtered.length > 0) visit(1);
-                  }}
-                >
-                  <div className="beach-search">
-                    <FiSearch size={18} aria-hidden />
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(event) => setQuery(event.target.value)}
-                      placeholder={t("search.placeholder")}
-                      aria-label={t("search.placeholder")}
-                    />
-                  </div>
-                  <div role="group" aria-label={t("index.filter")} className="beach-filter">
-                    {categoryTags.map(({ value, label }) => (
-                      <button key={value} type="button" aria-pressed={activeTag === value} onClick={() => setActiveTag(value)}>
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="beach-found">
-                    <p aria-live="polite">
-                      {!isFiltered ? (
-                        <>
-                          <span className="pointer-coarse:hidden">{t("beach.hint")}</span>
-                          <span className="hidden pointer-coarse:inline">{t("beach.hintTouch")}</span>
-                        </>
-                      ) : filtered.length > 0 ? (
-                        t("beach.found", { count: filtered.length })
-                      ) : (
-                        t("index.empty")
-                      )}
-                    </p>
-                    {isFiltered && filtered.length > 0 && <button type="submit">{t("beach.first")}</button>}
-                    {isFiltered && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setQuery("");
-                          setActiveTag("all");
-                        }}
-                      >
-                        {t("index.clearFilters")}
-                      </button>
-                    )}
-                  </div>
-                </form>
-                <Decor kind="palm" className="beach-start-palm" />
-                <Decor kind="parasol" className="beach-start-parasol" />
-              </section>
-
-              {featured.length > 0 && (
-                <section aria-labelledby="featured" className="beach-highlights">
-                  <h2 id="featured" className="beach-plank beach-title">
-                    {t("index.featured")}
-                  </h2>
-                  <ul className="beach-featured">
-                    {featured.map((project, i) => (
-                      <FeaturedStop key={project.id} {...signProps(project, i + 1)} />
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {rest.length > 0 && (
-                <section aria-labelledby="archive" data-archive className="beach-archive">
-                  <div className="beach-archive-title">
-                    <h2 id="archive" className="beach-title">
-                      {t("index.fullArchive")} — {rest.length}
-                    </h2>
-                  </div>
-                  <ul className="beach-signs">
-                    {rest.map((project, i) => (
-                      <ArchiveSign key={project.id} {...signProps(project, i + 1 + featured.length)} />
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {filtered.length > 0 && (
-                <div className="beach-end">
-                  <Decor kind="palm" className="beach-end-palm" />
-                </div>
-              )}
-            </div>
-
-            <Sand
-              places={namesInTheSand}
-              current={Math.min(current, namesInTheSand.length - 1)}
-              mood={greets ? "wave" : nobodyThere ? "asleep" : "calm"}
-              names={names}
-              crab={crab}
-              onGo={goTo}
-              onTurn={turn}
-            />
-          </div>
+        <Scene />
+        <div className="world-sand" aria-hidden="true" />
+        <main>
+          {hasMap && <BeachMap filter={filter} found={found} lang={lang} onFilter={setFilter} away={at !== "" && from !== ""} />}
+          {views.map((view) => (
+            <ProjectView key={view.id} project={view} isEn={isEn} {...neighbors(view.id, found)} onGo={go} />
+          ))}
         </main>
+        <Shore world={world} at={at} found={found} filter={filter} onFilter={setFilter} previous={previous} next={next} onGo={go} />
       </div>
     </>
   );
+}
+
+export default function ProjectsPage() {
+  const [, params] = useRoute<{ id?: string }>("/projects/:id?");
+  const id = params?.id ?? "";
+  if (id && !byId(id)) return <NotFound />;
+  return <Beach open={id} />;
 }

@@ -11,8 +11,8 @@ import Home from "@/pages/home";
  */
 export const PAGES: Record<string, ComponentType> = {
   "/": Home,
-  "/projects": lazyPage(() => import("@/pages/projects")),
-  "/projects/:id": lazyPage(() => import("@/pages/project-detail")),
+  // One page for the map and for each project, so that going from one to the other keeps it on the screen.
+  "/projects/:id?": lazyPage(() => import("@/pages/projects")),
   "/resume": lazyPage(() => import("@/pages/resume")),
   "/donate": lazyPage(() => import("@/pages/donate")),
   "/contact": lazyPage(() => import("@/pages/contact")),
@@ -24,7 +24,7 @@ export const NotFound = lazyPage(() => import("@/pages/not-found"));
 
 const pageAt = (address: string): ComponentType =>
   Object.entries(PAGES).find(([path]) =>
-    new RegExp(`^${path.replace(/:\w+/g, "[^/]+")}/?$`, "i").test(address)
+    new RegExp(`^${path.replace(/\/:\w+\?/g, "(/[^/]+)?").replace(/:\w+/g, "[^/]+")}/?$`, "i").test(address)
   )?.[1] ?? NotFound;
 
 /** Brings the code of the page at an address, for it to render at once. */

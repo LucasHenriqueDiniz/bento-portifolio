@@ -14,15 +14,19 @@ import { FirstPage } from "@/components/FirstPage";
 import { useStartAtTop } from "@/hooks/useStartAtTop";
 import { NotFound, PAGES } from "@/routes";
 
+/** What is one page to the router: the projects page has an address for each project, and moves between them itself. */
+const pageOf = (location: string) => location.replace(/^\/projects(\/.*)?$/i, "/projects");
+
 function Router() {
   const [location] = useLocation();
-  useStartAtTop(location);
+  const page = pageOf(location);
+  useStartAtTop(page);
 
   return (
     // "clip", not "hidden": that one makes a scroller of it, and nothing inside could be sticky.
     <div className="relative overflow-x-clip">
       <motion.div
-        key={location}
+        key={page}
         initial={{ opacity: 0, y: 10, scale: 0.995 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}

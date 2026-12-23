@@ -10,8 +10,6 @@ export interface Look {
 }
 
 export const MORNING_SKY = "#a3dcef";
-/** The sky of the archive goes from the first to the last as the walk reaches its end. */
-export const EVENING_SKIES = ["#ffe3a9", "#ffcaa0", "#ffb3b3"];
 
 const LOOKS: Record<string, Look> = {
   "heartopia-guide": { sky: "#ffd67a", decor: "parasol", colors: ["#f0803a", "#fffaf0"] },

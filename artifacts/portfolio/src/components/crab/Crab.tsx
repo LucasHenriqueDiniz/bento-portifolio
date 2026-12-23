@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-export type CrabMood = "calm" | "wave" | "happy" | "lost" | "asleep";
+export type CrabMood = "calm" | "wave" | "point" | "happy" | "lost" | "asleep";
 
 interface CrabProps {
   mood?: CrabMood;

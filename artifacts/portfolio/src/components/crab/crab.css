@@ -75,6 +75,14 @@
 @keyframes crab-wave { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(9deg); } }
 @keyframes crab-snap { 50% { transform: rotate(-22deg); } }
 
+/* Showing something above: both claws go up to it, and it stands on the tips of its legs. */
+.crab[data-mood="point"] .crab-breath { animation: crab-reach 1s ease-in-out infinite alternate; }
+.crab[data-mood="point"] .crab-arm { transform: translateY(-9px) rotate(9deg); transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.crab[data-mood="point"] .crab-finger { animation: crab-snap 0.5s ease-in-out 3; }
+.crab[data-mood="point"] .crab-mouth-smile { display: none; }
+.crab[data-mood="point"] .crab-mouth-open { display: inline; }
+@keyframes crab-reach { from { transform: translateY(-3px); } to { transform: translateY(-9px) scaleY(1.02); } }
+
 .crab[data-mood="happy"] .crab-breath { animation: crab-jump 0.55s cubic-bezier(0.3, 0, 0.3, 1) 2; }
 .crab[data-mood="happy"] .crab-arm { animation: crab-cheer 0.275s ease-in-out 4 alternate; }
 .crab[data-mood="happy"] .crab-finger { animation: crab-snap 0.275s ease-in-out infinite; }

@@ -31,12 +31,12 @@ describe("asset references", () => {
     expect(missing).toEqual([]);
   });
 
-  // The archive on the projects page shows these, by the project's id: the covers are up to 1.6 MB.
-  it("every project of the archive with a cover has its small copy", () => {
+  // The signs on the projects page show these, by the project's id: the covers are up to 1.6 MB.
+  it("every project with a cover has its two small copies", () => {
     const missing = projects
-      .filter(({ featured, image }) => !featured && image)
-      .filter(({ id }) => !fs.existsSync(path.join(root, "public/projects/thumbs", `${id}.webp`)))
-      .map(({ id }) => id);
+      .filter(({ image }) => image)
+      .flatMap(({ id }) => [`${id}.webp`, `small/${id}.webp`])
+      .filter((file) => !fs.existsSync(path.join(root, "public/projects/thumbs", file)));
 
     expect(missing).toEqual([]);
   });

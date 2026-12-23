@@ -1,0 +1,77 @@
+import { projects, type Project } from "@/constants";
+
+export type Kind = "all" | Project["category"];
+export const KINDS: Kind[] = ["all", "website", "software", "extension"];
+
+export interface Filter {
+  kind: Kind;
+  query: string;
+}
+export const NO_FILTER: Filter = { kind: "all", query: "" };
+
+/** Years are stored as "2025" or "2025-2026"; returns every year mentioned. */
+export function parseYears(year?: string): number[] {
+  if (!year) return [];
+  return year.split("-").map((part) => Number(part.trim())).filter((n) => Number.isFinite(n) && n > 1990);
+}
+
+export const lastYear = (year?: string): number | null => parseYears(year).pop() ?? null;
+
+/** Every project in the order it stands on the beach: the featured ones, and then from the newest on. */
+export const SHELF: Project[] = [...projects].sort((a, b) => {
+  if (Boolean(a.featured) !== Boolean(b.featured)) return a.featured ? -1 : 1;
+  const byYear = a.featured ? 0 : (lastYear(b.year) ?? 0) - (lastYear(a.year) ?? 0);
+  return byYear || (a.priority ?? 999) - (b.priority ?? 999);
+});
+
+const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+
+/** The projects a filter keeps, searching names, texts and technologies in the language of the page. */
+export function find({ kind, query }: Filter, lang: "pt" | "en"): Project[] {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return SHELF.filter((project) => {
+    if (kind !== "all" && project.category !== kind) return false;
+    if (words.length === 0) return true;
+    const isEn = lang === "en";
+    const text = plain(
+      [
+        project.name,
+        project.id.replaceAll("-", " "),
+        isEn ? project.descriptionEn : project.description,
+        isEn ? project.highlightEn : project.highlight,
+        isEn ? project.typeEn : project.type,
+        isEn ? project.roleEn : project.role,
+        project.year,
+        ...project.techStack,
+      ].join(" ")
+    );
+    return words.every((word) => text.includes(word));
+  });
+}
+
+/**
+ * The projects on each side of one, among those the filter keeps. One the filter left out still has
+ * neighbors: the kept ones nearest to where it stands.
+ */
+export function neighbors(id: string, found: Project[]): { previous: Project | null; next: Project | null } {
+  const spot = (project: Project) => SHELF.indexOf(project);
+  const here = SHELF.findIndex((project) => project.id === id);
+  return {
+    previous: found.findLast((project) => spot(project) < here) ?? null,
+    next: found.find((project) => spot(project) > here) ?? null,
+  };
+}
+
+/** The filter as it goes in the map's address, so that reloading or sharing it keeps what was picked. */
+export function filterToSearch({ kind, query }: Filter): string {
+  const params = new URLSearchParams();
+  if (kind !== "all") params.set("type", kind);
+  if (query.trim()) params.set("q", query.trim());
+  return params.size ? `?${params}` : "";
+}
+
+export function filterFromSearch(search: string): Filter {
+  const params = new URLSearchParams(search);
+  const kind = params.get("type") as Kind;
+  return { kind: KINDS.includes(kind) ? kind : "all", query: params.get("q") ?? "" };
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type DecorKind = "parasol" | "ball" | "boat" | "palm" | "surfboard" | "castle" | "kite" | "bucket" | "starfish" | "ring";
+export type DecorKind = "parasol" | "ball" | "boat" | "palm" | "surfboard" | "castle" | "kite" | "bucket" | "starfish" | "ring" | "shell";
 
 /** Five gores of a parasol, each hanging from the top to the scalloped edge, in the two colors by turns. */
 const GORES = Array.from({ length: 5 }, (_, i) => {
@@ -108,6 +108,16 @@ const DRAWINGS: Record<DecorKind, { viewBox: string; art: ReactNode }> = {
       <>
         <path d="M60 8q7 0 9 8l7 22q1 3 4 3l23 1q9 1 11 7t-5 12L91 76q-3 2-2 5l7 22q2 8-3 12t-13-1L62 101q-2-2-5 0l-18 13q-8 5-13 1t-3-12l7-22q1-3-2-5L10 61q-7-6-5-12t11-7l23-1q3 0 4-3l7-22q2-8 10-8z" fill="var(--one)" />
         <path d="M60 32v.01M60 46v.01M38 54h.01M82 54h.01M46 84h.01M74 84h.01M60 66h.01" stroke="var(--two)" strokeWidth="7" strokeLinecap="round" />
+      </>
+    ),
+  },
+  shell: {
+    viewBox: "0 0 120 100",
+    art: (
+      <>
+        <path d="M60 96L8 52C2 24 26 4 60 4s58 20 52 48z" fill="var(--one)" />
+        <path d="M60 94L26 24M60 94L46 12M60 94L74 12M60 94L94 24" fill="none" stroke="var(--two)" strokeWidth="5" strokeLinecap="round" />
+        <path d="M44 84h32l6 12H38z" fill="var(--two)" />
       </>
     ),
   },
