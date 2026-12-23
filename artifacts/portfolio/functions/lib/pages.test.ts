@@ -3,19 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import { projects } from "../../src/constants/projects";
 import { pageHead } from "../../src/lib/seo";
+import { PAGES } from "../../src/routes";
 import { findPage, visitorLang } from "./pages";
 
 const root = path.resolve(__dirname, "..", "..");
 
 describe("findPage", () => {
   // Without this, a page added to the site would open for visitors and answer 404 to everyone else.
-  it("knows every route of src/App.tsx", () => {
-    const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8");
-    const routes = [...app.matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]);
-    const notFoundRoute = 1;
-
-    expect(routes.length).toBe([...app.matchAll(/<Route\s/g)].length - notFoundRoute);
-    expect(routes.filter((route) => !findPage(route.replace("/projects/:id", `/projects/${projects[0].id}`), "en"))).toEqual([]);
+  it("knows every page of src/routes.ts", () => {
+    expect(Object.keys(PAGES).filter((route) => !findPage(route.replace("/projects/:id", `/projects/${projects[0].id}`), "en"))).toEqual([]);
   });
 
   it.each(["/projects/", "/Projects", "/projects/heartopia-guide/", "/projects/heartopia%2Dguide"])("finds the page at %s, as the site's router does", (address) => {
@@ -41,6 +37,35 @@ describe.each(["pt", "en"] as const)("link previews of projects in %s", (lang) =
     expect(pictures.filter(({ origin }) => origin !== "https://lucashdo.com")).toEqual([]);
     expect(pictures.filter(({ pathname }) => !fs.existsSync(path.join(root, "public", pathname)))).toEqual([]);
     expect(pictures.filter(({ pathname }) => !/\.(jpg|png)$/.test(pathname))).toEqual([]);
+  });
+});
+
+describe("structured data", () => {
+  const blocksOf = (id: string) => pageHead(findPage(`/projects/${id}`, "en") ?? {}, "en").structuredData;
+
+  it("says where a project's code is, and never that this page is the project's own", () => {
+    const [funsona, breadcrumb] = blocksOf("funsona");
+
+    expect(funsona).toMatchObject({
+      "@type": "SoftwareSourceCode",
+      name: "FunSona",
+      url: "https://lucashdo.com/projects/funsona",
+      sameAs: ["https://funsona.com/", "https://github.com/LucasHenriqueDiniz/funsona"],
+      codeRepository: "https://github.com/LucasHenriqueDiniz/funsona",
+      dateCreated: "2025",
+    });
+    expect((breadcrumb.itemListElement as { name: string }[]).map(({ name }) => name)).toEqual(["Home", "Projects", "FunSona"]);
+  });
+
+  it.each([
+    ["tglinks", "CreativeWork"],
+    ["teste-de-qi", "SoftwareApplication"],
+  ])("calls %s, with no public code, a %s", (id, type) => {
+    expect(blocksOf(id)[0]["@type"]).toBe(type);
+  });
+
+  it("gives this site no other address of its own", () => {
+    expect(blocksOf("bento-portfolio")[0].sameAs).toEqual(["https://github.com/LucasHenriqueDiniz/bento-portifolio"]);
   });
 });
 

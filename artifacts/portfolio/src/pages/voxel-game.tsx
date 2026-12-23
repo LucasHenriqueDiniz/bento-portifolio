@@ -62,7 +62,7 @@ export default function VoxelGamePage() {
   return (
     <>
       <SEO title={voxelGame.name} description={voxelGame.tagline[lang]} url={voxelGame.path} image={hero?.src} />
-      <div className={`min-h-screen bg-canvas text-main transition-colors duration-300 ${isDark ? "dark" : ""}`}>
+      <div className="min-h-screen bg-canvas text-main transition-colors duration-300">
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
         <main className="relative mx-auto w-full max-w-[1080px] px-4 pb-16 pt-24 sm:px-6 sm:pt-28">

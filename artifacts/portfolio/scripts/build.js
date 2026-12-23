@@ -1,6 +1,7 @@
 import { spawn } from "child_process";
 import process from "process";
 import { generateSitemap } from "./generate-sitemap.mjs";
+import { prerender } from "./prerender.mjs";
 
 const start = Date.now();
 
@@ -16,10 +17,17 @@ const child = spawn("npx", ["vite", "build", "--config", "vite.config.ts"], {
   windowsHide: true,
 });
 
-child.on("close", (code) => {
+child.on("close", async (code) => {
   if (code === 0) {
     // After the build: Vite empties the output directory first.
     generateSitemap();
+    try {
+      await prerender();
+    } catch (error) {
+      // A page with no content in its HTML is what this step exists to avoid, so it does not go out.
+      console.error("Prerender failed:", error);
+      process.exit(1);
+    }
     const duration = ((Date.now() - start) / 1000).toFixed(2);
     console.log(`Build completed in ${duration}s`);
   } else {

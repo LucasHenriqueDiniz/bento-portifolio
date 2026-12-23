@@ -103,7 +103,9 @@ export default function GalleryPage() {
   const { isDark, toggleTheme } = useTheme();
   const [activeItem, setActiveItem] = useState<MasonryItem | null>(null);
   const [pendingNsfwItem, setPendingNsfwItem] = useState<MasonryItem | null>(null);
-  const [skipNsfwWarning, setSkipNsfwWarning] = useState<boolean>(() => sessionStorage.getItem("gallery_skip_nsfw_warning") === "1");
+  const [skipNsfwWarning, setSkipNsfwWarning] = useState<boolean>(
+    () => typeof window !== "undefined" && sessionStorage.getItem("gallery_skip_nsfw_warning") === "1"
+  );
 
   const items = useMemo(() => rawItems.map((item) => ({ ...item, year: artYears[item.id] ?? "2022" })), []);
   useEffect(() => {
@@ -129,7 +131,7 @@ export default function GalleryPage() {
   return (
     <>
       <SEO title={t("common:seo.gallery.title")} description={t("common:seo.gallery.description")} url="/gallery" />
-      <div className={`min-h-screen w-full pt-14 bg-canvas text-main transition-colors duration-300 ${isDark ? "dark" : ""}`}>
+      <div className="min-h-screen w-full pt-14 bg-canvas text-main transition-colors duration-300">
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
       <div className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 py-8 sm:py-10 relative">
@@ -137,7 +139,7 @@ export default function GalleryPage() {
         <div className="pointer-events-none absolute -bottom-12 -left-14 w-56 h-56 rounded-full bg-sky-400/10 blur-3xl" />
 
         <div className="mb-6 sm:mb-8 relative z-10">
-          <div className="mt-1 min-h-[90px] sm:min-h-[120px] lg:min-h-[136px] h-auto">
+          <div className="[--gallery-title:#22170f] dark:[--gallery-title:#f4efe8] mt-1 min-h-[90px] sm:min-h-[120px] lg:min-h-[136px] h-auto">
             <TextPressure
               text={t("title")}
               alpha={false}
@@ -145,7 +147,7 @@ export default function GalleryPage() {
               width
               weight
               italic
-              textColor={isDark ? "#f4efe8" : "#22170f"}
+              textColor="var(--gallery-title)"
               minFontSize={36}
             />
           </div>

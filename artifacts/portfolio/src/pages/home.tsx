@@ -40,7 +40,8 @@ import {
 import { BentoSection } from "@/components/BentoSection";
 import { Card } from "@/components/Card";
 import { CardGlowProvider } from "@/components/CardGlowContext";
-import { contacts, featuredProjects, personSchema } from "@/constants";
+import { contacts, featuredProjects } from "@/constants";
+import { homeSeo } from "@/lib/seo";
 import { SiInstagram, SiDiscord, SiGithub } from "react-icons/si";
 import { FiMail } from "react-icons/fi";
 import { Linkedin } from "lucide-react";
@@ -199,8 +200,8 @@ export default function Home() {
 
   return (
     <>
-      <SEO structuredData={personSchema} />
-      <div className={`min-h-screen flex flex-col font-sans overflow-clip transition-colors duration-300 pt-14 bg-canvas text-main ${isDark ? "dark" : ""}`}>
+      <SEO {...homeSeo()} />
+      <div className="min-h-screen flex flex-col font-sans overflow-clip transition-colors duration-300 pt-14 bg-canvas text-main">
       {/* ── NAV ── */}
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
@@ -261,7 +262,7 @@ export default function Home() {
             <motion.div custom={8} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-3 lg:row-start-3 lg:col-span-2 lg:row-span-2 h-auto lg:h-full min-h-[200px]">
               {/* The WoW character when the API has one; the tech stack until then (no
                   Battle.net credentials, or the first load). */}
-              {wowCharacter ? <WowCard character={wowCharacter} /> : <TechStackCard isDark={isDark} />}
+              {wowCharacter ? <WowCard character={wowCharacter} /> : <TechStackCard />}
             </motion.div>
 
             {/* CV to the right */}

@@ -46,14 +46,14 @@ const lucideIconMap: Record<string, any> = {
 };
 
 // ─── Section Title Component ─────────────────────────────
-function SectionTitle({ children, icon: Icon, delay = 0, isDark }: { children: React.ReactNode; icon?: any; delay?: number; isDark: boolean }) {
+function SectionTitle({ children, icon: Icon, delay = 0 }: { children: React.ReactNode; icon?: any; delay?: number }) {
   return (
     <motion.div {...fadeUp(delay)} className="flex items-center gap-2 mb-3">
       {Icon && <Icon size={14} className="text-brand" />}
       <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-brand">
         {children}
       </h2>
-      <div className="flex-1 h-px ml-2" style={{ backgroundColor: isDark ? "var(--accent-subtle)" : "var(--accent-subtle)" }} />
+      <div className="flex-1 h-px ml-2" style={{ backgroundColor: "var(--accent-subtle)" }} />
     </motion.div>
   );
 }
@@ -91,7 +91,7 @@ function BulletList({ text, className = "text-[11px]" }: { text: string; classNa
 }
 
 // ─── Visual Resume ───────────────────────────────────────
-function VisualResume({ isDark }: { isDark: boolean }) {
+function VisualResume() {
   const { t, i18n } = useTranslation(['resume', 'common']);
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const dateLocale = currentLang === 'en' ? 'en-US' : 'pt-BR';
@@ -140,7 +140,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
   const renderJobLogo = (job: any) => {
     if (job.icon && job.icon.startsWith("/")) {
       return (
-        <div className={`w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-gray-100"}`}>
+        <div className="w-10 h-10 rounded-lg overflow-hidden flex items-center justify-center shrink-0 bg-gray-100 dark:bg-white/5">
           <img src={job.icon} alt="" className="w-full h-full object-cover" />
         </div>
       );
@@ -148,7 +148,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
     const LucideIcon = job.icon && lucideIconMap[job.icon];
     if (LucideIcon) {
       return (
-        <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-gray-100"}`}>
+        <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-gray-100 dark:bg-white/5">
           <LucideIcon size={20} className="text-brand" />
         </div>
       );
@@ -156,13 +156,13 @@ function VisualResume({ isDark }: { isDark: boolean }) {
     const FallbackIcon = jobFallbackIcons[job.institution];
     if (FallbackIcon) {
       return (
-        <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-gray-100"}`}>
+        <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-gray-100 dark:bg-white/5">
           <FallbackIcon size={20} className="text-brand" />
         </div>
       );
     }
     return (
-      <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${isDark ? "bg-white/5" : "bg-gray-100"}`}>
+      <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-gray-100 dark:bg-white/5">
         <FiBriefcase size={16} className="text-brand" />
       </div>
     );
@@ -179,7 +179,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
       <motion.section {...fadeUp(0)} className="flex gap-5 items-start">
         <img src="/selfie.webp" alt="Lucas" className="w-24 h-24 rounded-xl object-cover border-2 shrink-0 border-brand" />
         <div className="flex-1 min-w-0">
-          <h1 className="text-3xl font-black tracking-tight" style={{ color: isDark ? "#fff" : "#000" }}>Lucas Henrique Diniz</h1>
+          <h1 className="text-3xl font-black tracking-tight text-black dark:text-white">Lucas Henrique Diniz</h1>
           <p className="text-sm font-bold mt-1 text-brand">{t('header.role')}</p>
           <p className="text-[13px] leading-relaxed mt-2 text-sub">{t('header.summary')}</p>
           
@@ -188,7 +188,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
               <FiMail size={12} style={{ color: "#EA4335" }} /> <span>{ContactLinks.email}</span>
             </a>
             <a href={ContactLinks.github} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
-              <FiGithub size={12} style={{ color: isDark ? "#ccc" : "#333" }} /> <span>github.com/LucasHenriqueDiniz</span>
+              <FiGithub size={12} className="text-[#333] dark:text-[#ccc]" /> <span>github.com/LucasHenriqueDiniz</span>
             </a>
             <a href={ContactLinks.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:opacity-70 transition-opacity text-main">
               <Linkedin size={12} style={{ color: "#0A66C2" }} /> <span>linkedin.com/in/lucas-diniz-ostroski</span>
@@ -199,7 +199,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
 
       {/* ── EXPERIENCE ── */}
       <section>
-        <SectionTitle icon={FiBriefcase} delay={0.05} isDark={isDark}>{t('sections.experience')}</SectionTitle>
+        <SectionTitle icon={FiBriefcase} delay={0.05}>{t('sections.experience')}</SectionTitle>
         <div className="relative space-y-3">
           <div
             className="pointer-events-none absolute left-3 top-0 bottom-0 z-0"
@@ -210,9 +210,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
             <motion.div
               key={job.id}
               {...fadeUp(0.08 + i * 0.03)}
-              className={`relative z-10 ml-9 rounded-2xl border p-3.5 transition-colors ${
-                isDark ? "bg-white/[0.02] border-white/10" : "bg-white border-base"
-              }`}
+              className="relative z-10 ml-9 rounded-2xl border p-3.5 transition-colors bg-white border-base dark:bg-white/[0.02] dark:border-white/10"
             >
               <div className="absolute -left-[31px] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-brand bg-canvas shadow-[0_0_0_3px_var(--color-canvas)]" />
 
@@ -221,7 +219,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-bold" style={{ color: isDark ? "#fff" : "#000" }}>{getJobTitle(job)}</h3>
+                    <h3 className="text-sm font-bold text-black dark:text-white">{getJobTitle(job)}</h3>
                     {!job.endDate && (
                       <span className="text-[9px] font-bold px-1.5 py-0.5 rounded text-brand bg-(--accent)/10">
                         {t('common:status.current')}
@@ -249,7 +247,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           <h2 className="text-[11px] font-black uppercase tracking-[0.15em] text-brand">
             {t('sections.projects')}
           </h2>
-          <div className="flex-1 h-px ml-2" style={{ backgroundColor: isDark ? "var(--accent-subtle)" : "var(--accent-subtle)" }} />
+          <div className="flex-1 h-px ml-2" style={{ backgroundColor: "var(--accent-subtle)" }} />
           <a
             href="/projects"
             aria-label={currentLang === "en" ? "View all projects" : "Ver todos os projetos"}
@@ -262,7 +260,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
           {featuredProjects.map((proj, i) => {
             const imageSrc = projectImageMap[proj.id] || proj.image || "/logo.svg";
             return (
-              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className={`group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg ${isDark ? "bg-white/[0.02] border-white/8 hover:border-(--accent)/30" : "bg-white border-base hover:border-(--accent)/30"}`}>
+              <motion.a key={proj.id} href={proj.url ?? `/projects/${proj.id}`} target="_blank" rel="noreferrer" {...fadeUp(0.18 + i * 0.04)} className="group block rounded-xl border overflow-hidden transition-all hover:scale-[1.02] hover:shadow-lg bg-white border-base hover:border-(--accent)/30 dark:bg-white/[0.02] dark:border-white/8 dark:hover:border-(--accent)/30">
                 <div className="relative h-28 overflow-hidden bg-gray-100 dark:bg-gray-800">
                   <img src={imageSrc} alt={proj.name} className="w-full h-full object-cover transition-transform group-hover:scale-110" onError={(e) => { (e.target as HTMLImageElement).src = "/logo.svg"; }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -270,7 +268,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
                 </div>
                 <div className="p-3">
                   <div className="flex gap-1 flex-wrap mb-2">
-                    {proj.techStack.slice(0, 3).map(t => <span key={t} className={`text-[9px] px-1.5 py-px rounded font-medium text-sub ${isDark ? "bg-white/10" : "bg-gray-100"}`}>{t}</span>)}
+                    {proj.techStack.slice(0, 3).map(t => <span key={t} className="text-[9px] px-1.5 py-px rounded font-medium text-sub bg-gray-100 dark:bg-white/10">{t}</span>)}
                   </div>
                   <BulletList text={getProjectDescription(proj)} />
                 </div>
@@ -282,7 +280,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
 
       {/* ── SKILLS ── */}
       <section>
-        <SectionTitle icon={FiLayout} delay={0.22} isDark={isDark}>{t('sections.skills')}</SectionTitle>
+        <SectionTitle icon={FiLayout} delay={0.22}>{t('sections.skills')}</SectionTitle>
         <div className="space-y-2.5">
           {skillsByCategory.map((group) => (
             <motion.div key={group.category} {...fadeUp(0.24)} className="flex items-center gap-2 flex-wrap">
@@ -297,21 +295,21 @@ function VisualResume({ isDark }: { isDark: boolean }) {
 
       {/* ── EDUCATION ── */}
       <section>
-        <SectionTitle icon={FiAward} delay={0.28} isDark={isDark}>{t('sections.education')}</SectionTitle>
+        <SectionTitle icon={FiAward} delay={0.28}>{t('sections.education')}</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {activeEducation.map((ed, i) => (
-            <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className={`flex gap-3 p-3 rounded-xl border ${isDark ? "bg-white/[0.02] border-white/8" : "bg-white border-base"}`}>
+            <motion.div key={ed.id} {...fadeUp(0.30 + i * 0.03)} className="flex gap-3 p-3 rounded-xl border bg-white border-base dark:bg-white/[0.02] dark:border-white/8">
               {ed.icon?.startsWith("/") ? (
-                <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2" style={{ borderColor: isDark ? "rgba(61,114,204,0.3)" : "rgba(61,114,204,0.2)" }}>
+                <div className="w-12 h-12 rounded-full overflow-hidden shrink-0 border-2 border-[rgba(61,114,204,0.2)] dark:border-[rgba(61,114,204,0.3)]">
                   <img src={ed.icon} alt="" className="w-full h-full object-cover" />
                 </div>
               ) : (
-                <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border-2 ${isDark ? "bg-white/5" : "bg-gray-100"}`} style={{ borderColor: isDark ? "rgba(61,114,204,0.3)" : "rgba(61,114,204,0.2)" }}>
+                <div className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 border-2 border-[rgba(61,114,204,0.2)] bg-gray-100 dark:border-[rgba(61,114,204,0.3)] dark:bg-white/5">
                   <FiAward size={20} className="text-brand" />
                 </div>
               )}
               <div className="min-w-0 flex-1">
-                <h3 className="text-sm font-bold" style={{ color: isDark ? "#fff" : "#000" }}>{getEducationTitle(ed)}</h3>
+                <h3 className="text-sm font-bold text-black dark:text-white">{getEducationTitle(ed)}</h3>
                 <p className="text-xs text-sub">{ed.institution}</p>
                 <p className="text-[10px] text-faint">{formatRange(ed.startDate, ed.endDate)}</p>
               </div>
@@ -322,12 +320,12 @@ function VisualResume({ isDark }: { isDark: boolean }) {
 
       {/* ── LANGUAGES ── */}
       <section>
-        <SectionTitle icon={FiCode} delay={0.35} isDark={isDark}>{t('sections.languages')}</SectionTitle>
+        <SectionTitle icon={FiCode} delay={0.35}>{t('sections.languages')}</SectionTitle>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {languages.map((lang) => (
             <div key={lang.name} className="flex items-center gap-2">
               <span className="text-sm font-medium text-main">{lang.name}</span>
-              <span className={`text-[10px] font-semibold px-2 py-px rounded text-sub ${isDark ? "bg-white/10" : "bg-gray-100"}`}>
+              <span className="text-[10px] font-semibold px-2 py-px rounded text-sub bg-gray-100 dark:bg-white/10">
                 {currentLang === 'en' ? lang.levelLabel.en : lang.levelLabel.pt}
               </span>
             </div>
@@ -337,7 +335,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
 
       {/* ── CERTIFICATES ── */}
       <section>
-        <SectionTitle icon={FiAward} delay={0.40} isDark={isDark}>{t('sections.certifications')}</SectionTitle>
+        <SectionTitle icon={FiAward} delay={0.40}>{t('sections.certifications')}</SectionTitle>
         <div className="grid grid-cols-1 gap-y-1">
           {certificates.map((cert) => (
             <a key={cert.title} href={cert.url} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-[11px] py-1 hover:opacity-70 transition-opacity group text-main">
@@ -353,7 +351,7 @@ function VisualResume({ isDark }: { isDark: boolean }) {
       {/* ── PUBLICATIONS ── */}
       {publications.length > 0 && (
         <section>
-          <SectionTitle icon={FiFileText} delay={0.45} isDark={isDark}>{t('sections.publications')}</SectionTitle>
+          <SectionTitle icon={FiFileText} delay={0.45}>{t('sections.publications')}</SectionTitle>
           <div className="grid grid-cols-1 gap-y-1">
             {publications.map((publication) => {
               const source = formatPublicationSource(publication);
@@ -555,14 +553,14 @@ export default function ResumePage() {
   return (
     <>
       <SEO title={t("seo.resume.title")} description={t("seo.resume.description")} url="/resume" />
-      <div className={`min-h-screen pt-14 transition-colors duration-300 ${isDark ? "dark bg-canvas text-main" : "bg-canvas text-main"}`}>
+      <div className="min-h-screen pt-14 transition-colors duration-300 bg-canvas text-main">
       <div className="no-print print-hidden">
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
       </div>
 
-      <header className={`no-print print-hidden sticky top-14 z-40 h-14 border-b border-base bg-header backdrop-blur-sm`}>
+      <header className="no-print print-hidden sticky top-14 z-40 h-14 border-b border-base bg-header backdrop-blur-sm">
         <div className="max-w-[900px] mx-auto px-6 h-full flex items-center justify-between">
-          <div className={`flex items-center gap-1 p-1 rounded-xl border border-base ${isDark ? "bg-panel" : "bg-panel"}`}>
+          <div className="flex items-center gap-1 p-1 rounded-xl border border-base bg-panel">
             <button
               onClick={() => setFormat("visual")}
               className={`px-3 py-1.5 text-xs font-semibold border transition-colors rounded-l-xl rounded-r-md ${
@@ -604,7 +602,7 @@ export default function ResumePage() {
       {/* Screen-only: switches between visual and ATS view */}
       <div className="screen-only">
         <motion.div key={format} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>
-          {format === "visual" ? <VisualResume isDark={isDark} /> : <ATSResume />}
+          {format === "visual" ? <VisualResume /> : <ATSResume />}
         </motion.div>
       </div>
 

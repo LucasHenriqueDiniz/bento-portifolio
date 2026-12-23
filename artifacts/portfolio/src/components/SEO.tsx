@@ -7,21 +7,18 @@ import { pageHead, type PageSeo } from "@/lib/seo";
 interface SEOProps extends PageSeo {
   lang?: string;
   noindex?: boolean;
-  structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-export default function SEO({ lang, noindex = false, structuredData, ...page }: SEOProps) {
+export default function SEO({ lang, noindex = false, ...page }: SEOProps) {
   const { i18n } = useTranslation("common");
   // A page read in English must not say it is Portuguese, or screen readers read the
   // English text with Portuguese pronunciation. Pages that know their language pass it.
   const head = pageHead(page, (lang ?? i18n.language)?.startsWith("en") ? "en" : "pt");
-  const jsonLdBlocks = structuredData
-    ? Array.isArray(structuredData)
-      ? structuredData
-      : [structuredData]
-    : [];
 
   useEffect(() => removeDefaultTitle(), []);
+
+  // On the server, functions/_middleware.ts writes the head.
+  if (typeof document === "undefined") return null;
 
   return (
     <Helmet>
@@ -29,7 +26,7 @@ export default function SEO({ lang, noindex = false, structuredData, ...page }: 
       <title>{head.title}</title>
       <meta name="description" content={head.description} />
       {noindex && <meta name="robots" content="noindex" />}
-      {jsonLdBlocks.map((block, index) => (
+      {head.structuredData.map((block, index) => (
         <script key={index} type="application/ld+json">
           {JSON.stringify(block)}
         </script>

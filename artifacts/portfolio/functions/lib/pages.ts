@@ -1,10 +1,10 @@
 import { projects } from "../../src/constants/projects";
 import { voxelGame } from "../../src/constants/voxelGame";
-import { projectSeo, seoTexts, type PageSeo, type SiteLang } from "../../src/lib/seo";
+import { homeSeo, projectSeo, seoTexts, type PageSeo, type SiteLang } from "../../src/lib/seo";
 
-/** The routes of src/App.tsx, other than a project's, with what each page passes to `<SEO>`. */
+/** The pages of src/routes.ts, other than a project's, with what each page passes to `<SEO>`. */
 const PAGES: Record<string, (lang: SiteLang) => PageSeo> = {
-  "/": () => ({}),
+  "/": homeSeo,
   "/projects": (lang) => ({ ...seoTexts[lang].projects, url: "/projects" }),
   "/resume": (lang) => ({ ...seoTexts[lang].resume, url: "/resume" }),
   "/contact": (lang) => ({ ...seoTexts[lang].contact, url: "/contact" }),

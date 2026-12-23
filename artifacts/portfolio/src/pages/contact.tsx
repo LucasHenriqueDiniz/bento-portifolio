@@ -49,7 +49,7 @@ export default function ContactPage() {
   return (
     <>
       <SEO title={t("seo.contact.title")} description={t("seo.contact.description")} url="/contact" />
-      <div className={`min-h-screen bg-canvas text-main transition-colors duration-300 ${isDark ? "dark" : ""}`}>
+      <div className="min-h-screen bg-canvas text-main transition-colors duration-300">
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
       <main className="relative min-h-[100svh] w-full pt-24 sm:pt-28">

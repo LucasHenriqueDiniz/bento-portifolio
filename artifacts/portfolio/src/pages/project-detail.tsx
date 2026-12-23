@@ -69,10 +69,6 @@ export default function ProjectDetailPage() {
   const prevProject = projects[currentIdx - 1] || null;
   const nextProject = projects[currentIdx + 1] || null;
 
-  const goToProject = (id: string) => {
-    window.location.href = `/projects/${id}`;
-  };
-
   return (
     <>
       <SEO {...projectSeo(project, currentLang === "en" ? "en" : "pt")} />
@@ -307,39 +303,31 @@ export default function ProjectDetailPage() {
           </motion.div>
         </div>
 
-        {/* ═══ Prev / Next Project ═══ */}
+        {/* ═══ Prev / Next Project: plain links, so the next page opens at its top ═══ */}
         <div className="grid grid-cols-2 gap-4">
           {prevProject ? (
-            <button
-              onClick={() => goToProject(prevProject.id)}
-              className={`group text-left p-5 rounded-2xl border transition-all ${
-                isDark
-                  ? "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-                  : "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-              }`}
+            <a
+              href={`/projects/${prevProject.id}`}
+              className="group text-left p-5 rounded-2xl border transition-all bg-panel border-base hover:border-hover hover:bg-panel-hover"
             >
               <span className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-1 block text-faint`}>
                 {currentLang === "en" ? "Previous" : "Anterior"}
               </span>
               <span className="text-[14px] font-bold group-hover:text-brand transition-colors">← {prevProject.name}</span>
-            </button>
+            </a>
           ) : (
             <div />
           )}
           {nextProject ? (
-            <button
-              onClick={() => goToProject(nextProject.id)}
-              className={`group text-right p-5 rounded-2xl border transition-all ${
-                isDark
-                  ? "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-                  : "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-              }`}
+            <a
+              href={`/projects/${nextProject.id}`}
+              className="group text-right p-5 rounded-2xl border transition-all bg-panel border-base hover:border-hover hover:bg-panel-hover"
             >
               <span className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-1 block text-faint`}>
                 {currentLang === "en" ? "Next" : "Próximo"}
               </span>
               <span className="text-[14px] font-bold group-hover:text-brand transition-colors">{nextProject.name} →</span>
-            </button>
+            </a>
           ) : (
             <div />
           )}

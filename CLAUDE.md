@@ -16,10 +16,14 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
 - `src/lib/`: utilities with no UI in them.
 - `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits, ListenBrainz and WoW
   clients are in `functions/lib/`.
-- `functions/_middleware.ts`: answers pages. It writes each page's title and link preview tags in the
-  HTML, and 404 for an address with no page.
+- `functions/_middleware.ts`: answers pages. It writes each page's title, link preview tags,
+  structured data and content in the HTML, and 404 for an address with no page.
 - `scripts/generate-sitemap.mjs`: writes the sitemap at build time.
-- A new page in `src/App.tsx` also needs an entry in `ROUTE_SOURCES` of the sitemap script and in
+- `scripts/prerender.mjs`: at build time, renders what each page shows, in both languages, for the
+  middleware. So every page also runs in Node: what reads `window` while rendering needs a value for
+  when there is none. The visitor sees that HTML before the theme is known, so what changes with the
+  theme goes in `dark:` classes and CSS variables, not in `isDark`.
+- A new page in `src/routes.ts` also needs an entry in `ROUTE_SOURCES` of the sitemap script and in
   `PAGES` of `functions/lib/pages.ts`, or it answers 404.
 - `docs/pitches/` and `docs/plans/`: backlog, with `status` in the frontmatter. `docs/decisions/`:
   decisions already taken.

@@ -4,16 +4,17 @@ import { Card } from "@/components/Card";
 import { Odometer } from "@/components/Odometer";
 import { projects } from "@/constants/projects";
 
-const NAMES = projects.map((project) => project.name);
-const HALF = Math.ceil(NAMES.length / 2);
+const HALF = Math.ceil(projects.length / 2);
 // Two rows running at different speeds, each written twice so the loop has no seam.
 const ROWS = [
-  { names: NAMES.slice(0, HALF), seconds: 46 },
-  { names: NAMES.slice(HALF), seconds: 58 },
+  { projects: projects.slice(0, HALF), seconds: 46 },
+  { projects: projects.slice(HALF), seconds: 58 },
 ];
 
 /**
- * The way into the projects page: how many there are, over their names running by.
+ * The way into the projects page: how many there are, over their names running by. A name opens its
+ * own project; the rest of the card opens the page. The names are out of reach of the keyboard and
+ * of screen readers, which would go through all of them, moving, to reach what the page lists still.
  */
 export function ProjectsCard() {
   const { t } = useTranslation("home");
@@ -21,8 +22,7 @@ export function ProjectsCard() {
 
   return (
     <Card className="h-full overflow-hidden" glowColor="255, 200, 100" glowIntensity={1.6}>
-      <a
-        href="/projects"
+      <div
         className="group relative flex h-full flex-col justify-between overflow-hidden p-3 text-on-brand"
         style={{ backgroundColor: "var(--accent)" }}
       >
@@ -36,14 +36,21 @@ export function ProjectsCard() {
         />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-black/25" />
 
-        <div className="relative flex items-start justify-between">
+        <a
+          href="/projects"
+          aria-label={`${count} ${t("projectsCta.count")}: ${t("projectsCta.subtitle")}`}
+          className="absolute inset-0 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+        />
+
+        {/* What is over the link lets the click through to it, except the names. */}
+        <div className="pointer-events-none relative flex items-start justify-between">
           <p className="text-[9px] font-bold uppercase tracking-[0.16em]">{t("projectsCta.title")}</p>
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/15 border border-white/25 transition-all duration-300 group-hover:bg-white group-hover:text-[var(--accent)]">
             <ArrowUpRight size={14} aria-hidden className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>
         </div>
 
-        <div className="relative">
+        <div className="pointer-events-none relative">
           <p className="flex items-end gap-1.5 leading-none">
             <Odometer text={count} label={`${count} ${t("projectsCta.count")}`} className="text-[40px] font-black tracking-tight" />
             <span className="pb-1.5 text-[11px] font-semibold">{t("projectsCta.count")}</span>
@@ -56,10 +63,15 @@ export function ProjectsCard() {
                 className="marquee-x flex w-max gap-1.5 group-hover:[animation-play-state:paused]"
                 style={{ ["--marquee-dur" as string]: `${row.seconds}s`, animationDirection: i ? "reverse" : "normal" }}
               >
-                {[...row.names, ...row.names].map((name, n) => (
-                  <span key={n} className="whitespace-nowrap rounded-full bg-white/20 border border-white/20 px-2 py-0.5 text-[9px] font-semibold">
+                {[...row.projects, ...row.projects].map(({ id, name }, n) => (
+                  <a
+                    key={n}
+                    href={`/projects/${id}`}
+                    tabIndex={-1}
+                    className="pointer-events-auto whitespace-nowrap rounded-full bg-white/20 border border-white/20 px-2 py-0.5 text-[9px] font-semibold"
+                  >
                     {name}
-                  </span>
+                  </a>
                 ))}
               </div>
             ))}
@@ -67,7 +79,7 @@ export function ProjectsCard() {
 
           <p className="mt-2 text-[10px]">{t("projectsCta.subtitle")}</p>
         </div>
-      </a>
+      </div>
     </Card>
   );
 }
