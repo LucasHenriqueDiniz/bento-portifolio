@@ -5,7 +5,7 @@ type FlipDirection = "left" | "right";
 
 interface CardHeaderProps {
   icon?: React.ReactNode;
-  title: string;
+  title: React.ReactNode;
   rightContent?: React.ReactNode;
   flipLabel?: string;
   flipDirection?: FlipDirection;

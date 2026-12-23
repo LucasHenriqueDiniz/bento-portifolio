@@ -60,7 +60,13 @@ export const WeatherClockCard = React.memo(function WeatherClockCard() {
           style={{ backfaceVisibility: "hidden" }}
         >
           <CardHeader
-            title={t("weather.title")}
+            title={
+              // On the narrowest desktop grid there is one line for it, and the cloud says the rest.
+              <span>
+                <span className="lg:max-xl:sr-only">{t("weather.title")} · </span>
+                {t("weather.location")}
+              </span>
+            }
             icon={<span>☁</span>}
             flipLabel={t("weather.timeLabel")}
             onFlip={() => runWithFlipLock(() => setFlipAngle((prev) => prev + 180))}
@@ -72,8 +78,7 @@ export const WeatherClockCard = React.memo(function WeatherClockCard() {
                 : `${Math.round(weather.temperature)}°C`}
             </p>
             <p className="text-[11px] text-faint mt-1">
-              {weather.isLoading ? t("weather.loading") : weather.description}{" "}
-              · {t("weather.location")}
+              {weather.isLoading ? t("weather.loading") : weather.description}
             </p>
           </div>
         </div>

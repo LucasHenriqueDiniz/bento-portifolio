@@ -20,8 +20,8 @@ vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) => ({
 }));
 
 const GAP = 8; // gap-2
-const ROWS = 8; // lg:grid-rows-8
-const COLS = 6; // lg:grid-cols-6
+const ROWS = 13;
+const COLS = 4; // lg:grid-cols-4
 
 const BOTH = { track: true, artists: true, tracks: true, isLoading: false };
 const NONE = { track: false, artists: false, tracks: false, isLoading: false };
@@ -33,7 +33,7 @@ function renderGrid(answers: typeof music) {
       <Home />
     </HelmetProvider>
   );
-  const grid = container.querySelector(".lg\\:grid-rows-8")!;
+  const grid = container.querySelector(".lg\\:grid-cols-4")!;
   return { container, grid, cells: [...grid.children] };
 }
 
@@ -43,8 +43,7 @@ const numberIn = (className: string, pattern: RegExp) => Number(pattern.exec(cla
 // rows it spans covers the card below it, which hid links on notebook screens.
 it("keeps every card inside its rows on the shortest desktop screen", () => {
   const { container, grid, cells } = renderGrid(BOTH);
-  const shortest = Number(/lg:h-\[max\([^\]]*,(\d+)px\)\]/.exec(grid.className)?.[1]);
-  const row = (shortest - GAP * (ROWS - 1)) / ROWS;
+  const row = Number(/lg:auto-rows-\[clamp\((\d+)px,/.exec(grid.className)?.[1]);
 
   const heights = cells.map(({ className }) => {
     const span = Number(/lg:row-span-(\d)/.exec(className)?.[1]);
@@ -61,6 +60,20 @@ it("keeps every card inside its rows on the shortest desktop screen", () => {
   expect(heights.filter(({ minHeight, room }) => !(minHeight <= room))).toEqual([]);
 });
 
+/** How many of the cells of a tablet's two columns stay empty, with the cards placed in order as CSS does. */
+function tabletHoles(cells: Element[]) {
+  const taken = new Set<number>();
+  let next = 0;
+  for (const { className } of cells) {
+    const wide = numberIn(className, /md:col-span-(\d)/);
+    const spots = (at: number) => [at, at + 2 * (numberIn(className, /md:row-span-(\d)/) - 1), ...(wide === 2 ? [at + 1] : [])];
+    while (spots(next).some((spot) => taken.has(spot)) || (wide === 2 && next % 2)) next++;
+    spots(next).forEach((spot) => taken.add(spot));
+  }
+  const rows = Math.ceil((Math.max(...taken) + 1) / 2);
+  return rows * 2 - taken.size;
+}
+
 it.each([
   ["both", BOTH, ["AlbumArtCard", "TopArtistsCard"]],
   ["both, still waiting for the first answer,", { ...NONE, isLoading: true }, ["AlbumArtCard", "TopArtistsCard"]],
@@ -72,20 +85,15 @@ it.each([
   const { container, cells } = renderGrid(answers);
 
   const desktop = Array.from({ length: ROWS * COLS }, () => 0);
-  let tablet = 0;
   for (const { className } of cells) {
     const col = numberIn(className, /lg:col-start-(\d)/);
-    const row = numberIn(className, /lg:row-start-(\d)/);
+    const row = numberIn(className, /lg:row-start-(\d+)/);
     for (let r = row; r < row + numberIn(className, /lg:row-span-(\d)/); r++) {
       for (let c = col; c < col + numberIn(className, /lg:col-span-(\d)/); c++) desktop[(r - 1) * COLS + c - 1]++;
     }
-    // Two columns, filled in order: a wide card that does not start a row leaves a hole before it.
-    const wide = numberIn(className, /md:col-span-(\d)/);
-    if (wide === 2) expect(tablet % 2).toBe(0);
-    tablet += wide;
   }
 
   expect([...container.querySelectorAll("[data-card]")].map((card) => card.getAttribute("data-card")).filter((name) => /AlbumArt|TopArtists/.test(name!))).toEqual(shown);
   expect(desktop).toEqual(Array.from({ length: ROWS * COLS }, () => 1));
-  expect(tablet % 2).toBe(0);
+  expect(tabletHoles(cells)).toBe(0);
 });
