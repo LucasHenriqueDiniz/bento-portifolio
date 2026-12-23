@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { SiLastdotfm } from "react-icons/si";
+import { Headphones } from "lucide-react";
 import { WidgetCard } from "@/components/WidgetCard";
 
 type Tab = "artists" | "tracks";
@@ -9,7 +9,6 @@ type Tab = "artists" | "tracks";
 interface Artist {
   name: string;
   url: string;
-  imageUrl?: string;
   playcount: string | number;
 }
 
@@ -17,7 +16,7 @@ interface Track {
   name: string;
   artist: string;
   url: string;
-  imageUrl?: string;
+  imageUrl?: string | null;
   playcount: string | number;
 }
 
@@ -34,6 +33,8 @@ interface Row {
   detail?: string;
   url: string;
   plays: number;
+  cover?: string | null;
+  /** What to look a cover up by when the row came without one. */
   imageKey: string;
 }
 
@@ -59,8 +60,8 @@ const initialsOf = (name: string) => {
 };
 
 /**
- * The five artists and the five tracks played most on Last.fm in the last 90 days, a
- * tab for each. Every row carries a bar of its plays against the first place.
+ * The five artists and the five tracks played most this month, a tab for each. Every
+ * row carries a bar of its plays against the first place.
  */
 export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, topTracks, isLoading }: TopArtistsCardProps) {
   const { t, i18n } = useTranslation("home");
@@ -72,22 +73,23 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
   const tracks = Array.isArray(topTracks) ? topTracks : [];
 
   const artistRows: Row[] = artists.slice(0, 5).map((artist) => ({
-    key: artist.name,
+    key: artist.url,
     title: artist.name,
     url: artist.url,
     plays: Number(artist.playcount) || 0,
     imageKey: artist.name,
   }));
   const trackRows: Row[] = tracks.slice(0, 5).map((track) => ({
-    key: `${track.artist}-${track.name}`,
+    key: track.url,
     title: track.name,
     detail: track.artist,
     url: track.url,
     plays: Number(track.playcount) || 0,
+    cover: track.imageUrl,
     imageKey: `${track.artist} ${track.name}`,
   }));
 
-  const wanted = [...artistRows, ...trackRows].map((row) => row.imageKey).join("|");
+  const wanted = [...artistRows, ...trackRows].filter((row) => !row.cover).map((row) => row.imageKey).join("|");
   useEffect(() => {
     let mounted = true;
     wanted.split("|").filter(Boolean).forEach(async (term) => {
@@ -107,17 +109,17 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
     <WidgetCard
       isLoading={isLoading}
       error={artists.length === 0 && tracks.length === 0 ? t("artists.error") : null}
-      loadingIcon={<SiLastdotfm size={28} className="text-brand" />}
-      emptyIcon={<SiLastdotfm size={24} className="text-faint" />}
+      loadingIcon={<Headphones size={28} className="text-brand" />}
+      emptyIcon={<Headphones size={24} className="text-faint" />}
       emptyMessage={t("artists.empty")}
       className="h-full rounded-2xl overflow-hidden bg-panel"
       style={{ border: "1px solid var(--border-base)" }}
-      glowColor="213, 16, 7"
+      glowColor="var(--accent-glow)"
     >
       <div className="h-full flex flex-col p-3">
         <div className="flex items-center justify-between gap-2 shrink-0">
           <p className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wider text-faint">
-            <SiLastdotfm size={12} className="text-brand" aria-hidden />
+            <Headphones size={12} className="text-brand" aria-hidden />
             {t("artists.subtitle").replace(/^·\s*/, "")}
           </p>
           <div role="tablist" className="flex rounded-full bg-field p-0.5">
@@ -154,7 +156,7 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
         ) : (
           <ol key={tab} className="mt-2 flex-1 min-h-0 flex flex-col justify-between">
             {rows.map((row, i) => {
-              const cover = images[row.imageKey];
+              const cover = row.cover ?? images[row.imageKey];
               const hue = hueOf(row.title);
               return (
                 <motion.li
@@ -175,7 +177,7 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
                       className="absolute inset-y-0 left-0 origin-left rounded-lg"
                       style={{
                         width: `${Math.max(8, (row.plays / top) * 100)}%`,
-                        background: i === 0 ? "rgba(213, 16, 7, 0.16)" : "var(--bg-field)",
+                        background: i === 0 ? "rgba(var(--accent-glow), 0.16)" : "var(--bg-field)",
                       }}
                       initial={still ? false : { scaleX: 0 }}
                       animate={{ scaleX: 1 }}
@@ -183,13 +185,13 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
                     />
                     <span
                       className="relative w-3 shrink-0 text-center text-[10px] font-bold tabular-nums"
-                      style={{ color: i === 0 ? "var(--accent)" : "var(--text-faint)" }}
+                      style={{ color: i === 0 ? "var(--accent-text)" : "var(--text-faint)" }}
                     >
                       {i + 1}
                     </span>
                     <span
                       className={`relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden ${tab === "artists" ? "rounded-full" : "rounded-md"}`}
-                      style={cover ? undefined : { background: `linear-gradient(135deg, hsl(${hue}, 70%, 52%), hsl(${(hue + 40) % 360}, 70%, 42%))` }}
+                      style={{ background: `linear-gradient(135deg, hsl(${hue}, 70%, 52%), hsl(${(hue + 40) % 360}, 70%, 42%))` }}
                     >
                       {cover ? (
                         <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />

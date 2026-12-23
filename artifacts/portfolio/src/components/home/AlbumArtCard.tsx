@@ -1,7 +1,7 @@
 import { memo, useState } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { SiLastdotfm } from "react-icons/si";
+import { Headphones } from "lucide-react";
 import { WidgetCard } from "@/components/WidgetCard";
 import { fadeUpSoft } from "@/lib/animations";
 import { formatTimeAgo } from "@/lib/dateFormatter";
@@ -21,7 +21,7 @@ interface AlbumArtCardProps {
 }
 
 /**
- * The track playing now on Last.fm, or the last one played. A track without album
+ * The track playing now, or the last one played. A track without album
  * art still shows, over a placeholder: missing art is not missing music.
  */
 export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }: AlbumArtCardProps) {
@@ -42,14 +42,14 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
     <WidgetCard
       isLoading={isLoading}
       error={!track ? t("album.empty") : null}
-      loadingIcon={<SiLastdotfm size={28} className="text-brand" />}
-      emptyIcon={<SiLastdotfm size={24} className="text-brand" />}
+      loadingIcon={<Headphones size={28} className="text-brand" />}
+      emptyIcon={<Headphones size={24} className="text-brand" />}
       className="rounded-2xl overflow-hidden relative h-full"
       style={{ border: "1px solid var(--border-base)" }}
       glowColor="var(--accent-glow)"
     >
       {track && (
-        <motion.div custom={4} variants={fadeUpSoft} initial="hidden" animate="show" className="relative w-full h-full overflow-hidden">
+        <motion.div custom={4} variants={fadeUpSoft} initial="hidden" animate="show" className="relative w-full h-full overflow-hidden bg-gradient-to-br from-(--accent)/45 via-[#33160f] to-black">
           {art ? (
             <img
               src={art}
@@ -60,15 +60,15 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
           ) : (
             <div
               data-testid="album-art-placeholder"
-              className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#d51007]/45 via-[#3a0a08] to-black"
+              className="w-full h-full flex items-center justify-center"
             >
-              <SiLastdotfm size={48} className="text-white/25" aria-hidden />
+              <Headphones size={48} className="text-white/25" aria-hidden />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/15 to-black/25" />
 
           <span className="absolute left-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/45 backdrop-blur-sm border border-white/15">
-            <SiLastdotfm size={11} className="text-white/90" aria-hidden />
+            <Headphones size={11} className="text-white/90" aria-hidden />
           </span>
 
           <div className="absolute bottom-0 left-0 right-0 p-3">
@@ -78,7 +78,7 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
                   {[0.7, 1.1, 0.85].map((duration, bar) => (
                     <span
                       key={bar}
-                      className="eq-bar w-[2px] h-full rounded-full bg-[#ff4b41]"
+                      className="eq-bar w-[2px] h-full rounded-full bg-(--accent)"
                       style={{ ["--dur" as string]: `${duration}s`, animationDelay: `${bar * 0.12}s` }}
                     />
                   ))}

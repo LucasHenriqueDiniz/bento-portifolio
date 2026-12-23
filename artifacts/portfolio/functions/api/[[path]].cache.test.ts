@@ -19,30 +19,19 @@ function makeKv(seed: Record<string, string> = {}) {
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
-const recentTrack = (name: string) => ({
-  recenttracks: {
-    track: [
-      {
-        artist: { "#text": "Evanescence" },
-        image: [{ size: "extralarge", "#text": "https://lastfm.test/art.jpg" }],
-        album: { "#text": "Fallen" },
-        name,
-        url: "https://www.last.fm/music/Evanescence/_/x",
-        date: { uts: "1795398689" },
-      },
-    ],
-  },
+const COVER = { caa_id: 32916450708, caa_release_mbid: "f1418001-7f1e-46af-bfdb-95faeded8841" };
+
+// Both answers about the track, what is playing and what was played last, are the same here.
+const recentTrack = (name: string, mbid_mapping?: typeof COVER) => ({
+  payload: { listens: [{ listened_at: 1795398689, track_metadata: { track_name: name, artist_name: "Evanescence", mbid_mapping } }] },
 });
 
-// Without art of its own, the track is looked up among the last known ones, in KV.
-const recentTrackWithoutArt = (name: string) => ({
-  recenttracks: { track: [{ artist: { "#text": "Evanescence" }, image: [], name }] },
-});
+const topOfMonth = (list: object) => ({ payload: { to_ts: Date.now() / 1000 + 86_400, ...list } });
 
 const request = (route: string, kv: ReturnType<typeof makeKv>) =>
   onRequest({
     request: new Request(`https://x.test/api/portfolio/${route}`),
-    env: { LASTFM_API_KEY: "test-key", LASTFM_USERNAME: "someone", PORTFOLIO_CACHE: kv },
+    env: { LISTENBRAINZ_USERNAME: "someone", PORTFOLIO_CACHE: kv },
   } as unknown as Parameters<typeof onRequest>[0]);
 
 beforeEach(() => {
@@ -56,7 +45,7 @@ afterEach(() => {
 
 describe("route cache", () => {
   it("does not serve now-playing from a KV copy, which could be ten minutes old", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack("Tourniquet"))));
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack("Tourniquet", COVER))));
     const kv = makeKv({ "portfolio/now-playing": JSON.stringify({ isPlaying: true, track: "Going Under" }) });
 
     const body = (await (await request("now-playing", kv)).json()) as { track: string };
@@ -66,7 +55,7 @@ describe("route cache", () => {
   });
 
   it("still serves routes refreshed every five minutes or more from the KV copy", async () => {
-    const upstream = vi.fn(async () => jsonResponse({ topartists: { artist: [] } }));
+    const upstream = vi.fn(async () => jsonResponse(topOfMonth({ artists: [] })));
     vi.stubGlobal("fetch", upstream);
     const kv = makeKv({ "portfolio/top-artists": JSON.stringify([{ name: "Evanescence" }]) });
 
@@ -90,8 +79,8 @@ describe("route cache", () => {
   });
 
   it("answers with the fresh data when the KV write fails", async () => {
-    const artist = { name: "Evanescence", playcount: 12, image: [], url: "https://www.last.fm/music/Evanescence" };
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ topartists: { artist: [artist] } })));
+    const artists = [{ artist_name: "Evanescence", listen_count: 12 }];
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(topOfMonth({ artists }))));
     const kv = makeKv();
     kv.put = async () => {
       throw new Error("KV put() limit exceeded for the day.");
@@ -104,9 +93,10 @@ describe("route cache", () => {
   });
 
   it.each([
-    ["now-playing", recentTrackWithoutArt("Tourniquet"), { track: "Tourniquet" }],
-    ["top-artists", { topartists: { artist: [{ name: "Evanescence", playcount: 12, image: [], url: "" }] } }, [{ name: "Evanescence" }]],
-    ["top-tracks", { toptracks: { track: [{ name: "Tourniquet", playcount: 12, image: [], url: "" }] } }, [{ name: "Tourniquet" }]],
+    // Without a cover, the track is looked up among the last known ones, in KV.
+    ["now-playing", recentTrack("Tourniquet"), { track: "Tourniquet" }],
+    ["top-artists", topOfMonth({ artists: [{ artist_name: "Evanescence", listen_count: 12 }] }), [{ name: "Evanescence" }]],
+    ["top-tracks", topOfMonth({ recordings: [{ track_name: "Tourniquet", artist_name: "Evanescence", listen_count: 12 }] }), [{ name: "Tourniquet" }]],
   ])("answers %s with the fresh data when KV cannot be read", async (route, answer, expected) => {
     vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(answer)));
     const kv = makeKv();
@@ -120,9 +110,9 @@ describe("route cache", () => {
     expect(await res.json()).toMatchObject(expected);
   });
 
-  it("waits for Last.fm even with a last known track to show", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack("Going Under"))));
-    const kv = makeKv({ "lastfm:last-track": JSON.stringify({ isPlaying: false, track: "Tourniquet" }) });
+  it("waits for ListenBrainz even with a last known track to show", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack("Going Under", COVER))));
+    const kv = makeKv({ "listenbrainz:last-track": JSON.stringify({ isPlaying: false, track: "Tourniquet" }) });
 
     const body = (await (await request("now-playing", kv)).json()) as { track: string };
 
@@ -131,7 +121,7 @@ describe("route cache", () => {
 
   it("rewrites the last known track only when it changed", async () => {
     let track = "Tourniquet";
-    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack(track))));
+    vi.stubGlobal("fetch", vi.fn(async () => jsonResponse(recentTrack(track, COVER))));
     const kv = makeKv();
 
     await request("now-playing", kv);
@@ -139,6 +129,6 @@ describe("route cache", () => {
     track = "Going Under";
     await request("now-playing", kv);
 
-    expect(kv.puts.filter((key) => key === "lastfm:last-track")).toHaveLength(2);
+    expect(kv.puts.filter((key) => key === "listenbrainz:last-track")).toHaveLength(2);
   });
 });

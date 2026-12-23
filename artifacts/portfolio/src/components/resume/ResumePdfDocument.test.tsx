@@ -102,9 +102,9 @@ describe("ResumePdfDocument", () => {
     const en = extractTextRuns(decompressStreams(await renderPdfBytes("en"))).join("");
     const pt = extractTextRuns(decompressStreams(await renderPdfBytes("pt"))).join("");
 
-    expect(en).toContain("Japanese Course (JLPT N5)");
+    expect(en).toContain("Japanese Course (JLPT N5 equivalent)");
     expect(en).toContain("EF SET English Certificate");
-    expect(pt).toContain("Curso de Japonês (JLPT N5)");
+    expect(pt).toContain("Curso de japonês (equivalente ao JLPT N5)");
   });
 
   it("lists the skills from skillsData, the same lines as the web resume", async () => {

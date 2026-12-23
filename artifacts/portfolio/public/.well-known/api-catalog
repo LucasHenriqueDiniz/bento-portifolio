@@ -4,19 +4,19 @@
       "anchor": "https://lucashdo.com/api/portfolio/now-playing",
       "service-doc": [{ "href": "https://github.com/LucasHenriqueDiniz/bento-portifolio#public-api" }],
       "status": [{ "href": "https://lucashdo.com/api/portfolio/now-playing" }],
-      "title": "Currently playing track (Last.fm, read-only, no auth)"
+      "title": "Currently playing track (ListenBrainz, read-only, no auth)"
     },
     {
       "anchor": "https://lucashdo.com/api/portfolio/top-artists",
       "service-doc": [{ "href": "https://github.com/LucasHenriqueDiniz/bento-portifolio#public-api" }],
       "status": [{ "href": "https://lucashdo.com/api/portfolio/top-artists" }],
-      "title": "Top artists, 3-month window (Last.fm, read-only, no auth)"
+      "title": "Top artists of the month (ListenBrainz, read-only, no auth)"
     },
     {
       "anchor": "https://lucashdo.com/api/portfolio/top-tracks",
       "service-doc": [{ "href": "https://github.com/LucasHenriqueDiniz/bento-portifolio#public-api" }],
       "status": [{ "href": "https://lucashdo.com/api/portfolio/top-tracks" }],
-      "title": "Top tracks, 3-month window (Last.fm, read-only, no auth)"
+      "title": "Top tracks of the month (ListenBrainz, read-only, no auth)"
     },
     {
       "anchor": "https://lucashdo.com/api/portfolio/steam",

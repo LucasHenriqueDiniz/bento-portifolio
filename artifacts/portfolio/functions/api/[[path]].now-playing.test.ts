@@ -1,28 +1,34 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { onRequest } from "./[[path]]";
 
-const PLACEHOLDER = "https://lastfm.freetls.fastly.net/i/u/300x300/2a96cbd8b46e442fc41c2b86b821562f.png";
+const LISTENED_AT = 1797881400;
 
-// Shape of a real user.getRecentTracks answer for a track scrobbled from YouTube: the
-// channel is the artist, the video title is the track, and Last.fm has no art for it.
-const youtubeScrobble = {
-  recenttracks: {
-    track: [
-      {
-        artist: { mbid: "", "#text": "Amy Lee" },
-        image: [
-          { size: "small", "#text": PLACEHOLDER },
-          { size: "large", "#text": PLACEHOLDER },
-          { size: "extralarge", "#text": PLACEHOLDER },
-        ],
-        album: { mbid: "", "#text": "" },
-        name: "Evanescence - Tourniquet (Remastered 2023) - Official Visualizer",
-        url: "https://www.last.fm/music/Amy+Lee/_/Evanescence+-+Tourniquet",
-        date: { uts: "1795398689", "#text": "22 Nov 2026, 18:31" },
-      },
-    ],
+// Shape of a real answer for a track played on YouTube: the channel is the artist, the video title is
+// the track, and MusicBrainz does not know it, so it has no cover.
+const youtubeListen = {
+  listened_at: LISTENED_AT,
+  track_metadata: {
+    track_name: "Evanescence - Tourniquet (Remastered 2023) - Official Visualizer",
+    artist_name: "Amy Lee",
+    additional_info: { submission_client: "BrainzLink" },
   },
 };
+
+const knownListen = {
+  listened_at: LISTENED_AT,
+  track_metadata: {
+    track_name: "Some Resolve",
+    artist_name: "Röyksopp",
+    release_name: "Profound Mysteries II",
+    mbid_mapping: {
+      caa_id: 32916450708,
+      caa_release_mbid: "f1418001-7f1e-46af-bfdb-95faeded8841",
+      recording_mbid: "30d08f4c-d825-4ae1-b79c-44242cddd7c0",
+    },
+  },
+};
+
+const LAST_TRACK_KEY = "listenbrainz:last-track";
 
 interface NowPlayingBody {
   isPlaying: boolean;
@@ -54,23 +60,29 @@ const DEEZER_COVER = "https://cdn-images.dzcdn.net/images/cover/56c02d37/1000x10
 // What iTunes answers from Cloudflare's shared egress addresses when they are throttled.
 const itunesRateLimited = () => new Response("Rate limit has been exceeded for: itunes-apple-com|general", { status: 429 });
 
+const listens = (...list: unknown[]) => jsonResponse({ payload: { count: list.length, listens: list } });
+const noAccount = () => jsonResponse({ code: 404, error: "Cannot find user: someone" }, 404);
+
 function stubUpstream({
-  lastfm,
-  itunes,
-  deezer,
+  playing = () => listens(),
+  latest = () => listens(youtubeListen),
+  itunes = () => jsonResponse({ results: [] }),
+  deezer = () => jsonResponse({ data: [], total: 0 }),
 }: {
-  lastfm: () => Response;
+  playing?: () => Response;
+  latest?: () => Response;
   itunes?: () => Response;
   deezer?: () => Response;
-}) {
+} = {}) {
   const calls: string[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string) => {
       calls.push(url);
-      if (url.startsWith("https://ws.audioscrobbler.com")) return lastfm();
-      if (url.startsWith("https://itunes.apple.com")) return (itunes ?? (() => jsonResponse({ results: [] })))();
-      if (url.startsWith("https://api.deezer.com")) return (deezer ?? (() => jsonResponse({ data: [], total: 0 })))();
+      if (url === "https://api.listenbrainz.org/1/user/someone/playing-now") return playing();
+      if (url === "https://api.listenbrainz.org/1/user/someone/listens?count=1") return latest();
+      if (url.startsWith("https://itunes.apple.com")) return itunes();
+      if (url.startsWith("https://api.deezer.com")) return deezer();
       throw new Error(`unexpected fetch ${url}`);
     })
   );
@@ -80,7 +92,7 @@ function stubUpstream({
 const request = (kv: ReturnType<typeof makeKv>) =>
   onRequest({
     request: new Request("https://x.test/api/portfolio/now-playing"),
-    env: { LASTFM_API_KEY: "test-key", LASTFM_USERNAME: "someone", PORTFOLIO_CACHE: kv },
+    env: { LISTENBRAINZ_USERNAME: "someone", PORTFOLIO_CACHE: kv },
   } as unknown as Parameters<typeof onRequest>[0]);
 
 beforeEach(() => {
@@ -88,16 +100,81 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   Reflect.deleteProperty(globalThis, "caches");
 });
 
 describe("portfolio/now-playing", () => {
-  it("finds the art of a YouTube scrobble on iTunes by its cleaned-up title", async () => {
+  it("shows the last track played, with its cover and its page", async () => {
+    const calls = stubUpstream({ latest: () => listens(knownListen) });
+
+    const body = await (await request(makeKv())).json();
+
+    expect(body).toEqual({
+      isPlaying: false,
+      timestamp: LISTENED_AT * 1000,
+      track: "Some Resolve",
+      artist: "Röyksopp",
+      album: "Profound Mysteries II",
+      albumArt: "https://coverartarchive.org/release/f1418001-7f1e-46af-bfdb-95faeded8841/32916450708-500.jpg",
+      trackUrl: "https://listenbrainz.org/track/30d08f4c-d825-4ae1-b79c-44242cddd7c0/",
+    });
+    expect(calls).toHaveLength(2);
+  });
+
+  it("shows the track that is playing over the last one played", async () => {
     const calls = stubUpstream({
-      lastfm: () => jsonResponse(youtubeScrobble),
+      playing: () => listens({ playing_now: true, track_metadata: { track_name: "Going Under", artist_name: "Evanescence" } }),
       itunes: () => jsonResponse({ results: [{ artworkUrl100: ARTWORK }] }),
     });
+
+    const body = (await (await request(makeKv())).json()) as NowPlayingBody;
+
+    expect(body).toMatchObject({ isPlaying: true, timestamp: null, track: "Going Under", artist: "Evanescence" });
+    expect(body.albumArt).toContain("600x600");
+    expect(calls.some((url) => url.includes("/listens"))).toBe(false);
+  });
+
+  it.each([
+    ["does not exist yet", { playing: noAccount, latest: noAccount }],
+    ["has no music yet", { latest: () => listens() }],
+  ])("answers without a track, and remembers none, when the account %s", async (_case, upstream) => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    stubUpstream(upstream);
+    const kv = makeKv();
+
+    const res = await request(kv);
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ isPlaying: false, track: null });
+    expect(kv.store.size).toBe(0);
+  });
+
+  it("waits out the rate limit, for as long as ListenBrainz says, and asks again", async () => {
+    vi.useFakeTimers();
+    let refused = false;
+    const calls = stubUpstream({
+      playing: () => {
+        if (refused) return listens();
+        refused = true;
+        return new Response("{}", { status: 429, headers: { "X-RateLimit-Reset-In": "7" } });
+      },
+      latest: () => listens(knownListen),
+    });
+
+    const answer = request(makeKv());
+    await vi.advanceTimersByTimeAsync(6_900);
+    expect(calls).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(200);
+
+    expect(((await (await answer).json()) as NowPlayingBody).track).toBe("Some Resolve");
+    expect(calls).toHaveLength(3);
+  });
+
+  it("finds the art of a YouTube track on iTunes by its cleaned-up title", async () => {
+    const calls = stubUpstream({ itunes: () => jsonResponse({ results: [{ artworkUrl100: ARTWORK }] }) });
 
     const body = (await (await request(makeKv())).json()) as NowPlayingBody;
 
@@ -105,7 +182,7 @@ describe("portfolio/now-playing", () => {
     expect(new URL(itunesCall).searchParams.get("term")).toBe("Amy Lee Evanescence Tourniquet");
     expect(body).toMatchObject({
       isPlaying: false,
-      timestamp: 1795398689000,
+      timestamp: LISTENED_AT * 1000,
       track: "Evanescence - Tourniquet (Remastered 2023) - Official Visualizer",
       artist: "Amy Lee",
       album: null,
@@ -115,7 +192,6 @@ describe("portfolio/now-playing", () => {
 
   it("falls back to Deezer, searching the band named in the title, when iTunes is throttled", async () => {
     const calls = stubUpstream({
-      lastfm: () => jsonResponse(youtubeScrobble),
       itunes: itunesRateLimited,
       deezer: () => jsonResponse({ data: [{ album: { cover_xl: DEEZER_COVER } }], total: 1 }),
     });
@@ -128,9 +204,9 @@ describe("portfolio/now-playing", () => {
   });
 
   it("keeps the art already found for the same track instead of searching again", async () => {
-    const calls = stubUpstream({ lastfm: () => jsonResponse(youtubeScrobble), itunes: itunesRateLimited });
+    const calls = stubUpstream({ itunes: itunesRateLimited });
     const kv = makeKv({
-      "lastfm:last-track": JSON.stringify({
+      [LAST_TRACK_KEY]: JSON.stringify({
         track: "Evanescence - Tourniquet (Remastered 2023) - Official Visualizer",
         artist: "Amy Lee",
         albumArt: ARTWORK,
@@ -144,9 +220,9 @@ describe("portfolio/now-playing", () => {
   });
 
   it("does not lend the art of a different track", async () => {
-    stubUpstream({ lastfm: () => jsonResponse(youtubeScrobble), itunes: itunesRateLimited });
+    stubUpstream({ itunes: itunesRateLimited });
     const kv = makeKv({
-      "lastfm:last-track": JSON.stringify({ track: "Bring Me to Life", artist: "Evanescence", albumArt: ARTWORK }),
+      [LAST_TRACK_KEY]: JSON.stringify({ track: "Bring Me to Life", artist: "Evanescence", albumArt: ARTWORK }),
     });
 
     const body = (await (await request(kv)).json()) as NowPlayingBody;
@@ -155,7 +231,7 @@ describe("portfolio/now-playing", () => {
   });
 
   it("still answers with the track when no art exists anywhere", async () => {
-    stubUpstream({ lastfm: () => jsonResponse(youtubeScrobble) });
+    stubUpstream();
 
     const res = await request(makeKv());
     const body = (await res.json()) as NowPlayingBody;
@@ -166,18 +242,19 @@ describe("portfolio/now-playing", () => {
   });
 
   it("keeps every good answer as the last known track", async () => {
-    stubUpstream({ lastfm: () => jsonResponse(youtubeScrobble) });
+    stubUpstream();
     const kv = makeKv();
 
     const body = await (await request(kv)).json();
 
-    expect(JSON.parse(kv.store.get("lastfm:last-track")!)).toEqual(body);
+    expect(JSON.parse(kv.store.get(LAST_TRACK_KEY)!)).toEqual(body);
   });
 
-  it("serves the last known track, no longer playing, when Last.fm fails", async () => {
-    stubUpstream({ lastfm: () => jsonResponse({ error: 8, message: "Operation failed" }, 500) });
+  it("serves the last known track, no longer playing, and logs why, when ListenBrainz fails", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    stubUpstream({ playing: () => jsonResponse({ code: 503 }, 503) });
     const kv = makeKv({
-      "lastfm:last-track": JSON.stringify({ isPlaying: true, track: "Tourniquet", artist: "Evanescence", albumArt: ARTWORK }),
+      [LAST_TRACK_KEY]: JSON.stringify({ isPlaying: true, track: "Tourniquet", artist: "Evanescence", albumArt: ARTWORK }),
     });
 
     const res = await request(kv);
@@ -185,19 +262,12 @@ describe("portfolio/now-playing", () => {
 
     expect(res.status).toBe(200);
     expect(body).toMatchObject({ track: "Tourniquet", artist: "Evanescence", isPlaying: false });
+    expect(String(warn.mock.calls[0][0])).toContain("answered 503");
   });
 
-  it("serves the last known track when Last.fm answers without any track", async () => {
-    stubUpstream({ lastfm: () => jsonResponse({ recenttracks: { track: [] } }) });
-    const kv = makeKv({ "lastfm:last-track": JSON.stringify({ isPlaying: false, track: "Tourniquet" }) });
-
-    const body = (await (await request(kv)).json()) as NowPlayingBody;
-
-    expect(body.track).toBe("Tourniquet");
-  });
-
-  it("answers 502 when Last.fm fails and no track was ever stored", async () => {
-    stubUpstream({ lastfm: () => jsonResponse({ error: 8 }, 500) });
+  it("answers 502 when ListenBrainz fails and no track was ever stored", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    stubUpstream({ playing: () => jsonResponse({ code: 503 }, 503) });
 
     const res = await request(makeKv());
 
