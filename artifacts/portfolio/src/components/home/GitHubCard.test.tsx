@@ -25,19 +25,34 @@ describe("GitHubCard", () => {
 
   it("draws one cell per day, says each day's count and marks today", () => {
     const { container } = render(
-      <GitHubCard stats={{ githubContributions: 4654, githubRepos: 82, currentStreak: 2, longestStreak: 23, contributionDays: days, topLanguages: [{ name: "TypeScript", percentage: 58, color: "#3178C6" }] }} />
+      <GitHubCard stats={{ githubContributions: 4654, githubRepos: 82, currentStreak: 2, longestStreak: 23, contributionDays: days }} commits={[]} />
     );
 
     const cells = container.querySelectorAll(".gh-cell");
     expect(cells).toHaveLength(28);
     expect(container.querySelector(".gh-cell-today")).toHaveAttribute("title", "8 contribuições · 28 de nov.");
     expect(cells[1]).toHaveAttribute("title", "1 contribuição · 2 de nov.");
-    expect(screen.getByText("recorde 23", { exact: false })).toBeInTheDocument();
-    expect(screen.getByText("TypeScript")).toBeInTheDocument();
+    expect(screen.getByTitle("recorde 23")).toHaveTextContent("2dias");
+  });
+
+  it("shows the four newest commits, each linking to GitHub with its repository and age", () => {
+    const commits = [1, 2, 3, 4, 5].map((n) => ({
+      sha: `abcdef${n}000000`,
+      message: `portfolio: change ${n}`,
+      repo: "LucasHenriqueDiniz/bento-portifolio",
+      url: `https://github.com/x/y/commit/abcdef${n}`,
+      date: new Date(Date.now() - n * 3600 * 1000).toISOString(),
+    }));
+    render(<GitHubCard stats={{ githubRepos: 82, contributionDays: days }} commits={commits} />);
+
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(4);
+    expect(links[0]).toHaveAttribute("href", "https://github.com/x/y/commit/abcdef1");
+    expect(links[0]).toHaveTextContent("portfolio: change 1bento-portifolio · há 1 hora");
   });
 
   it("says the data is unavailable when there is none", () => {
-    render(<GitHubCard stats={undefined} />);
+    render(<GitHubCard stats={undefined} commits={[]} />);
 
     expect(screen.getByText("Dados do GitHub indisponíveis")).toBeInTheDocument();
   });

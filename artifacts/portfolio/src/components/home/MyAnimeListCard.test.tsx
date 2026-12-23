@@ -24,6 +24,8 @@ const detailsOf = (ids: number[]): Record<number, MalDetail> =>
 
 const renderCard = () =>
   render(<MyAnimeListCard data={{ animeFavorites, mangaFavorites }} isLoading={false} isDark />);
+/** The cover in the first row: the second one, for a taller card, has the same titles. */
+const coverOf = (title: string) => screen.getAllByAltText(title)[0];
 const RETRY = "Tentar carregar os detalhes de novo";
 const tooltip = () => document.querySelector<HTMLElement>(".fixed");
 
@@ -41,7 +43,7 @@ describe("MyAnimeListCard", () => {
     renderCard();
     // The details of the manga are asked for a second later.
     await waitFor(() => expect(getMalDetails).toHaveBeenCalledWith(type, expect.anything()), { timeout: 3000 });
-    const cover = screen.getByAltText(front);
+    const cover = coverOf(front);
 
     fireEvent.mouseEnter(cover.closest(".group")!.parentElement!);
     await waitFor(() => expect(tooltip()).toHaveTextContent(`Synopsis ${frontId}`));
@@ -57,7 +59,7 @@ describe("MyAnimeListCard", () => {
     vi.mocked(getMalDetails).mockRejectedValueOnce(new Error("offline"));
     renderCard();
     await screen.findByTitle(RETRY);
-    const cover = screen.getByAltText("Anime 2");
+    const cover = coverOf("Anime 2");
 
     fireEvent.mouseEnter(cover.closest(".group")!);
     await waitFor(() => expect(getMalDetails).toHaveBeenLastCalledWith("anime", [2]));
@@ -90,7 +92,7 @@ describe("MyAnimeListCard", () => {
     renderCard();
     await waitFor(() => expect(getMalDetails).toHaveBeenCalled());
 
-    fireEvent.mouseEnter(screen.getByAltText("Anime 1").closest(".group")!.parentElement!);
+    fireEvent.mouseEnter(coverOf("Anime 1").closest(".group")!.parentElement!);
 
     await waitFor(() => expect(tooltip()).toHaveTextContent("Anime 12001"));
   });
@@ -100,9 +102,9 @@ describe("MyAnimeListCard", () => {
     try {
       renderCard();
       const turned = (title: string) =>
-        screen.getByAltText(title).closest<HTMLElement>(".group")!.firstElementChild!.getAttribute("style")!.includes("180deg");
+        coverOf(title).closest<HTMLElement>(".group")!.firstElementChild!.getAttribute("style")!.includes("180deg");
       fireEvent.click(screen.getByRole("button", { name: "mangá" }));
-      fireEvent.mouseEnter(screen.getByAltText("Manga 12").closest(".flex-1.min-w-0:not(.h-full)")!);
+      fireEvent.mouseEnter(coverOf("Manga 12").closest(".flex-1.min-w-0:not(.h-full)")!);
 
       await act(() => vi.advanceTimersByTimeAsync(9000));
 

@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { SiSteam } from "react-icons/si";
 import { WidgetCard } from "@/components/WidgetCard";
-import { CarouselProgress, useCarousel } from "@/components/CarouselProgress";
+import { CarouselProgress, useCarousel, useReady } from "@/components/CarouselProgress";
 import { fadeUpSoft } from "@/lib/animations";
 import { formatTimeAgo } from "@/lib/dateFormatter";
 import { formatCount } from "@/lib/numberFormat";
@@ -39,6 +39,7 @@ export const SteamCard = React.memo(function SteamCard({ steam, isLoading }: Ste
   const [paused, setPaused] = React.useState(false);
   // The cycle lives here rather than in the page, so only this card re-renders on it.
   const { index } = useCarousel(games.length, paused || still);
+  useReady(games[(index + 1) % games.length]?.imageUrl);
   const [failedImages, setFailedImages] = React.useState<ReadonlySet<string>>(() => new Set());
 
   const game = games.length ? games[index] : undefined;

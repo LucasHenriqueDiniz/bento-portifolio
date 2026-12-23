@@ -14,10 +14,13 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   `site-content` skill. Gallery pieces are in `src/pages/gallery.tsx` instead.
 - `src/i18n/locales/{pt,en}/`: interface text. A new key goes in both languages.
 - `src/lib/`: utilities with no UI in them.
-- `src/components/beach/`: the world of the projects page, each project's and the 404. The page scrolls down
-  as any other and `useBeachWalk.ts` turns that into a walk sideways. With reduced motion, on a low screen
-  or without JavaScript it is a page that goes down: `WALK_MEDIA` there and the same condition in
-  `beach.css` decide it together.
+- `src/components/beach/`: the world of the projects and the 404. `/projects` and `/projects/<id>` are one
+  page (`src/pages/projects.tsx`): a map with every project, and each project seen from the sand.
+  `useTravel.ts` moves between the two without loading anything, `useSigns.ts` shows what a filter found,
+  and `fit.ts` and `beach.css` share the widths at which a sign says more.
+- `src/components/home/`: the cards of the home. Where each one goes is drawn in `arrangements.ts`, one
+  letter per cell, and a card without data gives its place to a neighbor. On a wide screen the grid is the
+  whole screen, with no scroll.
 - `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.
 - `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits, ListenBrainz and WoW
   clients are in `functions/lib/`.
@@ -72,6 +75,8 @@ without adding to it. To exercise functions, use the tests beside `[[path]].ts`,
 - Keep the UI accessible: semantic markup, keyboard support, ARIA where the markup is not enough.
 
 ## Integrations
+
+A preview deploy has no secrets, so a route that needs one repeats there the public answer of lucashdo.com.
 
 ListenBrainz, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached at the
 edge and in KV, through `staleFirst()`: once the cache expires, it answers with the last known copy and asks

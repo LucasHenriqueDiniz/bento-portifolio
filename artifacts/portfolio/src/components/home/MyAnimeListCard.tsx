@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { SiMyanimelist } from "react-icons/si";
-import { Star, AlertCircle, RefreshCw } from "lucide-react";
+import { Star, AlertCircle, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { WidgetCard } from "@/components/WidgetCard";
 import { PortalTooltip } from "@/components/PortalTooltip";
 import CountUp from "@/components/CountUp";
@@ -264,6 +264,39 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
     });
   }, []);
 
+  const sides = [
+    {
+      name: "anime",
+      title: t("mal.anime"),
+      other: t("mal.flipManga"),
+      stats: anime && [
+        { value: anime.completed, label: t("mal.completed") },
+        { value: anime.watching, label: t("mal.watching") },
+        { value: anime.episodesWatched, label: t("mal.episodes") },
+      ],
+      front: animeFront,
+      back: animeBack,
+      flips: animeFlips,
+      toggle: toggleAnimeFlip,
+      details: animeDetails,
+    },
+    {
+      name: "manga",
+      title: t("mal.manga"),
+      other: t("mal.flipAnime"),
+      stats: manga && [
+        { value: manga.completed, label: t("mal.completed") },
+        { value: manga.reading, label: t("mal.reading") },
+        { value: manga.chaptersRead, label: t("mal.chapters") },
+      ],
+      front: mangaFront,
+      back: mangaBack,
+      flips: mangaFlips,
+      toggle: toggleMangaFlip,
+      details: mangaDetails,
+    },
+  ];
+
   return (
     <WidgetCard
       isLoading={isLoading}
@@ -287,145 +320,69 @@ export const MyAnimeListCard = React.memo(function MyAnimeListCard({
             transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
           }}
         >
-          {/* FRONT — Anime */}
-          <div
-            className="absolute inset-0 flex flex-col gap-2 p-3 bg-panel rounded-2xl"
-            style={{ backfaceVisibility: "hidden" }}
-          >
-            <div className="flex items-center justify-between shrink-0">
-              <div className="inline-flex items-center gap-1.5">
-                <SiMyanimelist size={12} className="text-brand" />
-                <span className="text-[9px] font-semibold text-brand uppercase tracking-wider">{t("mal.anime")}</span>
-                {animeDetails.failed.length > 0 && (
-                  <button
-                    onClick={(e) => { e.stopPropagation(); animeDetails.load(animeDetails.failed); }}
-                    className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-red-500/10 hover:bg-red-500/20 transition-colors"
-                    title={t("mal.retryDetails")}
+          {sides.map(({ name, title, other, stats, front, back, flips, toggle, details }, side) => {
+            const covers = (inFront: ApiFavorite[], behind: ApiFavorite[], className: string) => (
+              <div className={`min-h-0 flex-1 gap-1.5 ${className}`}>
+                {inFront.map((item, i) => (
+                  <div
+                    key={item.malId}
+                    className="flex-1 min-w-0"
+                    onMouseEnter={() => hoveredRef.current.add(i + side * 5)}
+                    onMouseLeave={() => hoveredRef.current.delete(i + side * 5)}
                   >
-                    <AlertCircle size={10} className="text-red-500" />
-                    <RefreshCw size={8} className="text-red-500 animate-spin" />
-                  </button>
-                )}
-              </div>
-              <button
-                onClick={(e) => { e.stopPropagation(); handleFlip(); }}
-                className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-field hover:bg-panel-hover transition-colors"
-              >
-                <span className="text-[8px] font-medium text-faint">{t("mal.flipManga")}</span>
-                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-faint">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
-
-            {anime && (
-              <div className="flex gap-3 shrink-0">
-                {[
-                  { to: anime.completed, label: t("mal.completed"), dur: 1.0 },
-                  { to: anime.watching, label: t("mal.watching"), dur: 0.6 },
-                  { to: anime.episodesWatched, label: t("mal.episodes"), dur: 1.4 },
-                ].map((s, i) => (
-                  <div key={s.label} className={i > 0 ? "border-l border-base pl-3" : ""}>
-                    <p className="text-[18px] font-black leading-none text-main">
-                      <CountUp to={s.to} duration={s.dur} />
-                    </p>
-                    <p className="text-[8px] font-semibold uppercase tracking-wider text-faint mt-0.5">{s.label}</p>
+                    <CoverCard frontItem={item} backItem={behind[i]} flipped={flips[i]} onFlip={() => toggle(i)} malDetails={details} />
                   </div>
                 ))}
               </div>
-            )}
-
-            <div className="border-t border-base shrink-0" />
-
-            <div className="flex gap-1.5 flex-1">
-              {animeFront.map((item, i) => (
-                <div
-                  key={item.malId}
-                  className="flex-1 min-w-0"
-                  onMouseEnter={() => hoveredRef.current.add(i)}
-                  onMouseLeave={() => hoveredRef.current.delete(i)}
-                >
-                  <CoverCard
-                    frontItem={item}
-                    backItem={animeBack[i]}
-                    flipped={animeFlips[i]}
-                    onFlip={() => toggleAnimeFlip(i)}
-                    malDetails={animeDetails}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* BACK — Manga */}
-          <div
-            className="absolute inset-0 flex flex-col gap-2 p-3 bg-panel rounded-2xl"
-            style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
-          >
-            <div className="flex items-center justify-between shrink-0">
-              <div className="inline-flex items-center gap-1.5">
-                <SiMyanimelist size={12} className="text-brand" />
-                <span className="text-[9px] font-semibold text-brand uppercase tracking-wider">{t("mal.manga")}</span>
-                {mangaDetails.failed.length > 0 && (
-                  <button
-                    onClick={(e) => { e.stopPropagation(); mangaDetails.load(mangaDetails.failed); }}
-                    className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-red-500/10 hover:bg-red-500/20 transition-colors"
-                    title={t("mal.retryDetails")}
-                  >
-                    <AlertCircle size={10} className="text-red-500" />
-                    <RefreshCw size={8} className="text-red-500 animate-spin" />
-                  </button>
-                )}
-              </div>
-              <button
-                onClick={(e) => { e.stopPropagation(); handleFlip(); }}
-                className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-field hover:bg-panel-hover transition-colors"
+            );
+            return (
+              <div
+                key={name}
+                className="absolute inset-0 flex flex-col gap-2 rounded-2xl bg-panel p-3"
+                style={{ backfaceVisibility: "hidden", transform: side ? "rotateY(180deg)" : undefined }}
               >
-                <span className="text-[8px] font-medium text-faint">{t("mal.flipAnime")}</span>
-                <svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-faint">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-            </div>
-
-            {manga && (
-              <div className="flex gap-3 shrink-0">
-                {[
-                  { to: manga.completed, label: t("mal.completed"), dur: 1.0 },
-                  { to: manga.reading, label: t("mal.reading"), dur: 0.6 },
-                  { to: manga.chaptersRead, label: t("mal.chapters"), dur: 1.4 },
-                ].map((s, i) => (
-                  <div key={s.label} className={i > 0 ? "border-l border-base pl-3" : ""}>
-                    <p className="text-[18px] font-black leading-none text-main">
-                      <CountUp to={s.to} duration={s.dur} />
+                <div className="flex shrink-0 items-center gap-2.5">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+                    <SiMyanimelist size={13} aria-hidden />
+                    {title}
+                  </span>
+                  {stats && (
+                    <p className="min-w-0 flex-1 truncate text-[11px] text-faint">
+                      {stats.map(({ value, label }, i) => (
+                        <span key={label}>
+                          {i > 0 && " · "}
+                          <span className="font-bold text-main tabular-nums">
+                            <CountUp to={value} duration={1} />
+                          </span>{" "}
+                          {label}
+                        </span>
+                      ))}
                     </p>
-                    <p className="text-[8px] font-semibold uppercase tracking-wider text-faint mt-0.5">{s.label}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <div className="border-t border-base shrink-0" />
-
-            <div className="flex gap-1.5 flex-1">
-              {mangaFront.map((item, i) => (
-                <div
-                  key={item.malId}
-                  className="flex-1 min-w-0"
-                  onMouseEnter={() => hoveredRef.current.add(i + 5)}
-                  onMouseLeave={() => hoveredRef.current.delete(i + 5)}
-                >
-                  <CoverCard
-                    frontItem={item}
-                    backItem={mangaBack[i]}
-                    flipped={mangaFlips[i]}
-                    onFlip={() => toggleMangaFlip(i)}
-                    malDetails={mangaDetails}
-                  />
+                  )}
+                  {details.failed.length > 0 && (
+                    <button
+                      onClick={(e) => { e.stopPropagation(); details.load(details.failed); }}
+                      className="flex shrink-0 items-center gap-0.5 rounded-full bg-red-500/10 px-1.5 py-0.5 transition-colors hover:bg-red-500/20"
+                      title={t("mal.retryDetails")}
+                    >
+                      <AlertCircle size={10} className="text-red-500" />
+                      <RefreshCw size={8} className="text-red-500 animate-spin" />
+                    </button>
+                  )}
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleFlip(); }}
+                    className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-field px-2 py-0.5 text-[10px] font-medium text-faint transition-colors hover:bg-panel-hover"
+                  >
+                    {other}
+                    {side ? <ChevronLeft size={10} aria-hidden /> : <ChevronRight size={10} aria-hidden />}
+                  </button>
                 </div>
-              ))}
-            </div>
-          </div>
+                {covers(front, back, "flex")}
+                {/* With the height for two rows, the ones behind the covers are on show as well. */}
+                {back.length > 0 && covers(back, front, "home-second-row")}
+              </div>
+            );
+          })}
         </div>
       )}
     </WidgetCard>

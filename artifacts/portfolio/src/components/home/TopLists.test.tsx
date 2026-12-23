@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import i18n from "@/i18n";
-import { TopArtistsCard } from "./TopArtistsCard";
+import { TopLists } from "./TopLists";
 
 const COVER = "https://coverartarchive.org/release/f1418001/32916450708-250.jpg";
 const FOUND = "https://art.test/300x300bb.jpg";
@@ -25,7 +25,7 @@ afterEach(() => {
 
 it("shows the cover a track came with, and looks up only the ones that are missing", async () => {
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
-  const { container } = render(<TopArtistsCard topArtists={artists} topTracks={tracks} isLoading={false} isDark />);
+  const { container } = render(<TopLists topArtists={artists} topTracks={tracks} />);
   fireEvent.click(screen.getByRole("tab", { name: "Músicas" }));
 
   await waitFor(() => expect([...container.querySelectorAll("img")].map((img) => img.src)).toEqual([COVER, FOUND]));
@@ -36,7 +36,7 @@ it("shows the cover a track came with, and looks up only the ones that are missi
 });
 
 it("looks up a cover that does not load, and shows the initials when that one does not either", async () => {
-  const { container } = render(<TopArtistsCard topArtists={artists} topTracks={tracks.slice(0, 1)} isLoading={false} isDark />);
+  const { container } = render(<TopLists topArtists={artists} topTracks={tracks.slice(0, 1)} />);
   fireEvent.click(screen.getByRole("tab", { name: "Músicas" }));
 
   fireEvent.error(container.querySelector("img")!);

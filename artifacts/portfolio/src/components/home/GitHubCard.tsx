@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { SiGithub } from "react-icons/si";
 import { Flame } from "lucide-react";
 import { Card } from "@/components/Card";
 import CountUp from "@/components/CountUp";
+import type { RecentCommit } from "@/lib/apiClient";
+import { formatTimeAgo } from "@/lib/dateFormatter";
 import { formatCount } from "@/lib/numberFormat";
 
 const WEEKS_SHOWN = 24;
@@ -16,13 +17,15 @@ interface GitHubStats {
   currentStreak?: number;
   longestStreak?: number;
   contributionDays?: Array<{ date: string; count: number }>;
-  topLanguages?: Array<{ name: string; percentage: number; color: string }>;
 }
 
-interface GitHubCardProps {
+export interface GitHubPanelProps {
   stats: GitHubStats | undefined;
+  commits: RecentCommit[];
   isLoading?: boolean;
 }
+
+const COMMITS_SHOWN = 4;
 
 // Opacity of the accent colour per activity level; level 0 is an empty cell.
 const LEVEL_OPACITY = [0, 0.3, 0.52, 0.76, 1];
@@ -38,83 +41,111 @@ export function lastWeeks(days: Array<{ date: string; count: number }>, weeks = 
   return columns.slice(-weeks);
 }
 
+/** The last public commits: the newest alone, or a short log where there is the height for it. */
+function Commits({ commits }: { commits: RecentCommit[] }) {
+  const { t, i18n } = useTranslation("home");
+  if (commits.length === 0) return null;
+  return (
+    <ol aria-label={t("commits.title")} className="mt-auto flex shrink-0 flex-col gap-2 border-t border-base pt-2">
+      {commits.slice(0, COMMITS_SHOWN).map((commit, i) => {
+        const ago = formatTimeAgo(Date.parse(commit.date) || null, i18n.language);
+        return (
+          <li key={commit.sha} className={i > 0 ? "home-tall" : undefined}>
+            <a
+              href={commit.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${commit.message}. ${t("commits.open", { sha: commit.sha.slice(0, 7) })}`}
+              className="group flex items-center gap-2 text-[11px] leading-tight outline-none focus-visible:ring-2 focus-visible:ring-(--accent)"
+            >
+              <span
+                aria-hidden
+                className="h-[7px] w-[7px] shrink-0 rounded-full border-2"
+                style={{ borderColor: i === 0 ? "var(--accent)" : "var(--text-faint)" }}
+              />
+              <span className="min-w-0 flex-1 truncate font-medium text-main transition-colors group-hover:text-brand">{commit.message}</span>
+              <span className="max-w-[45%] shrink-0 truncate text-[10px] text-faint">
+                {[commit.repo.split("/")[1] ?? commit.repo, ago].filter(Boolean).join(" · ")}
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /**
- * GitHub activity with the contribution total as the headline, a calendar of the last
- * weeks in the site's accent colour that fills in as a wave, and the languages as one
- * stacked bar.
+ * The work day by day: the contributions of the year, a calendar of the last weeks in the site's accent
+ * color that fills in as a wave, and the last commits under it.
  */
-export function GitHubCard({ stats, isLoading = false }: GitHubCardProps) {
+export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelProps) {
   const { t, i18n } = useTranslation("home");
   const days = useMemo(() => stats?.contributionDays ?? [], [stats?.contributionDays]);
   const columns = useMemo(() => lastWeeks(days), [days]);
-  const languages = stats?.topLanguages ?? [];
   const today = days[days.length - 1]?.date;
   const monthLabel = useMemo(() => new Intl.DateTimeFormat(i18n.language, { month: "short" }), [i18n.language]);
   const dateLabel = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short" }), [i18n.language]);
 
   if (!stats || (!days.length && !stats.githubRepos)) {
     return (
-      <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
-        <div className="h-full flex flex-col items-center justify-center gap-2">
-          <SiGithub size={22} className={isLoading ? "text-brand animate-pulse" : "text-faint"} />
-          {!isLoading && <p className="text-[11px] text-faint">{t("github.empty")}</p>}
-        </div>
-      </Card>
+      <div className="flex h-full flex-col items-center justify-center gap-2">
+        <SiGithub size={22} className={isLoading ? "text-brand animate-pulse" : "text-faint"} />
+        {!isLoading && <p className="text-[11px] text-faint">{t("github.empty")}</p>}
+      </div>
     );
   }
 
+  const noonOf = (date: string) => new Date(`${date}T12:00:00`);
   return (
-    <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
-      <div className="h-full p-3 flex gap-3">
-        <div className="w-[112px] shrink-0 flex flex-col">
-          <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wider text-brand">
-            <SiGithub size={11} />
+    <div className="flex h-full min-w-0 flex-col p-3.5">
+      <div className="github-body flex min-h-0 gap-4">
+        <div className="github-words flex w-[104px] shrink-0 flex-col">
+          <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+            <SiGithub size={12} aria-hidden />
             {t("github.title")}
           </span>
-
-          <p className="mt-2 text-[28px] font-black leading-none tracking-tight text-main tabular-nums">
+          <p className="mt-1.5 text-[27px] font-black leading-none tracking-tight text-main tabular-nums">
             <CountUp to={stats.githubContributions ?? 0} duration={1.4} />
           </p>
-          <p className="mt-1 text-[9px] leading-tight text-faint">{t("github.contribsLastYear")}</p>
-
-          <div className="mt-auto space-y-1 text-[10px]">
-            <p className="flex items-center gap-1 text-sub">
-              <Flame size={11} className={stats.currentStreak ? "text-brand" : "text-faint"} />
-              <span className="font-bold text-main tabular-nums">{stats.currentStreak ?? 0}</span>
-              {t("github.streakDays", { count: stats.currentStreak ?? 0 })}
-              <span className="text-faint">· {t("github.best", { count: stats.longestStreak ?? 0 })}</span>
-            </p>
-            <p className="text-faint">
+          <p className="mt-0.5 text-[10px] leading-tight text-faint">{t("github.contribsLastYear")}</p>
+          <p className="mt-1.5 flex items-center gap-1 text-[11px] text-sub" title={t("github.best", { count: stats.longestStreak ?? 0 })}>
+            <Flame size={12} aria-hidden className={stats.currentStreak ? "text-brand" : "text-faint"} />
+            <span className="font-bold text-main tabular-nums">{stats.currentStreak ?? 0}</span>
+            {t("github.streakDays", { count: stats.currentStreak ?? 0 })}
+          </p>
+          <div className="github-totals home-tall mt-3 space-y-0.5 text-[11px] text-faint">
+            <p>
               <span className="font-semibold text-sub tabular-nums">{formatCount(stats.totalCommitsThisYear ?? 0, i18n.language)}</span> {t("github.commits")}
             </p>
-            <p className="text-faint">
+            <p>
               <span className="font-semibold text-sub tabular-nums">{stats.githubRepos ?? 0}</span> {t("github.repos")}
             </p>
           </div>
         </div>
 
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="github-calendar flex min-w-0 flex-1 flex-col">
           {/* Month names over the column where each month starts. */}
-          <div className="flex gap-[2px] text-[8px] leading-none text-faint h-[10px]" aria-hidden>
+          <div className="flex h-[11px] gap-[2px] text-[9px] leading-none text-faint" aria-hidden>
             {columns.map((week, w) => {
-              const month = week[0] ? new Date(`${week[0].date}T12:00:00`).getMonth() : -1;
-              const previous = columns[w - 1]?.[0] ? new Date(`${columns[w - 1][0].date}T12:00:00`).getMonth() : -1;
+              const month = week[0] ? noonOf(week[0].date).getMonth() : -1;
+              const previous = columns[w - 1]?.[0] ? noonOf(columns[w - 1][0].date).getMonth() : -1;
               return (
-                <span key={week[0]?.date ?? w} className="flex-1 min-w-0 overflow-visible whitespace-nowrap">
-                  {w > 0 && month !== previous && week[0] ? monthLabel.format(new Date(`${week[0].date}T12:00:00`)).replace(".", "") : ""}
+                <span key={week[0]?.date ?? w} className="min-w-0 flex-1 overflow-visible whitespace-nowrap">
+                  {w > 0 && w < columns.length - 1 && month !== previous && week[0] ? monthLabel.format(noonOf(week[0].date)).replace(".", "") : ""}
                 </span>
               );
             })}
           </div>
-          <div className="mt-1 flex-1 min-h-0 flex items-start gap-[2px]" role="img" aria-label={t("github.calendar", { weeks: columns.length })}>
+          <div className="mt-1 flex items-start gap-[2px]" role="img" aria-label={t("github.calendar", { weeks: columns.length })}>
             {columns.map((week, w) => (
-              <div key={week[0]?.date ?? w} className="flex-1 min-w-0 flex flex-col gap-[2px]">
+              <div key={week[0]?.date ?? w} className="flex min-w-0 flex-1 flex-col gap-[2px]">
                 {week.map((day) => {
                   const level = levelOf(day.count);
                   return (
                     <span
                       key={day.date}
-                      title={`${t("github.onDay", { count: day.count })} · ${dateLabel.format(new Date(`${day.date}T12:00:00`))}`}
+                      title={`${t("github.onDay", { count: day.count })} · ${dateLabel.format(noonOf(day.date))}`}
                       className={`gh-cell aspect-square rounded-[3px] ${day.date === today ? "gh-cell-today" : ""}`}
                       style={{
                         animationDelay: `${w * 22}ms`,
@@ -126,33 +157,17 @@ export function GitHubCard({ stats, isLoading = false }: GitHubCardProps) {
               </div>
             ))}
           </div>
-
-          {languages.length > 0 && (
-            <div className="mt-2 shrink-0">
-              <div className="flex h-1.5 rounded-full overflow-hidden bg-field">
-                {languages.map((lang, i) => (
-                  <motion.span
-                    key={lang.name}
-                    title={`${lang.name} ${lang.percentage}%`}
-                    style={{ backgroundColor: lang.color }}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${lang.percentage}%` }}
-                    transition={{ delay: 0.6 + i * 0.08, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  />
-                ))}
-              </div>
-              <p className="mt-1 flex gap-2.5 text-[9px] text-faint truncate">
-                {languages.slice(0, 3).map((lang) => (
-                  <span key={lang.name} className="inline-flex items-center gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: lang.color }} />
-                    {lang.name} <span className="tabular-nums text-sub">{lang.percentage}%</span>
-                  </span>
-                ))}
-              </p>
-            </div>
-          )}
         </div>
       </div>
+      <Commits commits={commits} />
+    </div>
+  );
+}
+
+export function GitHubCard(props: GitHubPanelProps) {
+  return (
+    <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
+      <GitHubPanel {...props} />
     </Card>
   );
 }

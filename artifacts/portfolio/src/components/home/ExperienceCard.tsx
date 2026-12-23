@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
+import { Link } from "wouter";
 import { ArrowUpRight, Award, Briefcase, ChevronDown, GraduationCap } from "lucide-react";
 import { Card } from "@/components/Card";
 import { jobExperiences } from "@/constants/jobExperiences";
@@ -16,7 +17,6 @@ interface Entry {
   start: string;
   end: string | null;
   description?: string;
-  tags: string[];
 }
 
 /** "2026-08" as a local date. `new Date("2026-08")` is UTC and lands in July in Brazil. */
@@ -34,7 +34,7 @@ export const monthsBetween = (start: string, end: string | null, now = new Date(
 
 /**
  * Work and education on one rail: a tab for each, the entries in order with the current
- * ones lit, and one entry open at a time showing what it was and the stack it used.
+ * ones lit, and one entry open at a time showing what it was.
  */
 export function ExperienceCard() {
   const { t, i18n } = useTranslation("home");
@@ -55,7 +55,6 @@ export function ExperienceCard() {
       start: job.startDate,
       end: job.endDate ?? null,
       description: lang === "en" ? job.descriptionEn || job.description : job.description,
-      tags: job.tags.map((tag) => (lang === "en" ? tag.labelEn || tag.label : tag.label)),
     }));
 
   const education: Entry[] = academicExperiences
@@ -69,7 +68,6 @@ export function ExperienceCard() {
       start: edu.startDate,
       end: edu.endDate ?? null,
       description: lang === "en" ? edu.descriptionEn || edu.description : edu.description,
-      tags: (lang === "en" ? edu.highlightsEn || edu.highlights : edu.highlights) ?? [],
     }));
 
   const entries = tab === "work" ? work : education;
@@ -119,7 +117,7 @@ export function ExperienceCard() {
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 )}
-                <Icon size={11} aria-hidden />
+                <Icon size={11} aria-hidden className="home-tab-icon" />
                 {label}
               </button>
             );
@@ -178,7 +176,7 @@ export function ExperienceCard() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
-                        <span className={`min-w-0 text-[11px] font-bold leading-tight text-main ${expanded ? "" : "truncate"}`}>
+                        <span className={`min-w-0 text-[11px] font-bold leading-tight text-main ${expanded ? "" : "line-clamp-2"}`}>
                           {entry.title}
                         </span>
                         {current && (
@@ -189,7 +187,7 @@ export function ExperienceCard() {
                         )}
                       </span>
                       <span className="mt-0.5 block truncate text-[10px] leading-tight text-sub">{entry.place}</span>
-                      <span className="mt-0.5 block text-[9px] leading-tight text-faint tabular-nums">
+                      <span className="mt-0.5 block text-[10px] leading-tight text-faint tabular-nums">
                         {[range(entry), duration(entry)].filter(Boolean).join(" · ")}
                       </span>
                     </span>
@@ -201,7 +199,7 @@ export function ExperienceCard() {
                   </button>
 
                   <AnimatePresence initial={false}>
-                    {expanded && (entry.description || entry.tags.length > 0) && (
+                    {expanded && entry.description && (
                       <motion.div
                         initial={{ height: 0, opacity: 0 }}
                         animate={{ height: "auto", opacity: 1 }}
@@ -210,18 +208,7 @@ export function ExperienceCard() {
                         className="overflow-hidden"
                       >
                         <div className="ml-[37px] pb-2">
-                          {entry.description && (
-                            <p className="text-[10px] leading-relaxed text-sub line-clamp-4">{entry.description}</p>
-                          )}
-                          {entry.tags.length > 0 && (
-                            <ul className="mt-1.5 flex flex-wrap gap-1">
-                              {entry.tags.slice(0, 5).map((tag) => (
-                                <li key={tag} className="rounded-md bg-field px-1.5 py-px text-[9px] font-medium text-faint">
-                                  {tag}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
+                          <p className="text-[11px] leading-relaxed text-sub line-clamp-5">{entry.description}</p>
                         </div>
                       </motion.div>
                     )}
@@ -233,7 +220,7 @@ export function ExperienceCard() {
 
           {tab === "education" && (
             <div className="mt-2 border-t border-base pt-2">
-              <p className="mb-1 flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-faint">
+              <p className="mb-1 flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-faint">
                 <Award size={10} aria-hidden />
                 {t("timeline.certificates")}
               </p>
@@ -252,7 +239,7 @@ export function ExperienceCard() {
                           <span className="block truncate text-[10px] font-semibold text-main">
                             {lang === "en" ? certificate.titleEn || certificate.title : certificate.title}
                           </span>
-                          <span className="block truncate text-[9px] text-faint">
+                          <span className="block truncate text-[10px] text-faint">
                             {certificate.issuer} · {certificate.issueDate.slice(0, 4)}
                           </span>
                         </span>
@@ -265,13 +252,13 @@ export function ExperienceCard() {
           )}
         </div>
 
-        <a
+        <Link
           href="/resume"
           className="group mt-2 flex shrink-0 items-center justify-between border-t border-base pt-2 text-[10px] font-semibold text-faint hover:text-brand transition-colors"
         >
           {t("timeline.viewFullCV")}
           <ArrowUpRight size={12} aria-hidden className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </a>
+        </Link>
       </div>
     </Card>
   );

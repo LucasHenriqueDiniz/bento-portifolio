@@ -10,18 +10,7 @@
     "drawingLabel": "drawing",
     "descriptionSuffix": " and turning ideas into real things, built carefully and with a personality of their own."
   },
-  "funFacts": {
-    "label": "FUN FACTS",
-    "items": [
-      "Full-stack developer",
-      "Gym rat (4x/week)",
-      "Last.fm scrobbler since 2018",
-      "Dark mode everything",
-      "{{animeCount}} anime completed"
-    ]
-  },
   "projectsCta": {
-    "title": "Projects",
     "subtitle": "View all projects",
     "count": "projects"
   },
@@ -46,14 +35,10 @@
     }
   },
   "weather": {
-    "title": "Weather",
     "location": "Porto Alegre",
     "loading": "Loading weather...",
     "unavailable": "Weather unavailable",
-    "timezone": "Porto Alegre (BRT, UTC-3)",
-    "timeLabel": "Time",
     "localTime": "Local time",
-    "flipLabel": "weather",
     "codes": {
       "0": "Clear sky",
       "1": "Mostly clear",
@@ -85,15 +70,6 @@
       "99": "Thunderstorm with heavy hail",
       "default": "Variable weather"
     }
-  },
-  "building": {
-    "label": "In development",
-    "project": "Pingo Concursos",
-    "description": "Mobile exam prep educational platform for public competitions",
-    "focus": "Mobile app with offline-first, real-time sync and polished UI",
-    "focusLabel": "Current focus:",
-    "stackLabel": "Tech Stack",
-    "status": "Active development"
   },
   "workout": {
     "title": "Last Workout",
@@ -171,25 +147,11 @@
     "tracks": "tracks",
     "flipTracks": "tracks",
     "flipArtists": "artists",
-    "error": "No artists available",
     "empty": "No artists available",
     "noTracks": "No tracks",
     "tabArtists": "Artists",
     "tabTracks": "Tracks",
     "plays": "plays"
-  },
-  "cv": {
-    "title": "Full CV",
-    "work": "Work",
-    "education": "Education",
-    "viewFull": "View full resume",
-    "studying": "Studying..."
-  },
-  "tech": {
-    "title": "Tech Stack",
-    "frontend": "Frontend",
-    "backend": "Backend",
-    "devops": "DevOps"
   },
   "project": {
     "featured": "Featured Project",
@@ -200,27 +162,20 @@
     "scale": "Scale",
     "access": "Access",
     "view": "View project",
-    "wip": "WIP",
     "done": "Done",
     "previous": "Previous",
     "next": "Next",
     "pause": "Pause",
     "play": "Play",
     "goTo": "Go to",
-    "openSite": "Open site",
-    "empty": {
-      "title": "No projects yet",
-      "subtitle": "Add featured projects...",
-      "description": "Project highlights will appear here"
-    }
+    "openSite": "Open site"
   },
   "currentlyWorking": {
     "label": "In development"
   },
   "views": {
-    "title": "Views",
     "label": "site visits",
-    "live": "live"
+    "short": "visits"
   },
   "projects": {
     "stars": "stars"
@@ -230,8 +185,7 @@
   },
   "album": {
     "listening": "Listening",
-    "lastPlayed": "Last played",
-    "empty": "No music playing"
+    "lastPlayed": "Last played"
   },
   "wow": {
     "empty": "Character unavailable",
@@ -244,7 +198,6 @@
   },
   "commits": {
     "title": "Latest commits",
-    "empty": "No commits to show",
     "open": "Open commit {{sha}} on GitHub"
   }
 }

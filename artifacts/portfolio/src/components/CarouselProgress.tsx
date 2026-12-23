@@ -31,6 +31,19 @@ export function useCarousel(count: number, paused: boolean, durationMs = CAROUSE
   return { index: current, setIndex, move };
 }
 
+const READY_AFTER_MS = 2_000;
+
+/** Asks for the picture of the next slide while this one is up, and not while the page is still loading. */
+export function useReady(src: string | null | undefined) {
+  useEffect(() => {
+    if (!src) return;
+    const timer = setTimeout(() => {
+      new Image().src = src;
+    }, READY_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [src]);
+}
+
 interface CarouselProgressProps {
   count: number;
   index: number;

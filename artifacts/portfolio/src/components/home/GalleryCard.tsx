@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/Card";
 import { useIsOnScreenAlready } from "@/components/FirstPage";
-import { CAROUSEL_SLIDE_MS, CarouselProgress, useCarousel } from "@/components/CarouselProgress";
+import { CAROUSEL_SLIDE_MS, CarouselProgress, useCarousel, useReady } from "@/components/CarouselProgress";
 
 const SLIDES = [
   "/gallery/thumbs/pingo-bored.webp",
@@ -24,6 +24,7 @@ export function GalleryCard() {
   const [paused, setPaused] = useState(false);
   const onScreen = useIsOnScreenAlready();
   const { index } = useCarousel(SLIDES.length, paused || still);
+  useReady(SLIDES[(index + 1) % SLIDES.length]);
 
   return (
     <Card className="h-full overflow-hidden" glowColor="var(--accent-glow)">

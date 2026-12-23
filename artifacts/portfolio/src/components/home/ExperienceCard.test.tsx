@@ -41,17 +41,13 @@ describe("ExperienceCard", () => {
     expect(screen.queryByText(shownJobs[0].title)).not.toBeInTheDocument();
   });
 
-  it("shows courses, certificates and tags in English to who reads the site in English", async () => {
+  it("shows courses and certificates in English to who reads the site in English", async () => {
     await i18n.changeLanguage("en");
     render(<ExperienceCard />);
-    expect(screen.getByText("Data")).toBeInTheDocument();
-    expect(screen.queryByText("Dados")).not.toBeInTheDocument();
-
     fireEvent.click(screen.getByRole("tab", { name: "Education" }));
 
     expect(screen.getByRole("button", { expanded: true })).toHaveTextContent("Software Engineering");
     expect(screen.getByText(currentCourse.descriptionEn!)).toBeInTheDocument();
-    expect(screen.getByText("Agile Methodologies")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Computer Engineering/ })).toBeInTheDocument();
     expect(screen.getByText("Japanese Course (JLPT N5 equivalent)")).toBeInTheDocument();
   });

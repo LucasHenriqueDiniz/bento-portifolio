@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/Card";
+import { useReady } from "@/components/CarouselProgress";
 import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { fadeUpSoft } from "@/lib/animations";
 
@@ -60,6 +61,7 @@ export const PolaroidStack = React.memo(function PolaroidStack({
   const onScreen = useIsOnScreenAlready();
   const [dir, setDir] = useState(1);
   const n = POLAROID_PHOTOS.length;
+  useReady(POLAROID_PHOTOS[(current + 1) % n]);
   const captions = currentLang === "en" ? POLAROID_CAPTIONS_EN : POLAROID_CAPTIONS_PT;
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);

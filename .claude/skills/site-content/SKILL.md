@@ -35,9 +35,9 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
 - A project with a cover also needs `public/projects/previews/<id>.jpg`, the cover in JPEG and 1200 px
   wide, for link previews. A new cover means a new preview, which no test notices:
   `sips -s format jpeg -s formatOptions 80 --resampleWidth 1200 <cover> --out <preview>`.
-- A project that is not `featured` also needs `public/projects/thumbs/<id>.webp`, its cover at 640 px wide,
-  for its sign on the projects page. A new cover means a new one here too:
-  `magick <cover> -resize 640x -quality 76 <thumb>`.
+- It also needs its cover twice more, small, for its sign on the projects page. A new cover means new ones:
+  `magick <cover> -resize 640x -quality 76 public/projects/thumbs/<id>.webp` and
+  `magick <cover> -resize 320x -quality 72 public/projects/thumbs/small/<id>.webp`.
 - The color of a project's sky, and what lies on the sand by it, are in `src/components/beach/look.ts`. A
   project left out of it gets one of six by its id, so add a featured one there with a color of its own.
 - `/projects/<id>` and its sitemap entry are generated from the file. Changing an `id` breaks the
@@ -51,17 +51,14 @@ overrides `image` for the ids it lists.
 
 ## Jobs, education and skills
 
-- Jobs: `jobExperiences.ts`, in both languages. The home resume card shows the first entry with no
-  `endDate`, so the current job comes first and a job that ended needs its `endDate`.
+- Jobs: `jobExperiences.ts`, in both languages. The current job comes first, and a job that ended
+  needs its `endDate`: without one the home shows it as going on.
 - The order of jobs in the printable resume is by hand: `jobPriority` in `resume.tsx` and
   `JOB_PRIORITY` in `ResumePdfDocument.tsx`. A job in neither goes last.
-- Only the first five `tags` of a job show on the home card; put the ones that matter first.
 - When the current job changes, so do `personSchema.ts` and `header.role` and `header.summary` in
   `src/i18n/locales/{pt,en}/resume.json`.
-- Education: `academicExperiences.ts`, in both languages, for the resume and the home card. The card
-  shows `highlights` under the description.
-- Skills: `skillsData.ts` feeds the resume and the home Tech Stack card, which shows the `featured`
-  ones.
+- Education: `academicExperiences.ts`, in both languages, for the resume and the home card.
+- Skills: `skillsData.ts` feeds the resume.
 
 ## Done when
 

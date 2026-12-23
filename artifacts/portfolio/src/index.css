@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./components/crab/crab.css";
 @import "./components/beach/beach.css";
+@import "./components/home/home.css";
 @plugin "@tailwindcss/typography";
 
 /* Arial with the measures of Inter: the text shows before Inter arrives, and must not move when it

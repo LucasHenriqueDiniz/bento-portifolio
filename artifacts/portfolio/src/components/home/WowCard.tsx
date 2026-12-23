@@ -38,6 +38,7 @@ const MOTES = [
 interface WowCardProps {
   character: WowCharacter | null | undefined;
   sample?: boolean;
+  isLoading?: boolean;
 }
 
 /**
@@ -45,7 +46,7 @@ interface WowCardProps {
  * backdrop of its race, a shadow on the ground and the render standing on it, under
  * gold trim, with the level, the name, race and class, and the professions.
  */
-export function WowCard({ character, sample = false }: WowCardProps) {
+export function WowCard({ character, sample = false, isLoading = false }: WowCardProps) {
   const { t } = useTranslation("home");
   const still = useReducedMotion();
   // Not every race has a backdrop on Blizzard's server; without one the card keeps its
@@ -56,8 +57,8 @@ export function WowCard({ character, sample = false }: WowCardProps) {
     return (
       <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
         <div className="h-full flex flex-col items-center justify-center gap-2">
-          <Swords size={22} className="text-faint" />
-          <p className="text-[11px] text-faint">{t("wow.empty")}</p>
+          <Swords size={22} className={isLoading ? "animate-pulse text-brand" : "text-faint"} />
+          {!isLoading && <p className="text-[11px] text-faint">{t("wow.empty")}</p>}
         </div>
       </Card>
     );
@@ -145,7 +146,7 @@ export function WowCard({ character, sample = false }: WowCardProps) {
 
           <div className="relative h-full w-[56%] p-4 flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.18em]" style={{ color: GOLD }}>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: GOLD }}>
                 <Swords size={11} />
                 WoW Forever
               </span>
@@ -201,7 +202,7 @@ export function WowCard({ character, sample = false }: WowCardProps) {
             <ul className="mt-auto flex gap-3" aria-label={t("wow.professions")}>
               {character.professions.slice(0, 3).map((p, i) => (
                 <li key={p.name} className="min-w-0 flex-1">
-                  <p className="flex justify-between gap-1 text-[9px]">
+                  <p className="flex justify-between gap-1 text-[10px]">
                     <span className="truncate text-white/70">{p.name}</span>
                     <span className="shrink-0 tabular-nums text-white/45">{p.value}</span>
                   </p>
