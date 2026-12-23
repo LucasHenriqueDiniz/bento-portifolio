@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crabSpot, layOut, progressAt, restAfterThrow, restFor, type Place } from "./walk";
+import { crabSpot, layOut, pageBeyond, progressAt, restAfterThrow, restFor, type Place } from "./walk";
 
 const place = (kind: Place["kind"], i: number): Place => ({ id: `${kind}-${i}`, kind, sky: "#a3dcef" });
 const beach = (panels: number, signs: number) => [
@@ -41,6 +41,21 @@ describe("restFor", () => {
   it("goes back when it had barely left", () => {
     expect(restFor(rests, 1040, 1000)).toBe(1000);
     expect(restFor(rests, 960, 1000)).toBe(1000);
+  });
+});
+
+describe("pageBeyond", () => {
+  const pages = [0, 700, 1400];
+
+  it("goes one stop each way from a stop, and not from it to itself", () => {
+    expect(pageBeyond(pages, 700, 1)).toBe(1400);
+    expect(pageBeyond(pages, 700, -1)).toBe(0);
+    expect(pageBeyond(pages, 699.5, 1)).toBe(1400);
+  });
+
+  it("stays at both ends", () => {
+    expect(pageBeyond(pages, 0, -1)).toBe(0);
+    expect(pageBeyond(pages, 1400, 1)).toBe(1400);
   });
 });
 

@@ -30,6 +30,12 @@ export function restFor(rests: number[], x: number, from: number): number | null
   return share < 0.92 ? behind : ahead;
 }
 
+/** The stop the arrows go to from `x`, or `x` itself where there is none that way. */
+export function pageBeyond(pages: number[], x: number, direction: 1 | -1): number {
+  const beyond = direction > 0 ? pages.find((page) => page > x + 8) : pages.findLast((page) => page < x - 8);
+  return beyond ?? x;
+}
+
 /** Where a drag that lets go at `x`, moving at `speed` pixels per millisecond, ends. */
 export function restAfterThrow(rests: number[], x: number, speed: number): number {
   const thrown = Math.abs(speed) > 0.2;

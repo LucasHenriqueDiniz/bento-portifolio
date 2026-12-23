@@ -118,7 +118,7 @@ export default function ProjectsPage() {
     ],
     [featured, rest]
   );
-  const { current, resting, goTo, turn } = useBeachWalk(beach, places);
+  const { current, resting, goTo, visit, turn } = useBeachWalk(beach, places);
   const greets = useMoment(resting && current === 0, GREETS_FOR_MS);
   const nobodyThere = useNobodyThere(ASLEEP_AFTER_MS);
 
@@ -176,7 +176,7 @@ export default function ProjectsPage() {
                   role="search"
                   onSubmit={(event) => {
                     event.preventDefault();
-                    if (filtered.length > 0) goTo(1);
+                    if (filtered.length > 0) visit(1);
                   }}
                 >
                   <div className="beach-search">

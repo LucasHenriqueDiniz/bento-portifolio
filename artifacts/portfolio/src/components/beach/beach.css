@@ -116,7 +116,7 @@
   .beach-crab { bottom: 60px; width: min(430px, 52svh); transform: translateX(calc(72vw - 50%)); }
   .beach-trail { bottom: 64px; }
 }
-@media (scripting: none) { .beach-names, .beach-crab { display: none; } }
+@media (scripting: none) { .beach .beach-names, .beach .beach-turn, .beach .beach-crab, .beach .beach-find { display: none; } }
 
 /* ── What stands on it ── */
 .beach-decor { position: absolute; z-index: -1; height: auto; overflow: visible; pointer-events: none; }

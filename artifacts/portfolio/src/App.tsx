@@ -11,10 +11,12 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LoadingPage } from "@/components/LoadingPage";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { FirstPage } from "@/components/FirstPage";
+import { useStartAtTop } from "@/hooks/useStartAtTop";
 import { NotFound, PAGES } from "@/routes";
 
 function Router() {
   const [location] = useLocation();
+  useStartAtTop(location);
 
   return (
     // "clip", not "hidden": that one makes a scroller of it, and nothing inside could be sticky.

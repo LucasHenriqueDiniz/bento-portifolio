@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { between, crabSpot, layOut, limit, progressAt, restAfterThrow, restFor, smooth, type Place } from "./walk";
+import { between, crabSpot, layOut, limit, pageBeyond, progressAt, restAfterThrow, restFor, smooth, type Place } from "./walk";
 
 /**
  * When the beach is walked sideways; otherwise it is a page that goes down, with the same content.
@@ -61,7 +61,11 @@ function survey({ root, stage, track, names, crab }: Beach, places: Place[]): Be
 
   if (!walks) {
     root.current.style.removeProperty("--walk");
-    const tops = elements.map((element) => element.getBoundingClientRect().top + window.scrollY);
+    // Where the page is once each place is in sight, below the header.
+    const tops = elements.map((element) => {
+      const margin = Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+      return Math.max(0, element.getBoundingClientRect().top + window.scrollY - margin);
+    });
     return { walks, pace: 1, at: tops, rests: tops, pages: tops, middles, width, crabWidth };
   }
 
@@ -168,7 +172,8 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
 
     const walkTo = (x: number, instant = false) => {
       const { walks, pace } = map.current;
-      window.scrollTo({ top: Math.round(walks ? x * pace : x), behavior: instant ? "instant" : "smooth" });
+      const still = instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: Math.round(walks ? x * pace : x), behavior: still ? "instant" : "smooth" });
     };
 
     const arrive = () => {
@@ -176,42 +181,44 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
       setResting(true);
       const { id } = places[Math.round(limit(progress(rest), 0, places.length - 1))];
       wasAt.current = id;
+      if (!asked?.there) asked = null; // The visitor went elsewhere on the way.
       // So that coming back from a project's page, or a copied address, opens at the same place.
-      const address = rest < 2 ? window.location.pathname + window.location.search : `#${id}`;
-      if (map.current.walks && window.location.hash !== (rest < 2 ? "" : `#${id}`)) {
-        window.history.replaceState(window.history.state, "", address);
-      }
+      const { pathname, search, hash } = window.location;
+      const mark = window.scrollY < 2 || !id ? "" : `#${id}`;
+      if (hash !== mark) window.history.replaceState(window.history.state, "", mark || pathname + search);
     };
 
-    /** A walk left halfway ends at the next place in the direction it was going. */
+    /** A walk left halfway ends at the next place in the direction it was going. Down a page, anywhere is fine. */
     const settle = () => {
-      if (!map.current.walks || drag || touching) return;
-      const x = position();
-      const target = restFor(map.current.rests, x, rest);
-      if (target === null || asked?.there) arrive();
+      if (drag || touching) return;
+      const target = map.current.walks && !asked?.there ? restFor(map.current.rests, position(), rest) : null;
+      if (target === null) arrive();
       else walkTo(target);
+    };
+    const settleSoon = () => {
+      clearTimeout(settling);
+      settling = setTimeout(settle, 150);
     };
 
     const onScroll = () => {
       setResting(false);
       repaint();
-      clearTimeout(settling);
-      settling = setTimeout(settle, 150);
+      // Whoever holds the scrollbar still has not let go of it, and only the browser knows that.
+      if ("onscrollend" in window) clearTimeout(settling);
+      else settleSoon();
     };
 
     go.current = (i, instant = false) => {
-      const { walks, at } = map.current;
-      const element = track.current?.querySelectorAll<HTMLElement>("[data-place]")[i];
-      if (!walks) return element?.scrollIntoView({ block: "start" });
-      asked = { at: at[i], i, there: false };
+      const { at } = map.current;
+      // Down a page, what is in sight says where it is.
+      asked = map.current.walks ? { at: at[i], i, there: false } : null;
       if (Math.abs(position() - at[i]) < 2) repaint();
       walkTo(at[i], instant);
     };
     turn.current = (direction) => {
       asked = null;
-      const { pages } = map.current;
-      const x = map.current.walks ? position() : window.scrollY + 90;
-      walkTo((direction > 0 ? pages.find((page) => page > x + 8) : pages.findLast((page) => page < x - 8)) ?? x);
+      const { pages, walks } = map.current;
+      walkTo(pageBeyond(pages, walks ? position() : window.scrollY, direction));
     };
 
     const draw = () => {
@@ -221,8 +228,11 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
       const moved = before.walks !== walks || before.pace !== pace || before.at.length !== at.length || before.at.some((place, i) => Math.abs(place - at[i]) > 1);
       const hash = window.location.hash.slice(1);
       const i = places.findIndex(({ id }) => id === (wasAt.current ?? hash));
+      const first = wasAt.current === null;
+      // A phone turned on its side goes from one layout to the other, and keeps what was being read.
+      const turned = !first && before.walks !== walks;
       // Only when something changed: a phone resizes as its address bar hides, in the middle of a scroll.
-      if (moved && i > 0 && (walks || wasAt.current === null)) go.current(i, true);
+      if ((moved && i > 0 && (walks || first)) || (turned && i >= 0)) go.current(i, true);
       wasAt.current ??= hash;
       step.before = null;
       paintedAt = null;
@@ -246,13 +256,16 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
       const target = event.target as HTMLElement;
       const place = target.closest?.<HTMLElement>("[data-place]");
       if (!place || !target.matches(":focus-visible")) return;
+      const i = [...(track.current?.querySelectorAll("[data-place]") ?? [])].indexOf(place);
+      if (asked?.i === i) return; // It is already on its way there.
       const { left, right } = target.getBoundingClientRect();
       if (left >= 0 && right <= map.current.width) return;
-      go.current([...(track.current?.querySelectorAll("[data-place]") ?? [])].indexOf(place), true);
+      go.current(i, true);
     };
 
     const onWheel = (event: WheelEvent) => {
       if (!map.current.walks || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      if ((event.target as HTMLElement).closest(".beach-names")) return; // They scroll by themselves.
       event.preventDefault();
       window.scrollBy({ top: event.deltaX * map.current.pace, behavior: "instant" });
     };
@@ -297,8 +310,8 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
     };
     const onTouch = (event: TouchEvent) => {
       touching = event.touches.length > 0;
-      clearTimeout(settling);
-      if (!touching) settling = setTimeout(settle, 150);
+      if (touching) clearTimeout(settling);
+      else settleSoon();
     };
 
     const stageElement = stage.current;
@@ -309,6 +322,7 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
     const media = window.matchMedia(WALK_MEDIA);
     media.addEventListener("change", draw);
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("scrollend", settleSoon);
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerup", onUp);
@@ -326,6 +340,7 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
       sizes.disconnect();
       media.removeEventListener("change", draw);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scrollend", settleSoon);
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
@@ -343,6 +358,14 @@ export function useBeachWalk(beach: Beach, places: Place[]) {
     current,
     resting,
     goTo: useCallback((i: number) => go.current(i), []),
+    /** Walks there and leaves the keyboard there too: the next Tab goes on from that place. */
+    visit: useCallback(
+      (i: number) => {
+        go.current(i);
+        beach.track.current?.querySelectorAll("[data-place]")[i]?.querySelector("a")?.focus({ preventScroll: true });
+      },
+      [beach]
+    ),
     turn: useCallback((direction: 1 | -1) => turn.current(direction), []),
   };
 }

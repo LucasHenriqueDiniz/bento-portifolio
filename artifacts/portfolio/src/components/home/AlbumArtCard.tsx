@@ -46,7 +46,7 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
       error={!track ? t("album.empty") : null}
       loadingIcon={<Headphones size={28} className="text-brand" />}
       emptyIcon={<Headphones size={24} className="text-brand" />}
-      // Below lg the card gives the row its height: square from the start, so that the page does not jump
+      // On the phone the card gives itself its height: square from the start, so that the page does not jump
       // when the track arrives, nor when its art does, which from the Cover Art Archive takes seconds.
       className="rounded-2xl overflow-hidden relative h-full aspect-square md:aspect-auto bg-panel"
       style={{ border: "1px solid var(--border-base)" }}
