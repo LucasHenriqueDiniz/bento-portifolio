@@ -543,6 +543,19 @@ async function countVisitOnce(env: Env, address: string): Promise<number> {
 
 const textOrNull = (value: unknown) => (typeof value === "string" && value ? value : null);
 
+// A preview deploy has none of the site's secrets, and without them a card shows no data. What a route
+// that needs one answers there is what the site itself answers to anybody, so a preview looks as the
+// site will.
+const PREVIEW_HOST = /^[a-z0-9-]+\.lucashdo-portfolio\.pages\.dev$/;
+const NEEDS: Record<string, (keyof Env)[]> = {
+  "portfolio/steam": ["STEAM_API_KEY", "STEAM_ID"],
+  "portfolio/workout": ["LYFTA_API_KEY"],
+  "portfolio/wow": ["BATTLENET_CLIENT_ID", "BATTLENET_CLIENT_SECRET"],
+  "portfolio/stats": ["GITHUB_PAT"],
+};
+const asksTheSite = (hostname: string, path: string, env: Env) =>
+  PREVIEW_HOST.test(hostname) && (NEEDS[path]?.some((secret) => !env[secret]) ?? false);
+
 export const onRequest: PagesFunction<Env> = async (context) => {
   const { request, env } = context;
   const url = new URL(request.url);
@@ -566,6 +579,12 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   try {
+    if (asksTheSite(url.hostname, path, env)) {
+      const answer = await fetchWithTimeout(`https://lucashdo.com/api/${path}`);
+      if (!answer.ok) throw new Error(`the site answered ${answer.status}`);
+      return json(await answer.json(), 60);
+    }
+
     if (path === "portfolio/now-playing") {
       return await staleFirst(context, path, {
         ttlSec: 30,
