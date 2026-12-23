@@ -44,7 +44,8 @@ export function Role({ className = "" }: { className?: string }) {
   const [typedAlready] = useState(useIsOnScreenAlready());
   const { typed, done } = useTyped(t("about.role"), still || typedAlready);
   return (
-    <p className={`h-[1.4em] whitespace-nowrap ${className}`} aria-label={t("about.role")}>
+    <p className={`relative h-[1.4em] whitespace-nowrap ${className}`}>
+      <span className="sr-only">{t("about.role")}</span>
       <span aria-hidden>{typed}</span>
       {!done && <span aria-hidden className="ml-px inline-block h-[0.9em] w-px animate-pulse bg-current align-middle" />}
     </p>

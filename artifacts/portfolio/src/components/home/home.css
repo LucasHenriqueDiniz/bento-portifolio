@@ -44,7 +44,6 @@
 @container card (min-height: 260px) {
   .home-tall { display: revert; }
   .home-second-row { display: flex; }
-  .home-short { display: none; }
 }
 
 @container card (max-width: 215px) { .home-tab-icon { display: none; } }
