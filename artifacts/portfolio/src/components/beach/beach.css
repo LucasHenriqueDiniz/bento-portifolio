@@ -73,7 +73,8 @@
 .beach-moon { background: radial-gradient(circle at 34% 36%, #dccfae 0 11px, transparent 12px), radial-gradient(circle at 62% 62%, #dccfae 0 16px, transparent 17px), radial-gradient(circle at 66% 28%, #dccfae 0 6px, transparent 7px), #f7edd3; translate: 0 560px; opacity: 0; }
 .dark .beach-sun { translate: 0 560px; opacity: 0; }
 .dark .beach-moon { translate: 0 0; opacity: 1; }
-.beach-stars { position: absolute; inset: 0 0 40%; opacity: 0; transition: opacity 0.8s; background: radial-gradient(circle, #fff 1.3px, transparent 1.8px) 20px 30px / 173px 131px, radial-gradient(circle, #fff 1px, transparent 1.5px) 90px 80px / 227px 187px, radial-gradient(circle, #ffe7b8 1.6px, transparent 2.2px) 140px 20px / 311px 239px; }
+/* Over the words, and not among them. */
+.beach-stars { position: absolute; inset: 0 0 auto; height: 27%; opacity: 0; transition: opacity 0.8s; background: radial-gradient(circle, #fff 1.3px, transparent 1.8px) 20px 30px / 173px 131px, radial-gradient(circle, #fff 1px, transparent 1.5px) 90px 80px / 227px 187px, radial-gradient(circle, #ffe7b8 1.6px, transparent 2.2px) 140px 20px / 311px 239px; }
 .dark .beach-stars { opacity: 0.7; }
 .beach-clouds { position: absolute; inset: 0; translate: calc(var(--day, 0) * -34vw) 0; transition: translate 1.4s cubic-bezier(0.3, 0.6, 0.3, 1); }
 .beach-cloud { position: absolute; width: 200px; fill: #fff; opacity: 0.55; animation: beach-drift 60s ease-in-out infinite alternate; }
@@ -89,6 +90,7 @@
   .beach-cloud-one { left: -14%; top: 58px; }
   .beach-cloud-two { left: 118%; }
   .beach-cloud-three { left: 176%; }
+  .beach-stars { height: 60px; }
 }
 .beach-sea { position: absolute; inset: auto 0 0; height: calc(var(--sand) + 112px + 100lvh - 100svh); transition: translate 1.2s cubic-bezier(0.4, 0, 0.2, 1); }
 .dark .beach-sea { translate: 0 -34px; } /* The tide is in. */
@@ -227,11 +229,12 @@
 }
 .world[data-at="project"] { --shore-at: var(--shore-open); }
 .world .beach-scene { position: fixed; }
-.world .beach-sea { inset: 0 0 auto; height: 130lvh; transform: translateY(calc(var(--shore-at) - var(--sea) - var(--read, 0px))); translate: none; }
+/* What moves all the time is only as tall as what shows of it: the sand covers the rest. */
+.world .beach-sea { inset: 0 0 auto; height: calc(var(--sea) + 70px); transform: translateY(calc(var(--shore-at) - var(--sea) - var(--read, 0px))); translate: none; }
 .world-sand { position: fixed; inset: 0 0 auto; height: 130lvh; transform: translateY(calc(var(--shore-at) - var(--read, 0px))); pointer-events: none; }
 .world-sand::before, .world-sand::after { content: ""; position: absolute; inset: -16px 0 0; mask: var(--dunes) 0 0 / 620px 30px repeat-x, linear-gradient(#000 0 0) 0 29px / 100% 100% no-repeat; }
 /* The foam comes up the sand and goes back. */
-.world-sand::before { inset-block-start: -23px; background: #fff; opacity: 0.85; animation: beach-foam 4.6s ease-in-out infinite alternate; }
+.world-sand::before { inset: -23px 0 auto; height: 60px; background: #fff; opacity: 0.85; animation: beach-foam 4.6s ease-in-out infinite alternate; }
 .dark .world-sand::before { opacity: 0.28; }
 @keyframes beach-foam { from { transform: translateY(6px); } to { transform: translateY(-4px); } }
 .world-sand::after { background: var(--grains), linear-gradient(var(--beach-dune), color-mix(in srgb, var(--beach-dune), var(--beach-sand) 78%) 90svh); }
@@ -242,6 +245,8 @@
 /* From above */
 .world .beach-gull, .world .beach-sail { transition: opacity 0.5s 0.2s; }
 .world[data-at="map"] :is(.beach-gull, .beach-sail) { opacity: 0; transition-delay: 0s; }
+.world[data-at="map"] :is(.beach-gull, .beach-sail, .beach-wing, .beach-sail path) { animation-play-state: paused; }
+.dark .world[data-at="map"] .beach-stars { opacity: 0; }
 .world-map { position: relative; display: flex; flex-direction: column; min-height: 100svh; }
 .world-map[hidden] { display: none; }
 .world-top { display: contents; }

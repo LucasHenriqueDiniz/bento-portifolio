@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { projects } from "@/constants";
-import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors } from "./shelf";
+import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors, widen } from "./shelf";
 
 const ids = (list: { id: string }[]) => list.map(({ id }) => id);
 
@@ -27,6 +27,18 @@ describe("find", () => {
     const both = find({ kind: "software", query: "tauri" }, "en");
     expect(both.length).toBeGreaterThan(0);
     expect(both.every(({ category, techStack }) => category === "software" && techStack.some((tech) => /tauri/i.test(tech)))).toBe(true);
+  });
+});
+
+describe("widen", () => {
+  it("lets go of a kind with nothing of what is searched for, when another kind has it", () => {
+    expect(widen({ kind: "software", query: "pingo japones" }, "pt")).toEqual({ kind: "all", query: "pingo japones" });
+  });
+
+  it("keeps the kind when it has something, or when nothing has", () => {
+    for (const query of ["tauri", "nada tem este nome", ""]) {
+      expect(widen({ kind: "software", query }, "pt")).toEqual({ kind: "software", query });
+    }
   });
 });
 

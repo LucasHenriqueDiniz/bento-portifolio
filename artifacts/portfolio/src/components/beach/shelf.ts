@@ -49,6 +49,12 @@ export function find({ kind, query }: Filter, lang: "pt" | "en"): Project[] {
   });
 }
 
+/** The filter to search with: a kind with nothing of what is searched for gives way when another has it. */
+export function widen(filter: Filter, lang: "pt" | "en"): Filter {
+  const all: Filter = { ...filter, kind: "all" };
+  return find(filter, lang).length === 0 && find(all, lang).length > 0 ? all : filter;
+}
+
 /**
  * The projects on each side of one, among those the filter keeps. One the filter left out still has
  * neighbors: the kept ones nearest to where it stands.

@@ -4,7 +4,7 @@ import { useLocation } from "wouter";
 import { FiSearch, FiX } from "react-icons/fi";
 import { projects, type Project } from "@/constants";
 import { Decor } from "./Decor";
-import { KINDS, NO_FILTER, SHELF, find, parseYears, type Filter } from "./shelf";
+import { KINDS, NO_FILTER, SHELF, find, parseYears, widen, type Filter } from "./shelf";
 import { Sign } from "./Sign";
 import { useSigns } from "./useSigns";
 
@@ -77,7 +77,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
               type="search"
               enterKeyHint="search"
               value={filter.query}
-              onChange={(event) => onFilter({ ...filter, query: event.target.value })}
+              onChange={(event) => onFilter(widen({ ...filter, query: event.target.value }, lang))}
               placeholder={t("search.placeholder")}
               aria-label={t("search.placeholder")}
             />
