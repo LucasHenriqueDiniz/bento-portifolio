@@ -40,5 +40,20 @@
       "software": "Software",
       "extension": "Extensão"
     }
+  },
+  "beach": {
+    "nav": "Paradas da praia",
+    "start": "Início",
+    "previous": "Parada anterior",
+    "next": "Próxima parada",
+    "hint": "Role, arraste ou use as setas do teclado.",
+    "hintTouch": "Deslize para andar pela praia.",
+    "found_one": "{{count}} projeto encontrado",
+    "found_other": "{{count}} projetos encontrados",
+    "first": "Andar até o primeiro",
+    "inside": "Ver por dentro",
+    "openSite": "Abrir o site",
+    "openStore": "Google Play",
+    "openCode": "Ver o código"
   }
 }

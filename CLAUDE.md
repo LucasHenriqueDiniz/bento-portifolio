@@ -14,6 +14,11 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   `site-content` skill. Gallery pieces are in `src/pages/gallery.tsx` instead.
 - `src/i18n/locales/{pt,en}/`: interface text. A new key goes in both languages.
 - `src/lib/`: utilities with no UI in them.
+- `src/components/beach/`: the world of the projects page, each project's and the 404. The page scrolls down
+  as any other and `useBeachWalk.ts` turns that into a walk sideways. With reduced motion, on a low screen
+  or without JavaScript it is a page that goes down: `WALK_MEDIA` there and the same condition in
+  `beach.css` decide it together.
+- `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.
 - `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits, ListenBrainz and WoW
   clients are in `functions/lib/`.
 - `functions/_middleware.ts`: answers pages. It writes each page's title, link preview tags,

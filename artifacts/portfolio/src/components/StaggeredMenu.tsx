@@ -5,6 +5,7 @@ import { gsap } from "gsap";
 import { useTranslation } from "react-i18next";
 import { Moon, Sun, Linkedin } from "lucide-react";
 import { SiInstagram, SiGithub } from "react-icons/si";
+import { Crab } from "@/components/crab/Crab";
 import { LanguageSwitcher } from "@/i18n/LanguageSwitcher";
 
 export interface StaggeredMenuItem {
@@ -25,7 +26,6 @@ interface StaggeredMenuProps {
   socialItems?: StaggeredMenuSocialItem[];
   displaySocials?: boolean;
   displayItemNumbering?: boolean;
-  logoUrl?: string;
   menuButtonColor?: string;
   openMenuButtonColor?: string;
   accentColor?: string;
@@ -41,7 +41,6 @@ export default function StaggeredMenu({
   socialItems = [],
   displaySocials = true,
   displayItemNumbering = true,
-  logoUrl = "/favicon-96x96.png",
   menuButtonColor = "#fff",
   openMenuButtonColor = "#111",
   accentColor = "#E07A5F",
@@ -186,7 +185,7 @@ export default function StaggeredMenu({
         className={`absolute top-0 bottom-0 right-0 w-full max-w-[420px] p-6 pt-20 z-10 pointer-events-auto overflow-y-auto ${isDark ? "bg-[#1a1a1a] text-white" : "bg-white text-black"}`}
         style={{ ["--sm-accent" as string]: accentColor } as React.CSSProperties}
       >
-        <img src={logoUrl} alt="Logo" className="h-7 w-7 mb-8" />
+        <Crab alive mood={open ? "wave" : "calm"} className="w-20 mb-6" />
 
         <ul className="space-y-2" data-numbering={displayItemNumbering || undefined}>
           {items.map((it, idx) => (

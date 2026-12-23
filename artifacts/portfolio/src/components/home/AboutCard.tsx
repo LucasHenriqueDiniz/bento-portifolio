@@ -5,6 +5,7 @@ import { SiGithub, SiInstagram } from "react-icons/si";
 import { FiMail } from "react-icons/fi";
 import { Linkedin } from "lucide-react";
 import { Card } from "@/components/Card";
+import { Crab } from "@/components/crab/Crab";
 import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { ContactLinks } from "@/constants/contacts";
 
@@ -67,7 +68,7 @@ export function AboutCard() {
               style={{ background: "conic-gradient(from 0deg, var(--accent), transparent 55%, var(--accent))" }}
             />
             <span className="absolute inset-[2px] rounded-full bg-field overflow-hidden flex items-center justify-center">
-              <img src="/favicon-96x96.png" alt="" className="h-7 w-7 object-contain" />
+              <Crab small alive className="w-8" />
             </span>
           </motion.div>
           <div className="min-w-0">

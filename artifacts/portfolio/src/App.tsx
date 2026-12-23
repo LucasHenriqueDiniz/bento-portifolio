@@ -17,7 +17,8 @@ function Router() {
   const [location] = useLocation();
 
   return (
-    <div className="relative overflow-x-hidden">
+    // "clip", not "hidden": that one makes a scroller of it, and nothing inside could be sticky.
+    <div className="relative overflow-x-clip">
       <motion.div
         key={location}
         initial={{ opacity: 0, y: 10, scale: 0.995 }}

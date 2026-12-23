@@ -40,5 +40,20 @@
       "software": "Software",
       "extension": "Extension"
     }
+  },
+  "beach": {
+    "nav": "Stops on the beach",
+    "start": "Start",
+    "previous": "Previous stop",
+    "next": "Next stop",
+    "hint": "Scroll, drag or use the arrow keys.",
+    "hintTouch": "Swipe to walk along the beach.",
+    "found_one": "{{count}} project found",
+    "found_other": "{{count}} projects found",
+    "first": "Walk to the first one",
+    "inside": "See inside",
+    "openSite": "Open the site",
+    "openStore": "Google Play",
+    "openCode": "See the code"
   }
 }

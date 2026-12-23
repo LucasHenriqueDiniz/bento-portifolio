@@ -1,0 +1,108 @@
+/* The crab of Crab.tsx. Whoever walks it along sets, on it or on anything around it:
+   --crab-step    how far it has walked, in radians: one stride is a full turn
+   --crab-stride  how wide the steps are, from 0 (standing) to 1
+   --crab-lean    where it is going: -1 left, 1 right
+   and useGaze() sets --look-x and --look-y, from -1 to 1. */
+@property --crab-step { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.crab {
+  --crab-shell: #ff6542;
+  --crab-under: #e2492a;
+  --crab-limb: #ed5433;
+  --crab-shine: #ff9478;
+  --crab-ink: #2a1430;
+  --crab-pink: #ff3b5c;
+  display: block;
+  overflow: visible;
+}
+.crab-shell { fill: var(--crab-shell); }
+.crab-under, .crab-finger { fill: var(--crab-under); }
+.crab-shin { fill: var(--crab-limb); }
+.crab-ink { fill: var(--crab-ink); }
+.crab-tongue { fill: var(--crab-pink); }
+.crab-blush { fill: var(--crab-pink); opacity: 0.45; }
+.crab-limb, .crab-shine, .crab-freckles, .crab-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.crab-limb { stroke: var(--crab-limb); }
+.crab-shine { stroke: var(--crab-shine); }
+.crab-freckles { stroke: var(--crab-under); opacity: 0.55; }
+.crab-line { stroke: var(--crab-ink); }
+
+/* Walking: each leg swings a third of a turn after the one before it, and the other side is half a
+   turn away, so there are always feet on the ground. */
+.crab-side-right { --crab-side: 3.1416; }
+.crab-leg {
+  --swing: calc(var(--crab-step, 0) + var(--crab-side, 0) + var(--leg) * 2.1);
+  transform: rotate(calc(sin(var(--swing)) * var(--crab-stride, 0) * 13deg));
+}
+.crab-shin { transform: rotate(calc(cos(var(--swing)) * var(--crab-stride, 0) * -17deg)); }
+.crab-torso {
+  transform-origin: 120px 170px;
+  transform: translateY(calc(sin(var(--crab-step, 0) * 2) * var(--crab-stride, 0) * 5px - var(--crab-stride, 0) * 4px)) rotate(calc(var(--crab-lean, 0) * var(--crab-stride, 0) * 4deg));
+}
+.crab-walking { --crab-stride: 1; animation: crab-walk 0.7s linear infinite; }
+@keyframes crab-walk { to { --crab-step: 6.2832; } }
+
+/* Looking */
+.crab-pupil { transform: translate(calc(var(--look-x, 0) * 5.4px), calc(var(--look-y, 0) * 5px)); transition: transform 0.12s ease-out; }
+.crab-face { transform: translate(calc(var(--look-x, 0) * 4px), calc(var(--look-y, 0) * 3px)); transition: transform 0.2s ease-out; }
+
+/* Standing: it breathes, blinks and snips a claw now and then, one after the other. */
+.crab-breath { transform-origin: 120px 172px; animation: crab-breathe 3.4s ease-in-out infinite; }
+.crab-eye-open { animation: crab-blink 5.2s infinite; }
+.crab-finger { animation: crab-snip 6.4s ease-in-out infinite; }
+.crab-side-right .crab-finger { animation-delay: -2.7s; }
+@keyframes crab-breathe { 50% { transform: translateY(1.5px) scaleY(0.982); } }
+@keyframes crab-blink {
+  0%, 46%, 49%, 91%, 93%, 95%, 97%, 100% { transform: scaleY(1); }
+  47.5%, 92%, 96% { transform: scaleY(0.06); }
+}
+@keyframes crab-snip {
+  0%, 78%, 100% { transform: rotate(0); }
+  82%, 90% { transform: rotate(11deg); }
+  86%, 94% { transform: rotate(-22deg); }
+}
+
+/* Moods */
+.crab-eye-happy, .crab-eye-asleep, .crab-mouth-open, .crab-mouth-lost { display: none; }
+.crab[data-mood="wave"] :is(.crab-mouth-smile), .crab[data-mood="happy"] :is(.crab-eye-open, .crab-mouth-smile),
+.crab[data-mood="asleep"] .crab-eye-open, .crab[data-mood="lost"] .crab-mouth-smile { display: none; }
+.crab[data-mood="wave"] .crab-mouth-open, .crab[data-mood="happy"] :is(.crab-eye-happy, .crab-mouth-open),
+.crab[data-mood="asleep"] .crab-eye-asleep, .crab[data-mood="lost"] .crab-mouth-lost { display: inline; }
+.crab-small[data-mood="happy"] .crab-eye-open { display: inline; }
+
+.crab[data-mood="wave"] .crab-side-right .crab-arm, .crab-host:hover .crab .crab-side-right .crab-arm { animation: crab-wave 0.9s ease-in-out infinite; }
+.crab[data-mood="wave"] .crab-side-right .crab-finger, .crab-host:hover .crab .crab-side-right .crab-finger { animation: crab-snap 0.45s ease-in-out infinite; }
+@keyframes crab-wave { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(9deg); } }
+@keyframes crab-snap { 50% { transform: rotate(-22deg); } }
+
+.crab[data-mood="happy"] .crab-breath { animation: crab-jump 0.55s cubic-bezier(0.3, 0, 0.3, 1) 2; }
+.crab[data-mood="happy"] .crab-arm { animation: crab-cheer 0.275s ease-in-out 4 alternate; }
+.crab[data-mood="happy"] .crab-finger { animation: crab-snap 0.275s ease-in-out infinite; }
+@keyframes crab-jump { 0%, 100% { transform: scale(1.05, 0.9); } 40% { transform: translateY(-26px) scale(0.97, 1.04); } }
+@keyframes crab-cheer { to { transform: rotate(12deg); } }
+
+/* The gaze goes over the pupils' own transform, so this moves the eyes' group. */
+.crab[data-mood="lost"] .crab-pupil { animation: crab-search 4.6s ease-in-out infinite; }
+.crab[data-mood="lost"] .crab-torso { animation: crab-tilt 4.6s ease-in-out infinite; }
+.crab[data-mood="lost"] .crab-side-left .crab-arm { animation: crab-scratch 4.6s ease-in-out infinite; }
+@keyframes crab-search { 0%, 8%, 100% { transform: translate(-5.4px, -1px); } 42%, 58% { transform: translate(5.4px, -1px); } 76%, 88% { transform: translate(0, -5px); } }
+@keyframes crab-tilt { 0%, 8%, 100% { transform: rotate(-3deg); } 42%, 58% { transform: rotate(3deg); } 76%, 88% { transform: rotate(0); } }
+@keyframes crab-scratch { 0%, 70%, 100% { transform: rotate(0); } 76%, 82%, 88% { transform: rotate(19deg); } 79%, 85% { transform: rotate(13deg); } }
+
+.crab[data-mood="asleep"] .crab-breath { animation-duration: 5s; animation-name: crab-snooze; }
+.crab[data-mood="asleep"] .crab-arm { transform: rotate(-24deg); transition: transform 0.6s ease; }
+.crab[data-mood="asleep"] .crab-finger { animation: none; transform: rotate(-22deg); }
+.crab-snore { stroke: currentColor; animation: crab-snore 5s ease-in-out infinite; }
+@keyframes crab-snooze { 0%, 100% { transform: translateY(7px) scaleY(0.95); } 50% { transform: translateY(4px) scaleY(0.99); } }
+@keyframes crab-snore { 0% { opacity: 0; transform: translate(-6px, 10px); } 40%, 60% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -12px); } }
+
+.crab-small :is(.crab-breath, .crab-finger, .crab-eye-open) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .crab, .crab * { animation: none !important; transition: none !important; }
+}
+
+/* The loading page: most of the time the next page comes before anybody would see this. */
+.crab-late { opacity: 0; animation: crab-late 0.3s 0.35s forwards, crab-walk 0.7s linear infinite; }
+@keyframes crab-late { to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .crab-late { opacity: 1; } }

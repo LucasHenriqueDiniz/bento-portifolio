@@ -35,6 +35,11 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
 - A project with a cover also needs `public/projects/previews/<id>.jpg`, the cover in JPEG and 1200 px
   wide, for link previews. A new cover means a new preview, which no test notices:
   `sips -s format jpeg -s formatOptions 80 --resampleWidth 1200 <cover> --out <preview>`.
+- A project that is not `featured` also needs `public/projects/thumbs/<id>.webp`, its cover at 640 px wide,
+  for its sign on the projects page. A new cover means a new one here too:
+  `magick <cover> -resize 640x -quality 76 <thumb>`.
+- The color of a project's sky, and what lies on the sand by it, are in `src/components/beach/look.ts`. A
+  project left out of it gets one of six by its id, so add a featured one there with a color of its own.
 - `/projects/<id>` and its sitemap entry are generated from the file. Changing an `id` breaks the
   public URL.
 

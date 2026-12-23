@@ -1,18 +1,33 @@
+import { useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { LanguageSwitcher } from "@/i18n/LanguageSwitcher";
 import StaggeredMenu from "@/components/StaggeredMenu";
+import { Crab } from "@/components/crab/Crab";
 import { ContactLinks } from "@/constants";
 
 interface SiteHeaderProps {
   isDark: boolean;
   onToggleTheme: () => void;
+  /** Lets the sky through, on the pages that have one (components/beach). */
+  onBeach?: boolean;
 }
 
-export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
+export default function SiteHeader({ isDark, onToggleTheme, onBeach = false }: SiteHeaderProps) {
   const { t } = useTranslation("common");
   const [location] = useLocation();
+  const header = useRef<HTMLElement>(null);
+
+  // With nothing behind it, the header is only the sky; over what was scrolled, it needs a color.
+  useEffect(() => {
+    if (!onBeach) return;
+    const onScroll = () => header.current?.toggleAttribute("data-scrolled", window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [onBeach]);
+
   const links = [
     { href: "/", label: t("nav.home") },
     { href: "/projects", label: t("nav.projects") },
@@ -22,12 +37,10 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
   ];
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 h-14 border-b border-base bg-header backdrop-blur-xl px-4 sm:px-6">
+    <header ref={header} className={`fixed top-0 left-0 right-0 z-50 h-14 px-4 sm:px-6 ${onBeach ? "beach-header" : "border-b border-base bg-header backdrop-blur-xl"}`}>
       <div className="mx-auto flex h-full w-full max-w-[1200px] items-center justify-between gap-3">
-        <Link href="/" className="inline-flex items-center gap-2.5 rounded-xl px-1.5 py-1 transition-colors hover:bg-(--bg-panel)/70">
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-base bg-panel shadow-sm overflow-hidden">
-            <img src="/favicon.svg" alt="" className="h-5 w-5 object-contain" />
-          </span>
+        <Link href="/" className="crab-host inline-flex min-h-11 items-center gap-2 rounded-xl px-1.5 py-1 transition-colors hover:bg-(--bg-panel)/70">
+          <Crab small className="w-9" />
           <span className="font-bold text-[15px] tracking-tight text-main">
             lucas<span className="text-brand">hdo</span>
           </span>
