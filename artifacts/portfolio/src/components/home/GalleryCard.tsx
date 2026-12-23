@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/Card";
+import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { CAROUSEL_SLIDE_MS, CarouselProgress, useCarousel } from "@/components/CarouselProgress";
 
 const SLIDES = [
@@ -21,6 +22,7 @@ export function GalleryCard() {
   const { t } = useTranslation("home");
   const still = useReducedMotion() ?? false;
   const [paused, setPaused] = useState(false);
+  const onScreen = useIsOnScreenAlready();
   const { index } = useCarousel(SLIDES.length, paused || still);
 
   return (
@@ -37,7 +39,7 @@ export function GalleryCard() {
             src={SLIDES[index]}
             alt=""
             className="absolute inset-0 h-full w-full object-cover"
-            initial={{ opacity: 0, scale: 1.14 }}
+            initial={{ opacity: onScreen ? 1 : 0, scale: 1.14 }}
             animate={{ opacity: 1, scale: 1.02 }}
             exit={{ opacity: 0 }}
             transition={{ opacity: { duration: 0.9 }, scale: { duration: CAROUSEL_SLIDE_MS / 1000 + 1, ease: "linear" } }}

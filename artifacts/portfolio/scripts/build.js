@@ -9,7 +9,7 @@ const start = Date.now();
 setTimeout(() => {
   console.error("Build timeout — forcing exit");
   process.exit(1);
-}, 120_000);
+}, 300_000);
 
 const child = spawn("npx", ["vite", "build", "--config", "vite.config.ts"], {
   stdio: "inherit",

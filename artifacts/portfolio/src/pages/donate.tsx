@@ -14,6 +14,7 @@ import {
 } from "react-icons/fi";
 import SiteHeader from "@/components/SiteHeader";
 import SEO from "@/components/SEO";
+import { useIsOnScreenAlready } from "@/components/FirstPage";
 import RotatingText from "@/components/RotatingText";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -73,6 +74,7 @@ export default function DonatePage() {
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const { isDark, toggleTheme } = useTheme();
   const [copied, setCopied] = useState(false);
+  const onScreen = useIsOnScreenAlready();
 
   const forcedProject = useMemo(() => {
     if (typeof window === "undefined") return "";
@@ -248,7 +250,7 @@ export default function DonatePage() {
                         ) : (
                           <motion.span
                             key="copy"
-                            initial={{ scale: 0 }}
+                            initial={onScreen ? false : { scale: 0 }}
                             animate={{ scale: 1 }}
                             exit={{ scale: 0 }}
                             className="inline-flex items-center gap-1"

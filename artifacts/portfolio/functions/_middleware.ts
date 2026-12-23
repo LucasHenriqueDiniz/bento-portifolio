@@ -34,15 +34,21 @@ const notFoundResponse = () =>
 // last copy for up to a week, so taking one down also means refusing its name.
 const REMOVED_FILES = ["tokyo-sakura-gaoka.pdf"];
 
+// Where scripts/prerender.mjs left what each page shows, as HTML. It goes inside the page, so it has
+// no address of its own.
+const CONTENT_FILES = "/server-html/";
+
+const REFUSED = [...REMOVED_FILES, CONTENT_FILES];
+
 // Pages finds a file by more than one spelling of its address, so this looks for the name anywhere.
-const isRemovedFile = (pathname: string) => {
+const isRefused = (pathname: string) => {
   let address = pathname;
   try {
     address = decodeURIComponent(pathname);
   } catch {
     // Badly escaped: the name is looked for as it came.
   }
-  return REMOVED_FILES.some((name) => address.toLowerCase().includes(name));
+  return REFUSED.some((name) => address.toLowerCase().includes(name));
 };
 
 const isHtml = (response: Response) => (response.headers.get("content-type") ?? "").includes("text/html");
@@ -54,10 +60,6 @@ const isAppShell = async (assets: Fetcher, url: string): Promise<boolean> => {
   const html = await (await assets.fetch(url)).text();
   return html.includes("data-default-seo");
 };
-
-// Where scripts/prerender.mjs left what each page shows, as HTML. It goes inside the page, so nobody
-// needs these addresses of their own.
-const CONTENT_FILES = "/server-html/";
 
 /** What the page shows, or nothing when the build left no file for it: the page then waits for React. */
 const pageContent = async (assets: Fetcher, requestUrl: string, name: string, lang: string): Promise<string> => {
@@ -140,7 +142,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request } = context;
   const { pathname } = new URL(request.url);
 
-  if (isRemovedFile(pathname) || pathname.startsWith(CONTENT_FILES)) return notFoundResponse();
+  if (isRefused(pathname)) return notFoundResponse();
 
   if (pathname.startsWith("/assets/")) {
     const response = await context.next();

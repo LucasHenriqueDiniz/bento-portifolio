@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/Card";
+import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { fadeUpSoft } from "@/lib/animations";
 
 // Local photos, each paired with a playful caption
@@ -56,6 +57,7 @@ export const PolaroidStack = React.memo(function PolaroidStack({
   const { t, i18n } = useTranslation("home");
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const [current, setCurrent] = useState(0);
+  const onScreen = useIsOnScreenAlready();
   const [dir, setDir] = useState(1);
   const n = POLAROID_PHOTOS.length;
   const captions = currentLang === "en" ? POLAROID_CAPTIONS_EN : POLAROID_CAPTIONS_PT;
@@ -123,7 +125,7 @@ export const PolaroidStack = React.memo(function PolaroidStack({
                 backgroundColor: `var(--bg-field)`,
               }}
               variants={slideVariants}
-              initial="enter"
+              initial={onScreen ? "center" : "enter"}
               animate="center"
               exit="exit"
               transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}
@@ -146,7 +148,7 @@ export const PolaroidStack = React.memo(function PolaroidStack({
                 fontStyle: "italic",
                 color: `var(--text-faint)`,
               }}
-              initial={{ opacity: 0, y: 4 }}
+              initial={onScreen ? false : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.2 }}

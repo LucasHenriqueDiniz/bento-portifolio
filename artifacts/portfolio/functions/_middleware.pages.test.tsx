@@ -178,8 +178,8 @@ describe("what a page shows without JavaScript", () => {
 
       expect(titles).toHaveLength(1);
       expect(titles[0].textContent).not.toBe("");
-      // An entrance starts from here, so the title would only show once React had played it.
-      expect(titles[0].closest("[style*='opacity:0']")).toBeNull();
+      // Where an entrance starts: what has it would only show once React had played it.
+      expect([...doc.querySelectorAll("#root [style]")].filter((el) => /(^|;)opacity:0(;|$)|scale\(0\)/.test(el.getAttribute("style") ?? ""))).toEqual([]);
       expect(internalLinks(doc)).toContain("/projects");
       expect(doc.querySelector("#root")?.textContent).not.toMatch(/undefined|\[object/);
     }
@@ -203,8 +203,8 @@ describe("what a page shows without JavaScript", () => {
     }
   });
 
-  it("does not have addresses of its own", async () => {
-    expect((await ask("/server-html/en/projects.txt")).status).toBe(404);
+  it.each(["/server-html/en/projects.txt", "/%73erver-html/en/projects.txt", "/server-html%2Fen/projects.txt"])("has no address of its own, as %s", async (address) => {
+    expect((await ask(address)).status).toBe(404);
   });
 });
 

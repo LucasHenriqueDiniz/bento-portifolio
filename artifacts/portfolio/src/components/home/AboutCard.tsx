@@ -5,6 +5,7 @@ import { SiGithub, SiInstagram } from "react-icons/si";
 import { FiMail } from "react-icons/fi";
 import { Linkedin } from "lucide-react";
 import { Card } from "@/components/Card";
+import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { ContactLinks } from "@/constants/contacts";
 
 const SOCIALS = [
@@ -14,7 +15,7 @@ const SOCIALS = [
   { name: "Email", href: `mailto:${ContactLinks.email}`, icon: FiMail },
 ];
 
-/** Types `text` out one character at a time; shows it whole when motion is reduced. */
+/** Types `text` out one character at a time; shows it whole when `still`. */
 function useTyped(text: string, still: boolean, startDelayMs = 500, stepMs = 34) {
   const [shown, setShown] = useState(still ? text.length : 0);
   useEffect(() => {
@@ -42,7 +43,8 @@ function useTyped(text: string, still: boolean, startDelayMs = 500, stepMs = 34)
 export function AboutCard() {
   const { t } = useTranslation("home");
   const still = useReducedMotion() ?? false;
-  const { typed, done } = useTyped(t("about.role"), still);
+  const [typedAlready] = useState(useIsOnScreenAlready());
+  const { typed, done } = useTyped(t("about.role"), still || typedAlready);
   const rise = (delay: number) => ({
     initial: { opacity: 0, y: 8 },
     animate: { opacity: 1, y: 0 },

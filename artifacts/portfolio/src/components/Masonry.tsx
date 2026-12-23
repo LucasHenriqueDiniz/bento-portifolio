@@ -132,6 +132,7 @@ export default function Masonry({
   const [imagesReady, setImagesReady] = useState(false);
   // The server's HTML has the tiles in place already, so they stay there instead of flying in.
   const [still, setStill] = useState(useIsOnScreenAlready());
+  const inPlace = useRef(still);
   const stillStyles = useMemo(() => (still ? stillLayout(items) : null), [still, items]);
 
   const getInitialPosition = (item: GridItem) => {
@@ -185,12 +186,15 @@ export default function Masonry({
 
   useLayoutEffect(() => {
     if (!imagesReady || !grid.length) return;
+    // React takes its places off the tiles first, or it would undo part of what gsap writes. This
+    // runs again right after, before the browser paints.
+    if (still) return setStill(false);
 
     grid.forEach((item, index) => {
       const selector = `[data-key="${item.id}"]`;
       const animProps = { x: item.x, y: item.y, width: item.w, height: item.h };
 
-      if (still) {
+      if (inPlace.current) {
         gsap.set(selector, animProps);
       } else if (!hasMounted.current) {
         const start = getInitialPosition(item);
@@ -224,7 +228,7 @@ export default function Masonry({
     });
 
     hasMounted.current = true;
-    setStill(false);
+    inPlace.current = false;
   }, [grid, imagesReady, still, stagger, animateFrom, blurToFocus, duration, ease]);
 
   const handleMouseEnter = (id: string, element: HTMLElement) => {

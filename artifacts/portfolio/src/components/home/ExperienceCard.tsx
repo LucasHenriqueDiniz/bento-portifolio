@@ -81,6 +81,8 @@ export function ExperienceCard() {
   const range = (entry: Entry) =>
     `${monthYear(entry.start)} — ${entry.end ? monthYear(entry.end) : t("timeline.present")}`;
   const duration = (entry: Entry) => {
+    // The server's HTML is made at build time, and a job still going on would stop counting there.
+    if (!entry.end && typeof window === "undefined") return "";
     const months = monthsBetween(entry.start, entry.end);
     const years = Math.floor(months / 12);
     const rest = months % 12;
@@ -188,7 +190,7 @@ export function ExperienceCard() {
                       </span>
                       <span className="mt-0.5 block truncate text-[10px] leading-tight text-sub">{entry.place}</span>
                       <span className="mt-0.5 block text-[9px] leading-tight text-faint tabular-nums">
-                        {range(entry)} · {duration(entry)}
+                        {[range(entry), duration(entry)].filter(Boolean).join(" · ")}
                       </span>
                     </span>
                     <ChevronDown

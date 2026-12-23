@@ -18,6 +18,7 @@ import {
 } from "react-icons/fi";
 import { projects } from "@/constants";
 import { useTheme } from "@/hooks/useTheme";
+import { useIsOnScreenAlready } from "@/components/FirstPage";
 import SEO from "@/components/SEO";
 import { projectDescriptionLines, projectSeo } from "@/lib/seo";
 import NotFound from "./not-found";
@@ -41,6 +42,7 @@ export default function ProjectDetailPage() {
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const [imgIndex, setImgIndex] = useState(0);
   const { isDark, toggleTheme } = useTheme();
+  const onScreen = useIsOnScreenAlready();
 
   const project = useMemo(() => {
     return projects.find((p) => p.id === params?.id);
@@ -100,7 +102,7 @@ export default function ProjectDetailPage() {
                 key={currentImage}
                 src={currentImage}
                 alt={`${project.name} — ${imgIndex + 1}`}
-                initial={{ opacity: 0, scale: 1.03 }}
+                initial={onScreen ? false : { opacity: 0, scale: 1.03 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.97 }}
                 transition={{ duration: 0.4 }}
@@ -176,9 +178,7 @@ export default function ProjectDetailPage() {
                 className={`relative shrink-0 w-20 h-12 rounded-lg overflow-hidden border-2 transition-all ${
                   i === imgIndex
                     ? "border-brand opacity-100 shadow-lg shadow-accent/10"
-                    : isDark
-                      ? "border-transparent opacity-40 hover:opacity-70"
-                      : "border-transparent opacity-50 hover:opacity-80"
+                    : "border-transparent opacity-50 hover:opacity-80 dark:opacity-40 dark:hover:opacity-70"
                 }`}
               >
                 <img src={img} alt="" className="w-full h-full object-cover" />
