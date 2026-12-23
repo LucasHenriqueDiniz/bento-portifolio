@@ -34,7 +34,7 @@ describe("AboutCard", () => {
   it("is the heading the home page is named by", () => {
     render(<AboutCard />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Oi, eu sou Lucas" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Oi, eu sou Lucas Diniz" })).toBeInTheDocument();
   });
 
   it("links to the projects, the gallery and the four profiles", () => {
