@@ -217,7 +217,7 @@ export const projects: Project[] = [
     category: "website",
     role: "Desenvolvedor solo",
     roleEn: "Solo developer",
-    type: "Gerador de cards para README do GitHub",
+    type: "Cards para README do GitHub",
     typeEn: "GitHub README card generator",
     year: "2024-2026",
     priority: 8,

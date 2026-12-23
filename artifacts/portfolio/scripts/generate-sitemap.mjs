@@ -9,16 +9,17 @@ const SITE_URL = "https://lucashdo.com";
 
 // The files with what each page says. A page's lastmod is the date of the last commit that touched
 // any of them, so it moves when the content changed. Search engines stop reading a lastmod that moves
-// with every deploy, so the code of the pages is left out where the texts are not in it.
+// with every deploy, so the code of the pages is left out where the texts are not in it. So are the
+// descriptions for search results, in common.json, a file every page shares.
 const texts = (name) => ["pt", "en"].map((lang) => `src/i18n/locales/${lang}/${name}.json`);
 const PROJECTS_FILE = "src/constants/projects.ts";
 const CAREER = ["jobExperiences", "academicExperiences", "skillsData"].map((name) => `src/constants/${name}.ts`);
 const ROUTE_SOURCES = {
-  "/": [PROJECTS_FILE, ...CAREER, "src/constants/contacts.ts", "src/constants/voxelGame.ts", ...texts("home")],
+  "/": [PROJECTS_FILE, ...CAREER, "src/constants/contacts.ts", "src/constants/personSchema.ts", "src/constants/voxelGame.ts", "src/components/home/PolaroidStack.tsx", ...texts("home")],
   "/projects": [PROJECTS_FILE, ...texts("projects")],
   "/resume": [PROJECTS_FILE, ...CAREER, "src/constants/languages.ts", "src/constants/publications.ts", ...texts("resume")],
   "/contact": ["src/pages/contact.tsx", "src/constants/contacts.ts"],
-  "/gallery": ["src/pages/gallery.tsx", "public/gallery"],
+  "/gallery": ["src/pages/gallery.tsx", "src/components/gallery/AboutCharacterCard.tsx", "public/gallery", ...texts("gallery")],
   "/donate": ["src/pages/donate.tsx"],
   "/games/voxel-zombie": ["src/pages/voxel-game.tsx", "src/constants/voxelGame.ts", "public/games/voxel-zombie"],
 };
@@ -81,16 +82,14 @@ export function lastCommitDate(paths, cwd = root) {
   }
 }
 
-/** Date (YYYY-MM-DD) each line of a file last changed, in order. Empty when git cannot say. */
-export function lineDates(file, cwd = root) {
+/** Date (YYYY-MM-DD) of the last commit that changed some lines of a file, or took lines from there. */
+export function lastLinesDate({ file, first, last }, cwd = root) {
   try {
-    if (isShallow(cwd)) return [];
-    const blame = git(["blame", "--line-porcelain", "--", file], cwd);
-    return [...blame.matchAll(/^committer-time (\d+)$/gm)].map(([, seconds]) =>
-      new Date(Number(seconds) * 1000).toISOString().slice(0, 10)
-    );
+    if (isShallow(cwd)) return null;
+    const out = git(["log", "-1", "--format=%cs", "-s", `-L${first},${last}:${file}`], cwd);
+    return /^\d{4}-\d{2}-\d{2}$/.test(out) ? out : null;
   } catch {
-    return [];
+    return null;
   }
 }
 
@@ -117,11 +116,9 @@ ${urls}
 export function generateSitemap(outFile = path.join(root, "dist/public/sitemap.xml")) {
   if (!ensureHistory()) console.warn("sitemap: no git history available, writing it without lastmod");
   const projectsSource = readFileSync(path.join(root, "src/constants/projects.ts"), "utf-8");
-  const projectDates = lineDates(PROJECTS_FILE);
   const entries = listRoutes(projectsSource).map(({ route, sources, lines }) => {
     // A project shares its file with all the others, so what counts is its own lines.
-    const dates = lines ? projectDates.slice(lines.first - 1, lines.last) : [];
-    if (sources.length) dates.push(lastCommitDate(sources));
+    const dates = [lines ? lastLinesDate(lines) : null, sources.length ? lastCommitDate(sources) : null];
     return { route, lastmod: dates.filter(Boolean).sort().pop() ?? null };
   });
   mkdirSync(path.dirname(outFile), { recursive: true });

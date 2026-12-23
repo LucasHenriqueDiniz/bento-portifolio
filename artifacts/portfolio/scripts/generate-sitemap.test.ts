@@ -4,7 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 // @ts-expect-error plain .mjs build script, no type declarations
-import { ensureHistory, lastCommitDate, lineDates, listProjects, listRoutes, renderSitemap } from "./generate-sitemap.mjs";
+import { ensureHistory, lastCommitDate, lastLinesDate, listProjects, listRoutes, renderSitemap } from "./generate-sitemap.mjs";
 
 const git = (cwd: string, args: string[], date?: string) =>
   execFileSync("git", args, {
@@ -71,10 +71,8 @@ describe("sitemap", () => {
     const { dir, commit } = makeRepo();
     const project = (id: string, name: string) => `  {\n    id: "${id}",\n    name: "${name}",\n    image: "/projects/${id}.webp",\n  },\n`;
     const file = (...projects: string[]) => `export const projects = [\n${projects.join("")}];\n`;
-    const datesOf = (source: string) => {
-      const dates = lineDates("projects.ts", dir);
-      return listProjects(source).map(({ id, first, last }: { id: string; first: number; last: number }) => [id, dates.slice(first - 1, last).sort().pop()]);
-    };
+    const datesOf = (source: string) =>
+      listProjects(source).map(({ id, first, last }: { id: string; first: number; last: number }) => [id, lastLinesDate({ file: "projects.ts", first, last }, dir)]);
 
     commit("projects.ts", "2026-01-10", file(project("alpha", "Alpha"), project("beta", "Beta")));
     commit("projects.ts", "2026-02-20", file(project("alpha", "Alpha"), project("beta", "Beta, renamed")));
@@ -82,6 +80,10 @@ describe("sitemap", () => {
     commit("projects.ts", "2026-03-05", source);
 
     expect(datesOf(source)).toEqual([["alpha", "2026-01-10"], ["new", "2026-03-05"], ["beta", "2026-02-20"]]);
+
+    const shorter = source.replace('    name: "Alpha",\n', "");
+    commit("projects.ts", "2026-04-01", shorter);
+    expect(datesOf(shorter)).toEqual([["alpha", "2026-04-01"], ["new", "2026-03-05"], ["beta", "2026-02-20"]]);
     expect(listProjects(source)[0].images).toEqual(["public/projects/alpha.webp"]);
   });
 
