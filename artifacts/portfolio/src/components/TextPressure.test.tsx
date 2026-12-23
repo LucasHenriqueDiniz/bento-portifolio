@@ -17,7 +17,7 @@ describe("TextPressure", () => {
     ]);
     expect(container.querySelector("style")!.textContent).not.toContain("@font-face");
     expect(container.querySelector("style")!.textContent).not.toContain("cloudinary");
-    expect(container.querySelector("h1")!.style.fontFamily).toBe('"Roboto Flex"');
+    expect(container.querySelector("h1")!.style.fontFamily).toBe('"Roboto Flex", sans-serif');
   });
 
   it("adds the stylesheet once for several titles", () => {
