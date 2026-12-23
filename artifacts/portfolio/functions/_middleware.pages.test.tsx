@@ -60,7 +60,9 @@ beforeAll(async () => {
   fs.writeFileSync(path.join(site, "public/assets/index-HASH.js"), "export {}");
   fs.writeFileSync(path.join(site, "public/documents/tokyo-sakura-gaoka.pdf"), "taken down");
   // In a process of its own: there is a document here, and the build has none.
-  execFileSync(process.execPath, ["-e", `import("./scripts/prerender.mjs").then((m) => m.prerender(${JSON.stringify(path.join(site, "public/server-html"))}))`], { cwd: root, stdio: ["ignore", "ignore", "inherit"] });
+  const outDir = JSON.stringify(path.join(site, "public/server-html"));
+  const prerender = `import("./scripts/prerender.mjs").then((m) => m.prerender(${outDir})).then(() => process.exit())`;
+  execFileSync(process.execPath, ["-e", prerender], { cwd: root, stdio: ["ignore", "ignore", "inherit"], timeout: 90_000 });
   origin = await startServer();
 }, 180_000);
 
