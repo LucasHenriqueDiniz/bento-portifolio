@@ -24,6 +24,9 @@ export const SHELF: Project[] = [...projects].sort((a, b) => {
   return byYear || (a.priority ?? 999) - (b.priority ?? 999);
 });
 
+/** The name of a project without what comes after a dash: "Teste de QI - Quiz de Lógica". */
+export const shortName = ({ name }: Pick<Project, "name">) => name.split(" - ")[0];
+
 const plain = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 
 /** The projects a filter keeps, searching names, texts and technologies in the language of the page. */

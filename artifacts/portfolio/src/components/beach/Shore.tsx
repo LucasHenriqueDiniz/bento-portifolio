@@ -6,16 +6,13 @@ import { Crab, type CrabMood } from "@/components/crab/Crab";
 import { prefersStill } from "@/lib/motion";
 import { useMoment, useNobodyThere } from "./crabLife";
 import { Decor } from "./Decor";
-import { KINDS, type Filter, type Kind } from "./shelf";
+import { KINDS, shortName, type Filter, type Kind } from "./shelf";
 import { makeWalker } from "./walker";
 
 const WIDE = "(min-width: 900px)";
 const GREETS_FOR_MS = 4_000;
 const CHEERS_FOR_MS = 1_300;
 const ASLEEP_AFTER_MS = 40_000;
-
-/** The name of a project without what comes after a dash: "Teste de QI - Quiz de Lógica". */
-const shortName = ({ name }: Project) => name.split(" - ")[0];
 
 interface ShoreProps {
   world: RefObject<HTMLElement | null>;

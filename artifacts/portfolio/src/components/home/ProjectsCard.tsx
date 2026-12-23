@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/Card";
 import { useCarousel } from "@/components/CarouselProgress";
 import { lookOf } from "@/components/beach/look";
+import { shortName } from "@/components/beach/shelf";
 import { thumbOf } from "@/components/beach/Sign";
 import { featuredProjects, projects } from "@/constants";
 import { voxelGame } from "@/constants/voxelGame";
@@ -40,7 +41,7 @@ export function ProjectsCard() {
           <div className="folded" aria-hidden="true">
             {FOLDED.map((project) => (
               <Link key={project.id} href={`/projects/${project.id}`} tabIndex={-1} style={{ ["--towel" as string]: lookOf(project).sky }}>
-                <span>{project.name}</span>
+                <span>{shortName(project)}</span>
               </Link>
             ))}
           </div>
@@ -59,7 +60,7 @@ export function ProjectsCard() {
             return (
               <li key={project.id} className="towel" data-open={open} style={{ ["--towel" as string]: lookOf(project).sky }} onMouseEnter={() => setIndex(i)}>
                 <Link href={`/projects/${project.id}`} onFocus={() => setIndex(i)} className="towel-link">
-                  <span className="towel-name">{project.name}</span>
+                  <span className="towel-name">{shortName(project)}</span>
                   <span className="towel-kind">{isEn ? project.typeEn : project.type}</span>
                   <span className="towel-brief">{isEn ? project.highlightEn : project.highlight}</span>
                   <span aria-hidden className="towel-go">

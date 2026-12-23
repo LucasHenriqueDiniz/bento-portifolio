@@ -38,8 +38,10 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
 - It also needs its cover twice more, small, for its sign on the projects page. A new cover means new ones:
   `magick <cover> -resize 640x -quality 76 public/projects/thumbs/<id>.webp` and
   `magick <cover> -resize 320x -quality 72 public/projects/thumbs/small/<id>.webp`.
-- The color of a project's sky, and what lies on the sand by it, are in `src/components/beach/look.ts`. A
-  project left out of it gets one of six by its id, so add a featured one there with a color of its own.
+- Where a project is on the beach is in `src/components/beach/look.ts`: the color of its sky, the hour, rain,
+  a pier, a lighthouse, an island, a meadow or the seafloor, and what lies on the sand by it. One left out of it
+  gets one of six by its id. Give a new one a place that goes with its color and is not its neighbor's: the test
+  beside the file says when two in a row are alike.
 - `/projects/<id>` and its sitemap entry are generated from the file. Changing an `id` breaks the
   public URL.
 

@@ -26,11 +26,11 @@ interface StaggeredMenuProps {
   socialItems?: StaggeredMenuSocialItem[];
   displaySocials?: boolean;
   displayItemNumbering?: boolean;
-  menuButtonColor?: string;
-  openMenuButtonColor?: string;
   accentColor?: string;
   isFixed?: boolean;
   isDark?: boolean;
+  /** The color of the button over the page, as a class. Open, it is over the panel. */
+  closedColor?: string;
   onToggleTheme?: () => void;
 }
 
@@ -41,11 +41,10 @@ export default function StaggeredMenu({
   socialItems = [],
   displaySocials = true,
   displayItemNumbering = true,
-  menuButtonColor = "#fff",
-  openMenuButtonColor = "#111",
   accentColor = "#E07A5F",
   isFixed = true,
   isDark = false,
+  closedColor = "text-main",
   onToggleTheme,
 }: StaggeredMenuProps) {
   const { t } = useTranslation("common");
@@ -55,7 +54,6 @@ export default function StaggeredMenu({
   const iconRef = useRef<HTMLSpanElement | null>(null);
   const plusHRef = useRef<HTMLSpanElement | null>(null);
   const plusVRef = useRef<HTMLSpanElement | null>(null);
-  const toggleBtnRef = useRef<HTMLButtonElement | null>(null);
   const didInitRef = useRef(false);
 
   // GSAP init — runs only once on mount
@@ -67,13 +65,7 @@ export default function StaggeredMenu({
     if (!panel) return;
     const offscreen = position === "left" ? -100 : 100;
     gsap.set([panel, ...layers], { xPercent: offscreen });
-    if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor });
-  }, [position, menuButtonColor]);
-
-  // Update button color when theme changes without resetting position
-  useLayoutEffect(() => {
-    if (toggleBtnRef.current) gsap.set(toggleBtnRef.current, { color: menuButtonColor });
-  }, [menuButtonColor]);
+  }, [position]);
 
   const animate = useCallback(
     (opening: boolean) => {
@@ -100,16 +92,8 @@ export default function StaggeredMenu({
           gsap.to(plusVRef.current, { rotate: 90, duration: 0.28, ease: "power3.out" });
         }
       }
-
-      if (toggleBtnRef.current) {
-        gsap.to(toggleBtnRef.current, {
-          color: opening ? openMenuButtonColor : menuButtonColor,
-          duration: 0.22,
-          ease: "power2.out",
-        });
-      }
     },
-    [menuButtonColor, openMenuButtonColor, position],
+    [position],
   );
 
   const toggle = useCallback(() => {
@@ -142,7 +126,7 @@ export default function StaggeredMenu({
   // header, which is the same place.
   if (typeof document === "undefined") {
     return (
-      <span className="absolute inset-y-0 right-0 inline-flex items-center gap-2 px-4 text-sm font-semibold text-[#1b1b1b] dark:text-[#eaeaea]">
+      <span className="absolute inset-y-0 right-0 inline-flex items-center gap-2 px-4 text-sm font-semibold text-main">
         {t("menu.label")}
         <span className="relative w-3.5 h-3.5 inline-flex items-center justify-center">
           <span className="absolute w-full h-[2px] bg-current" />
@@ -156,11 +140,10 @@ export default function StaggeredMenu({
     <div className={isFixed ? "fixed inset-0 z-[100] pointer-events-none md:hidden" : "relative h-full w-full pointer-events-none"}>
       <div className="pointer-events-none absolute top-0 left-0 right-0 h-14 flex items-center justify-end px-4 z-20">
         <button
-          ref={toggleBtnRef}
           type="button"
           aria-label={t(open ? "menu.closeMenu" : "menu.openMenu")}
           onClick={toggle}
-          className="pointer-events-auto inline-flex items-center gap-2 text-sm font-semibold"
+          className={`pointer-events-auto inline-flex items-center gap-2 text-sm font-semibold ${open ? "text-main" : closedColor}`}
         >
           {t(open ? "menu.close" : "menu.label")}
           <span ref={iconRef} className="relative w-3.5 h-3.5 inline-flex items-center justify-center">

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-export type DecorKind = "parasol" | "ball" | "boat" | "palm" | "surfboard" | "castle" | "kite" | "bucket" | "starfish" | "ring" | "shell";
+export type DecorKind = "parasol" | "ball" | "boat" | "palm" | "surfboard" | "castle" | "kite" | "bucket" | "starfish" | "ring" | "shell" | "campfire" | "coral" | "chest" | "bottle";
 
 /** Five gores of a parasol, each hanging from the top to the scalloped edge, in the two colors by turns. */
 const GORES = Array.from({ length: 5 }, (_, i) => {
@@ -118,6 +118,68 @@ const DRAWINGS: Record<DecorKind, { viewBox: string; art: ReactNode }> = {
         <path d="M60 96L8 52C2 24 26 4 60 4s58 20 52 48z" fill="var(--one)" />
         <path d="M60 94L26 24M60 94L46 12M60 94L74 12M60 94L94 24" fill="none" stroke="var(--two)" strokeWidth="5" strokeLinecap="round" />
         <path d="M44 84h32l6 12H38z" fill="var(--two)" />
+      </>
+    ),
+  },
+  campfire: {
+    viewBox: "0 0 240 210",
+    art: (
+      <>
+        <circle cx="120" cy="140" r="250" className="fire-light" fill="url(#fire-light)" />
+        <defs>
+          <radialGradient id="fire-light">
+            <stop offset="0" stopColor="#ffb347" stopOpacity="0.55" />
+            <stop offset="1" stopColor="#ffb347" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse cx="120" cy="192" rx="98" ry="14" fill="#1c163333" />
+        <path className="fire" d="M120 22C136 58 178 84 172 134 168 168 146 186 120 186s-48-18-52-52C64 98 92 84 96 52 104 62 108 70 108 80 118 66 122 46 120 22Z" fill="var(--one)" />
+        <path className="fire fire-in" d="M124 82c8 24 28 36 26 62-2 26-14 40-30 40s-30-12-30-36c0-22 14-30 18-48 6 6 8 12 8 18 6-10 8-22 8-36z" fill="var(--two)" />
+        <path className="fire fire-in" d="M121 128c4 12 14 18 13 32-1 14-7 22-14 22s-15-7-15-20c0-12 8-16 9-26 3 3 4 7 4 10 3-5 3-11 3-18z" fill="#fffaf0" />
+        <path d="M44 168l150 24-3 16-150-24z" fill="var(--wood)" />
+        <path d="M196 168L46 192l3 16 150-24z" fill="color-mix(in oklab, var(--wood), #1c1633 24%)" />
+        <circle cx="197.5" cy="176" r="9" fill="#e6b27c" />
+        <circle cx="42.5" cy="176" r="9" fill="#e6b27c" />
+        {[78, 126, 158].map((x) => <circle key={x} className="fire-spark" cx={x} cy="60" r="4" fill="var(--two)" />)}
+      </>
+    ),
+  },
+  coral: {
+    viewBox: "0 0 220 190",
+    art: (
+      <>
+        <g fill="none" strokeLinecap="round">
+          <path d="M150 190c2-40-2-62-26-84M150 190c0-52 12-74 40-92M146 130c-2-28 4-44 14-62M168 118c-2-16 0-26 6-38M136 118c-14-4-24-4-34 0" stroke="var(--two)" strokeWidth="15" />
+          <path d="M70 190c0-56 0-90-6-140M69 150c-26-6-38-22-40-50M69 124c22-6 34-20 38-44M66 88C50 82 42 70 40 54M30 118c-10-2-16-8-20-16" stroke="var(--one)" strokeWidth="17" />
+        </g>
+        <path d="M18 190c6-22 26-30 52-26 14-16 48-16 60 2 30-8 58 2 70 24z" fill="color-mix(in oklab, var(--beach-sand), #1c1633 20%)" />
+      </>
+    ),
+  },
+  chest: {
+    viewBox: "0 0 220 190",
+    art: (
+      <>
+        <path d="M22 92L6 48C2 34 10 22 24 18L170 2c18-2 32 8 36 24l8 40z" fill="var(--one)" />
+        <path d="M22 92L6 48C2 34 10 22 24 18l10-1C22 24 20 36 24 48l14 42zM206 26c-4-16-18-26-36-24l-10 1c16 0 28 10 32 24l8 40 14-1z" fill="#3c3656" />
+        <path d="M20 96c20-30 44-22 58-34 18-14 36-4 48-6 22-4 34 8 46 10 16 2 26 12 30 30z" fill="var(--two)" />
+        <path d="M52 78h.01M84 70h.01M112 80h.01M140 68h.01M166 82h.01M98 88h.01M68 90h.01M150 90h.01" stroke="#fffaf0" strokeWidth="9" strokeLinecap="round" />
+        <path d="M14 94h192v84c0 7-5 12-12 12H26c-7 0-12-5-12-12z" fill="var(--one)" />
+        <path d="M14 94h20v96h-8c-7 0-12-5-12-12zM186 94h20v84c0 7-5 12-12 12h-8zM14 94h192v14H14z" fill="#3c3656" />
+        <path d="M92 94h36v32c0 8-6 14-18 14s-18-6-18-14z" fill="var(--two)" />
+        <path d="M110 108a6 6 0 0 1 3 11l2 9h-10l2-9a6 6 0 0 1 3-11z" fill="#3c3656" />
+      </>
+    ),
+  },
+  bottle: {
+    viewBox: "0 0 240 120",
+    art: (
+      <>
+        <path d="M30 34c-20 6-28 26-22 46s24 32 44 26l98-28c16-4 28-14 40-22l28-8-8-28-28 8c-14 0-30-2-46 2z" fill="var(--one)" opacity="0.72" />
+        <path d="M46 46l84-24 12 44-84 24z" fill="var(--two)" transform="translate(-4 4)" />
+        <path d="M60 58l58-17M64 70l58-17M68 82l34-10" stroke="#3c3656" strokeWidth="4" strokeLinecap="round" />
+        <path d="M24 46c12-8 30-10 44-14" fill="none" stroke="#fffaf0" strokeWidth="6" strokeLinecap="round" opacity="0.8" />
+        <path d="M208 16l22-6 9 32-22 6z" fill="#b0713d" />
       </>
     ),
   },

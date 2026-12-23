@@ -21,6 +21,8 @@ function siteLabel(url: string, isEn: boolean): string {
   return `${isEn ? "Visit" : "Visitar"} ${hostname}`;
 }
 
+const longestWord = (name: string) => Math.max(...name.split(/[\s-]+/).map((word) => word.length));
+
 const SWIPE_PX = 48;
 
 /** The pictures of a project, one at a time on its board. A swipe turns them. */
@@ -137,7 +139,7 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
             <FiArrowLeft size={17} aria-hidden />
             {isEn ? "Back to projects" : "Voltar aos projetos"}
           </a>
-          <h1 tabIndex={-1} className="beach-title">{project.name}</h1>
+          <h1 tabIndex={-1} className="beach-title" style={{ ["--word" as string]: longestWord(project.name) }}>{project.name}</h1>
           <p className="beach-line">{isEn ? project.highlightEn : project.highlight}</p>
           {status && (
             <p className="beach-facts mt-3">

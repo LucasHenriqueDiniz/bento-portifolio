@@ -12,9 +12,11 @@ interface SiteHeaderProps {
   onToggleTheme: () => void;
   /** Lets the sky through, on the pages that have one (components/beach). */
   onBeach?: boolean;
+  /** The page is at night whatever the theme is, as some projects are. */
+  atNight?: boolean;
 }
 
-export default function SiteHeader({ isDark, onToggleTheme, onBeach = false }: SiteHeaderProps) {
+export default function SiteHeader({ isDark, onToggleTheme, onBeach = false, atNight = false }: SiteHeaderProps) {
   const { t } = useTranslation("common");
   const [location] = useLocation();
   const header = useRef<HTMLElement>(null);
@@ -33,7 +35,6 @@ export default function SiteHeader({ isDark, onToggleTheme, onBeach = false }: S
     { href: "/projects", label: t("nav.projects") },
     { href: "/resume", label: t("nav.resume") },
     { href: "/contact", label: t("nav.contact") },
-    { href: "/donate", label: t("nav.donate") },
   ];
 
   return (
@@ -84,6 +85,7 @@ export default function SiteHeader({ isDark, onToggleTheme, onBeach = false }: S
           <StaggeredMenu
             isFixed
             isDark={isDark}
+            closedColor={atNight ? "text-[#fff3e0]" : undefined}
             onToggleTheme={onToggleTheme}
             items={links.map((l) => ({ label: l.label, ariaLabel: t("menu.goTo", { page: l.label }), link: l.href }))}
             socialItems={[
@@ -93,8 +95,6 @@ export default function SiteHeader({ isDark, onToggleTheme, onBeach = false }: S
             ]}
             displaySocials
             displayItemNumbering
-            menuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
-            openMenuButtonColor={isDark ? "#eaeaea" : "#1b1b1b"}
             colors={isDark ? ["#2a2a2a", "#1f1f1f"] : ["#F2E9E2", "#D8C8B9"]}
             accentColor="var(--accent-text)"
           />

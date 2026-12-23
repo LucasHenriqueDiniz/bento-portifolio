@@ -30,7 +30,7 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
       scrolled.current.now = window.scrollY;
       if (!root) return;
       const read = at === "" ? 0 : Math.min(window.scrollY, window.innerHeight);
-      root.querySelectorAll<HTMLElement>(".beach-sea, .world-sand").forEach(({ style }) => style.setProperty("--read", `${read}px`));
+      root.querySelectorAll<HTMLElement>(".beach-sea, .world-sand, .beach-weeds").forEach(({ style }) => style.setProperty("--read", `${read}px`));
       root.toggleAttribute("data-reading", read > READING_FROM);
     };
     onScroll();
@@ -48,6 +48,7 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
     const left = scrolled.current.now;
     if (from === "") scrolled.current.map = left;
     const still = prefersStill() || !root.animate;
+    if (!still) root.dataset.travels = ""; // Before anything is measured: a new place of the scene comes in from there (beach.css).
 
     Object.assign(leaving.style, { position: "fixed", insetInline: "0", top: `${-left}px`, pointerEvents: "none" });
     window.scrollTo({ top: at === "" ? scrolled.current.map : 0, behavior: "instant" });
@@ -71,7 +72,6 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
       return tidy;
     }
 
-    root.dataset.travels = "";
     const running: Animation[] = [];
     const move = (element: Element | null | undefined, frames: Keyframe[], options: KeyframeAnimationOptions) => {
       if (element) running.push(element.animate(frames, { easing: SETTLE, fill: "both", ...options }));

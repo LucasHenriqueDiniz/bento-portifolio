@@ -95,7 +95,7 @@ function Beach({ open }: { open: string }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [at, next, previous, go]);
 
-  const sky = project ? lookOf(project).sky : MORNING_SKY;
+  const look = project && lookOf(project);
   const day = project ? SHELF.indexOf(project) / (SHELF.length - 1) : 0;
   const views = [from, at].filter((id): id is string => Boolean(id)).map((id) => byId(id)!);
 
@@ -110,10 +110,19 @@ function Beach({ open }: { open: string }) {
         ref={world}
         className="beach world"
         data-at={at ? "project" : "map"}
-        style={{ ["--sky-a" as string]: sky, ["--day" as string]: day.toFixed(3) }}
+        data-hour={look?.hour}
+        data-weather={look?.rain ? "rain" : undefined}
+        data-place={look?.place}
+        style={{
+          ["--sky-a" as string]: look?.sky ?? MORNING_SKY,
+          ["--day" as string]: day.toFixed(3),
+          ["--sun" as string]: look?.sun,
+          ["--one" as string]: look?.colors[0],
+          ["--two" as string]: look?.colors[1],
+        }}
       >
-        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onBeach />
-        <Scene />
+        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onBeach atNight={look?.hour === "night"} />
+        <Scene place={look?.place} />
         <div className="world-sand" aria-hidden="true" />
         <main>
           {hasMap && <BeachMap filter={filter} found={found} lang={lang} onFilter={setFilter} away={at !== "" && from !== ""} />}
