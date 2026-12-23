@@ -27,14 +27,16 @@ describe.each([
   it("types the role out, and names it whole for screen readers from the start", () => {
     vi.useFakeTimers();
     render(<Introduction />);
-    const role = screen.getByLabelText("Desenvolvedor full-stack");
-    expect(role).toHaveTextContent("");
+    const whole = screen.getByText("Desenvolvedor full-stack");
+    const typed = whole.nextElementSibling;
+    expect(typed).toHaveAttribute("aria-hidden", "true");
+    expect(typed).toHaveTextContent("");
 
     act(() => vi.advanceTimersByTime(500 + 34 * 5));
-    expect(role).toHaveTextContent("Desen");
+    expect(typed).toHaveTextContent("Desen");
 
     act(() => vi.advanceTimersByTime(34 * 40));
-    expect(role).toHaveTextContent("Desenvolvedor full-stack");
+    expect(typed).toHaveTextContent("Desenvolvedor full-stack");
     vi.useRealTimers();
   });
 
