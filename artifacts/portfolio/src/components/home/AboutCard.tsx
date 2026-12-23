@@ -68,7 +68,7 @@ export function AboutCard() {
               style={{ background: "conic-gradient(from 0deg, var(--accent), transparent 55%, var(--accent))" }}
             />
             <span className="absolute inset-[2px] rounded-full bg-field overflow-hidden flex items-center justify-center">
-              <Crab small alive className="w-8" />
+              <Crab alive className="w-12 shrink-0 translate-y-1" />
             </span>
           </motion.div>
           <div className="min-w-0">
