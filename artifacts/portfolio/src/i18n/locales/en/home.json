@@ -167,7 +167,7 @@
   "artists": {
     "title": "Top Artists",
     "topTracks": "Top Tracks",
-    "subtitle": "· last 90 days",
+    "subtitle": "· this month",
     "tracks": "tracks",
     "flipTracks": "tracks",
     "flipArtists": "artists",

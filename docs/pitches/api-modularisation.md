@@ -44,7 +44,7 @@ Eleven routes share one `try` block and one 404 fallback:
 
 ## Why this is not a small change
 
-This file is the production endpoint for the whole site — Last.fm, Steam, Lyfta, GitHub, MAL and the
+This file is the production endpoint for the whole site — ListenBrainz, Steam, Lyfta, GitHub, MAL and the
 D1 telemetry all land here. Touching the dispatch touches every integration at once, and the shared
 `catch` at line 720 carries per-route behaviour (`portfolio/mal` gets an empty-stats fallback,
 everything else gets a 502), so a naive extraction changes error semantics silently.

@@ -28,6 +28,8 @@ const contributions = {
   data: { user: { contributionsCollection: { contributionCalendar: { totalContributions: 9, weeks: [] } } } },
 };
 
+const newTrack = { track_name: "New", artist_name: "Someone" };
+
 // What each source answers when it works, by a piece of its address.
 const ANSWERS: Array<[string, unknown]> = [
   ["api.github.com/search/commits", { items: [commit] }],
@@ -45,6 +47,10 @@ const ANSWERS: Array<[string, unknown]> = [
   ["api.blizzard.com", { name: "New", level: 31 }],
   ["/statistics", { data: { anime: { completed: 273 } } }],
   ["/favorites", { data: { anime: [{ malId: 1, title: "Cowboy Bebop" }], manga: [] } }],
+  ["/playing-now", { payload: { listens: [{ playing_now: true, track_metadata: newTrack }] } }],
+  ["/artists?range=this_month", { payload: { to_ts: 32503680000, artists: [{ artist_name: "New", listen_count: 2 }] } }],
+  ["/recordings?range=this_month", { payload: { to_ts: 32503680000, recordings: [{ ...newTrack, listen_count: 2 }] } }],
+  ["itunes.apple.com", { results: [{ artworkUrl100: "https://art.test/100x100bb.jpg" }] }],
 ];
 
 function stubSources(state: "up" | "down" | "hanging") {
@@ -82,6 +88,10 @@ const ROUTES = [
   { route: "workout", kvKey: "lyfta:last-workout", last: { date: "2999-01-01", type: "Old workout" }, fresh: { type: "New workout" }, writes: ["lyfta:last-workout", "portfolio/workout"] },
   { route: "wow", kvKey: "wow:last-character", last: { character: { name: "Old" } }, fresh: { character: { name: "New" } }, writes: ["wow:last-character", "portfolio/wow"] },
   { route: "mal", kvKey: "mal", last: { animeStats: { completed: 270 }, animeFavorites: [{ malId: 1 }] }, fresh: { animeStats: { completed: 273 } }, writes: ["mal", "portfolio/mal"] },
+  // Refreshed twice a minute, so it has no second copy in KV either.
+  { route: "now-playing", kvKey: "listenbrainz:last-track", last: { track: "Old", isPlaying: false }, fresh: { track: "New", isPlaying: true }, writes: ["listenbrainz:last-track"] },
+  { route: "top-artists", kvKey: "listenbrainz:last-top-artists", last: [{ name: "Old" }], fresh: [{ name: "New" }], writes: ["listenbrainz:last-top-artists", "portfolio/top-artists"] },
+  { route: "top-tracks", kvKey: "listenbrainz:last-top-tracks", last: [{ name: "Old" }], fresh: [{ name: "New" }], writes: ["listenbrainz:last-top-tracks", "portfolio/top-tracks"] },
 ];
 
 // The mal and wow routes keep state in the module, so each test loads it afresh.

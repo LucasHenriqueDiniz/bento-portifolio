@@ -952,11 +952,11 @@ export const projects: Project[] = [
     name: "Bento Portfolio",
     description:
       "• Construí este portfólio em estilo bento com React, Vite e Cloudflare Pages Functions\n" +
-      "• Integrei GitHub, Last.fm, MyAnimeList (via Jikan Edge), Steam e Lyfta server-side com cache em KV\n" +
+      "• Integrei GitHub, ListenBrainz, MyAnimeList (via Jikan Edge), Steam e Lyfta server-side com cache em KV\n" +
       "• Adicionei currículo em PDF e i18n PT/EN",
     descriptionEn:
       "• Built this bento-style portfolio with React, Vite and Cloudflare Pages Functions\n" +
-      "• Integrated GitHub, Last.fm, MyAnimeList (via Jikan Edge), Steam and Lyfta server-side with KV caching\n" +
+      "• Integrated GitHub, ListenBrainz, MyAnimeList (via Jikan Edge), Steam and Lyfta server-side with KV caching\n" +
       "• Added PDF resume generation and PT/EN i18n",
     techStack: ["React", "Vite", "TypeScript", "Tailwind CSS", "Cloudflare Pages Functions"],
     highlight: "Este site: cards bento com integrações ao vivo e backend serverless",

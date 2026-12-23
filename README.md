@@ -1,6 +1,6 @@
 # Bento Portfolio
 
-My personal portfolio, Bento-style: a grid of cards showing experience, projects, skills, social links, and live integrations (GitHub, Last.fm, Steam, MyAnimeList, weather, etc). React + Vite + TypeScript on the frontend, Cloudflare Pages Functions as the backend proxying external APIs — credentials never reach the client.
+My personal portfolio, Bento-style: a grid of cards showing experience, projects, skills, social links, and live integrations (GitHub, ListenBrainz, Steam, MyAnimeList, weather, etc). React + Vite + TypeScript on the frontend, Cloudflare Pages Functions as the backend proxying external APIs — credentials never reach the client.
 
 > Previous version: [old-lucas-portfolio](https://github.com/LucasHenriqueDiniz/old-lucas-portfolio)
 
@@ -27,8 +27,8 @@ The catalog at [`/.well-known/api-catalog`](https://lucashdo.com/.well-known/api
 
 | `https://lucashdo.com/api/portfolio/…` | Answers with |
 |---|---|
-| `now-playing` | the last Last.fm track and whether it is playing now |
-| `top-artists`, `top-tracks` | the five most played in the last three months |
+| `now-playing` | the last track on ListenBrainz and whether it is playing now |
+| `top-artists`, `top-tracks` | the five most played this month |
 | `steam` | profile, number of games and the last ones played |
 | `workout` | the last Lyfta workout and the totals of the week |
 | `stats` | GitHub repositories, contributions per day, streaks and languages |

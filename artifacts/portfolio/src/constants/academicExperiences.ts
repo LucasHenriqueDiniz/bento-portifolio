@@ -159,8 +159,8 @@ export const certificates: Certificate[] = [
     skills: ["AI-Assisted Development", "Prompt Engineering"],
   },
   {
-    title: "Curso de Japonês (JLPT N5)",
-    titleEn: "Japanese Course (JLPT N5)",
+    title: "Curso de japonês (equivalente ao JLPT N5)",
+    titleEn: "Japanese Course (JLPT N5 equivalent)",
     issuer: "Tokyo Sakura Gaoka Institute",
     issueDate: "2026-02",
     url: "/documents/japanese-course-certificate.pdf",

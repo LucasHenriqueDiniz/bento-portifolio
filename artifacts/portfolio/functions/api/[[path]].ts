@@ -1,9 +1,9 @@
 import { fetchRecentCommits, GITHUB_TIMEOUT_MS } from "../lib/github";
+import { fetchLatestTrack, fetchTopArtists, fetchTopTracks, type ListenedTrack } from "../lib/listenbrainz";
 import { fetchWowCharacter } from "../lib/wow";
 
 type Env = {
-  LASTFM_API_KEY?: string;
-  LASTFM_USERNAME?: string;
+  LISTENBRAINZ_USERNAME?: string;
   STEAM_API_KEY?: string;
   STEAM_ID?: string;
   LYFTA_API_KEY?: string;
@@ -117,27 +117,14 @@ async function writeCache(cacheKey: string, ttlSec: number, env: Env, fresh: Res
   }
 }
 
-async function cached(
-  request: Request,
-  cacheKey: string,
-  ttlSec: number,
-  env: Env,
-  producer: () => Promise<Response>
-): Promise<Response> {
-  const hit = await readCache(cacheKey, ttlSec, env);
-  if (hit) return hit;
-
-  const fresh = await producer();
-  await writeCache(cacheKey, ttlSec, env, fresh);
-  return fresh;
-}
-
 // Writes only when the value changed: a route refreshed every 30 seconds would
-// otherwise spend a KV write (1,000 a day on the free plan) on every refresh.
-async function putIfChanged(env: Env, key: string, value: string): Promise<void> {
-  if (!env.PORTFOLIO_CACHE) return;
-  const stored = await env.PORTFOLIO_CACHE.get(key, { type: "text" });
-  if (stored !== value) await env.PORTFOLIO_CACHE.put(key, value);
+// otherwise spend a KV write (1,000 a day on the free plan) on every refresh. A value
+// kept for a limited time is always written, for its time to start over.
+async function remember(env: Env, key: string, value: string, keepForSec?: number): Promise<void> {
+  const kv = env.PORTFOLIO_CACHE;
+  if (!kv) return;
+  if (!keepForSec && (await kv.get(key, { type: "text" })) === value) return;
+  await kv.put(key, value, { expirationTtl: keepForSec });
 }
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -159,20 +146,30 @@ const rateLimitDelayMs = (res: Response, attempt: number) => {
     : 1000 + attempt * 500;
 };
 
-// Asks the source and keeps the answer under `kvKey`, without expiry: the last payload that
-// carried real data, for a card to show instead of going blank.
+interface RememberedRoute<T> {
+  ttlSec: number;
+  /** Where the last known payload is kept. */
+  kvKey: string;
+  produce: () => Promise<T>;
+  /** Rewrites the fields that only make sense live ("playing now"). */
+  asStale?: (last: T) => T;
+  /** Whether a fresh payload replaces the last known one. Every payload does by default. */
+  isWorthKeeping?: (fresh: T) => boolean;
+  /** How long the last known payload still stands. Without it, for as long as the source fails. */
+  keepForSec?: number;
+}
+
+// Asks the source and keeps the answer under `kvKey`: the last payload that carried real data,
+// for a card to show instead of going blank.
 async function produceAndRemember<T>(
   env: Env,
-  kvKey: string,
-  maxAgeSec: number,
-  produce: () => Promise<T>,
-  isWorthKeeping: (fresh: T) => boolean = () => true
+  { ttlSec, kvKey, produce, isWorthKeeping = () => true, keepForSec }: RememberedRoute<T>
 ): Promise<Response> {
   try {
     const fresh = await produce();
     // A failed write of the fallback copy must not cost the visitor the fresh answer.
-    if (isWorthKeeping(fresh)) await putIfChanged(env, kvKey, JSON.stringify(fresh)).catch(() => undefined);
-    return json(fresh, maxAgeSec);
+    if (isWorthKeeping(fresh)) await remember(env, kvKey, JSON.stringify(fresh), keepForSec).catch(() => undefined);
+    return json(fresh, ttlSec);
   } catch (error) {
     // Without this line a source that keeps failing is invisible: the card shows the last
     // data and nothing says why (`wrangler pages deployment tail` prints it). The messages
@@ -182,53 +179,25 @@ async function produceAndRemember<T>(
   }
 }
 
-// The last known payload when the upstream fails or comes back empty.
-// `asStale` rewrites the fields that only make sense live ("playing now").
-async function withLastKnown<T>(
-  env: Env,
-  kvKey: string,
-  maxAgeSec: number,
-  produce: () => Promise<T>,
-  asStale: (last: T) => T = (last) => last
-): Promise<Response> {
-  try {
-    return await produceAndRemember(env, kvKey, maxAgeSec, produce);
-  } catch (error) {
-    const last = await readKv(env.PORTFOLIO_CACHE, kvKey);
-    if (last) return json(asStale(JSON.parse(last) as T), maxAgeSec);
-    throw error;
-  }
-}
-
 const STALE_HEADER = "x-portfolio-stale";
 
 // How long an answer that is not fresh stands in for the source before another visit asks it again.
 const RETRY_AFTER_SEC = 60;
-
-interface StaleFirstRoute<T> {
-  ttlSec: number;
-  /** Where the last known payload is kept. */
-  kvKey: string;
-  produce: () => Promise<T>;
-  /** Rewrites the fields that only make sense live ("playing now"). */
-  asStale?: (last: T) => T;
-  /** Whether a fresh payload replaces the last known one. Every payload does by default. */
-  isWorthKeeping?: (fresh: T) => boolean;
-}
 
 // Once the cached answer expires, the last known one goes out at once and the source is asked
 // behind the response, so a visitor waits for the source only when nothing was ever stored.
 async function staleFirst<T>(
   context: EventContext<Env, string, unknown>,
   cacheKey: string,
-  { ttlSec, kvKey, produce, asStale = (last) => last, isWorthKeeping }: StaleFirstRoute<T>
+  route: RememberedRoute<T>
 ): Promise<Response> {
   const { env } = context;
+  const { ttlSec, kvKey, asStale = (last) => last } = route;
   const hit = await readCache(cacheKey, ttlSec, env);
   if (hit) return hit;
 
   const refresh = async () => {
-    const fresh = await produceAndRemember(env, kvKey, ttlSec, produce, isWorthKeeping);
+    const fresh = await produceAndRemember(env, route);
     await writeCache(cacheKey, ttlSec, env, fresh);
     return fresh;
   };
@@ -247,34 +216,18 @@ async function staleFirst<T>(
   return stale;
 }
 
-const LASTFM_PLACEHOLDER_ART = "2a96cbd8b46e442fc41c2b86b821562f";
-const KV_LAST_TRACK_KEY = "lastfm:last-track";
-const KV_LAST_TOP_ARTISTS_KEY = "lastfm:last-top-artists";
-const KV_LAST_TOP_TRACKS_KEY = "lastfm:last-top-tracks";
+const KV_LAST_TRACK_KEY = "listenbrainz:last-track";
+const KV_LAST_TOP_ARTISTS_KEY = "listenbrainz:last-top-artists";
+const KV_LAST_TOP_TRACKS_KEY = "listenbrainz:last-top-tracks";
 
-// A secret pasted with a stray space or line break still works as the key.
-const lastfmCredentials = (env: Env) => ({
-  key: env.LASTFM_API_KEY?.trim() ?? "",
-  user: env.LASTFM_USERNAME?.trim() || "Amayacrab",
-});
+const listenbrainzUser = (env: Env) => env.LISTENBRAINZ_USERNAME?.trim() || "Amayacrab";
 
-// Last.fm reports a failure as `{ error, message }`, under a 4xx or, for some errors, a 200.
-// The thrown message keeps that code (10 is a key it does not accept, 26 a suspended key,
-// 6 an unknown user, 29 a rate limit) and leaves the key out.
-async function fetchLastfm(env: Env, method: string, params: Record<string, string>): Promise<any> {
-  const { key, user } = lastfmCredentials(env);
-  const query = new URLSearchParams({ method, user, api_key: key, format: "json", ...params });
-  // Last.fm asks clients to identify themselves, and a Worker sends no User-Agent of its own.
-  const res = await fetchWithTimeout(`https://ws.audioscrobbler.com/2.0/?${query}`, {
-    headers: { "User-Agent": JIKAN_HEADERS["User-Agent"] },
-  });
-  const body = (await res.json().catch(() => null)) as { error?: unknown; message?: unknown } | null;
-  if (!res.ok || body?.error) {
-    const reason = body?.error ? `error ${body.error}: ${textOrNull(body.message) ?? "no message"}` : "no error body";
-    throw new Error(`last.fm ${method} failed (HTTP ${res.status}, ${reason})`);
-  }
-  return body;
-}
+// ListenBrainz counts the month once a day. The last lists carry no date, so they stand in for it
+// for three days and no more: later than that they could be another month's.
+const TOP_LISTS = { ttlSec: 3600, keepForSec: 3 * 24 * 3600 };
+
+// Past this, a track that is playing and was already playing when last seen is playing once more.
+const SAME_PLAY_MS = 60 * 60 * 1000;
 
 const EMPTY_NOW_PLAYING = {
   isPlaying: false,
@@ -332,18 +285,33 @@ async function fetchDeezerArtwork(artist: string, track: string): Promise<string
   }
 }
 
-// iTunes rate-limits the egress addresses Cloudflare shares between tenants (403 and
-// 429 seen from the edge), so a lookup that worked once can fail on the next refresh.
-// Art already found for this same track is kept rather than searched for again.
-async function rememberedArt(env: Env, track: string, artist: string | null): Promise<string | null> {
-  const raw = await readKv(env.PORTFOLIO_CACHE, KV_LAST_TRACK_KEY);
-  if (!raw) return null;
-  try {
-    const last = JSON.parse(raw) as { track?: unknown; artist?: unknown; albumArt?: unknown };
-    return last.track === track && (last.artist ?? null) === artist ? textOrNull(last.albumArt) : null;
-  } catch {
-    return null;
-  }
+async function lastTrackIfSame({ track, artist }: ListenedTrack, env: Env): Promise<ListenedTrack | null> {
+  const last = parseJson(await readKv(env.PORTFOLIO_CACHE, KV_LAST_TRACK_KEY)) as ListenedTrack | undefined;
+  return last?.track === track && (last.artist ?? null) === artist ? last : null;
+}
+
+/** The track playing now or the last one played, with a cover and a date whenever there is one to give. */
+async function produceNowPlaying(env: Env): Promise<ListenedTrack | typeof EMPTY_NOW_PLAYING> {
+  const latest = await fetchLatestTrack(listenbrainzUser(env));
+  if (!latest) return EMPTY_NOW_PLAYING;
+
+  const { track, artist } = latest;
+  const last = await lastTrackIfSame(latest, env);
+  const firstSeen = last?.isPlaying && last.timestamp && Date.now() - last.timestamp < SAME_PLAY_MS ? last.timestamp : Date.now();
+  return {
+    ...latest,
+    // A track that is playing has no date. It gets the time it was first seen, for its age to be
+    // known when it is only the last known one.
+    timestamp: latest.timestamp ?? firstSeen,
+    // iTunes rate-limits the egress addresses Cloudflare shares between tenants (403 and
+    // 429 seen from the edge), so a lookup that worked once can fail on the next refresh.
+    // Art already found for this same track is kept rather than searched for again.
+    albumArt:
+      latest.albumArt ??
+      textOrNull(last?.albumArt) ??
+      (await fetchItunesArtwork(artist ?? "", track)) ??
+      (await fetchDeezerArtwork(artist ?? "", track)),
+  };
 }
 
 const KV_LAST_WORKOUT_KEY = "lyfta:last-workout";
@@ -599,83 +567,27 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   try {
     if (path === "portfolio/now-playing") {
-      return await cached(request, path, 30, env, async () => {
-        if (!lastfmCredentials(env).key) return json(EMPTY_NOW_PLAYING, 30);
-        return withLastKnown(
-          env,
-          KV_LAST_TRACK_KEY,
-          30,
-          async () => {
-            const body = await fetchLastfm(env, "user.getRecentTracks", { limit: "1" });
-            const track = body?.recenttracks?.track?.[0];
-            const trackName = textOrNull(track?.name);
-            if (!trackName) throw new Error("last.fm returned no recent track");
-
-            const artist = textOrNull(track.artist?.["#text"]) ?? textOrNull(track.artist);
-            const lastfmArt =
-              textOrNull(track.image?.find((img: any) => img.size === "extralarge")?.["#text"]) ??
-              textOrNull(track.image?.find((img: any) => img.size === "large")?.["#text"]);
-            const albumArt =
-              (lastfmArt && !lastfmArt.includes(LASTFM_PLACEHOLDER_ART) ? lastfmArt : null) ??
-              (await rememberedArt(env, trackName, artist)) ??
-              (await fetchItunesArtwork(artist ?? "", trackName)) ??
-              (await fetchDeezerArtwork(artist ?? "", trackName));
-
-            return {
-              isPlaying: track["@attr"]?.nowplaying === "true",
-              timestamp: track.date?.uts ? Number(track.date.uts) * 1000 : null,
-              track: trackName,
-              artist,
-              album: textOrNull(track.album?.["#text"]) ?? textOrNull(track.album),
-              albumArt,
-              trackUrl: textOrNull(track.url),
-            };
-          },
-          (last) => ({ ...last, isPlaying: false })
-        );
+      return await staleFirst(context, path, {
+        ttlSec: 30,
+        kvKey: KV_LAST_TRACK_KEY,
+        produce: () => produceNowPlaying(env),
+        asStale: (last) => ({ ...last, isPlaying: false }),
       });
     }
 
     if (path === "portfolio/top-artists") {
-      return await cached(request, path, 300, env, async () => {
-        if (!lastfmCredentials(env).key) return json([], 60);
-        return withLastKnown(env, KV_LAST_TOP_ARTISTS_KEY, 300, async () => {
-          const body = await fetchLastfm(env, "user.getTopArtists", { period: "3month", limit: "5" });
-          const raw = body?.topartists?.artist ?? [];
-          const artists = (Array.isArray(raw) ? raw : [raw]).map((a: any) => ({
-            name: a.name,
-            playcount: String(a.playcount),
-            imageUrl:
-              a.image?.find((img: any) => img.size === "medium")?.["#text"] ||
-              a.image?.find((img: any) => img.size === "small")?.["#text"] ||
-              null,
-            url: a.url,
-          }));
-          if (!artists.length) throw new Error("last.fm returned no top artists");
-          return artists;
-        });
+      return await staleFirst(context, path, {
+        ...TOP_LISTS,
+        kvKey: KV_LAST_TOP_ARTISTS_KEY,
+        produce: () => fetchTopArtists(listenbrainzUser(env)),
       });
     }
 
     if (path === "portfolio/top-tracks") {
-      return await cached(request, path, 300, env, async () => {
-        if (!lastfmCredentials(env).key) return json([], 60);
-        return withLastKnown(env, KV_LAST_TOP_TRACKS_KEY, 300, async () => {
-          const body = await fetchLastfm(env, "user.getTopTracks", { period: "3month", limit: "5" });
-          const raw = body?.toptracks?.track ?? [];
-          const tracks = (Array.isArray(raw) ? raw : [raw]).map((t: any) => ({
-            name: t.name,
-            artist: t.artist?.name ?? "",
-            playcount: String(t.playcount),
-            imageUrl:
-              t.image?.find((img: any) => img.size === "medium")?.["#text"] ||
-              t.image?.find((img: any) => img.size === "small")?.["#text"] ||
-              null,
-            url: t.url,
-          }));
-          if (!tracks.length) throw new Error("last.fm returned no top tracks");
-          return tracks;
-        });
+      return await staleFirst(context, path, {
+        ...TOP_LISTS,
+        kvKey: KV_LAST_TOP_TRACKS_KEY,
+        produce: () => fetchTopTracks(listenbrainzUser(env)),
       });
     }
 

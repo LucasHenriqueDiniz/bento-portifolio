@@ -14,8 +14,8 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   `site-content` skill. Gallery pieces are in `src/pages/gallery.tsx` instead.
 - `src/i18n/locales/{pt,en}/`: interface text. A new key goes in both languages.
 - `src/lib/`: utilities with no UI in them.
-- `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits and WoW clients are in
-  `functions/lib/`.
+- `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits, ListenBrainz and WoW
+  clients are in `functions/lib/`.
 - `functions/_middleware.ts`: answers pages. It writes each page's title and link preview tags in the
   HTML, and 404 for an address with no page.
 - `scripts/generate-sitemap.mjs`: writes the sitemap at build time.
@@ -64,10 +64,9 @@ without adding to it. To exercise functions, use the tests beside `[[path]].ts`,
 
 ## Integrations
 
-Last.fm, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached at the
-edge and in KV. Last.fm goes through `cached()`, which waits for the source once the cache expires. The
-others go through `staleFirst()`, which answers with the last known copy and asks the source behind the
-response.
+ListenBrainz, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached at the
+edge and in KV, through `staleFirst()`: once the cache expires, it answers with the last known copy and asks
+the source behind the response.
 
 MyAnimeList data comes from **jikan-edge** (`https://jikan.lucashdo.com/v1`), Lucas's own worker. Do
 not go back to the public Jikan API (`api.jikan.moe/v4`), and use the custom domain rather than the

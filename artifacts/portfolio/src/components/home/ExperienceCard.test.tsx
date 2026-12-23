@@ -53,7 +53,7 @@ describe("ExperienceCard", () => {
     expect(screen.getByText(currentCourse.descriptionEn!)).toBeInTheDocument();
     expect(screen.getByText("Agile Methodologies")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Computer Engineering/ })).toBeInTheDocument();
-    expect(screen.getByText("Japanese Course (JLPT N5)")).toBeInTheDocument();
+    expect(screen.getByText("Japanese Course (JLPT N5 equivalent)")).toBeInTheDocument();
   });
 
   it("counts months with both ends included, in local time", () => {

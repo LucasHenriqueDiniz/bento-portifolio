@@ -13,7 +13,6 @@ export interface NowPlaying {
 export interface TopArtist {
   name: string;
   playcount: string;
-  imageUrl?: string | null;
   url: string;
 }
 
