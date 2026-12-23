@@ -21,8 +21,8 @@ export function SandTrail() {
       const width = strip.current.clientWidth;
       const long = document.documentElement.scrollHeight - window.innerHeight;
       const read = long > 0 ? Math.min(1, Math.max(0, window.scrollY / long)) : 0;
-      const from = width >= 900 ? 0.4 : 0.14;
-      const x = (from + (0.93 - from) * read) * width;
+      const [from, to] = width >= 900 ? [0.4, 0.93] : [0.14, 0.88];
+      const x = (from + (to - from) * read) * width;
       const moved = before === null ? 0 : x - before;
       before = x;
       walked += moved;
