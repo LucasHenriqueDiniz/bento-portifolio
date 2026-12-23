@@ -98,8 +98,9 @@ describe("visitorLang", () => {
   });
 });
 
-it("the default preview image is small enough for link previews", () => {
-  const image = fs.readFileSync(path.join(root, "public/ogImage.png"));
+it.each(["pt", "en"] as const)("the default preview image in %s is small enough for link previews", (lang) => {
+  const { pathname } = new URL(pageHead({}, lang).image);
+  const image = fs.readFileSync(path.join(root, "public", pathname));
 
   expect(image.byteLength).toBeLessThan(300 * 1024);
   expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
