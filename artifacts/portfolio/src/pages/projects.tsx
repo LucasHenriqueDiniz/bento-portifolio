@@ -10,10 +10,16 @@ import { Scene } from "@/components/beach/Scene";
 import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors, type Filter } from "@/components/beach/shelf";
 import { Shore } from "@/components/beach/Shore";
 import { useTravel } from "@/components/beach/useTravel";
+import { PreviewChoice, usePreviewChoice } from "@/components/PreviewChoice";
 import { projects } from "@/constants";
 import { useTheme } from "@/hooks/useTheme";
 import { projectSeo } from "@/lib/seo";
 import NotFound from "./not-found";
+
+const ENTRANCES = [
+  { id: "walk", text: "1 · câmera anda" },
+  { id: "sand", text: "2 · areia abre" },
+] as const;
 
 const byId = (id: string) => projects.find((project) => project.id === id);
 const addressOf = (id: string) => (id ? `/projects/${id}` : "/projects");
@@ -52,7 +58,8 @@ function Beach({ open }: { open: string }) {
 
   const [{ at, from }, setTrip] = useState<{ at: string; from: string | null }>({ at: open, from: null });
   if (at !== open) setTrip({ at: open, from: at });
-  useTravel(world, { at, from }, () => setTrip((trip) => ({ ...trip, from: null })));
+  const entrance = usePreviewChoice("entrada", ["walk", "sand"], "walk");
+  useTravel(world, { at, from }, entrance.choice, () => setTrip((trip) => ({ ...trip, from: null })));
 
   const [filter, setFilter] = useFilter(at === "");
   const found = useMemo(() => find(filter, lang), [filter, lang]);
@@ -116,6 +123,14 @@ function Beach({ open }: { open: string }) {
         </main>
         <Shore world={world} at={at} found={found} filter={filter} onFilter={setFilter} previous={previous} next={next} onGo={go} />
       </div>
+      {entrance.pick && (
+        <PreviewChoice
+          label="Entrada num projeto"
+          options={ENTRANCES}
+          choice={entrance.choice}
+          onPick={entrance.pick}
+        />
+      )}
     </>
   );
 }

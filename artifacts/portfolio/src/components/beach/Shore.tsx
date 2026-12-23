@@ -75,6 +75,7 @@ export function Shore({ world, at, found, filter, onFilter, previous, next, onGo
     const pointAt = (event: Event) => {
       const sign = (event.target as Element).closest<HTMLElement>(".sign:not([data-out])");
       if (!sign || (event instanceof PointerEvent && event.pointerType !== "mouse")) return;
+      if (event.type === "pointerover" && root.dataset.travels !== undefined) return; // A sign that is only passing by.
       const { left, width } = sign.getBoundingClientRect();
       // To the left of it, with the claw under it and room for what it says.
       const x = Math.min(root.clientWidth - 90, Math.max(70, left + width * 0.2));
