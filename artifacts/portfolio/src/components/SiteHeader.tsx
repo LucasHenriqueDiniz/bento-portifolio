@@ -53,7 +53,7 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
         </nav>
 
         <div className="hidden md:flex items-center gap-2 rounded-2xl border border-base bg-(--bg-panel)/75 px-1.5 py-1 shadow-sm">
-          <LanguageSwitcher isDark={isDark} />
+          <LanguageSwitcher />
           <button
             type="button"
             onClick={onToggleTheme}
@@ -61,7 +61,9 @@ export default function SiteHeader({ isDark, onToggleTheme }: SiteHeaderProps) {
             title={t(isDark ? "buttons.themeLight" : "buttons.themeDark")}
             className="w-8 h-8 rounded-lg flex items-center justify-center border border-base bg-panel text-faint transition-colors hover:text-main hover:bg-panel-hover"
           >
-            {isDark ? <Sun size={14} /> : <Moon size={14} />}
+            {/* By class, not by isDark: the server's HTML comes before the theme is known. */}
+            <Sun size={14} className="hidden dark:block" />
+            <Moon size={14} className="dark:hidden" />
           </button>
         </div>
 

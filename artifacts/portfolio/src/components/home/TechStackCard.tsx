@@ -36,10 +36,10 @@ const COLUMNS: Array<{ title: string; accent: string; categories: SkillCategory[
 ];
 
 // Brand icon and colour per skill; anything not listed gets a generic code icon.
-const ICONS: Record<string, { icon: IconType; color: string | ((isDark: boolean) => string) }> = {
+const ICONS: Record<string, { icon: IconType; color: string }> = {
   TypeScript: { icon: SiTypescript, color: "#3178c6" },
   React: { icon: SiReact, color: "#61dafb" },
-  "Next.js": { icon: SiNextdotjs, color: (isDark) => (isDark ? "#eee" : "#111") },
+  "Next.js": { icon: SiNextdotjs, color: "var(--mono-brand)" },
   "Tailwind CSS": { icon: SiTailwindcss, color: "#38bdf8" },
   Astro: { icon: SiAstro, color: "#ff5d01" },
   Python: { icon: SiPython, color: "#3572a5" },
@@ -67,12 +67,8 @@ export const featuredColumns = (skills: SkillDataType[] = skillsData) =>
       ),
   }));
 
-interface TechStackCardProps {
-  isDark: boolean;
-}
-
 /** The featured skills from skillsData, one band per group. */
-export const TechStackCard = React.memo(function TechStackCard({ isDark }: TechStackCardProps) {
+export const TechStackCard = React.memo(function TechStackCard() {
   const columns = featuredColumns();
 
   return (
@@ -93,7 +89,6 @@ export const TechStackCard = React.memo(function TechStackCard({ isDark }: TechS
                 {column.items.map((skill, i) => {
                   const brand = ICONS[skill.name];
                   const Icon = brand?.icon ?? FiCode;
-                  const color = typeof brand?.color === "function" ? brand.color(isDark) : brand?.color;
                   return (
                     <motion.li
                       key={skill.name}
@@ -102,7 +97,7 @@ export const TechStackCard = React.memo(function TechStackCard({ isDark }: TechS
                       transition={{ delay: 0.08 + columnIdx * 0.08 + i * 0.03, duration: 0.24 }}
                       className="flex items-center gap-[3px] px-1 py-[2px] rounded-md border border-base bg-field hover:bg-panel transition-colors"
                     >
-                      <span style={{ color }} className="shrink-0">
+                      <span style={{ color: brand?.color }} className="shrink-0 [--mono-brand:#111] dark:[--mono-brand:#eee]">
                         <Icon size={12} aria-hidden />
                       </span>
                       <span className="text-[10px] leading-[14px] font-medium text-main whitespace-nowrap">{skill.name}</span>

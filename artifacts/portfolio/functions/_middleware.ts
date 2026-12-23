@@ -34,15 +34,21 @@ const notFoundResponse = () =>
 // last copy for up to a week, so taking one down also means refusing its name.
 const REMOVED_FILES = ["tokyo-sakura-gaoka.pdf"];
 
+// Where scripts/prerender.mjs left what each page shows, as HTML. It goes inside the page, so it has
+// no address of its own.
+const CONTENT_FILES = "/server-html/";
+
+const REFUSED = [...REMOVED_FILES, CONTENT_FILES];
+
 // Pages finds a file by more than one spelling of its address, so this looks for the name anywhere.
-const isRemovedFile = (pathname: string) => {
+const isRefused = (pathname: string) => {
   let address = pathname;
   try {
     address = decodeURIComponent(pathname);
   } catch {
     // Badly escaped: the name is looked for as it came.
   }
-  return REMOVED_FILES.some((name) => address.toLowerCase().includes(name));
+  return REFUSED.some((name) => address.toLowerCase().includes(name));
 };
 
 const isHtml = (response: Response) => (response.headers.get("content-type") ?? "").includes("text/html");
@@ -55,8 +61,24 @@ const isAppShell = async (assets: Fetcher, url: string): Promise<boolean> => {
   return html.includes("data-default-seo");
 };
 
+/** What the page shows, or nothing when the build left no file for it: the page then waits for React. */
+const pageContent = async (assets: Fetcher, requestUrl: string, name: string, lang: string): Promise<string> => {
+  try {
+    const file = await assets.fetch(new URL(`${CONTENT_FILES}${lang}${name}.txt`, requestUrl).href);
+    // A file that is not there is answered with index.html.
+    return file.ok && !isHtml(file) ? await file.text() : "";
+  } catch (error) {
+    console.error("page content:", error);
+    return "";
+  }
+};
+
+// A "<" could end the script in the middle of a text.
+const jsonLd = (block: Record<string, unknown>) =>
+  `<script type="application/ld+json" data-default-seo>${JSON.stringify(block).replace(/</g, "\\u003c")}</script>`;
+
 // The marks stay: src/lib/defaultSeoTags.ts removes the marked tags before React writes its own.
-const writeHead = (response: Response, head: PageHead): Response => {
+const writePage = (response: Response, head: PageHead, content: string): Response => {
   const contents: Record<string, string | null> = {
     description: head.description,
     "og:title": head.title,
@@ -83,14 +105,17 @@ const writeHead = (response: Response, head: PageHead): Response => {
     .on("head", {
       element: (el) => {
         if (head.url) el.append(`<link rel="canonical" href="${head.url}" data-default-seo />`, { html: true });
+        head.structuredData.forEach((block) => el.append(jsonLd(block), { html: true }));
       },
     })
+    .on("#root", { element: (el) => void (content && el.setInnerContent(content, { html: true })) })
     .transform(response);
 };
 
-// Every page is the same index.html, and React writes each page's title and tags once it runs.
-// Robots that build link previews do not run it, so the server puts the page's own in the HTML,
-// and answers 404 where React shows the not-found page. If that fails, the page goes out as it was.
+// Every page is the same index.html, and React writes each page's title, tags and content once it
+// runs. Many robots do not run it (link previews, most search engines), so the server puts the page's
+// own in the HTML, and answers 404 where React shows the not-found page. If that fails, the page goes
+// out as it was.
 const pageResponse = async ({ request, env, next }: PageContext): Promise<Response> => {
   const response = await next();
   if (response.status !== 200 || !isHtml(response)) return response;
@@ -101,11 +126,12 @@ const pageResponse = async ({ request, env, next }: PageContext): Promise<Respon
     if (!page && !(await isAppShell(env.ASSETS, request.url))) return response;
 
     const head = pageHead(page ?? notFoundPage(lang), lang);
+    const content = await pageContent(env.ASSETS, request.url, page ? (page.url ?? "/index") : "/not-found", lang);
     const headers = new Headers(response.headers);
     headers.append("vary", "Accept, Accept-Language");
     // It names index.html, which stays the same when a page's texts or the language change.
     headers.delete("etag");
-    return writeHead(new Response(response.body, { status: page ? 200 : 404, headers }), head);
+    return writePage(new Response(response.body, { status: page ? 200 : 404, headers }), head, content);
   } catch (error) {
     console.error("page head:", error);
     return response;
@@ -116,7 +142,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { request } = context;
   const { pathname } = new URL(request.url);
 
-  if (isRemovedFile(pathname)) return notFoundResponse();
+  if (isRefused(pathname)) return notFoundResponse();
 
   if (pathname.startsWith("/assets/")) {
     const response = await context.next();

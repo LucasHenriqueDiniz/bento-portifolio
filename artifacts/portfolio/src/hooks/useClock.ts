@@ -38,5 +38,7 @@ export function useClock(timezone = "America/Sao_Paulo") {
     return acc;
   }, {});
 
+  // The server's HTML is made at build time, and would show the hour of the build.
+  if (typeof window === "undefined") return { h: "--", m: "--", s: "--" };
   return { h: parts.hour, m: parts.minute, s: parts.second };
 }

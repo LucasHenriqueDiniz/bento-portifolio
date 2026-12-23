@@ -49,7 +49,7 @@ export default function ContactPage() {
   return (
     <>
       <SEO title={t("seo.contact.title")} description={t("seo.contact.description")} url="/contact" />
-      <div className={`min-h-screen bg-canvas text-main transition-colors duration-300 ${isDark ? "dark" : ""}`}>
+      <div className="min-h-screen bg-canvas text-main transition-colors duration-300">
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
       <main className="relative min-h-[100svh] w-full pt-24 sm:pt-28">
@@ -72,7 +72,7 @@ export default function ContactPage() {
                   </p>
                 </div>
                 <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-                  {isEn ? "Let's build something" : "Bora criar algo"}
+                  {isEn ? "Let's build something" : "Bora criar algo"}{" "}
                   <span className="block text-brand">{isEn ? "great together." : "muito bom juntos."}</span>
                 </h1>
                 <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-sub sm:text-base">

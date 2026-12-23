@@ -3,11 +3,10 @@ import { Globe } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface LanguageSwitcherProps {
-  isDark?: boolean;
   className?: string;
 }
 
-export function LanguageSwitcher({ isDark = false, className = '' }: LanguageSwitcherProps) {
+export function LanguageSwitcher({ className = '' }: LanguageSwitcherProps) {
   const { t, i18n } = useTranslation('common');
   // Normalize language code (pt-BR -> pt, en-US -> en)
   const currentLang = i18n.language?.split('-')[0] || 'pt';
@@ -24,9 +23,8 @@ export function LanguageSwitcher({ isDark = false, className = '' }: LanguageSwi
       aria-label={t('buttons.switchLanguage')}
       className={cn(
         'flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition-colors',
-        isDark
-          ? 'text-gray-400 border-gray-700 hover:text-gray-200 hover:border-gray-600'
-          : 'text-gray-600 border-gray-300 hover:text-gray-900 hover:border-gray-400',
+        'text-gray-600 border-gray-300 hover:text-gray-900 hover:border-gray-400',
+        'dark:text-gray-400 dark:border-gray-700 dark:hover:text-gray-200 dark:hover:border-gray-600',
         className
       )}
     >

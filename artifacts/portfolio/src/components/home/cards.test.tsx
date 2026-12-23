@@ -7,9 +7,6 @@ import { ResumeCard } from "./ResumeCard";
 import { WowCard, raceBackdropUrl } from "./WowCard";
 import { WOW_CHARACTER } from "@/test/fixtures/wowCharacter";
 
-const { setLocation } = vi.hoisted(() => ({ setLocation: vi.fn() }));
-vi.mock("wouter", () => ({ useLocation: () => ["/test", setLocation] }));
-
 const projects = [
   { id: "one", name: "Project One", description: "First highlight", techStack: ["Astro", "D1"], highlight: "", url: "https://one.test/", wip: true },
   { id: "two", name: "Project Two", description: "Second highlight", techStack: ["React"], highlight: "" },
@@ -17,7 +14,6 @@ const projects = [
 
 beforeEach(async () => {
   await i18n.changeLanguage("pt");
-  setLocation.mockReset();
 });
 
 describe("AboutCard", () => {
@@ -71,8 +67,7 @@ describe("FeaturedProjectsCard", () => {
 
     expect(screen.getByRole("heading", { name: /Project One\s*WIP/ })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Abrir site: Project One" })).toHaveAttribute("href", "https://one.test/");
-    fireEvent.click(screen.getByRole("button", { name: /Ver projeto/ }));
-    expect(setLocation).toHaveBeenCalledWith("/projects/one");
+    expect(screen.getByRole("link", { name: /Ver projeto/ })).toHaveAttribute("href", "/projects/one");
   });
 
   // jsdom lays nothing out. On a phone the text gives the card its height, so the card only stays
@@ -99,8 +94,7 @@ describe("ResumeCard", () => {
     const sheet = screen.getByTestId("resume-sheet");
     fireEvent.mouseMove(sheet, { clientX: 5, clientY: 5 });
     expect(sheet.style.transform).toBe("");
-    fireEvent.click(screen.getByRole("button", { name: "Ver currículo completo" }));
-    expect(setLocation).toHaveBeenCalledWith("/resume");
+    expect(screen.getByRole("link", { name: "Ver currículo completo" })).toHaveAttribute("href", "/resume");
   });
 });
 

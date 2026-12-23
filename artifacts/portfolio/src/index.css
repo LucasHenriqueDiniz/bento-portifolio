@@ -2,6 +2,17 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+/* Arial with the measures of Inter: the text shows before Inter arrives, and must not move when it
+   does. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  size-adjust: 107.06%;
+  ascent-override: 90.49%;
+  descent-override: 22.56%;
+  line-gap-override: 0%;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -187,7 +198,7 @@
   --chart-4: 217 30% 25%;
   --chart-5: 217 20% 15%;
 
-  --app-font-sans: 'Inter', sans-serif;
+  --app-font-sans: 'Inter', 'Inter Fallback', sans-serif;
   --app-font-serif: Georgia, serif;
   --app-font-mono: 'JetBrains Mono', monospace;
   --radius: 1rem;
@@ -641,4 +652,34 @@
 
 @media (prefers-reduced-motion: reduce) {
   .album-drift, .marquee-x { animation: none; }
+}
+
+/* The gallery's tiles where src/components/Masonry.tsx puts them, for before it can measure the
+   page. The number of columns and the gap are the ones it uses. */
+.masonry-still { --cols: 1; height: var(--h1); }
+.masonry-still > * {
+  --col: var(--c1);
+  --top: var(--y1);
+  top: 0;
+  left: 0;
+  width: calc((100% - 16px * (var(--cols) - 1)) / var(--cols));
+  /* A percentage here is of the tile's own width. gsap moves the tiles with transform too, so the
+     layout does not shift when it takes over. */
+  transform: translate(calc(var(--col) * (100% + 16px)), var(--top));
+}
+@media (min-width: 400px) {
+  .masonry-still { --cols: 2; height: var(--h2); }
+  .masonry-still > * { --col: var(--c2); --top: var(--y2); }
+}
+@media (min-width: 600px) {
+  .masonry-still { --cols: 3; height: var(--h3); }
+  .masonry-still > * { --col: var(--c3); --top: var(--y3); }
+}
+@media (min-width: 1000px) {
+  .masonry-still { --cols: 4; height: var(--h4); }
+  .masonry-still > * { --col: var(--c4); --top: var(--y4); }
+}
+@media (min-width: 1500px) {
+  .masonry-still { --cols: 5; height: var(--h5); }
+  .masonry-still > * { --col: var(--c5); --top: var(--y5); }
 }

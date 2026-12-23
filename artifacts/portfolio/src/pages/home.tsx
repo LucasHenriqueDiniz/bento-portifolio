@@ -40,7 +40,8 @@ import {
 import { BentoSection } from "@/components/BentoSection";
 import { Card } from "@/components/Card";
 import { CardGlowProvider } from "@/components/CardGlowContext";
-import { contacts, featuredProjects, personSchema } from "@/constants";
+import { contacts, featuredProjects } from "@/constants";
+import { homeSeo } from "@/lib/seo";
 import { SiInstagram, SiDiscord, SiGithub } from "react-icons/si";
 import { FiMail } from "react-icons/fi";
 import { Linkedin } from "lucide-react";
@@ -183,6 +184,9 @@ export default function Home() {
   const showTrack = loadingTrack || Boolean(nowPlaying);
   const showTopArtists = (loadingArtists || Boolean(topArtists?.length)) && (loadingTracks || Boolean(topTracks?.length));
   const musicCards = Number(showTrack) + Number(showTopArtists);
+  // On a desktop the track moves to the last column when the top lists have nothing to show, so it
+  // waits, out of sight, to know its column.
+  const trackColumn = loadingArtists || loadingTracks ? "lg:invisible" : "";
 
   const localizedFeaturedProjects = featuredProjects.map(p => ({
     id: p.id,
@@ -199,8 +203,8 @@ export default function Home() {
 
   return (
     <>
-      <SEO structuredData={personSchema} />
-      <div className={`min-h-screen flex flex-col font-sans overflow-clip transition-colors duration-300 pt-14 bg-canvas text-main ${isDark ? "dark" : ""}`}>
+      <SEO {...homeSeo()} />
+      <div className="min-h-screen flex flex-col font-sans overflow-clip transition-colors duration-300 pt-14 bg-canvas text-main">
       {/* ── NAV ── */}
       <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
 
@@ -261,7 +265,7 @@ export default function Home() {
             <motion.div custom={8} variants={fadeUp} initial="hidden" animate="show" className="lg:col-start-3 lg:row-start-3 lg:col-span-2 lg:row-span-2 h-auto lg:h-full min-h-[200px]">
               {/* The WoW character when the API has one; the tech stack until then (no
                   Battle.net credentials, or the first load). */}
-              {wowCharacter ? <WowCard character={wowCharacter} /> : <TechStackCard isDark={isDark} />}
+              {wowCharacter ? <WowCard character={wowCharacter} /> : <TechStackCard />}
             </motion.div>
 
             {/* CV to the right */}
@@ -276,7 +280,7 @@ export default function Home() {
 
             {/* ── Col 5 ── */}
             {showTrack && (
-              <motion.div custom={12} variants={fadeUp} initial="hidden" animate="show" className={`${showTopArtists ? "lg:col-start-5" : "lg:col-start-6"} lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]`}>
+              <motion.div custom={12} variants={fadeUp} initial="hidden" animate="show" className={`${showTopArtists ? "lg:col-start-5" : "lg:col-start-6"} ${trackColumn} lg:row-start-1 lg:row-span-2 h-auto lg:h-full min-h-[150px]`}>
                 <AlbumArtCard nowPlaying={nowPlaying as any} isLoading={loadingTrack} isDark={isDark} />
               </motion.div>
             )}

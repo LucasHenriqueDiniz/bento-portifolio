@@ -18,6 +18,7 @@ import {
 } from "react-icons/fi";
 import { projects } from "@/constants";
 import { useTheme } from "@/hooks/useTheme";
+import { useIsOnScreenAlready } from "@/components/FirstPage";
 import SEO from "@/components/SEO";
 import { projectDescriptionLines, projectSeo } from "@/lib/seo";
 import NotFound from "./not-found";
@@ -41,6 +42,7 @@ export default function ProjectDetailPage() {
   const currentLang = i18n.language?.split("-")[0] || "pt";
   const [imgIndex, setImgIndex] = useState(0);
   const { isDark, toggleTheme } = useTheme();
+  const onScreen = useIsOnScreenAlready();
 
   const project = useMemo(() => {
     return projects.find((p) => p.id === params?.id);
@@ -68,10 +70,6 @@ export default function ProjectDetailPage() {
   const currentIdx = projects.findIndex((p) => p.id === project.id);
   const prevProject = projects[currentIdx - 1] || null;
   const nextProject = projects[currentIdx + 1] || null;
-
-  const goToProject = (id: string) => {
-    window.location.href = `/projects/${id}`;
-  };
 
   return (
     <>
@@ -104,7 +102,7 @@ export default function ProjectDetailPage() {
                 key={currentImage}
                 src={currentImage}
                 alt={`${project.name} — ${imgIndex + 1}`}
-                initial={{ opacity: 0, scale: 1.03 }}
+                initial={onScreen ? false : { opacity: 0, scale: 1.03 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.97 }}
                 transition={{ duration: 0.4 }}
@@ -180,9 +178,7 @@ export default function ProjectDetailPage() {
                 className={`relative shrink-0 w-20 h-12 rounded-lg overflow-hidden border-2 transition-all ${
                   i === imgIndex
                     ? "border-brand opacity-100 shadow-lg shadow-accent/10"
-                    : isDark
-                      ? "border-transparent opacity-40 hover:opacity-70"
-                      : "border-transparent opacity-50 hover:opacity-80"
+                    : "border-transparent opacity-50 hover:opacity-80 dark:opacity-40 dark:hover:opacity-70"
                 }`}
               >
                 <img src={img} alt="" className="w-full h-full object-cover" />
@@ -307,39 +303,31 @@ export default function ProjectDetailPage() {
           </motion.div>
         </div>
 
-        {/* ═══ Prev / Next Project ═══ */}
+        {/* ═══ Prev / Next Project: plain links, so the next page opens at its top ═══ */}
         <div className="grid grid-cols-2 gap-4">
           {prevProject ? (
-            <button
-              onClick={() => goToProject(prevProject.id)}
-              className={`group text-left p-5 rounded-2xl border transition-all ${
-                isDark
-                  ? "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-                  : "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-              }`}
+            <a
+              href={`/projects/${prevProject.id}`}
+              className="group text-left p-5 rounded-2xl border transition-all bg-panel border-base hover:border-hover hover:bg-panel-hover"
             >
               <span className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-1 block text-faint`}>
                 {currentLang === "en" ? "Previous" : "Anterior"}
               </span>
               <span className="text-[14px] font-bold group-hover:text-brand transition-colors">← {prevProject.name}</span>
-            </button>
+            </a>
           ) : (
             <div />
           )}
           {nextProject ? (
-            <button
-              onClick={() => goToProject(nextProject.id)}
-              className={`group text-right p-5 rounded-2xl border transition-all ${
-                isDark
-                  ? "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-                  : "bg-panel border-base hover:border-hover hover:bg-panel-hover"
-              }`}
+            <a
+              href={`/projects/${nextProject.id}`}
+              className="group text-right p-5 rounded-2xl border transition-all bg-panel border-base hover:border-hover hover:bg-panel-hover"
             >
               <span className={`text-[10px] font-bold uppercase tracking-[0.2em] mb-1 block text-faint`}>
                 {currentLang === "en" ? "Next" : "Próximo"}
               </span>
               <span className="text-[14px] font-bold group-hover:text-brand transition-colors">{nextProject.name} →</span>
-            </button>
+            </a>
           ) : (
             <div />
           )}

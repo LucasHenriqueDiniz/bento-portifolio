@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "wouter";
+import { Link } from "wouter";
 import { ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/Card";
 import { jobExperiences } from "@/constants/jobExperiences";
@@ -20,16 +20,14 @@ const LINES: Array<[number, boolean]> = [
  */
 export function ResumeCard() {
   const { t, i18n } = useTranslation("home");
-  const [, setLocation] = useLocation();
   const still = useReducedMotion() ?? false;
   const job = jobExperiences.find((j) => !j.endDate) ?? jobExperiences[0];
   const role = i18n.language.startsWith("en") && job.titleEn ? job.titleEn : job.title;
 
   return (
     <Card className="h-full" glowColor="255, 200, 100" glowIntensity={1.4}>
-      <button
-        type="button"
-        onClick={() => setLocation("/resume")}
+      <Link
+        href="/resume"
         className="group relative h-full w-full overflow-hidden px-3 pt-3 flex flex-col text-left text-on-brand outline-none focus-visible:ring-2 focus-visible:ring-white"
         style={{ borderRadius: "inherit", background: "linear-gradient(160deg, var(--accent) 0%, var(--accent-hover) 100%)" }}
         aria-label={t("cv.viewFull")}
@@ -88,7 +86,7 @@ export function ResumeCard() {
             </span>
           </span>
         </motion.span>
-      </button>
+      </Link>
     </Card>
   );
 }

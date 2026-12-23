@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { useLocation } from "wouter";
+import { Link } from "wouter";
 import { ArrowRight, Globe } from "lucide-react";
 import { Card } from "@/components/Card";
 import { CAROUSEL_SLIDE_MS, CarouselProgress, useCarousel } from "@/components/CarouselProgress";
@@ -61,7 +61,6 @@ function SlideText({ project }: { project: Project }) {
  */
 export function FeaturedProjectsCard({ projects }: FeaturedProjectsCardProps) {
   const { t } = useTranslation("home");
-  const [, setLocation] = useLocation();
   const still = useReducedMotion() ?? false;
   const [paused, setPaused] = useState(false);
   const count = projects.length;
@@ -160,14 +159,13 @@ export function FeaturedProjectsCard({ projects }: FeaturedProjectsCardProps) {
 
           <div className="mt-auto flex items-center gap-1.5">
             {/* The clear border makes it as tall as the site button, which not every slide has. */}
-            <button
-              type="button"
-              onClick={() => setLocation(`/projects/${project.id}`)}
+            <Link
+              href={`/projects/${project.id}`}
               className="group inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1.5 rounded-lg border border-transparent lg:border-0 bg-brand text-on-brand hover:bg-brand-hover transition-colors outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               {t("project.view")}
               <ArrowRight size={11} className="transition-transform group-hover:translate-x-0.5" />
-            </button>
+            </Link>
             {project.url && (
               <a
                 href={project.url}

@@ -1,6 +1,8 @@
 import enCommon from "../i18n/locales/en/common.json";
 import ptCommon from "../i18n/locales/pt/common.json";
 import type { Project } from "../constants/projects";
+import { SITE_URL } from "../constants/site";
+import { homeStructuredData, projectStructuredData } from "./structuredData";
 
 // What a page's head says about it. `<SEO>` writes it in the browser, and functions/_middleware.ts
 // writes the same thing in the HTML the server sends. The functions bundle reads this file too, so
@@ -17,15 +19,16 @@ export interface PageSeo {
   type?: string;
   /** The page's path. Left out, the home page's; null for a page that is no address's own. */
   url?: string | null;
+  /** What the page is about, for search engines: schema.org blocks, written as JSON-LD. */
+  structuredData?: Record<string, unknown>[];
 }
 
-const SITE_URL = "https://lucashdo.com";
 const DEFAULT_IMAGE = "/ogImage.png";
 
 export const seoTexts = { pt: ptCommon.seo, en: enCommon.seo };
 
 /** The values of the head's tags, complete: defaults filled in and addresses in full. */
-export function pageHead({ title, description, image, type = "website", url = "" }: PageSeo, lang: SiteLang) {
+export function pageHead({ title, description, image, type = "website", url = "", structuredData = [] }: PageSeo, lang: SiteLang) {
   const defaults = seoTexts[lang].default;
   return {
     lang: lang === "en" ? "en" : "pt-BR",
@@ -36,6 +39,7 @@ export function pageHead({ title, description, image, type = "website", url = ""
     image: new URL(image || DEFAULT_IMAGE, SITE_URL).href,
     type,
     url: url === null ? null : `${SITE_URL}${url}`,
+    structuredData,
   };
 }
 
@@ -58,5 +62,8 @@ export function projectSeo(project: Project, lang: SiteLang): PageSeo {
     image: project.image || project.images?.length ? `/projects/previews/${project.id}.jpg` : undefined,
     type: "article",
     url: `/projects/${project.id}`,
+    structuredData: projectStructuredData(project, lang),
   };
 }
+
+export const homeSeo = (): PageSeo => ({ structuredData: homeStructuredData() });

@@ -3,6 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The page's content comes in the HTML and shows before React runs, so what the visitor chose
+         here is read before it: the theme (src/hooks/useTheme.ts), and the language (src/i18n), which
+         the server only guesses. Text in the other language stays hidden until src/main.tsx. -->
+    <script>
+      (function (html) {
+        var stored = function (key) {
+          try { return localStorage.getItem(key); } catch (error) { return null; }
+        };
+        var theme = stored("portfolio-theme");
+        if (theme !== "light" && (theme === "dark" || matchMedia("(prefers-color-scheme: dark)").matches)) html.classList.add("dark");
+        var language = stored("i18nextLng");
+        if (language && html.lang.indexOf(language.split("-")[0]) !== 0) html.dataset.otherLanguage = "";
+      })(document.documentElement);
+    </script>
+    <style>[data-other-language] #root { visibility: hidden; }</style>
     <!-- data-default-seo: for crawlers that do not run JavaScript. functions/_middleware.ts puts
          the page's own values in these, and src/lib/defaultSeoTags.ts removes them from the
          browser, because every page renders its own through <SEO>. -->
@@ -42,6 +57,7 @@
     </noscript>
   </head>
   <body>
+    <!-- functions/_middleware.ts puts the page's content here. -->
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -139,6 +139,20 @@ export default function StaggeredMenu({
     LinkedIn: <Linkedin size={20} />,
   };
 
+  // The server has no body to put the menu in, and closed it is only its button: that goes in the
+  // header, which is the same place.
+  if (typeof document === "undefined") {
+    return (
+      <span className="absolute inset-y-0 right-0 inline-flex items-center gap-2 px-4 text-sm font-semibold text-[#1b1b1b] dark:text-[#eaeaea]">
+        {t("menu.label")}
+        <span className="relative w-3.5 h-3.5 inline-flex items-center justify-center">
+          <span className="absolute w-full h-[2px] bg-current" />
+          <span className="absolute w-full h-[2px] bg-current rotate-90" />
+        </span>
+      </span>
+    );
+  }
+
   const menuContent = (
     <div className={isFixed ? "fixed inset-0 z-[100] pointer-events-none md:hidden" : "relative h-full w-full pointer-events-none"}>
       <div className="pointer-events-none absolute top-0 left-0 right-0 h-14 flex items-center justify-end px-4 z-20">
@@ -208,7 +222,7 @@ export default function StaggeredMenu({
             {isDark ? <Sun size={16} /> : <Moon size={16} />}
             <span>{t(isDark ? "menu.themeLight" : "menu.themeDark")}</span>
           </button>
-          <LanguageSwitcher isDark={isDark} className="gap-2 px-4 py-2 text-sm" />
+          <LanguageSwitcher className="gap-2 px-4 py-2 text-sm" />
         </div>
 
         {displaySocials && socialItems.length > 0 && (

@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
@@ -8,6 +8,7 @@ import { render, waitFor } from "@testing-library/react";
 import App from "@/App";
 import { projects } from "@/constants";
 import i18n from "@/i18n";
+import enCommon from "@/i18n/locales/en/common.json";
 import { removeDefaultSeoTags } from "@/lib/defaultSeoTags";
 // @ts-expect-error plain .mjs build script, no type declarations
 import { listRoutes } from "../scripts/generate-sitemap.mjs";
@@ -58,8 +59,12 @@ beforeAll(async () => {
   fs.mkdirSync(path.join(site, "public/assets"));
   fs.writeFileSync(path.join(site, "public/assets/index-HASH.js"), "export {}");
   fs.writeFileSync(path.join(site, "public/documents/tokyo-sakura-gaoka.pdf"), "taken down");
+  // In a process of its own: there is a document here, and the build has none.
+  const outDir = JSON.stringify(path.join(site, "public/server-html"));
+  const prerender = `import("./scripts/prerender.mjs").then((m) => m.prerender(${outDir})).then(() => process.exit())`;
+  execFileSync(process.execPath, ["-e", prerender], { cwd: root, stdio: ["ignore", "ignore", "inherit"], timeout: 90_000 });
   origin = await startServer();
-}, 120_000);
+}, 180_000);
 
 afterAll(async () => {
   if (server.exitCode === null) {
@@ -87,6 +92,14 @@ const seoTags = (doc: Document) =>
     .sort(([a], [b]) => String(a).localeCompare(String(b)));
 
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
+
+const structuredData = (doc: Document): Record<string, unknown>[] =>
+  [...doc.querySelectorAll('script[type="application/ld+json"]')].map((script) => JSON.parse(script.textContent ?? ""));
+
+const sitemapRoutes = (): string[] =>
+  listRoutes(fs.readFileSync(path.join(root, "src/constants/projects.ts"), "utf8")).map(({ route }: { route: string }) => route);
+
+const internalLinks = (doc: Document) => new Set([...doc.querySelectorAll("#root a[href^='/']")].map((link) => link.getAttribute("href")));
 
 describe("the HTML of a page", () => {
   it("carries the project's own name, description, image and address", async () => {
@@ -150,16 +163,54 @@ describe("the HTML of a page", () => {
 
       await waitFor(() => expect(document.head.querySelectorAll("[data-default-seo]")).toHaveLength(0), { timeout: 10_000 });
       expect(seoTags(document)).toEqual(seoTags(sent));
+      expect(structuredData(document)).toEqual(structuredData(sent));
       expect(document.documentElement.lang).toBe(sent.documentElement.lang);
     },
     20_000
   );
 });
 
+describe("what a page shows without JavaScript", () => {
+  it.each(sitemapRoutes())("is all there at %s, in both languages", async (route) => {
+    for (const headers of [PORTUGUESE, {}]) {
+      const doc = parse(await (await ask(route, headers)).text());
+      const titles = [...doc.querySelectorAll("#root h1")];
+
+      expect(titles).toHaveLength(1);
+      expect(titles[0].textContent).not.toBe("");
+      // Where an entrance starts: what has it would only show once React had played it.
+      expect([...doc.querySelectorAll("#root [style]")].filter((el) => /(^|;)opacity:0(;|$)|scale\(0\)/.test(el.getAttribute("style") ?? ""))).toEqual([]);
+      expect(internalLinks(doc)).toContain("/projects");
+      expect(doc.querySelector("#root")?.textContent).not.toMatch(/undefined|\[object/);
+    }
+  });
+
+  it.each(["/", "/projects"])("links to every project at %s", async (address) => {
+    const links = internalLinks(parse(await (await ask(address)).text()));
+
+    expect(projects.filter(({ id }) => !links.has(`/projects/${id}`)).map(({ id }) => id)).toEqual([]);
+  });
+
+  it.each(projects.map((project) => [project.id, project] as const))("tells what %s is, and links to where it lives", async (id, project) => {
+    const doc = parse(await (await ask(`/projects/${id}`, PORTUGUESE)).text());
+
+    expect(doc.querySelector("#root")?.textContent).toContain(project.highlight);
+    for (const address of [project.url, project.repoUrl, project.storeUrl]) {
+      if (!address) continue;
+      const link = [...doc.querySelectorAll("#root a")].find((a) => a.getAttribute("href") === address);
+      expect(link, address).toBeDefined();
+      expect(link?.getAttribute("rel") ?? "").not.toContain("nofollow");
+    }
+  });
+
+  it.each(["/server-html/en/projects.txt", "/%73erver-html/en/projects.txt", "/server-html%2Fen/projects.txt"])("has no address of its own, as %s", async (address) => {
+    expect((await ask(address)).status).toBe(404);
+  });
+});
+
 describe("the status", () => {
   it("is 200 for every page of the sitemap", async () => {
-    const routes: { route: string }[] = listRoutes(fs.readFileSync(path.join(root, "src/constants/projects.ts"), "utf8"));
-    const answers = await Promise.all(routes.map(async ({ route }) => ({ route, status: (await ask(route)).status })));
+    const answers = await Promise.all(sitemapRoutes().map(async (route) => ({ route, status: (await ask(route)).status })));
 
     expect(answers.length).toBeGreaterThan(projects.length);
     expect(answers.filter(({ status }) => status !== 200)).toEqual([]);
@@ -170,7 +221,7 @@ describe("the status", () => {
 
     expect(res.status).toBe(404);
     const html = await res.text();
-    expect(html).toContain('<div id="root">');
+    expect(parse(html).querySelector("#root h1")?.textContent).toBe(enCommon.notFound.title);
     expect(html).not.toMatch(/canonical|og:url/); // It is no page's address, the home's included.
     expect((await ask(address, {}, "HEAD")).status).toBe(404);
     expect((await ask(address, { accept: "text/markdown" })).status).toBe(404);

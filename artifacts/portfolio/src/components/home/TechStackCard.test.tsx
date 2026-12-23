@@ -5,7 +5,7 @@ import type { SkillDataType } from "@/constants/skillsData";
 
 describe("TechStackCard", () => {
   it("shows the featured skills from skillsData in their columns", () => {
-    render(<TechStackCard isDark={false} />);
+    render(<TechStackCard />);
 
     const column = (title: string) => screen.getByText(title).parentElement as HTMLElement;
     expect(within(column("Frontend")).getByText("TypeScript")).toBeInTheDocument();
@@ -14,7 +14,7 @@ describe("TechStackCard", () => {
   });
 
   it("leaves out the skills that are not featured", () => {
-    render(<TechStackCard isDark={false} />);
+    render(<TechStackCard />);
 
     // Figma used to sit in a "DevOps" column; it is a design tool and not featured.
     expect(screen.queryByText("Figma")).not.toBeInTheDocument();

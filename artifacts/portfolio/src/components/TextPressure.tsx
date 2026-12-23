@@ -72,7 +72,9 @@ export default function TextPressure({
   const mouseRef = useRef({ x: 0, y: 0 });
   const cursorRef = useRef({ x: 0, y: 0 });
 
-  const [fontSize, setFontSize] = useState(minFontSize);
+  // Close to the size setSize() will find, for the title not to jump when React mounts over the
+  // server's HTML, where there is nothing to measure.
+  const [fontSize, setFontSize] = useState<number | string>(`max(${minFontSize}px, ${150 / Math.max(text.length, 1)}cqw)`);
   const [scaleY, setScaleY] = useState(1);
   const [lineHeight, setLineHeight] = useState(1);
 
@@ -254,13 +256,13 @@ export default function TextPressure({
   );
 
   return (
-    <div ref={containerRef} className="relative w-full h-full overflow-hidden bg-transparent">
+    <div ref={containerRef} className="relative w-full h-full overflow-hidden bg-transparent [container-type:inline-size]">
       {styleElement}
       <h1
         ref={titleRef}
         className={`text-pressure-title ${className} ${flex ? "flex justify-between" : ""} ${stroke ? "stroke" : ""} uppercase text-center`}
         style={{
-          fontFamily,
+          fontFamily: `"${fontFamily}", sans-serif`,
           fontSize,
           lineHeight,
           transform: `scale(1, ${scaleY})`,

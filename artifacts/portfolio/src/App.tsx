@@ -1,5 +1,5 @@
 import "./i18n";
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { Switch, Route, Router as WouterRouter } from "wouter";
 import { motion } from "framer-motion";
 import { useLocation } from "wouter";
@@ -10,20 +10,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LoadingPage } from "@/components/LoadingPage";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import Home from "@/pages/home";
-
-// Home is the primary (LCP) route and stays eagerly bundled. The remaining
-// routes are code-split into their own async chunks so their heavy deps
-// (GridMotion/FlowingMenu/Masonry/gsap, the large resume page, etc.) are kept
-// out of the initial Home bundle.
-const Projects = lazy(() => import("@/pages/projects"));
-const ProjectDetail = lazy(() => import("@/pages/project-detail"));
-const Resume = lazy(() => import("@/pages/resume"));
-const Donate = lazy(() => import("@/pages/donate"));
-const Contact = lazy(() => import("@/pages/contact"));
-const Gallery = lazy(() => import("@/pages/gallery"));
-const VoxelGame = lazy(() => import("@/pages/voxel-game"));
-const NotFound = lazy(() => import("@/pages/not-found"));
+import { FirstPage } from "@/components/FirstPage";
+import { NotFound, PAGES } from "@/routes";
 
 function Router() {
   const [location] = useLocation();
@@ -40,14 +28,9 @@ function Router() {
         <ErrorBoundary>
           <Suspense fallback={<LoadingPage />}>
             <Switch>
-              <Route path="/" component={Home} />
-              <Route path="/projects" component={Projects} />
-              <Route path="/projects/:id" component={ProjectDetail} />
-              <Route path="/resume" component={Resume} />
-              <Route path="/donate" component={Donate} />
-              <Route path="/contact" component={Contact} />
-              <Route path="/gallery" component={Gallery} />
-              <Route path="/games/voxel-zombie" component={VoxelGame} />
+              {Object.entries(PAGES).map(([path, page]) => (
+                <Route key={path} path={path} component={page} />
+              ))}
               <Route component={NotFound} />
             </Switch>
           </Suspense>
@@ -57,15 +40,24 @@ function Router() {
   );
 }
 
-function App() {
+interface AppProps {
+  /** The page's content is already on the screen, in the HTML the server sent. */
+  fromServer?: boolean;
+  /** The page to render where there is no address bar: scripts/prerender.mjs. */
+  address?: string;
+}
+
+function App({ fromServer = false, address }: AppProps) {
   return (
     <HelmetProvider>
       {/* For what is outside a page. The one in Router keeps a page's error to that page. */}
       <ErrorBoundary>
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
-            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
+            <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")} ssrPath={address}>
+              <FirstPage fromServer={fromServer}>
+                <Router />
+              </FirstPage>
             </WouterRouter>
             <Toaster />
           </TooltipProvider>
