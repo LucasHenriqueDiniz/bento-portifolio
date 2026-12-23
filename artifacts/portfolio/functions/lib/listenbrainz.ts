@@ -49,6 +49,8 @@ interface Listen {
     track_name?: string;
     artist_name?: string;
     release_name?: string;
+    /** What the player that sent it adds. */
+    additional_info?: { origin_url?: string };
     /** What MusicBrainz knows about the track. A track that is playing comes without it. */
     mbid_mapping?: Cover & { recording_mbid?: string };
   };
@@ -103,6 +105,10 @@ const coverUrl = (cover: Cover | undefined, size: 250 | 500) =>
 const pageUrl = (kind: "artist" | "track", mbid: string | null | undefined, name: string) =>
   mbid ? `${SITE}/${kind}/${mbid}/` : `${SITE}/search/?${new URLSearchParams({ search_term: name, search_type: kind })}`;
 
+// Where the track was played, when that is a public page. A player may also send the address of
+// someone's own music server, which is not for the site to publish.
+const YOUTUBE = /^https:\/\/(?:music|www)\.youtube\.com\//;
+
 /** The track playing now or the last one played, or null for an account that has none. */
 export async function fetchLatestTrack(userName: string): Promise<ListenedTrack | null> {
   const user = encodeURIComponent(userName);
@@ -113,6 +119,7 @@ export async function fetchLatestTrack(userName: string): Promise<ListenedTrack 
   const about = listen?.track_metadata;
   if (!listen || !about?.track_name) return null;
 
+  const origin = about.additional_info?.origin_url;
   const mbid = about.mbid_mapping?.recording_mbid;
   return {
     isPlaying: listen.playing_now === true,
@@ -121,7 +128,7 @@ export async function fetchLatestTrack(userName: string): Promise<ListenedTrack 
     artist: about.artist_name || null,
     album: about.release_name || null,
     albumArt: coverUrl(about.mbid_mapping, 500),
-    trackUrl: mbid ? pageUrl("track", mbid, about.track_name) : null,
+    trackUrl: origin && YOUTUBE.test(origin) ? origin : mbid ? pageUrl("track", mbid, about.track_name) : null,
   };
 }
 

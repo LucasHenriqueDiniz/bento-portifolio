@@ -14,6 +14,7 @@ interface AlbumArtCardProps {
         artist?: string | null;
         isPlaying?: boolean;
         timestamp?: number | null;
+        trackUrl?: string | null;
       }
     | undefined;
   isLoading: boolean;
@@ -32,6 +33,7 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
   const track = nowPlaying?.track;
   const art = nowPlaying?.albumArt && nowPlaying.albumArt !== failedArt ? nowPlaying.albumArt : null;
   const ago = formatTimeAgo(nowPlaying?.timestamp, i18n.language);
+  const title = [track, nowPlaying?.artist].filter(Boolean).join(" — ");
   const status = nowPlaying?.isPlaying
     ? t("album.listening")
     : ago
@@ -49,12 +51,14 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
       glowColor="var(--accent-glow)"
     >
       {track && (
-        <motion.div custom={4} variants={fadeUpSoft} initial="hidden" animate="show" className="relative w-full h-full overflow-hidden bg-gradient-to-br from-(--accent)/45 via-[#33160f] to-black">
+        // Below lg the art gives the card its height: square from the start, so that the page does not
+        // jump when the art arrives, which from the Cover Art Archive takes seconds.
+        <motion.div custom={4} variants={fadeUpSoft} initial="hidden" animate="show" className="relative w-full h-full aspect-square lg:aspect-auto overflow-hidden bg-gradient-to-br from-(--accent)/45 via-[#33160f] to-black">
           {art ? (
             <img
               src={art}
-              alt={nowPlaying?.artist ? `${track} — ${nowPlaying.artist}` : track}
-              className={`w-full h-full object-cover ${nowPlaying?.isPlaying ? "album-drift" : ""}`}
+              alt={title}
+              className={`absolute inset-0 w-full h-full object-cover ${nowPlaying?.isPlaying ? "album-drift" : ""}`}
               onError={() => setFailedArt(art)}
             />
           ) : (
@@ -89,6 +93,16 @@ export const AlbumArtCard = memo(function AlbumArtCard({ nowPlaying, isLoading }
             <p className="text-white text-[13px] font-bold leading-tight truncate">{track}</p>
             <p className="text-white/65 text-[11px] truncate">{nowPlaying?.artist}</p>
           </div>
+
+          {nowPlaying?.trackUrl && (
+            <a
+              href={nowPlaying.trackUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={title}
+              className="absolute inset-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white"
+            />
+          )}
         </motion.div>
       )}
     </WidgetCard>

@@ -169,7 +169,7 @@ export const TopArtistsCard = React.memo(function TopArtistsCard({ topArtists, t
                     href={row.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="group relative flex items-center gap-2 overflow-hidden rounded-lg px-1 py-1"
+                    className="group relative flex items-center gap-2 overflow-hidden rounded-lg px-1 py-0.5"
                   >
                     {/* The row's plays against the first place. */}
                     <motion.span

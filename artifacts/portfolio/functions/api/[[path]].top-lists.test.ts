@@ -3,11 +3,14 @@ import { onRequest } from "./[[path]]";
 
 function makeKv(seed: Record<string, string> = {}) {
   const store = new Map(Object.entries(seed));
+  const lifetimes: Record<string, number | undefined> = {};
   return {
     store,
+    lifetimes,
     get: async (key: string) => store.get(key) ?? null,
-    put: async (key: string, value: string) => {
+    put: async (key: string, value: string, options?: { expirationTtl?: number }) => {
       store.set(key, value);
+      lifetimes[key] = options?.expirationTtl;
     },
   };
 }
@@ -88,9 +91,9 @@ it("lists the tracks of the month, with a cover where there is one", async () =>
 });
 
 describe.each([
-  { route: "top-artists", what: "artists", list: artists },
-  { route: "top-tracks", what: "recordings", list: recordings },
-])("portfolio/$route", ({ route, what, list }) => {
+  { route: "top-artists", what: "artists", list: artists, key: "listenbrainz:last-top-artists" },
+  { route: "top-tracks", what: "recordings", list: recordings, key: "listenbrainz:last-top-tracks" },
+])("portfolio/$route", ({ route, what, list, key }) => {
   it("asks for the five of this month, by the name of the account, and names itself", async () => {
     stubListenBrainz(month(what, list));
 
@@ -109,11 +112,13 @@ describe.each([
   ])("is an empty list when the account %s", async (_case, body, status) => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     stubListenBrainz(body, status);
+    const kv = makeKv();
 
-    const res = await request(route);
+    const res = await request(route, kv);
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual([]);
+    expect(kv.store.has(key)).toBe(false);
   });
 
   it("still shows the month that ended yesterday, until the new one is counted", async () => {
@@ -123,7 +128,20 @@ describe.each([
     expect(await (await request(route)).json()).toHaveLength(2);
   });
 
-  it("is an upstream error, logged and kept out of the cache, when ListenBrainz fails", async () => {
+  it("shows the last list when ListenBrainz fails, for three days", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const kv = makeKv();
+    stubListenBrainz(month(what, list));
+    const counted = await (await request(route, kv)).json();
+    expect(kv.lifetimes[key]).toBe(3 * 24 * 3600);
+
+    kv.store.delete(`portfolio/${route}`); // The hour of the cached answer is over.
+    stubListenBrainz({ code: 503, error: "Service unavailable" }, 503);
+
+    expect(await (await request(route, kv)).json()).toEqual(counted);
+  });
+
+  it("is an upstream error, logged and kept out of the cache, when there is no last list", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     stubListenBrainz({ code: 503, error: "Service unavailable" }, 503);
     const kv = makeKv();

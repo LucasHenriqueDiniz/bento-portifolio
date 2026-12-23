@@ -28,6 +28,9 @@ const knownListen = {
   },
 };
 
+// A track that is playing comes without a date and without what MusicBrainz knows about it.
+const playingListen = { playing_now: true, track_metadata: { track_name: "Going Under", artist_name: "Evanescence" } };
+
 const LAST_TRACK_KEY = "listenbrainz:last-track";
 
 interface NowPlayingBody {
@@ -126,15 +129,42 @@ describe("portfolio/now-playing", () => {
 
   it("shows the track that is playing over the last one played", async () => {
     const calls = stubUpstream({
-      playing: () => listens({ playing_now: true, track_metadata: { track_name: "Going Under", artist_name: "Evanescence" } }),
+      playing: () => listens(playingListen),
       itunes: () => jsonResponse({ results: [{ artworkUrl100: ARTWORK }] }),
     });
 
     const body = (await (await request(makeKv())).json()) as NowPlayingBody;
 
-    expect(body).toMatchObject({ isPlaying: true, timestamp: null, track: "Going Under", artist: "Evanescence" });
+    expect(body).toMatchObject({ isPlaying: true, track: "Going Under", artist: "Evanescence" });
     expect(body.albumArt).toContain("600x600");
     expect(calls.some((url) => url.includes("/listens"))).toBe(false);
+  });
+
+  it("knows how old a track is when ListenBrainz fails while it plays, and writes it only once", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.useFakeTimers({ now: LISTENED_AT * 1000, toFake: ["Date"] });
+    const kv = makeKv();
+    const put = vi.spyOn(kv, "put");
+    stubUpstream({ playing: () => listens(playingListen) });
+
+    await request(kv);
+    vi.setSystemTime((LISTENED_AT + 60) * 1000);
+    await request(kv);
+    expect(put).toHaveBeenCalledOnce();
+
+    stubUpstream({ playing: () => jsonResponse({ code: 503 }, 503) });
+    expect(await (await request(kv)).json()).toMatchObject({ track: "Going Under", isPlaying: false, timestamp: LISTENED_AT * 1000 });
+  });
+
+  it.each([
+    ["the video on YouTube Music", "https://music.youtube.com/watch?v=abc", "https://music.youtube.com/watch?v=abc"],
+    ["nothing, for a private music server", "http://192.168.0.10:4533/track/abc", null],
+    ["nothing, for something that is not a page", "javascript:alert(1)//https://music.youtube.com/", null],
+  ])("links the track to %s", async (_case, origin_url, trackUrl) => {
+    const track_metadata = { ...youtubeListen.track_metadata, additional_info: { origin_url } };
+    stubUpstream({ latest: () => listens({ ...youtubeListen, track_metadata }) });
+
+    expect(await (await request(makeKv())).json()).toMatchObject({ trackUrl });
   });
 
   it.each([

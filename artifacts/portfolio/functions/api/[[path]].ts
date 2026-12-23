@@ -1,5 +1,5 @@
 import { fetchRecentCommits, GITHUB_TIMEOUT_MS } from "../lib/github";
-import { fetchLatestTrack, fetchTopArtists, fetchTopTracks } from "../lib/listenbrainz";
+import { fetchLatestTrack, fetchTopArtists, fetchTopTracks, type ListenedTrack } from "../lib/listenbrainz";
 import { fetchWowCharacter } from "../lib/wow";
 
 type Env = {
@@ -134,10 +134,10 @@ async function cached(
 
 // Writes only when the value changed: a route refreshed every 30 seconds would
 // otherwise spend a KV write (1,000 a day on the free plan) on every refresh.
-async function putIfChanged(env: Env, key: string, value: string): Promise<void> {
+async function putIfChanged(env: Env, key: string, value: string, expirationTtl?: number): Promise<void> {
   if (!env.PORTFOLIO_CACHE) return;
   const stored = await env.PORTFOLIO_CACHE.get(key, { type: "text" });
-  if (stored !== value) await env.PORTFOLIO_CACHE.put(key, value);
+  if (stored !== value) await env.PORTFOLIO_CACHE.put(key, value, { expirationTtl });
 }
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -159,18 +159,6 @@ const rateLimitDelayMs = (res: Response, attempt: number) => {
     : 1000 + attempt * 500;
 };
 
-// Without this line a source that keeps failing is invisible: the card shows the last data, or leaves
-// the page, and nothing says why (`wrangler pages deployment tail` prints it). The messages thrown
-// here carry status and error codes, never a key.
-async function logFailure<T>(name: string, produce: () => Promise<T>): Promise<T> {
-  try {
-    return await produce();
-  } catch (error) {
-    console.warn(`${name}: ${error instanceof Error ? error.message : String(error)}`);
-    throw error;
-  }
-}
-
 interface RememberedRoute<T> {
   ttlSec: number;
   /** Where the last known payload is kept. */
@@ -180,18 +168,28 @@ interface RememberedRoute<T> {
   asStale?: (last: T) => T;
   /** Whether a fresh payload replaces the last known one. Every payload does by default. */
   isWorthKeeping?: (fresh: T) => boolean;
+  /** How long the last known payload still stands. Without it, for as long as the source fails. */
+  keepForSec?: number;
 }
 
-// Asks the source and keeps the answer under `kvKey`, without expiry: the last payload that
-// carried real data, for a card to show instead of going blank.
+// Asks the source and keeps the answer under `kvKey`: the last payload that carried real data,
+// for a card to show instead of going blank.
 async function produceAndRemember<T>(
   env: Env,
-  { ttlSec, kvKey, produce, isWorthKeeping = () => true }: RememberedRoute<T>
+  { ttlSec, kvKey, produce, isWorthKeeping = () => true, keepForSec }: RememberedRoute<T>
 ): Promise<Response> {
-  const fresh = await logFailure(kvKey, produce);
-  // A failed write of the fallback copy must not cost the visitor the fresh answer.
-  if (isWorthKeeping(fresh)) await putIfChanged(env, kvKey, JSON.stringify(fresh)).catch(() => undefined);
-  return json(fresh, ttlSec);
+  try {
+    const fresh = await produce();
+    // A failed write of the fallback copy must not cost the visitor the fresh answer.
+    if (isWorthKeeping(fresh)) await putIfChanged(env, kvKey, JSON.stringify(fresh), keepForSec).catch(() => undefined);
+    return json(fresh, ttlSec);
+  } catch (error) {
+    // Without this line a source that keeps failing is invisible: the card shows the last
+    // data and nothing says why (`wrangler pages deployment tail` prints it). The messages
+    // thrown here carry status and error codes, never a key.
+    console.warn(`${kvKey}: ${error instanceof Error ? error.message : String(error)}`);
+    throw error;
+  }
 }
 
 // The last known payload when the source fails.
@@ -244,11 +242,18 @@ async function staleFirst<T>(
 }
 
 const KV_LAST_TRACK_KEY = "listenbrainz:last-track";
+const KV_LAST_TOP_ARTISTS_KEY = "listenbrainz:last-top-artists";
+const KV_LAST_TOP_TRACKS_KEY = "listenbrainz:last-top-tracks";
 
 const listenbrainzUser = (env: Env) => env.LISTENBRAINZ_USERNAME?.trim() || "Amayacrab";
 
-// ListenBrainz works these out once a day.
-const TOP_LISTS_TTL_SEC = 3600;
+// ListenBrainz counts the month once a day. The last lists carry no date, so they stand in for it
+// for three days and no more: later than that they could be another month's.
+const TOP_LISTS = {
+  ttlSec: 3600,
+  keepForSec: 3 * 24 * 3600,
+  isWorthKeeping: (list: unknown[]) => list.length > 0,
+};
 
 const EMPTY_NOW_PLAYING = {
   isPlaying: false,
@@ -306,18 +311,32 @@ async function fetchDeezerArtwork(artist: string, track: string): Promise<string
   }
 }
 
-// iTunes rate-limits the egress addresses Cloudflare shares between tenants (403 and
-// 429 seen from the edge), so a lookup that worked once can fail on the next refresh.
-// Art already found for this same track is kept rather than searched for again.
-async function rememberedArt(env: Env, track: string, artist: string | null): Promise<string | null> {
-  const raw = await readKv(env.PORTFOLIO_CACHE, KV_LAST_TRACK_KEY);
-  if (!raw) return null;
-  try {
-    const last = JSON.parse(raw) as { track?: unknown; artist?: unknown; albumArt?: unknown };
-    return last.track === track && (last.artist ?? null) === artist ? textOrNull(last.albumArt) : null;
-  } catch {
-    return null;
-  }
+async function lastTrackIfSame({ track, artist }: ListenedTrack, env: Env): Promise<ListenedTrack | null> {
+  const last = parseJson(await readKv(env.PORTFOLIO_CACHE, KV_LAST_TRACK_KEY)) as ListenedTrack | undefined;
+  return last?.track === track && (last.artist ?? null) === artist ? last : null;
+}
+
+/** The track playing now or the last one played, with a cover and a date whenever there is one to give. */
+async function produceNowPlaying(env: Env): Promise<ListenedTrack | typeof EMPTY_NOW_PLAYING> {
+  const latest = await fetchLatestTrack(listenbrainzUser(env));
+  if (!latest) return EMPTY_NOW_PLAYING;
+
+  const { track, artist } = latest;
+  const last = await lastTrackIfSame(latest, env);
+  return {
+    ...latest,
+    // A track that is playing has no date. It gets the time it was first seen, for its age to be
+    // known if the source fails later.
+    timestamp: latest.timestamp ?? (last?.isPlaying ? last.timestamp : null) ?? Date.now(),
+    // iTunes rate-limits the egress addresses Cloudflare shares between tenants (403 and
+    // 429 seen from the edge), so a lookup that worked once can fail on the next refresh.
+    // Art already found for this same track is kept rather than searched for again.
+    albumArt:
+      latest.albumArt ??
+      textOrNull(last?.albumArt) ??
+      (await fetchItunesArtwork(artist ?? "", track)) ??
+      (await fetchDeezerArtwork(artist ?? "", track)),
+  };
 }
 
 const KV_LAST_WORKOUT_KEY = "lyfta:last-workout";
@@ -577,33 +596,22 @@ export const onRequest: PagesFunction<Env> = async (context) => {
         withLastKnown(env, {
           ttlSec: 30,
           kvKey: KV_LAST_TRACK_KEY,
-          produce: async () => {
-            const latest = await fetchLatestTrack(listenbrainzUser(env));
-            if (!latest) return EMPTY_NOW_PLAYING;
-            const { track, artist } = latest;
-            const albumArt =
-              latest.albumArt ??
-              (await rememberedArt(env, track, artist)) ??
-              (await fetchItunesArtwork(artist ?? "", track)) ??
-              (await fetchDeezerArtwork(artist ?? "", track));
-            return { ...latest, albumArt };
-          },
+          produce: () => produceNowPlaying(env),
           asStale: (last) => ({ ...last, isPlaying: false }),
           isWorthKeeping: ({ track }) => track !== null,
         })
       );
     }
 
-    // No last known copy for these two: one carries no date, so it would pass for this month's forever.
     if (path === "portfolio/top-artists") {
-      return await cached(request, path, TOP_LISTS_TTL_SEC, env, async () =>
-        json(await logFailure(path, () => fetchTopArtists(listenbrainzUser(env))), TOP_LISTS_TTL_SEC)
+      return await cached(request, path, TOP_LISTS.ttlSec, env, () =>
+        withLastKnown(env, { ...TOP_LISTS, kvKey: KV_LAST_TOP_ARTISTS_KEY, produce: () => fetchTopArtists(listenbrainzUser(env)) })
       );
     }
 
     if (path === "portfolio/top-tracks") {
-      return await cached(request, path, TOP_LISTS_TTL_SEC, env, async () =>
-        json(await logFailure(path, () => fetchTopTracks(listenbrainzUser(env))), TOP_LISTS_TTL_SEC)
+      return await cached(request, path, TOP_LISTS.ttlSec, env, () =>
+        withLastKnown(env, { ...TOP_LISTS, kvKey: KV_LAST_TOP_TRACKS_KEY, produce: () => fetchTopTracks(listenbrainzUser(env)) })
       );
     }
 

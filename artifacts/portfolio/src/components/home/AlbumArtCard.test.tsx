@@ -39,6 +39,16 @@ describe("AlbumArtCard", () => {
     expect(screen.getByText("Ouvindo")).toBeInTheDocument();
   });
 
+  it("opens the track where it was played, when the API says where", () => {
+    const track = { track: "Tourniquet", artist: "Evanescence", isPlaying: true };
+    const { rerender } = render(<AlbumArtCard nowPlaying={{ ...track, trackUrl: "https://music.youtube.com/watch?v=abc" }} isLoading={false} isDark />);
+
+    expect(screen.getByRole("link", { name: "Tourniquet — Evanescence" })).toHaveAttribute("href", "https://music.youtube.com/watch?v=abc");
+
+    rerender(<AlbumArtCard nowPlaying={{ ...track, trackUrl: null }} isLoading={false} isDark />);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
   it("is empty only when there is no track at all", () => {
     render(<AlbumArtCard nowPlaying={{ track: null, albumArt: null }} isLoading={false} isDark />);
 
