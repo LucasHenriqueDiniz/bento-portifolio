@@ -13,7 +13,6 @@ import { ContactLinks } from "@/constants/contacts";
 import { useTheme } from "@/hooks/useTheme";
 import { appSeo } from "@/lib/seo";
 import NotFound from "./not-found";
-import "@/components/apps/app.css";
 
 /** One app: something of it to try, what it does, what it does with data and where to get help. */
 function App({ app }: { app: AppPage }) {

@@ -3,8 +3,12 @@
 @import "./components/crab/crab.css";
 @import "./components/beach/beach.css";
 @import "./components/beach/postcard.css";
+@import "./components/beach/stand.css";
+@import "./components/gallery/expo.css";
 @import "./components/home/home.css";
 @import "./components/home/cards.css";
+@import "./components/home/place/place.css";
+@import "./components/apps/app.css";
 @plugin "@tailwindcss/typography";
 
 /* Arial with the measures of Inter: the text shows before Inter arrives, and must not move when it

@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { FiArrowUpRight, FiCoffee, FiCreditCard, FiSmartphone } from "react-icons/fi";
-import "./stand.css";
 
 interface DonateMethod {
   id: string;

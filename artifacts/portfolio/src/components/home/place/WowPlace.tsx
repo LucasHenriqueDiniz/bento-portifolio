@@ -5,7 +5,6 @@ import { WowCard } from "../WowCard";
 import { BalloonsCard } from "./BalloonsCard";
 import { QuestionCard } from "./QuestionCard";
 import { ZombieCard } from "./ZombieCard";
-import "./place.css";
 
 const CHOICES = ["now", "one", "two", "three"] as const;
 
