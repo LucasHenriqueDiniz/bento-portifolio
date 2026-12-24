@@ -27,8 +27,8 @@ import {
   ProjectsCard,
   SteamCard,
   WorkoutCard,
-  WowCard,
 } from "@/components/home";
+import { WowPlace } from "@/components/home/place/WowPlace";
 import { CARDS_IN_ORDER, gridAreas, type CardName } from "@/components/home/arrangements";
 import { BentoSection } from "@/components/BentoSection";
 import { CardGlowProvider } from "@/components/CardGlowContext";
@@ -62,7 +62,6 @@ export default function Home() {
   const loadingMusic = loadingTrack || loadingArtists || loadingTracks;
   const missing: CardName[] = [];
   if (!loadingMusic && !nowPlaying && !hasLists) missing.push("music");
-  if (!loadingWow && !wowCharacter) missing.push("wow");
   if (!loadingSteam && !steam?.recentGames?.length) missing.push("steam");
   if (!loadingWorkout && !workout?.exercises?.length) missing.push("workout");
 
@@ -70,7 +69,7 @@ export default function Home() {
     about: <AboutCard visits={visits} onToggleTheme={toggleTheme} />,
     projects: <ProjectsCard />,
     github: <GitHubCard stats={stats} commits={commits} isLoading={loadingStats} />,
-    wow: <WowCard character={wowCharacter} isLoading={loadingWow} />,
+    wow: <WowPlace character={wowCharacter} isLoading={loadingWow} />,
     experience: <ExperienceCard />,
     anime: <MyAnimeListCard data={mal as any} isLoading={loadingMal} />,
     photos: <PolaroidStack />,

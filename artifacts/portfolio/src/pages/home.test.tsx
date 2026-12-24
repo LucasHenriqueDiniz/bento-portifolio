@@ -46,14 +46,13 @@ function cardsWith(changed: Record<string, Answer> = {}) {
 }
 
 it("has no tech stack card, not even in the place of a card without data", () => {
-  const { names } = cardsWith({ useGetWowCharacterCached: NOTHING });
+  const { names } = cardsWith({ useGetLastWorkoutCached: NOTHING });
 
-  expect(names).not.toContain("wow");
+  expect(names).not.toContain("workout");
   expect(names).toHaveLength(10);
 });
 
 it.each([
-  ["wow", { useGetWowCharacterCached: NOTHING }],
   ["steam", { useGetSteamDataCached: { data: { recentGames: [] }, isLoading: false } }],
   ["workout", { useGetLastWorkoutCached: NOTHING }],
   ["music", { useGetNowPlaying: NOTHING, useGetTopArtists: NOTHING, useGetTopTracks: NOTHING }],
@@ -62,6 +61,13 @@ it.each([
 
   expect(names).not.toContain(card);
   expect(grid.style.getPropertyValue("--wide")).not.toContain(card);
+});
+
+it("has the game in the place of Warcraft, with no need of data", () => {
+  const { grid, names } = cardsWith({ useGetWowCharacterCached: NOTHING });
+
+  expect(names).toContain("wow");
+  expect(grid.querySelector("[data-card='wow'] a")).toHaveAttribute("href", "/games/voxel-zombie");
 });
 
 it("keeps the place of a card that is still waiting for its first answer", () => {

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
+import fs from "node:fs";
+import path from "node:path";
 import i18n from "@/i18n";
 import { voxelGame } from "@/constants/voxelGame";
 import VoxelGamePage from "./voxel-game";
@@ -17,17 +19,41 @@ const renderPage = () =>
   );
 
 describe("voxel game page", () => {
-  it("stands without a name or pictures: working title, every pillar and placeholders", () => {
+  it("says what the game is, what it does today and what is only a plan", () => {
     renderPage();
 
     expect(screen.getByRole("heading", { level: 1, name: voxelGame.name })).toBeInTheDocument();
-    expect(screen.getByText("Título provisório")).toBeInTheDocument();
-    for (const pillar of voxelGame.pillars) {
-      expect(screen.getByRole("heading", { level: 3, name: pillar.title.pt })).toBeInTheDocument();
+    expect(screen.getByText("nome provisório")).toBeInTheDocument();
+    for (const [name, items] of [["Já funciona", voxelGame.works], ["Pela metade", voxelGame.halfway], [/^Ainda é plano/, voxelGame.planned]] as const) {
+      const card = screen.getByRole("heading", { level: 3, name }).closest("article")!;
+      expect(within(card).getAllByRole("listitem").map((item) => item.textContent)).toEqual(items.map(({ pt }) => pt));
     }
-    expect(screen.getByTestId("hero-shot-placeholder")).toBeInTheDocument();
-    expect(screen.getAllByText("Imagem em breve")).toHaveLength(6);
-    expect(within(screen.getByRole("main")).queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.getByRole("listitem", { current: "step" })).toHaveTextContent("Protótipo");
+  });
+
+  it("shows only pictures that exist", () => {
+    const { container } = renderPage();
+    const files = [...container.querySelectorAll("img"), ...container.querySelectorAll("source")].map((image) => image.getAttribute("src") ?? image.getAttribute("srcset")!);
+
+    expect(files.length).toBeGreaterThan(12);
+    expect(files.filter((file) => !fs.existsSync(path.resolve(__dirname, "../../public", `.${file}`)))).toEqual([]);
+  });
+
+  it("changes the weapon and the place", () => {
+    const { container } = renderPage();
+    const weapons = screen.getByRole("group", { name: "Arma" });
+    fireEvent.click(within(weapons).getByRole("button", { name: "Marreta" }));
+    expect(within(weapons).getByRole("button", { pressed: true })).toHaveTextContent("Marreta");
+
+    fireEvent.click(screen.getByRole("button", { name: "De perto" }));
+    expect(container.querySelector(".zombie-stage")).toHaveAttribute("data-stage", "inside");
+  });
+
+  it("keeps the sky that was picked", () => {
+    renderPage();
+    const skies = screen.getByRole("group", { name: "Andar na chuva, na neve e no escuro" });
+    fireEvent.click(within(skies).getByRole("button", { name: "Neve" }));
+    expect(within(skies).getByRole("button", { pressed: true })).toHaveTextContent("Neve");
   });
 
   it("reads in English when the site does", async () => {
@@ -35,6 +61,6 @@ describe("voxel game page", () => {
     renderPage();
 
     expect(screen.getByText(voxelGame.tagline.en)).toBeInTheDocument();
-    expect(screen.getByText("Working title")).toBeInTheDocument();
+    expect(screen.getByText("working title")).toBeInTheDocument();
   });
 });

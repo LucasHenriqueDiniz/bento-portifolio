@@ -8,6 +8,9 @@ export interface Localized {
   en: string;
 }
 
+/** The folder of the pictures, under public/. */
+export const GAME_PICTURES = "/games/voxel-zombie";
+
 export const voxelGame = {
   /** The page's path. It does not carry the name, so it survives the naming. */
   path: "/games/voxel-zombie",
@@ -16,55 +19,54 @@ export const voxelGame = {
   hasFinalName: false,
   /** Rough share of the way to a playable demo, shown as the bar on the home card. */
   progress: 10,
+  /** What a link preview shows. */
+  cover: `${GAME_PICTURES}/capa.jpg`,
   tagline: {
     pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço.",
     en: "First-person survival against zombies made of voxels, where every blow tears a piece off.",
   } satisfies Localized,
   /** What a search and a link preview say of it: longer than the tagline, which alone looks empty there. */
   summary: {
-    pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço. Protótipo em Godot.",
-    en: "First-person survival against zombies made of voxels, where every blow tears a piece off. A prototype made with Godot.",
+    pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço. Veja como está o protótipo.",
+    en: "First-person survival against zombies made of voxels, where every blow tears a piece off. See how the prototype is going.",
   } satisfies Localized,
   stage: { pt: "Protótipo", en: "Prototype" } satisfies Localized,
-  stack: ["Godot 4.7", "C#", "GDScript", "Jolt Physics"],
-  /**
-   * Screenshots, in the order they are shown. Put the files under
-   * `public/games/voxel-zombie/` and list them here; the first one becomes the hero
-   * picture. While this is empty the page shows placeholders in their place.
-   */
-  screenshots: [] as Array<{ src: string; alt: Localized }>,
-  pillars: [
-    {
-      id: "melee",
-      title: { pt: "Golpe que arranca voxel", en: "Blows that tear voxels" },
-      text: {
-        pt: "O corpo a corpo é o centro do jogo. O golpe abre o zumbi: pele, carne e osso aparecem, membros são decepados e pedaços se soltam.",
-        en: "Melee is the centre of the game. A blow opens the zombie up: skin, flesh and bone show, limbs come off and pieces break loose.",
-      },
-    },
-    {
-      id: "body",
-      title: { pt: "Zumbi com corpo de gente", en: "Zombies with a human body" },
-      text: {
-        pt: "Esqueleto com limite em cada junta, joelho e cotovelo que só dobram para um lado, peso. Cair, rolar e escorregar são física, não troca de pose.",
-        en: "A skeleton with a limit on every joint, knees and elbows that bend one way only, weight. Falling, rolling and sliding are physics, not a pose swap.",
-      },
-    },
-    {
-      id: "survival",
-      title: { pt: "Sobreviver, não só bater", en: "Surviving, not just hitting" },
-      text: {
-        pt: "Dia e noite, clima, casas para entrar, loot e inventário, com zumbis que enxergam e escutam.",
-        en: "Day and night, weather, houses to get into, loot and an inventory, with zombies that see and hear.",
-      },
-    },
-    {
-      id: "world",
-      title: { pt: "Um mundo de 1998 a 2002", en: "A world from 1998 to 2002" },
-      text: {
-        pt: "Carros, móveis, roupas e objetos modelados a partir de referências da virada do milênio, numa grade de voxels de 2 cm.",
-        en: "Cars, furniture, clothes and objects modelled on turn-of-the-millennium references, on a 2 cm voxel grid.",
-      },
-    },
-  ] as Array<{ id: string; title: Localized; text: Localized }>,
+
+  /** The same street of the game at other times, and another one in the snow. */
+  skies: [
+    { id: "sun", picture: "rua-dia", name: { pt: "Sol", en: "Sun" } },
+    { id: "rain", picture: "chuva", name: { pt: "Chuva", en: "Rain" } },
+    { id: "night", picture: "rua-noite", name: { pt: "Noite", en: "Night" } },
+    { id: "snow", picture: "neve", name: { pt: "Neve", en: "Snow" } },
+  ] as Array<{ id: string; picture: string; name: Localized }>,
+  /** What a person holds in it. */
+  weapons: {
+    pt: ["machado", "facão", "faca", "taco com pregos", "martelo", "marreta", "lança", "frigideira"],
+    en: ["fire axe", "machete", "knife", "nailed bat", "hammer", "sledgehammer", "spear", "frying pan"],
+  },
+
+  /** The way there, with no dates: the first is where it is now. */
+  steps: [
+    { pt: "Protótipo", en: "Prototype" },
+    { pt: "Teste com jogadores", en: "Test with players" },
+    { pt: "Lançamento", en: "Release" },
+  ] as Localized[],
+  works: [
+    { pt: "Golpe para o lado que você quiser, golpe forte, estocada e empurrão", en: "Blows to the side you want, strong blows, thrusts and shoves" },
+    { pt: "Braço, perna e cabeça que saem no corte", en: "Arms, legs and heads that come off with a cut" },
+    { pt: "Zumbis que perseguem, tropeçam e se arrastam", en: "Zombies that chase, stagger and crawl" },
+    { pt: "Ferimento em cada parte do corpo, com curativo", en: "Wounds on each part of the body, with bandages" },
+    { pt: "Carros, prédios, chuva, neve, dia e noite", en: "Cars, buildings, rain, snow, day and night" },
+  ] as Localized[],
+  halfway: [
+    { pt: "Inventário", en: "Inventory" },
+    { pt: "Construir", en: "Building" },
+    { pt: "Cozinhar", en: "Cooking" },
+  ] as Localized[],
+  planned: [
+    { pt: "Jogar com amigos", en: "Playing with friends" },
+    { pt: "Hordas grandes", en: "Big hordes" },
+    { pt: "Fogo que se espalha", en: "Fire that spreads" },
+    { pt: "O subsolo da cidade", en: "The city underground" },
+  ] as Localized[],
 };

@@ -1,0 +1,66 @@
+{
+  "check": "a confirmar",
+  "workingTitle": "nome provisório",
+  "play": {
+    "hit": "Bater no zumbi",
+    "weapon": "Arma",
+    "place": "Lugar",
+    "axe": "Machado",
+    "machete": "Facão",
+    "sledge": "Marreta",
+    "night": "Noite",
+    "day": "Rua",
+    "inside": "De perto",
+    "how": "Clique ou toque num zumbi. Isto é uma amostra feita para o site, com as ruas do jogo de verdade.",
+    "oneHit": "golpe",
+    "hits": "golpes"
+  },
+  "today": {
+    "title": "O que já dá para fazer",
+    "skies": {
+      "title": "Andar na chuva, na neve e no escuro",
+      "text": "O tempo muda a rua e a temperatura do seu corpo. A roupa certa protege."
+    },
+    "zombies": {
+      "title": "Abrir um zumbi",
+      "text": "Por baixo da roupa tem pele, carne, osso e miolo. A lâmina na junta arranca o membro, e sem cabeça ele cai."
+    },
+    "weapons": {
+      "title": "Escolher com o que bater"
+    },
+    "cars": {
+      "title": "Dirigir, e amassar o carro",
+      "text": "Tem de táxi a picape. Bateu, a lataria sente."
+    },
+    "houses": {
+      "title": "Entrar nos prédios",
+      "text": "Apartamentos, lojas, delegacia, clínica, academia e a plataforma do metrô."
+    },
+    "body": {
+      "title": "Cuidar do corpo",
+      "text": "Mordida, sangue, dor, fome e sede aparecem na parte do corpo em que estão. Enfaixe antes de desmaiar.",
+      "alt": "Tela de saúde do jogo: um corpo com uma mordida no braço esquerdo e um arranhão na perna direita, e os curativos ao lado."
+    },
+    "map": {
+      "title": "Se achar no mapa",
+      "text": "Um mapa de papel do bairro, rua por rua.",
+      "alt": "Mapa do bairro no jogo, com seis quarteirões, os nomes das ruas e os pontos de ônibus."
+    }
+  },
+  "status": {
+    "title": "Em que pé está",
+    "text": "É um protótipo. Ainda não tem nome final, demo nem data.",
+    "here": "está aqui",
+    "noDate": "sem data",
+    "works": "Já funciona",
+    "halfway": "Pela metade",
+    "planned": "Ainda é plano"
+  },
+  "end": {
+    "title": "Quer falar do jogo?",
+    "text": "Ideia, crítica ou vontade de testar: me escreva.",
+    "contact": "Me escrever",
+    "projects": "Ver os outros projetos"
+  },
+  "credit": "As imagens são do protótipo. O visual dos zumbis parte de um modelo de Hotstrike Studio, com licença Creative Commons Atribuição."
+}

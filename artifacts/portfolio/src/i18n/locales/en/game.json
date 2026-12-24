@@ -1,0 +1,66 @@
+{
+  "check": "to confirm",
+  "workingTitle": "working title",
+  "play": {
+    "hit": "Hit the zombie",
+    "weapon": "Weapon",
+    "place": "Place",
+    "axe": "Axe",
+    "machete": "Machete",
+    "sledge": "Sledge",
+    "night": "Night",
+    "day": "Street",
+    "inside": "Up close",
+    "how": "Click or tap a zombie. This is a sample made for the site, with the streets of the real game.",
+    "oneHit": "blow",
+    "hits": "blows"
+  },
+  "today": {
+    "title": "What you can do already",
+    "skies": {
+      "title": "Walk in the rain, the snow and the dark",
+      "text": "The weather changes the street and the temperature of your body. The right clothes protect you."
+    },
+    "zombies": {
+      "title": "Open a zombie up",
+      "text": "Under the clothes there is skin, flesh, bone and brain. A blade on a joint takes the limb off, and with no head it falls."
+    },
+    "weapons": {
+      "title": "Choose what to hit with"
+    },
+    "cars": {
+      "title": "Drive, and dent the car",
+      "text": "From a taxi to a pickup. Crash it and the metal shows."
+    },
+    "houses": {
+      "title": "Go into the buildings",
+      "text": "Apartments, shops, the police, a clinic, a gym and the subway platform."
+    },
+    "body": {
+      "title": "Look after your body",
+      "text": "Bites, blood, pain, hunger and thirst show on the part of the body they are in. Bandage it before you pass out.",
+      "alt": "Health screen of the game: a body with a bite on the left arm and a scratch on the right leg, and the bandages beside it."
+    },
+    "map": {
+      "title": "Find your way on the map",
+      "text": "A paper map of the neighborhood, street by street.",
+      "alt": "Map of the neighborhood in the game, with six blocks, the names of the streets and the bus stops."
+    }
+  },
+  "status": {
+    "title": "Where it stands",
+    "text": "It is a prototype. It has no final name, demo or date yet.",
+    "here": "it is here",
+    "noDate": "no date",
+    "works": "Works already",
+    "halfway": "Halfway",
+    "planned": "Only a plan"
+  },
+  "end": {
+    "title": "Want to talk about the game?",
+    "text": "An idea, a complaint or the will to test it: write to me.",
+    "contact": "Write to me",
+    "projects": "See the other projects"
+  },
+  "credit": "The pictures are from the prototype. The look of the zombies starts from a model by Hotstrike Studio, under a Creative Commons Attribution license."
+}

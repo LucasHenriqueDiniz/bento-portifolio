@@ -1,0 +1,19 @@
+/* The card of the game in development. Sizes follow the card, by its own units (cqw and cqh of .home-cell). */
+.undead { position: relative; height: 100%; overflow: hidden; border-radius: inherit; color: #fff4e4; background: #14100f; }
+.undead::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(12 8 9 / 0.86), rgb(12 8 9 / 0.76) 32%, rgb(12 8 9 / 0.62) 47%, transparent 64%); }
+.undead-words { position: absolute; z-index: 1; inset: 0 auto 0 0; display: flex; width: 47%; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 0 0 clamp(14px, 3.4cqw, 26px); pointer-events: none; }
+.undead-status { display: flex; align-items: center; gap: 7px; font-size: clamp(11px, 6.6cqh, 13px); font-weight: 650; }
+.undead-status::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #ff5b3d; }
+.undead h2 { margin-top: 0.2em; font-size: clamp(21px, min(16cqh, 6.6cqw), 42px); }
+.undead-line { margin-top: 0.55em; font-size: clamp(12px, 7.2cqh, 15px); font-weight: 500; line-height: 1.28; text-wrap: pretty; }
+.undead-words a { pointer-events: auto; display: inline-flex; min-height: 32px; align-items: center; gap: 6px; margin-top: min(6cqh, 14px); padding: 0 14px; border-radius: 11px; font-size: 13px; font-weight: 750; color: #1f0d0a; background: #ffb14a; }
+.undead-words a:hover { background: #ffc672; }
+.undead-words a:focus-visible { outline: 3px solid #fff4e4; outline-offset: 2px; }
+@media (pointer: coarse) { .undead-words a { min-height: 44px; } }
+@media (max-width: 699px) { .undead { min-height: 236px; } }
+
+.chooser { position: fixed; top: 10px; right: 236px; z-index: 60; display: flex; padding: 3px; border-radius: 12px; background: #1c1633; box-shadow: 0 6px 20px #0004; }
+.chooser button { min-width: 36px; min-height: 30px; padding: 0 10px; border-radius: 9px; font-size: 12px; font-weight: 700; color: #fff3e0; outline: none; }
+.chooser button[aria-pressed="true"] { color: #1c1633; background: #ffd45e; }
+.chooser button:focus-visible { outline: 3px solid #ffd45e; }
+@media (max-width: 1100px) { .chooser { top: auto; right: auto; bottom: 14px; left: 50%; translate: -50% 0; } .chooser button { min-height: 44px; } }
