@@ -1,15 +1,15 @@
-/** What a sign has under its picture grows with its width. The same widths are in beach.css. */
+/** What a sign says grows with its width: how tall the plank with the words is. The same widths are in beach.css. */
 const WORDS = [
   { from: 300, height: 122 },
   { from: 230, height: 98 },
   { from: 185, height: 46 },
   { from: 0, height: 27 },
 ];
-/** The frame around the picture. */
-const FRAME = 10;
+/** The frame with its picture, and the gap to the plank under it, for each pixel of width (.signpost). */
+const FRAME = 0.67;
 const LARGEST = 420;
 
-export const signHeight = (width: number) => (width - FRAME) * 0.625 + FRAME + WORDS.find(({ from }) => width >= from)!.height;
+export const signHeight = (width: number) => width * FRAME + WORDS.find(({ from }) => width >= from)!.height;
 
 interface Room {
   width: number;
@@ -27,4 +27,18 @@ export function fitSigns(count: number, { width, height, gap }: Room): { columns
     if (sign > best.sign) best = { columns, sign };
   }
   return best;
+}
+
+/**
+ * How many signs stand in each row, from the water to whoever is looking, with about `columns` in each: the
+ * same width of beach takes more of them the farther they are.
+ */
+export function rowsOf(count: number, columns: number): number[] {
+  const rows = Math.ceil(count / columns);
+  const each = Array.from({ length: rows }, (_, row) => Math.ceil((count - row) / rows));
+  if (rows > 2 && each[0] === each[rows - 1]) {
+    each[0]++;
+    each[rows - 1]--;
+  }
+  return each;
 }

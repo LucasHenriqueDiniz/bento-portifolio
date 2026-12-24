@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { prefersStill } from "@/lib/motion";
-import { ENTRANCES, SETTLE, type EntranceName, type Move } from "./entrances";
+import { SETTLE, close, open, type Move } from "./entrances";
 import { SHELF } from "./shelf";
 
 const WALK_MS = 620;
@@ -19,7 +19,7 @@ interface Trip {
  * entrances.ts has it, and from one project to the next walking along the beach. What leaves stays in the
  * page, fixed where it was, until the other is in place.
  */
-export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Trip, entrance: EntranceName, onArrive: () => void) {
+export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Trip, onArrive: () => void) {
   const scrolled = useRef({ now: 0, map: 0 });
   const arrive = useRef(onArrive);
   arrive.current = onArrive;
@@ -48,7 +48,6 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
     const left = scrolled.current.now;
     if (from === "") scrolled.current.map = left;
     const still = prefersStill() || !root.animate;
-    if (!still) root.dataset.travels = ""; // Before anything is measured: a new place of the scene comes in from there (beach.css).
 
     Object.assign(leaving.style, { position: "fixed", insetInline: "0", top: `${-left}px`, pointerEvents: "none" });
     window.scrollTo({ top: at === "" ? scrolled.current.map : 0, behavior: "instant" });
@@ -61,11 +60,8 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
 
     const tidy = () => {
       Object.assign(leaving.style, { position: "", insetInline: "", top: "", pointerEvents: "" });
-      root.querySelectorAll<HTMLElement>(".sign").forEach(({ dataset }) => {
-        delete dataset.open;
-        delete dataset.rising;
-      });
-      delete root.dataset.travels;
+      root.querySelectorAll<HTMLElement>(".sign[data-open]").forEach(({ dataset }) => delete dataset.open);
+      root.querySelectorAll("[data-was]").forEach((copy) => copy.remove());
     };
     if (still) {
       arrive.current();
@@ -76,8 +72,8 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
     const move = (element: Element | null | undefined, frames: Keyframe[], options: KeyframeAnimationOptions) => {
       if (element) running.push(element.animate(frames, { easing: SETTLE, fill: "both", ...options }));
     };
-    if (from === "") ENTRANCES[entrance].open({ root, map: leaving, view: coming, sign, read: 0, move });
-    else if (at === "") ENTRANCES[entrance].close({ root, map: coming, view: leaving, sign, read: left, move });
+    if (from === "") open({ root, map: leaving, view: coming, sign, read: 0, move });
+    else if (at === "") close({ root, map: coming, view: leaving, sign, read: left, move });
     else walk(root, leaving, coming, SHELF.findIndex(({ id }) => id === at) > SHELF.findIndex(({ id }) => id === from) ? 1 : -1, move);
 
     let isOver = false;

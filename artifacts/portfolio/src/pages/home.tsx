@@ -21,23 +21,18 @@ import {
   ExperienceCard,
   GalleryCard,
   GitHubCard,
-  HelloCard,
   MusicCard,
   MyAnimeListCard,
   PolaroidStack,
   ProjectsCard,
-  SkyCard,
   SteamCard,
   WorkoutCard,
   WowCard,
 } from "@/components/home";
-import { ARRANGEMENTS, cardsOf, gridAreas, type ArrangementName, type CardName } from "@/components/home/arrangements";
+import { CARDS_IN_ORDER, gridAreas, type CardName } from "@/components/home/arrangements";
 import { BentoSection } from "@/components/BentoSection";
 import { CardGlowProvider } from "@/components/CardGlowContext";
-import { PreviewChoice, usePreviewChoice } from "@/components/PreviewChoice";
 import { homeSeo } from "@/lib/seo";
-
-const NAMES = Object.keys(ARRANGEMENTS) as ArrangementName[];
 
 const fadeUp = {
   hidden: { opacity: 0, y: 14 },
@@ -49,7 +44,6 @@ const fadeUp = {
 
 export default function Home() {
   const { isDark, toggleTheme } = useTheme();
-  const { choice: arrangement, pick } = usePreviewChoice("home", NAMES, "b");
 
   const { data: nowPlaying, isLoading: loadingTrack } = useGetNowPlaying();
   const { data: topArtists, isLoading: loadingArtists } = useGetTopArtists();
@@ -73,8 +67,7 @@ export default function Home() {
   if (!loadingWorkout && !workout?.exercises?.length) missing.push("workout");
 
   const cards: Record<CardName, ReactNode> = {
-    about: <AboutCard />,
-    hello: <HelloCard visits={visits} onToggleTheme={toggleTheme} />,
+    about: <AboutCard visits={visits} onToggleTheme={toggleTheme} />,
     projects: <ProjectsCard />,
     github: <GitHubCard stats={stats} commits={commits} isLoading={loadingStats} />,
     wow: <WowCard character={wowCharacter} isLoading={loadingWow} />,
@@ -85,7 +78,6 @@ export default function Home() {
     music: <MusicCard nowPlaying={nowPlaying} topArtists={topArtists} topTracks={topTracks} hasLists={hasLists} isLoading={loadingMusic} />,
     steam: <SteamCard steam={steam as any} isLoading={loadingSteam} />,
     workout: <WorkoutCard workout={workout} isLoading={loadingWorkout} />,
-    sky: <SkyCard visits={visits} onToggleTheme={toggleTheme} />,
   };
 
   return (
@@ -97,9 +89,8 @@ export default function Home() {
         <BentoSection className="flex-1 min-w-0">
           <CardGlowProvider>
             <div className="p-2">
-              <div className="home-grid" style={gridAreas(arrangement, missing) as CSSProperties}>
-                {cardsOf(arrangement)
-                  .filter((name) => !missing.includes(name))
+              <div className="home-grid" style={gridAreas(missing) as CSSProperties}>
+                {CARDS_IN_ORDER.filter((name) => !missing.includes(name))
                   .map((name, i) => (
                     <motion.div
                       key={name}
@@ -120,14 +111,6 @@ export default function Home() {
         </BentoSection>
         {/* A wide screen is all grid, with nothing after it. */}
         <SiteFooter className="-mt-1 pb-3 text-sub min-[1200px]:hidden" />
-        {pick && (
-          <PreviewChoice
-            label="Arrumação da home"
-            options={NAMES.map((id) => ({ id, text: `${id.toUpperCase()} · ${cardsOf(id).length} cartões` }))}
-            choice={arrangement}
-            onPick={pick}
-          />
-        )}
       </div>
     </>
   );

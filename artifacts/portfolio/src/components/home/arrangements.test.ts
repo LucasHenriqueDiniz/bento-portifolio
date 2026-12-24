@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARRANGEMENTS, CARDS, cardsOf, gridAreas, type ArrangementName, type CardName } from "./arrangements";
+import { CARDS, CARDS_IN_ORDER, MAPS, gridAreas, type CardName } from "./arrangements";
 
 const COLUMNS = { "--phone": 2, "--tablet": 4, "--wide": 6 };
 const CAN_BE_MISSING: CardName[] = ["music", "wow", "steam", "workout"];
@@ -16,22 +16,22 @@ const broken = (rows: string[][]) =>
     return cells.length !== (Math.max(...xs) - Math.min(...xs) + 1) * (Math.max(...ys) - Math.min(...ys) + 1);
   });
 
-describe.each(Object.keys(ARRANGEMENTS) as ArrangementName[])("arrangement %s", (name) => {
+describe("the arrangement of the home", () => {
   it.each(FAILURES.map((missing) => [missing.join(" and ") || "nothing", missing] as const))("leaves no hole with %s missing", (_, missing) => {
-    for (const [width, areas] of Object.entries(gridAreas(name, [...missing]))) {
+    for (const [width, areas] of Object.entries(gridAreas([...missing]))) {
       const rows = rowsOf(areas);
 
       expect(new Set(rows.map((row) => row.length)), width).toEqual(new Set([COLUMNS[width as keyof typeof COLUMNS]]));
       expect(broken(rows), width).toEqual([]);
-      expect(new Set(rows.flat()), width).toEqual(new Set(cardsOf(name).filter((card) => !missing.includes(card))));
+      expect(new Set(rows.flat()), width).toEqual(new Set(CARDS_IN_ORDER.filter((card) => !missing.includes(card))));
       if (width === "--wide") expect(rows).toHaveLength(4);
     }
   });
 
   it("has every card it promises on each width", () => {
     for (const width of ["phone", "tablet", "wide"] as const) {
-      const letters = new Set(ARRANGEMENTS[name][width].trim().split(/\s+/));
-      expect([...letters].map((letter) => CARDS[letter as keyof typeof CARDS]).sort(), width).toEqual([...cardsOf(name)].sort());
+      const letters = new Set(MAPS[width].trim().split(/\s+/));
+      expect([...letters].map((letter) => CARDS[letter as keyof typeof CARDS]).sort(), width).toEqual([...CARDS_IN_ORDER].sort());
     }
   });
 });

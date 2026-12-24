@@ -1,4 +1,4 @@
-import { memo, useMemo, useRef, type FormEvent } from "react";
+import { Fragment, memo, useMemo, useRef, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "wouter";
 import { FiSearch, FiX } from "react-icons/fi";
@@ -6,6 +6,7 @@ import { projects, type Project } from "@/constants";
 import { Decor } from "./Decor";
 import { KINDS, NO_FILTER, SHELF, find, parseYears, widen, type Filter } from "./shelf";
 import { Sign } from "./Sign";
+import { rowsOf } from "./fit";
 import { useSigns } from "./useSigns";
 
 const years = projects.flatMap(({ year }) => parseYears(year));
@@ -14,8 +15,13 @@ const STATS = {
   years: years.length ? Math.max(...years) - Math.min(...years) + 1 : 0,
 };
 
-/** How many rows the signs take on each number of columns beach.css may give them. */
-const ROWS = Object.fromEntries([8, 11].map((columns) => [`--rows-${columns}`, Math.ceil(SHELF.length / columns)]));
+/** The numbers of columns beach.css may give the map, and the rows of each. */
+const LAYOUTS = [3, 5, 8, 11].map((columns) => {
+  const each = columns < 8 ? Array.from({ length: Math.ceil(SHELF.length / columns) }, () => columns) : rowsOf(SHELF.length, columns);
+  return { columns, each, first: each.map((_, row) => each.slice(0, row).reduce((sum, n) => sum + n, 0)) };
+});
+const ROWS = Object.fromEntries(LAYOUTS.map(({ columns, each }) => [`--rows-${columns}`, each.length]));
+const ACROSS = SHELF.map((_, i) => Object.fromEntries(LAYOUTS.map(({ columns, each, first }) => [`--in-${columns}`, each[first.findLastIndex((from) => from <= i)]])));
 
 interface BeachMapProps {
   filter: Filter;
@@ -92,7 +98,9 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
 
       <div className="world-ground" style={ROWS as Record<string, number>}>
         <div className="world-things" aria-hidden="true">
+          <Decor kind="palm" className="world-palm" />
           <Decor kind="parasol" className="world-parasol" />
+          <Decor kind="surfboard" colors={["#1f9fb4", "#ffd45e"]} className="world-surfboard" />
           <Decor kind="castle" colors={["#ff6542", "#e6b870"]} className="world-castle" />
           <Decor kind="ball" colors={["#1f9fb4", "#fffaf0"]} className="world-ball" />
           <Decor kind="ring" colors={["#ff6542", "#fffaf0"]} className="world-ring" />
@@ -100,7 +108,12 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
         </div>
         <ul ref={signs} className="world-signs">
           {SHELF.map((project, i) => (
-            <Sign key={project.id} project={project} lang={lang} i={i} out={!kept.has(project)} sizes={isFiltered ? "(min-width: 900px) 22vw, 45vw" : "(min-width: 900px) 11vw, 30vw"} />
+            <Fragment key={project.id}>
+              {LAYOUTS.filter(({ first }) => first.includes(i)).map(({ columns, each, first }) => (
+                <li key={columns} aria-hidden="true" className="world-dune" data-columns={columns} style={{ ["--near" as string]: (first.indexOf(i) + 1) / each.length }} />
+              ))}
+              <Sign project={project} lang={lang} i={i} across={ACROSS[i]} out={!kept.has(project)} sizes={isFiltered ? "(min-width: 900px) 22vw, 45vw" : "(min-width: 900px) 12vw, 30vw"} />
+            </Fragment>
           ))}
         </ul>
         <svg viewBox="0 0 100 70" className="world-gull" aria-hidden="true" focusable="false">

@@ -27,6 +27,7 @@ const spotOf = (sign: HTMLElement): Spot => {
 function arrange(list: HTMLElement, count: number, filtered: boolean) {
   list.style.removeProperty("--cols");
   list.style.removeProperty("--sign");
+  list.toggleAttribute("data-filtered", filtered);
   if (!filtered || count === 0) return;
   if (!window.matchMedia(ALL_IN_SIGHT).matches) {
     if (count <= FEW) list.style.setProperty("--cols", count === 1 ? "1" : "2");
@@ -34,11 +35,11 @@ function arrange(list: HTMLElement, count: number, filtered: boolean) {
   }
   const ground = list.parentElement!;
   const style = getComputedStyle(ground);
-  const { columnGap, rowGap } = getComputedStyle(list);
+  const { columnGap } = getComputedStyle(list);
   const { columns, sign } = fitSigns(count, {
     width: ground.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
     height: window.innerHeight - ground.offsetTop - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom),
-    gap: { x: parseFloat(columnGap) || 0, y: parseFloat(rowGap) || 0 },
+    gap: { x: parseFloat(columnGap) || 0, y: parseFloat(style.getPropertyValue("--row")) || 0 },
   });
   list.style.setProperty("--cols", String(columns));
   list.style.setProperty("--sign", `${sign}px`);
@@ -50,10 +51,14 @@ function arrange(list: HTMLElement, count: number, filtered: boolean) {
  */
 export function useSigns(list: RefObject<HTMLUListElement | null>, found: string[], filtered: boolean, away: boolean) {
   const spots = useRef(new Map<string, Spot>());
+  const wasAway = useRef(away);
   const key = found.join();
 
   useLayoutEffect(() => {
     const element = list.current;
+    // Coming back, the camera is what moves (entrances.ts): the signs are where they will be.
+    const isBack = wasAway.current;
+    wasAway.current = away;
     if (!element || away) return;
     const signs = [...element.querySelectorAll<HTMLElement>(".sign")];
     const before = spots.current;
@@ -61,7 +66,7 @@ export function useSigns(list: RefObject<HTMLUListElement | null>, found: string
     const shown = new Set(found);
     const after = new Map(signs.filter((sign) => shown.has(sign.dataset.id!)).map((sign) => [sign.dataset.id!, spotOf(sign)]));
     spots.current = after;
-    if (before.size === 0 && after.size === signs.length) return;
+    if (isBack || (before.size === 0 && after.size === signs.length)) return;
     if (prefersStill() || !element.animate || same(before, after)) return;
 
     const running: Animation[] = [];

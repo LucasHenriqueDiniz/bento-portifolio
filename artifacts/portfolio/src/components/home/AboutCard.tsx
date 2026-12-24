@@ -1,49 +1,58 @@
-import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/Card";
 import { Crab } from "@/components/crab/Crab";
+import { formatCount } from "@/lib/numberFormat";
 import { Profiles, Role, Story } from "./Introduction";
+import { Sky, useSky } from "./Sky";
 
-/** The introduction: the crab inside a slowly turning ring, who this is, and where else to find him. */
-export function AboutCard() {
-  const { t } = useTranslation("home");
-  const still = useReducedMotion() ?? false;
+interface AboutCardProps {
+  visits: number | undefined;
+  onToggleTheme?: () => void;
+}
+
+/**
+ * The introduction, on a stretch of the projects' beach: who this is, under the sky that is over Porto
+ * Alegre right now, with its hour and weather, and the crab on the sand.
+ */
+export function AboutCard({ visits, onToggleTheme }: AboutCardProps) {
+  const { t, i18n } = useTranslation("home");
+  const { code, description, temperature, time, city } = useSky();
 
   return (
-    <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
-      <div className="flex h-full items-center gap-4 p-3.5">
-        <motion.div
-          initial={{ scale: 0, rotate: -30 }}
-          animate={{ scale: 1, rotate: 0 }}
-          transition={{ type: "spring", stiffness: 220, damping: 15 }}
-          className="relative h-[92px] w-[92px] shrink-0 self-start sm:self-center"
-        >
-          <span
-            aria-hidden
-            className={`absolute inset-0 rounded-full ${still ? "" : "animate-spin [animation-duration:7s]"}`}
-            style={{ background: "conic-gradient(from 0deg, var(--accent), transparent 55%, var(--accent))" }}
-          />
-          <span className="absolute inset-[3px] flex items-center justify-center overflow-hidden rounded-full bg-field">
-            <Crab alive className="w-[98px] shrink-0 translate-y-2" />
-          </span>
-        </motion.div>
+    <Card className="h-full" glowColor="255, 200, 100" glowIntensity={1.4}>
+      <Sky code={code} onSun={onToggleTheme} sun="right-4 top-3.5 h-9 w-9" clouds={["right-[2%] top-[26%]", "right-[24%] top-[2%]", "left-[38%] top-[44%]"]}>
+        <div aria-hidden className="home-shore">
+          <span className="home-sea" />
+          <span className="home-sea" />
+          <span className="home-sand" />
+        </div>
+        <Crab alive mood="wave" className="about-crab" />
 
-        <div className="flex h-full min-w-0 flex-1 flex-col">
+        <div className="relative flex h-full flex-col p-3.5 min-[1200px]:p-3">
           {/* The home page's only h1: without it the page had no top-level heading. */}
-          <h1 className="text-[19px] font-black leading-tight tracking-tight text-main">
-            {t("about.greeting")} <span className="whitespace-nowrap text-brand">{t("about.name")}</span>
+          <h1 className="beach-title max-w-[190px] text-[31px] leading-none text-(--ink) min-[700px]:max-w-none min-[700px]:text-[24px]">
+            <span className="whitespace-nowrap">{t("about.greeting")}</span> <span className="whitespace-nowrap">{t("about.name")}</span>
           </h1>
-          <Role className="text-[12px] text-faint" />
+          <p className="about-now" title={city}>
+            <span className="font-bold tabular-nums text-(--ink)">{time}</span> · {temperature}
+            <span className="block min-[700px]:max-[1339px]:sr-only">{description}</span>
+            {visits !== undefined && (
+              <span className="block">
+                <span className="font-bold tabular-nums text-(--ink)">{formatCount(visits, i18n.language)}</span> {t("views.short")}
+              </span>
+            )}
+          </p>
+          <Role className="mt-1.5 text-[14px] font-semibold text-(--ink-soft) min-[700px]:mt-0.5 min-[700px]:text-[12px]" />
           <Story
-            className="mt-1.5 text-[12px] leading-[1.4] text-sub"
-            linkClassName="font-semibold text-brand underline decoration-(--accent)/30 underline-offset-2 hover:decoration-(--accent)"
+            className="about-story mt-1 text-[14px] leading-[1.42] text-(--ink) min-[700px]:mt-0 min-[700px]:text-[12px] min-[700px]:leading-[1.36]"
+            linkClassName="font-bold underline underline-offset-2 hover:decoration-2"
           />
           <Profiles
-            className="mt-auto pt-2"
-            linkClassName="border border-base bg-field text-sub outline-none hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-(--accent)"
+            className="mt-auto w-[min(232px,64cqw)] pt-1"
+            linkClassName="bg-(--ink) text-(--sky-low) outline-none focus-visible:ring-2 focus-visible:ring-(--ink) focus-visible:ring-offset-2"
           />
         </div>
-      </div>
+      </Sky>
     </Card>
   );
 }

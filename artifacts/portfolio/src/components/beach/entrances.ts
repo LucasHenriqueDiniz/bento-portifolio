@@ -1,4 +1,4 @@
-import { walkUp } from "./camera";
+import { approach, ramp, type Standing } from "./camera";
 
 /** Adds a movement to a trip. */
 export type Move = (element: Element | null | undefined, frames: Keyframe[], options: KeyframeAnimationOptions) => void;
@@ -15,208 +15,175 @@ export interface Places {
   move: Move;
 }
 
-/** A way into a project and back. */
-export interface Entrance {
-  open: (places: Places) => void;
-  close: (places: Places) => void;
-}
-
-const SETTLE = "cubic-bezier(0.32, 0.9, 0.26, 1)";
-const GROW = "cubic-bezier(0.3, 1.25, 0.45, 1)";
+export const SETTLE = "cubic-bezier(0.32, 0.9, 0.26, 1)";
+const OPEN_MS = 1050;
+const CLOSE_MS = 900;
+const STEPS = 34;
 
 /** The title and the search. On a phone they have no box around them (beach.css). */
 const topOf = (map: HTMLElement) => {
   const top = map.querySelector(".world-top")!;
   return getComputedStyle(top).display === "contents" ? [...top.children] : [top];
 };
-const wordsOf = (view: HTMLElement) => view.querySelectorAll(".beach-text > *, .beach-thumbs, .beach-screen > button, .beach-many");
-/** Where the sand begins, seen from above: over the top of the screen once the map was scrolled past it. */
-const groundOf = (map: HTMLElement) => Math.max(0, map.querySelector(".world-ground")!.getBoundingClientRect().top);
-const pictureOf = (sign: HTMLElement) => sign.querySelector(".sign-board")!.getBoundingClientRect();
-const signsOf = (map: HTMLElement) => [...map.querySelectorAll<HTMLElement>(".sign:not([data-out])")];
+const wordsOf = (view: HTMLElement) => view.querySelectorAll(".beach-text > *, .beach-screen > button, .beach-many");
+const middle = ({ left, top, width, height }: DOMRect) => ({ x: left + width / 2, y: top + height / 2, width });
 const nearScreen = ({ bottom, top }: DOMRect) => bottom > -window.innerHeight / 2 && top < window.innerHeight * 1.5;
+const partOf = (sign: Element, part: string) => sign.querySelector<HTMLElement>(`.signpost-${part}`)!;
 
-/** What makes `element`, once in its place, look as if it still were at `spot`, going by the part of it that is alike. */
-function fromSpot(element: HTMLElement, alike: Element, spot: DOMRect): string {
-  const box = element.getBoundingClientRect();
-  const part = alike.getBoundingClientRect();
-  const scale = spot.width / part.width;
-  return `translate(${spot.left - box.left - (part.left - box.left) * scale}px, ${spot.top - box.top - (part.top - box.top) * scale}px) scale(${scale})`;
+/** Where the sand begins on the screen, on the map and in a project (`--shore-open` in beach.css). */
+const shoreOf = ({ root, map, read }: Places) => ({
+  from: map.querySelector(".world-ground")!.getBoundingClientRect().top,
+  to: window.innerHeight - parseFloat(getComputedStyle(root).getPropertyValue("--sand")) + 6 - Math.min(read, window.innerHeight),
+});
+
+/** The sand and the sea with it, and the light over the horizon. Seen from above and read halfway, the map is sand up to the top of the screen. */
+function moveShore({ root, map, move }: Places, from: number, tops: number[], options: KeyframeAnimationOptions) {
+  move(root.querySelector(".world-sand"), tops.map((top) => ({ transform: `translateY(${Math.max(0, top)}px)` })), options);
+  move(root.querySelector(".beach-sea"), tops.map((top) => ({ transform: `translateY(calc(${Math.max(0, top)}px - var(--sea)))` })), options);
+  move(root.querySelector(".beach-glow"), tops.map((top) => ({ transform: `translateY(calc(${Math.max(0, top)}px - var(--sea) + 10px - 100svh))` })), options);
+  // On a phone the map has its own sand, which goes along with the page.
+  const ground = map.querySelector(".world-ground");
+  if (ground && getComputedStyle(ground, "::before").content !== "none") {
+    move(ground, tops.map((top) => ({ transform: `translateY(${top - from}px)` })), { ...options, pseudoElement: "::before" });
+  }
 }
 
-/**
- * Down by the sign the sand is lower on the screen than from above. `ways` are how far along the sand is in
- * each frame, from the map to the project.
- */
-function moveSand({ root, map, read, move }: Places, ways: number[], options: KeyframeAnimationOptions) {
-  const above = groundOf(map);
-  const below = `(var(--shore-open) - ${Math.min(read, window.innerHeight)}px)`;
-  const at = (way: number) => `${above * (1 - way)}px + ${below} * ${way}`;
-  move(root.querySelector(".world-sand"), ways.map((way) => ({ transform: `translateY(calc(${at(way)}))` })), options);
-  move(root.querySelector(".beach-sea"), ways.map((way) => ({ transform: `translateY(calc(${at(way)} - var(--sea)))` })), options);
-}
-
-/** What the project has to say arrives, or goes. */
+/** What the project has to say arrives once the sign is there, or goes before it leaves. None of it takes the place of anything. */
 function words({ view, move }: Places, arriving: boolean, delay = 0) {
   wordsOf(view).forEach((element, i) =>
     move(
       element,
-      arriving ? [{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }] : [{ opacity: 1 }, { opacity: 0 }],
-      arriving ? { duration: 380, delay: delay + i * 40 } : { duration: 150 }
+      arriving ? [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }] : [{ opacity: 1 }, { opacity: 0 }],
+      arriving ? { duration: 360, delay: delay + i * 35 } : { duration: 170 }
     )
   );
-  const decor = view.querySelector(".beach-show > .beach-decor");
-  const away = { transform: "translateY(70px)", opacity: 0 };
-  move(decor, arriving ? [away, { transform: "none", opacity: 1 }] : [{ transform: "none", opacity: 1 }, away], arriving ? { duration: 460, delay } : { duration: 240 });
-  move(view.querySelector(".beach-ground"), arriving ? [{ transform: "translateY(90px)" }, { transform: "none" }] : [{ opacity: 1 }, { opacity: 0 }], { duration: arriving ? 460 : 200, delay: arriving ? delay : 0 });
+  if (!arriving) move(view.querySelector(".beach-ground"), [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
 }
 
-function top({ map, move }: Places, arriving: boolean, delay = 0) {
-  const away = { opacity: 0, transform: "translateY(-30px)" };
-  const there = { opacity: 1, transform: "none" };
-  topOf(map).forEach((element) => move(element, arriving ? [away, there] : [there, away], { duration: arriving ? 340 : 260, delay }));
+/** What lies beside the board comes up from under the sand, and the kite down from the sky. */
+function beside({ view, move }: Places, arriving: boolean, options: KeyframeAnimationOptions) {
+  const decor = view.querySelector(".beach-show > .beach-decor");
+  const box = decor?.getBoundingClientRect();
+  if (!box?.height) return;
+  const away = { transform: `translateY(${box.top + box.height / 2 < window.innerHeight / 2 ? -box.bottom : window.innerHeight - box.top}px)` };
+  move(decor, arriving ? [away, { transform: "none" }] : [{ transform: "none" }, away], options);
 }
 
 /** Without a sign to go by: one place gives way to the other. */
-const FADE: Entrance = {
-  open(places) {
-    const { map, view, move } = places;
-    move(view.querySelector(".beach-gallery"), [{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }], { duration: 320 });
-    [".world-signs", ".world-things"].forEach((part) => move(map.querySelector(part), [{ opacity: 1 }, { opacity: 0 }], { duration: 240 }));
-    top(places, false);
-    words(places, true, 120);
-    moveSand(places, [0, 1], { duration: 520 });
-  },
-  close(places) {
-    const { map, view, move } = places;
-    move(view.querySelector(".beach-gallery"), [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
-    [".world-signs", ".world-things"].forEach((part) => move(map.querySelector(part), [{ opacity: 0 }, { opacity: 1 }], { duration: 360, delay: 100 }));
-    top(places, true, 120);
-    words(places, false);
-    moveSand(places, [1, 0], { duration: 520 });
-  },
-};
-
-const WALK_STEPS = 26;
-/** From 0 to 1 between two moments of the walk. */
-const ramp = (time: number, from: number, to: number) => Math.min(1, Math.max(0, (time - from) / (to - from)));
-
-/** The camera walks up to the sign, past the ones before it, and stops where the sign is the project's board. */
-function walk(places: Places, back: boolean, duration: number) {
-  const { map, view, sign, move } = places;
-  const picture = pictureOf(sign!);
-  const board = view.querySelector<HTMLElement>(".beach-gallery")!;
-  const screen = view.querySelector(".beach-screen")!.getBoundingClientRect();
-  const footOf = (box: DOMRect) => ({ x: box.left + box.width / 2, y: box.bottom });
-  const box = sign!.getBoundingClientRect();
-  const { down, see } = walkUp(
-    { sign: footOf(box), picture: { from: picture, to: screen }, shore: { from: groundOf(map), to: window.innerHeight }, row: box.height * 1.15 },
-    WALK_STEPS
-  );
-  const play = <T,>(frames: T[]) => (back ? [...frames].reverse() : frames);
-  const options = { duration, easing: "linear" };
-
-  // The signs, and what lies around them: all of it is on the same sand. The ones that would stay in sight
-  // beside the board, or behind it, go into the sand as the camera gets there.
-  for (const thing of [...signsOf(map), ...map.querySelectorAll<HTMLElement>(".world-things > *")]) {
-    const at = thing.getBoundingClientRect();
-    if (!at.width || !nearScreen(at)) continue;
-    const foot = footOf(at);
-    const stays = thing.matches(".sign") && thing !== sign;
-    const seen = see(foot);
-    const frames = seen.map(({ x, y, scale, passed }, i) => ({
-      transformOrigin: "50% 100%",
-      transform: `translate(${x - foot.x}px, ${y - foot.y}px) scale(${scale})`,
-      opacity: passed ? 0 : stays ? 1 : 1 - ramp(i / WALK_STEPS, 0.4, 0.54),
-    }));
-    move(thing, play(frames), options);
-    if (!stays || seen[WALK_STEPS].passed) continue;
-    thing.dataset.rising = ""; // What is under the sand does not show (beach.css).
-    const late = Math.random() * 0.1;
-    move(thing.firstElementChild, play(seen.map((_, i) => ({ translate: `0 ${118 * ramp(i / WALK_STEPS, 0.3 + late, 0.52 + late) ** 2}%` }))), options);
-  }
-
-  // The board is where the sign's picture is, and takes over from it on the way.
-  const boxOf = board.getBoundingClientRect();
-  const inBoard = { x: screen.left + screen.width / 2 - boxOf.left, y: screen.top + screen.height / 2 - boxOf.top };
-  const inSign = { x: picture.left + picture.width / 2 - box.left - box.width / 2, y: picture.top + picture.height / 2 - box.bottom };
-  const end = screen.width / picture.width;
-  const boards = see(footOf(box)).map(({ x, y, scale }, i) => ({
-    transformOrigin: `${inBoard.x}px ${inBoard.y}px`,
-    transform: i === WALK_STEPS ? "none" : `translate(${x + inSign.x * scale - boxOf.left - inBoard.x}px, ${y + inSign.y * scale - boxOf.top - inBoard.y}px) scale(${scale / end})`,
-    opacity: ramp(i / WALK_STEPS, 0.34, 0.44),
-  }));
-  move(board, play(boards), options);
-  moveSand(places, play(down), options);
+function fade(places: Places, opening: boolean) {
+  const { map, view, move } = places;
+  const [gone, there] = [{ opacity: 0 }, { opacity: 1 }];
+  const options = { duration: 420 };
+  move(view.querySelector(".beach-gallery"), opening ? [gone, there] : [there, gone], options);
+  [map.querySelector(".world-signs"), map.querySelector(".world-things"), ...topOf(map)].forEach((part) => move(part, opening ? [there, gone] : [gone, there], options));
+  words(places, opening, 120);
+  beside(places, opening, options);
+  const { from, to } = shoreOf(places);
+  moveShore(places, from, opening ? [from, to] : [to, from], { duration: 520 });
 }
 
-const WALK_UP: Entrance = {
-  open(places) {
-    if (!places.sign) return FADE.open(places);
-    walk(places, false, 980);
-    top(places, false);
-    words(places, true, 560);
-  },
-  close(places) {
-    if (!places.sign) return FADE.close(places);
-    walk(places, true, 820);
-    top(places, true, 480);
-    words(places, false);
-  },
-};
+/**
+ * The camera goes up to the sign in one take, and back by the same way. From the first picture to the last
+ * the sign is the project's own board, which begins as large as the one on the map and over it.
+ */
+function takeTo(places: Places, opening: boolean) {
+  const { map, view, move } = places;
+  const sign = places.sign!;
+  const board = view.querySelector<HTMLElement>(".beach-gallery")!;
+  const play = <T,>(frames: T[]) => (opening ? frames : [...frames].reverse());
+  const options = { duration: opening ? OPEN_MS : CLOSE_MS, easing: "linear" };
 
-/** The other signs go down into the sand around the one that was touched, which grows where it stands. */
-const CLEAR_THE_SAND: Entrance = {
-  open(places) {
-    const { map, view, sign, move } = places;
-    if (!sign) return FADE.open(places);
-    const board = view.querySelector<HTMLElement>(".beach-gallery")!;
-    sink(places, false);
-    sign.dataset.open = "";
-    const spot = fromSpot(board, view.querySelector(".beach-screen")!, pictureOf(sign));
-    const hop = spot.replace("translate(", "translate(0, -14px) translate(");
-    move(board, [
-      { transform: spot, transformOrigin: "0 0", rotate: "0deg", easing: "ease-out" },
-      { transform: hop, transformOrigin: "0 0", rotate: "0deg", offset: 0.16, easing: "cubic-bezier(0.45, 0, 0.15, 1)" },
-      { transform: "none", transformOrigin: "0 0" },
-    ], { duration: 1000, easing: "linear" });
-    move(map.querySelector(".world-things"), [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 120 });
-    top(places, false, 120);
-    words(places, true, 640);
-    moveSand(places, [0, 1], { duration: 700, delay: 330, easing: "cubic-bezier(0.45, 0, 0.15, 1)" });
-  },
-  close(places) {
-    const { map, view, sign, move } = places;
-    if (!sign) return FADE.close(places);
-    const board = view.querySelector<HTMLElement>(".beach-gallery")!;
-    sign.dataset.open = "";
-    move(board, [{ transform: "none", transformOrigin: "0 0" }, { transform: fromSpot(board, view.querySelector(".beach-screen")!, pictureOf(sign)), transformOrigin: "0 0", rotate: "0deg" }], { duration: 620, easing: "cubic-bezier(0.45, 0, 0.15, 1)" });
-    sink(places, true);
-    move(map.querySelector(".world-things"), [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 420 });
-    top(places, true, 380);
-    words(places, false);
-    moveSand(places, [1, 0], { duration: 620, easing: "cubic-bezier(0.45, 0, 0.15, 1)" });
-  },
-};
+  const legsOf = (post: HTMLElement) => parseFloat(getComputedStyle(partOf(post, "body"), "::before").bottom) * -1;
+  const [small, large] = [partOf(sign, "frame"), partOf(board, "frame")].map((frame) => middle(frame.getBoundingClientRect()));
+  const [smallEnd, largeEnd] = [sign, board].map((post) => partOf(post, "body").getBoundingClientRect().bottom);
+  const zoom = large.width / small.width;
+  const foot = { from: smallEnd + legsOf(sign), to: largeEnd + legsOf(board) };
+  const shore = shoreOf(places);
+  const { moments, see } = approach({ frame: { from: small, to: large }, foot, shore, screen: { width: window.innerWidth, height: window.innerHeight } }, STEPS, !opening);
 
-/** The signs around one go into the sand, the nearest first, or come out of it. */
-function sink({ map, sign, move }: Places, rising: boolean) {
-  const { left, top: high } = sign!.getBoundingClientRect();
-  for (const other of signsOf(map)) {
-    const at = other.getBoundingClientRect();
-    if (other === sign || !nearScreen(at)) continue;
-    other.dataset.rising = ""; // What is under the sand does not show (beach.css).
-    const wave = Math.min(190, Math.hypot(at.left - left, at.top - high) * 0.3);
-    const [down, up] = [{ transform: "translateY(118%) rotate(4deg)" }, { transform: "none" }];
+  const [starSmall, starLarge] = [sign, board].map((post) => post.querySelector(".signpost-star")?.getBoundingClientRect().width ?? 0);
+
+  // ── The board. Everything is measured by now: from here on it is where the way begins.
+  const box = middle(board.getBoundingClientRect());
+  const plank = { small: partOf(sign, "plank"), large: partOf(board, "plank") };
+  const tall = { from: plank.small.offsetHeight * zoom, to: plank.large.offsetHeight };
+  const shares = moments.map(({ near }) => near / zoom);
+  move(
+    board,
+    play(moments.map(({ x, y }, i) => ({ translate: `${x - box.x - (large.x - box.x) * shares[i]}px ${y - box.y - (large.y - box.y) * shares[i]}px`, scale: `${shares[i]}` }))),
+    options
+  );
+  move(partOf(board, "body"), play(moments.map(({ y, foot }, i) => ({ "--legs": `${(foot - y) / shares[i] - (largeEnd - large.y)}px` }))), options);
+  // The plank of the map is as tall as what is written on it; the one of the project, as what it has there.
+  const height = moments.map(({ way }) => tall.from + (tall.to - tall.from) * way);
+  move(plank.large, play(height.map((px) => ({ height: `${px}px`, marginBottom: `${tall.to - px}px` }))), options);
+  const was = copyOf(sign, plank.small, zoom);
+  move(plank.large.firstElementChild, play(moments.map(({ way }) => ({ opacity: ramp(way, 0.55, 0.9) }))), options);
+  plank.large.append(was);
+  move(was, play(moments.map(({ way }) => ({ opacity: 1 - ramp(way, 0.35, 0.65) }))), options);
+  if (starLarge) {
+    const grown = (starSmall * zoom) / starLarge;
+    move(board.querySelector(".signpost-star"), play(moments.map(({ way }) => ({ scale: `${grown + (1 - grown) * way}` }))), options);
+  }
+
+  // ── Everything else on the sand
+  sign.dataset.open = "";
+  const things = [...map.querySelectorAll<HTMLElement>(".world-signs > *:not([data-out]), .world-things > *")].flatMap((element) => {
+    const at = element.getBoundingClientRect();
+    if (!at.width || !nearScreen(at)) return [];
+    const legs = element.matches(".sign") ? legsOf(element) : 0;
+    // A ridge goes from one side of the beach to the other, and only comes nearer or goes farther.
+    const isRidge = element.matches(".world-dune");
+    const standing: Standing = isRidge
+      ? { x: small.x, foot: at.top, width: 0, height: 0 }
+      : { x: at.left + at.width / 2, foot: at.bottom + legs, width: at.width, height: at.height + legs };
+    return [{ element, isRidge, standing, lift: at.height / 2 + legs }];
+  });
+  const seen = see(things.filter(({ element }) => element !== sign).map(({ standing }) => standing));
+  for (const { element, isRidge, standing, lift } of things) {
+    const pictures = element === sign ? moments.map(({ x, foot, near }) => ({ x: x + (standing.x - small.x) * near, foot, scale: near, clear: 1 })) : seen.shift()!;
     move(
-      other.firstElementChild,
-      rising ? [down, up] : [up, down],
-      rising ? { duration: 460, delay: 400 + wave, easing: GROW } : { duration: 270, delay: wave, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)" }
+      element,
+      play(
+        pictures.map(({ x, foot, scale, clear }) => ({
+          translate: isRidge ? `0 ${foot - standing.foot}px` : `${x - standing.x}px ${foot - standing.foot + lift * (1 - scale)}px`,
+          scale: isRidge ? "1" : `${scale}`,
+          opacity: clear,
+        }))
+      ),
+      options
     );
   }
+  move(map.querySelector(".world-gull"), play(moments.map(({ way }) => ({ visibility: way > 0 ? "hidden" : "visible" }))), options);
+  moveShore(places, shore.from, play(moments.map(({ shore }) => shore)), options);
+
+  // The title and the search leave by the top.
+  const top = topOf(map);
+  const end = Math.max(...top.map((element) => element.getBoundingClientRect().bottom)) + 12;
+  top.forEach((element) => move(element, play(moments.map(({ way }) => ({ transform: `translateY(${-end * ramp(way, 0, 0.6)}px)`, opacity: 1 - ramp(way, 0.05, 0.3) }))), options));
 }
 
-/** The ways into a project there are to choose from, while one is not chosen. */
-export const ENTRANCES = { walk: WALK_UP, sand: CLEAR_THE_SAND };
-export type EntranceName = keyof typeof ENTRANCES;
-export { SETTLE };
+/** What is written on the sign of the map, to begin on the board just as it is there. */
+function copyOf(sign: HTMLElement, plank: HTMLElement, zoom: number) {
+  const was = document.createElement("div");
+  was.dataset.was = "";
+  was.setAttribute("aria-hidden", "true");
+  Object.assign(was.style, { width: `${sign.offsetWidth}px`, zoom: "1", scale: String(zoom) });
+  const copy = plank.cloneNode(true) as HTMLElement;
+  was.append(copy);
+  return was;
+}
+
+export function open(places: Places) {
+  if (!places.sign) return fade(places, true);
+  takeTo(places, true);
+  words(places, true, OPEN_MS * 0.78);
+  beside(places, true, { duration: 520, delay: OPEN_MS * 0.55 });
+}
+
+export function close(places: Places) {
+  if (!places.sign) return fade(places, false);
+  takeTo(places, false);
+  words(places, false);
+  beside(places, false, { duration: 380, easing: "cubic-bezier(0.5, 0, 0.8, 0.5)" });
+}

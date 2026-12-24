@@ -10,6 +10,15 @@
   grid-auto-rows: minmax(90px, auto);
 }
 .home-cell { container: card / size; min-width: 0; min-height: 0; }
+/* A card lies on the sand: an edge, the light on top of it and the shadow under it. */
+.home-cell .card-hover { box-shadow: 0 0 0 1px rgb(92 66 24 / 0.2), 0 1px 1px rgb(92 66 24 / 0.2), 0 6px 14px -4px rgb(92 66 24 / 0.34); }
+.dark .home-cell .card-hover { box-shadow: 0 0 0 1px rgb(255 240 255 / 0.1), inset 0 1px 0 rgb(255 240 255 / 0.12), 0 8px 18px -4px rgb(0 0 0 / 0.7); }
+.home-cell[data-card="photos"] { position: relative; z-index: 2; }
+/* Some have a surface of their own, with the text that reads on it. */
+.home-cell[data-card="music"] { --bg-panel: #ffc9ab; --bg-field: #ffdcc8; --border-base: #f0a883; --text-sub: #5b3320; --text-faint: #6b3f2a; --accent-text: #8f2708; }
+.home-cell[data-card="steam"] { --bg-panel: #1b3147; --bg-field: #274560; --border-base: #35566f; --text-main: #ffffff; --text-sub: #c7d9e6; --text-faint: #a9c1d2; --accent-text: #7fd0f7; --accent: #66c0f4; }
+.dark .home-cell[data-card="music"] { --bg-panel: #5c2b1d; --bg-field: #74392a; --border-base: #834634; --text-sub: #f0cdbd; --text-faint: #e0b5a2; --accent-text: #ffb296; }
+.dark .home-cell[data-card="steam"] { --bg-panel: #1f3a55; --border-base: #37597a; }
 @media (min-width: 700px) {
   .home-grid { grid-template-areas: var(--tablet); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(188px, auto); }
 }
@@ -34,10 +43,6 @@
 @media (min-width: 3700px) and (min-height: 1950px) { .home-grid { --zoom: 2.75; } }
 
 /* What a card shows only when it has the height for it. */
-@container card (max-height: 130px) {
-  .home-sky-words { flex-direction: row; align-items: center; }
-  .home-sun { right: 30%; }
-}
 .home-tall, .home-second-row { display: none; }
 @container card (min-height: 260px) {
   .home-tall { display: revert; }
@@ -88,23 +93,19 @@
 @keyframes home-rain { from { transform: translateY(0); } to { transform: translateY(40px); } }
 
 /* ── The introduction on the beach ── */
-.home-shore { position: absolute; inset: auto 0 0; height: var(--shore); }
+.home-shore { position: absolute; inset: auto 0 0; height: 40%; }
 .home-sea { position: absolute; inset: 0 -60px 0 0; background: #2ba6bd; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='13' viewBox='0 0 120 13'%3E%3Cpath d='M0 6C20-1 40-1 60 6s40 7 60 0v7H0z'/%3E%3C/svg%3E") 0 0 / 120px 13px repeat-x, linear-gradient(#000 0 0) 0 12px / 100% 100% no-repeat; animation: home-sea 7s ease-in-out infinite alternate; }
-.home-sea + .home-sea { top: 20px; background: #0b86a0; animation-duration: 5s; animation-direction: alternate-reverse; }
+.home-sea + .home-sea { top: 11px; background: #1593ab; animation-duration: 5s; animation-direction: alternate-reverse; }
 .dark .home-sea { background: #1b3a5c; }
 .dark .home-sea + .home-sea { background: #12294a; }
 @keyframes home-sea { from { transform: translateX(-40px); } to { transform: translateX(0); } }
-.home-sand { position: absolute; inset: auto 0 0; height: 48%; background: #f0c988; border-radius: 50% 50% 0 0 / 26px 26px 0 0; scale: 1.12 1; }
+.home-sand { position: absolute; inset: auto 0 0; height: 64%; background: #f0c988; border-radius: 50% 50% 0 0 / 14px 14px 0 0; scale: 1.12 1; }
 .dark .home-sand { background: #54465f; }
+.about-crab { position: absolute; right: 2.5%; bottom: 4%; width: 31%; max-width: 170px; cursor: pointer; }
+@media (min-width: 700px) {
+  .about-crab { width: 26%; }
+  .about-story { max-width: min(296px, 69cqw); }
+}
+.about-now { position: absolute; right: 60px; top: 14px; font-size: 11px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--ink-soft); }
 
 @media (prefers-reduced-motion: reduce) { .home-cloud, .home-rain, .home-sea { animation: none; } }
-.home-hello-things .beach-decor { z-index: 0; }
-/* Under the words, or beside them where the card is wide and low. */
-.home-hello-things > .home-hello-parasol { left: 5%; bottom: 9%; width: auto; height: 22%; rotate: -8deg; --wood: #b0713d; }
-@media (min-width: 700px) { .home-hello-things > .home-hello-parasol { left: 46%; height: 50%; } }
-@media (min-width: 1200px) { .home-hello-things > .home-hello-parasol { left: 4%; bottom: 13%; height: 29%; } }
-.home-hello-starfish { right: 7%; bottom: 5%; width: 8%; rotate: 14deg; }
-.home-hello-crab { position: absolute; right: 6%; bottom: 5%; width: 37%; cursor: pointer; }
-@media (min-width: 700px) { .home-hello-crab { right: 9%; bottom: 7%; width: 47%; max-width: 300px; } }
-.home-visits { color: #1c1633; }
-.dark .home-visits { color: #fff3e0; }

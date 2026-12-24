@@ -2,9 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/i18n";
 import { AboutCard } from "./AboutCard";
-import { HelloCard } from "./HelloCard";
+import { GalleryCard } from "./GalleryCard";
 import { ProjectsCard } from "./ProjectsCard";
-import { SkyCard } from "./SkyCard";
 import { skyOf } from "./Sky";
 import { WowCard, raceBackdropUrl } from "./WowCard";
 import { shortName } from "@/components/beach/shelf";
@@ -21,14 +20,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// The same introduction in each arrangement of the home.
-describe.each([
-  ["AboutCard", () => <AboutCard />],
-  ["HelloCard", () => <HelloCard visits={1217} />],
-])("%s", (_, Introduction) => {
+describe("AboutCard", () => {
   it("types the role out, and names it whole for screen readers from the start", () => {
     vi.useFakeTimers();
-    render(<Introduction />);
+    render(<AboutCard visits={1217} />);
     const whole = screen.getByText("Desenvolvedor full-stack");
     const typed = whole.nextElementSibling;
     expect(typed).toHaveAttribute("aria-hidden", "true");
@@ -42,13 +37,13 @@ describe.each([
   });
 
   it("is the heading the home page is named by", () => {
-    render(<Introduction />);
+    render(<AboutCard visits={1217} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Oi, eu sou Lucas Diniz" })).toBeInTheDocument();
   });
 
   it("links to the projects, the gallery and the five profiles", () => {
-    render(<Introduction />);
+    render(<AboutCard visits={1217} />);
 
     expect(screen.getByRole("link", { name: "codar" })).toHaveAttribute("href", "/projects");
     expect(screen.getByRole("link", { name: "desenhar" })).toHaveAttribute("href", "/gallery");
@@ -87,25 +82,23 @@ describe("ProjectsCard", () => {
   });
 });
 
-describe("HelloCard", () => {
+describe("the sky of the introduction", () => {
+  it("tells the hour, the weather and the visits", async () => {
+    const { container } = render(<AboutCard visits={1217} />);
+
+    expect(await screen.findByText(/26°C/)).toBeInTheDocument();
+    expect(screen.getByText("Chuva fraca")).toBeInTheDocument();
+    expect(screen.getByText("1.217")).toBeInTheDocument();
+    expect(container.querySelector(".home-sky")).toHaveAttribute("data-weather", "rain");
+  });
+
   it("changes the theme when the sun is touched", () => {
     const onToggleTheme = vi.fn();
-    render(<HelloCard visits={1217} onToggleTheme={onToggleTheme} />);
+    render(<AboutCard visits={1217} onToggleTheme={onToggleTheme} />);
 
     fireEvent.click(screen.getByRole("button", { name: /dia pela noite/ }));
 
     expect(onToggleTheme).toHaveBeenCalledOnce();
-  });
-});
-
-describe("SkyCard", () => {
-  it("tells the hour, the weather and the visits, under the sky there is", async () => {
-    const { container } = render(<SkyCard visits={1217} />);
-
-    expect(await screen.findByText("26°C")).toBeInTheDocument();
-    expect(screen.getByText("Chuva fraca")).toBeInTheDocument();
-    expect(screen.getByText("1.217")).toBeInTheDocument();
-    expect(container.querySelector(".home-sky")).toHaveAttribute("data-weather", "rain");
   });
 
   it.each([
@@ -119,6 +112,24 @@ describe("SkyCard", () => {
     [95, "storm"],
   ])("draws for the weather code %s a sky with %s", (code, sky) => {
     expect(skyOf(code)).toBe(sky);
+  });
+});
+
+describe("GalleryCard", () => {
+  it("opens one drawing at a time, and the one the mouse reaches at once", () => {
+    vi.useFakeTimers();
+    const { container } = render(<GalleryCard />);
+    const drawings = [...container.querySelectorAll(".drawing")];
+    const open = () => drawings.map((drawing) => drawing.getAttribute("data-open")).indexOf("true");
+
+    expect(screen.getByRole("link", { name: /Galeria/ })).toHaveAttribute("href", "/gallery");
+    act(() => vi.advanceTimersByTime(6000));
+    expect(open()).toBe(1);
+
+    fireEvent.mouseEnter(screen.getByRole("link"));
+    fireEvent.mouseEnter(drawings[4]);
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(open()).toBe(4);
   });
 });
 

@@ -18,6 +18,8 @@ interface ShoreProps {
   world: RefObject<HTMLElement | null>;
   /** The project that is open, or "" on the map. */
   at: string;
+  /** Where the visitor is coming from, until they arrive. */
+  from: string | null;
   found: Project[];
   filter: Filter;
   onFilter: (filter: Filter) => void;
@@ -31,7 +33,7 @@ interface ShoreProps {
  * that is pointed at and says what that is. In a project it stands on the name of where it is, among the
  * names the filter keeps, with the way to the others, back to the map and to another filter.
  */
-export function Shore({ world, at, found, filter, onFilter, previous, next, onGo }: ShoreProps) {
+export function Shore({ world, at, from, found, filter, onFilter, previous, next, onGo }: ShoreProps) {
   const { t } = useTranslation("projects");
   const crab = useRef<HTMLDivElement>(null);
   const names = useRef<HTMLOListElement>(null);
@@ -42,7 +44,12 @@ export function Shore({ world, at, found, filter, onFilter, previous, next, onGo
   useEffect(() => setReady(true), []);
 
   const isOpen = at !== "";
+  // On the way back to the map its ways fade out, instead of being gone at once.
+  const isLeaving = !isOpen && Boolean(from);
   const says = pointed && !isOpen ? pointed.text : null;
+  // What it said stays written while the balloon goes.
+  const said = useRef("");
+  if (says) said.current = says;
   const greets = useMoment(isOpen ? null : "map", GREETS_FOR_MS);
   const cheers = useMoment(isOpen && ready ? at : null, CHEERS_FOR_MS);
   const nobodyThere = useNobodyThere(ASLEEP_AFTER_MS);
@@ -130,8 +137,8 @@ export function Shore({ world, at, found, filter, onFilter, previous, next, onGo
         <Decor kind="bucket" colors={["#1f9fb4", "#fffaf0"]} className="shore-bucket" />
         <Decor kind="starfish" colors={["#ff8a6b", "#ffd9c2"]} className="shore-starfish" />
       </div>
-      {isOpen && ready && (
-        <nav className="shore-ways" aria-label={t("beach.nav")}>
+      {(isOpen || isLeaving) && ready && (
+        <nav className="shore-ways" inert={isLeaving} aria-label={t("beach.nav")}>
           <button type="button" className="shore-all" onClick={() => onGo("")} aria-label={t("beach.map")}>
             <FiGrid size={18} aria-hidden />
             <span>{t("beach.map")}</span>
@@ -158,7 +165,7 @@ export function Shore({ world, at, found, filter, onFilter, previous, next, onGo
                 <a
                   href={`/projects/${project.id}`}
                   draggable={false}
-                  aria-current={project.id === at ? "page" : undefined}
+                  aria-current={project.id === (at || from) ? "page" : undefined}
                   onClick={(event) => {
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                     event.preventDefault();
@@ -184,7 +191,7 @@ export function Shore({ world, at, found, filter, onFilter, previous, next, onGo
         <Crab alive mood={mood} />
         {/* The sign itself says it to screen readers. */}
         <p className="shore-says" aria-hidden="true" data-on={says ? "" : undefined}>
-          {says}
+          {says ?? said.current}
         </p>
       </div>
     </div>

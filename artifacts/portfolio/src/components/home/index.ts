@@ -1,5 +1,4 @@
 export { AboutCard } from "./AboutCard";
-export { HelloCard } from "./HelloCard";
 export { ProjectsCard } from "./ProjectsCard";
 export { GitHubCard } from "./GitHubCard";
 export { WowCard } from "./WowCard";
@@ -10,4 +9,3 @@ export { GalleryCard } from "./GalleryCard";
 export { MusicCard } from "./MusicCard";
 export { SteamCard } from "./SteamCard";
 export { WorkoutCard } from "./WorkoutCard";
-export { SkyCard } from "./SkyCard";

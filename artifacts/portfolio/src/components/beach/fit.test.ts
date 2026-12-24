@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitSigns, signHeight } from "./fit";
+import { fitSigns, rowsOf, signHeight } from "./fit";
 
 const GAP = { x: 14, y: 24 };
 
@@ -27,5 +27,16 @@ describe("fitSigns", () => {
 
     expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
     expect(sizes[0]).toBeLessThan(sizes[4]);
+  });
+});
+
+describe("rowsOf", () => {
+  it.each([
+    [32, 8, [9, 8, 8, 7]],
+    [32, 11, [11, 11, 10]],
+    [33, 8, [7, 7, 7, 6, 6]],
+    [5, 8, [5]],
+  ])("puts %i signs, about %i across, in rows with fewer of them nearer", (count, columns, rows) => {
+    expect(rowsOf(count, columns)).toEqual(rows);
   });
 });

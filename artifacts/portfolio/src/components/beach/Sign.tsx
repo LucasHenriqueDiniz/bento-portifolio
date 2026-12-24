@@ -5,7 +5,7 @@ import { FiArrowUpRight } from "react-icons/fi";
 import type { Project } from "@/constants";
 import { Decor } from "./Decor";
 import { lookOf } from "./look";
-import { lastYear } from "./shelf";
+import { lastYear, leanOf, shortName } from "./shelf";
 
 export const STATUS: Record<NonNullable<Project["status"]>, { color: string; pt: string; en: string }> = {
   completed: { color: "#16935b", pt: "Concluído", en: "Completed" },
@@ -36,17 +36,25 @@ interface SignProps {
   /** How wide it is on the screen, for the browser to pick the size of the picture. */
   sizes: string;
   i: number;
+  /** How many there are in its row, for each number of columns of the map. */
+  across: Record<string, number>;
 }
 
-/** A project on the beach: a sign with its picture and its name, and with more to say the larger it is. */
-export const Sign = memo(function Sign({ project, lang, out, sizes, i }: SignProps) {
+/** How far each one is from the line of its row, for them not to stand like soldiers. */
+const STEPS = [-6, 4, -3, 7, -8, 3, -2, 6];
+
+/**
+ * A project on the beach: a sign with its picture and its name, and with more to say the larger it is. It
+ * is the same one that stands on the project's page (ProjectView.tsx), only smaller.
+ */
+export const Sign = memo(function Sign({ project, lang, out, sizes, i, across }: SignProps) {
   const { t } = useTranslation("projects");
   const { id, name, image, featured, status, category, year } = project;
   const outside = outsideLink(project);
 
   return (
-    <li className="sign" data-id={id} data-out={out || undefined} style={{ ["--tilt" as string]: `${[-0.9, 0.7, -0.4, 1][(i * 7) % 4]}deg` }}>
-      <div className="sign-body">
+    <li className="sign signpost" data-id={id} data-out={out || undefined} style={{ ["--lean" as string]: leanOf(project), ["--step" as string]: `${STEPS[i % STEPS.length]}px`, ...across }}>
+      <div className="sign-body signpost-body">
         <Link
           href={`/projects/${id}`}
           state={{ fromMap: true }}
@@ -55,25 +63,30 @@ export const Sign = memo(function Sign({ project, lang, out, sizes, i }: SignPro
           onPointerEnter={() => bring(project)}
           onFocus={() => bring(project)}
         >
-          <span className="sign-board">
-            {image ? (
-              <img
-                src={thumbOf(project)}
-                srcSet={`/projects/thumbs/small/${id}.webp 320w, ${thumbOf(project)} 640w`}
-                sizes={sizes}
-                alt=""
-                width={640}
-                height={400}
-                loading={i < 12 ? "eager" : "lazy"}
-                decoding="async"
-                draggable={false}
-              />
-            ) : (
-              <span className="beach-noimage beach-title" aria-hidden="true" style={{ background: lookOf(project).colors[0] }}>{name}</span>
-            )}
+          <span className="signpost-frame">
+            <span className="signpost-picture">
+              {image ? (
+                <img
+                  src={thumbOf(project)}
+                  srcSet={`/projects/thumbs/small/${id}.webp 320w, ${thumbOf(project)} 640w`}
+                  sizes={sizes}
+                  alt=""
+                  width={640}
+                  height={400}
+                  loading={i < 12 ? "eager" : "lazy"}
+                  decoding="async"
+                  draggable={false}
+                />
+              ) : (
+                <span className="beach-noimage beach-title" aria-hidden="true" style={{ background: lookOf(project).colors[0] }}>{name}</span>
+              )}
+            </span>
           </span>
-          <span className="sign-text">
-            <h2 className="sign-name beach-title">{name}</h2>
+          <span className="signpost-plank sign-text">
+            <h2 className="sign-name beach-title">
+              {shortName(project)}
+              {name !== shortName(project) && <span className="sign-more">{name.slice(shortName(project).length)}</span>}
+            </h2>
             <span className="sign-line">{lang === "en" ? project.highlightEn : project.highlight}</span>
             <span className="sign-facts">
               {status && <span className="beach-status" style={{ ["--status" as string]: STATUS[status].color }}>{STATUS[status][lang]}</span>}
@@ -88,7 +101,7 @@ export const Sign = memo(function Sign({ project, lang, out, sizes, i }: SignPro
             <FiArrowUpRight size={14} aria-hidden />
           </a>
         )}
-        {featured && <Decor kind="starfish" colors={["#ff6542", "#ffd9c2"]} className="sign-star" />}
+        {featured && <Decor kind="starfish" colors={["#ff6542", "#ffd9c2"]} className="signpost-star" />}
       </div>
     </li>
   );

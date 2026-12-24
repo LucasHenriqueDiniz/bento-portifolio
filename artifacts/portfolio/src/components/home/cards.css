@@ -166,31 +166,35 @@
 .polaroid img { display: block; width: 100%; height: auto; object-fit: cover; background: #e9e2d8; }
 .polaroid-caption { display: flex; aspect-ratio: 0.88 / 0.17; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; font-family: Georgia, serif; font-style: italic; line-height: 1; }
 
-.photos { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; border-radius: 19px; outline: none; }
-.photos:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+/* The towel is on the card itself, for the glow of its border to pass under the photos. */
+.photos-towel {
+  background:
+    linear-gradient(90deg, transparent 14px, #fff3d9 14px 19px, #f0683f 19px 41px, #fff3d9 41px 46px, transparent 46px),
+    linear-gradient(270deg, transparent 14px, #fff3d9 14px 19px, #f0683f 19px 41px, #fff3d9 41px 46px, transparent 46px),
+    repeating-linear-gradient(90deg, #ffffff12 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(#00000010 0 2px, transparent 2px 5px),
+    #12909f;
+}
+.dark .photos-towel { background-color: #0f5f70; }
+.photos { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; border-radius: 20px; outline: none; }
+.photos:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
 .photos-pile { position: absolute; inset: 0; transition: opacity 0.2s; }
 .photos[data-away="true"] .photos-pile { opacity: 0; }
 .photos .polaroid {
-  --wide: min(46cqw, 60cqh);
-  --out: calc(var(--n) - 1.5);
+  --wide: min(41cqw, 55cqh);
+  --out: 1;
   position: absolute;
   left: calc(50% - var(--wide) / 2);
-  top: calc(46% - var(--wide) * 0.555);
+  top: calc(50% - var(--wide) * 0.555);
   width: var(--wide);
-  z-index: calc(9 - var(--n));
-  transform: translate(calc(var(--n) * 9% - 6%), calc(var(--n) * -3%)) rotate(calc(var(--n) * 8deg - 7deg));
+  padding: calc(var(--wide) * 0.055) calc(var(--wide) * 0.055) 0;
+  transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) rotate(calc(var(--turn) * 1deg));
   transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.4, 1);
 }
-.photos .polaroid { padding: calc(var(--wide) * 0.06) calc(var(--wide) * 0.06) 0; }
 .photos .polaroid img { aspect-ratio: 1; }
-.photos .polaroid-caption { font-size: 9px; }
-.photos:is(:hover, :focus-visible) .polaroid { transform: translate(calc(var(--out) * 28%), calc(var(--out) * var(--out) * 4% - 6%)) rotate(calc(var(--out) * 9deg)); }
-/* With the room of two cards they lie side by side. */
-@container card (min-width: 330px) {
-  .photos .polaroid { transform: translate(calc(var(--out) * 76%), calc(var(--out) * var(--out) * 3% - 3%)) rotate(calc(var(--out) * 7deg)); }
-  .photos:is(:hover, :focus-visible) .polaroid { transform: translate(calc(var(--out) * 92%), calc(var(--out) * var(--out) * -3% + 3%)) rotate(calc(var(--out) * -6deg)); }
-}
-.photos-open { position: absolute; inset: auto 0 9px; z-index: 10; text-align: center; font-size: 11px; font-weight: 600; color: var(--text-sub); }
+.photos .polaroid-caption { font-size: 11px; }
+.photos:is(:hover, :focus-visible) .polaroid { --out: 1.09; transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) rotate(calc(var(--turn) * -0.6deg)); }
+.photos-open { position: absolute; bottom: 12px; left: 50%; z-index: 10; transform: translateX(-50%); border-radius: 999px; background: #1c1633; color: #fff6e6; padding: 6px 13px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgb(0 0 0 / 0.3); }
 
 /* The photos thrown over the page. */
 .table { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; border: 0; padding: 0; background: rgba(22, 14, 12, 0.74); color: #fff; animation: table-in 0.25s; transition: background-color 0.3s; }
@@ -211,11 +215,19 @@
 .table-close { position: absolute; right: 12px; top: 12px; z-index: 60; display: flex; height: 44px; width: 44px; align-items: center; justify-content: center; border-radius: 50%; background: #fffdf8; color: #111; transition: opacity 0.2s; }
 .table-close:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
+/* ── The drawings, as strips ── */
+.drawings { position: relative; display: flex; height: 100%; gap: 3px; background: var(--bg-panel); outline: none; }
+.drawings:focus-visible { box-shadow: inset 0 0 0 3px var(--accent); }
+.drawing { position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; transition: flex-grow 0.55s cubic-bezier(0.3, 0.8, 0.25, 1); }
+.drawing[data-open="true"] { flex-grow: 5; }
+.drawing img { width: 100%; height: 100%; object-fit: cover; }
+.drawings-words { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; padding: 34px 14px 11px; color: #fff; background: linear-gradient(transparent, rgb(20 12 10 / 0.82)); pointer-events: none; }
+
 /* ── The line of time ── */
 .timeline { --study: #0d7f99; --study-soft: rgba(13, 127, 153, 0.13); display: flex; height: 100%; flex-direction: column-reverse; gap: 12px; padding: 14px; }
 .dark .timeline { --study: #63c5d8; --study-soft: rgba(99, 197, 216, 0.2); }
 .timeline-chart { position: relative; display: flex; min-width: 0; flex: 1; flex-direction: column; justify-content: space-between; gap: 3px; border-right: 2px dashed var(--border-hover); padding-right: 4px; }
-.dark .timeline-chart { border-color: #4a4a4a; }
+.dark .timeline-chart { border-color: #5a536a; }
 .timeline-lanes { display: grid; grid-template-columns: 100%; gap: 4px; }
 .timeline-lanes li { grid-column: 1; min-width: 22px; pointer-events: none; }
 .timeline-bar {
@@ -254,7 +266,7 @@
 .timeline-name { line-height: 22px; white-space: nowrap; font-size: 10.5px; font-weight: 600; }
 .timeline-years { position: relative; height: 13px; }
 .timeline-years > span { position: absolute; top: 0; height: 13px; border-left: 1px solid var(--border-hover); container-type: inline-size; }
-.dark .timeline-years > span { border-color: #4a4a4a; }
+.dark .timeline-years > span { border-color: #5a536a; }
 .timeline-years > span > span { display: block; padding-left: 4px; font-size: 10px; line-height: 13px; font-weight: 600; color: var(--text-faint); font-variant-numeric: tabular-nums; }
 @container (max-width: 25px) { .timeline-years > span > span { display: none; } }
 .timeline-awards { position: relative; height: 16px; }
@@ -310,6 +322,6 @@
   .cover:hover { transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flip-body, .towel, .towel *, .games-pile li, .photos .polaroid, .home-cloud, .home-sun, .wow-far, .wow-near { transition-duration: 0.01ms; }
+  .flip-body, .towel, .towel *, .games-pile li, .photos .polaroid, .drawing, .home-cloud, .home-sun, .wow-far, .wow-near { transition-duration: 0.01ms; }
   .record-disc, .timeline-pulse, .wow-level-up, .timeline-story { animation: none; }
 }

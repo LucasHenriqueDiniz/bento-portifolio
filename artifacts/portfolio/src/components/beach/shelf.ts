@@ -24,6 +24,10 @@ export const SHELF: Project[] = [...projects].sort((a, b) => {
   return byYear || (a.priority ?? 999) - (b.priority ?? 999);
 });
 
+const LEANS = [-1.1, 0.8, -0.5, 1.2, -0.8, 0.5, 1];
+/** How much a project's sign leans, on the map and from the sand. */
+export const leanOf = ({ id }: Pick<Project, "id">) => `${LEANS[SHELF.findIndex((project) => project.id === id) % LEANS.length]}deg`;
+
 /** The name of a project without what comes after a dash: "Teste de QI - Quiz de Lógica". */
 export const shortName = ({ name }: Pick<Project, "name">) => name.split(" - ")[0];
 

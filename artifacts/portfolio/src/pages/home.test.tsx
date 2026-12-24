@@ -1,5 +1,5 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { expect, it, vi } from "vitest";
+import { render } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import "@/i18n";
 import Home from "./home";
@@ -45,19 +45,6 @@ function cardsWith(changed: Record<string, Answer> = {}) {
   };
 }
 
-const visit = (address: string) => {
-  const url = new URL(address);
-  vi.stubGlobal("location", { ...window.location, hostname: url.hostname, search: url.search, pathname: url.pathname, href: url.href, origin: url.origin });
-};
-
-beforeEach(() => {
-  localStorage.clear();
-  visit("https://lucashdo.com/");
-});
-afterEach(() => {
-  vi.unstubAllGlobals();
-});
-
 it("has no tech stack card, not even in the place of a card without data", () => {
   const { names } = cardsWith({ useGetWowCharacterCached: NOTHING });
 
@@ -88,21 +75,4 @@ it.each([
   ["the top lists alone", { useGetNowPlaying: NOTHING }],
 ])("has a music card with %s", (_, changed) => {
   expect(cardsWith(changed).names).toContain("music");
-});
-
-it("has one arrangement on the site, and the choice between the two only on a preview", () => {
-  visit("https://lucashdo.com/?home=a");
-  cardsWith();
-  expect(screen.queryByRole("group", { name: /Arrumação/ })).not.toBeInTheDocument();
-  expect(document.querySelector("[data-card=hello]")).not.toBeNull();
-});
-
-it("remembers on a preview the arrangement picked", () => {
-  visit("https://branch.lucashdo-portfolio.pages.dev/");
-  cardsWith();
-
-  fireEvent.click(screen.getByRole("button", { name: /^A/ }));
-
-  expect(document.querySelector("[data-card=hello]")).toBeNull();
-  expect(localStorage.getItem("preview-home")).toBe("a");
 });

@@ -6,6 +6,7 @@ import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { projectDescriptionLines } from "@/lib/seo";
 import { Decor } from "./Decor";
 import { lookOf } from "./look";
+import { leanOf } from "./shelf";
 import { STATUS, thumbOf } from "./Sign";
 
 /** Button text for a project's download link: the store's name when it is a store, "Download" otherwise. */
@@ -36,63 +37,72 @@ function Pictures({ project, isEn }: { project: Project; isEn: boolean }) {
   const turn = (by: number) => setIndex((i) => (i + by + pictures.length) % pictures.length);
 
   return (
-    <div className="beach-board beach-gallery">
-      <div
-        className="beach-screen"
-        // The sign's small copy, for the board not to be blank until the picture arrives.
-        style={project.image ? { backgroundImage: `url(${thumbOf(project)})` } : undefined}
-        onTouchStart={many ? (event) => { event.stopPropagation(); from.current = event.touches[0].clientX; } : undefined}
-        onTouchEnd={many ? (event) => {
-          event.stopPropagation();
-          const moved = event.changedTouches[0].clientX - (from.current ?? 0);
-          if (Math.abs(moved) > SWIPE_PX) turn(moved < 0 ? 1 : -1);
-        } : undefined}
-      >
-        <AnimatePresence initial={false}>
-          {picture ? (
-            <motion.img
-              key={picture}
-              src={picture}
-              alt={`${project.name} — ${index + 1}`}
-              draggable={false}
-              initial={onScreen ? false : { opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
-            />
-          ) : (
-            <div className="beach-noimage beach-title" aria-hidden="true" style={{ background: lookOf(project).colors[0] }}>{project.name}</div>
-          )}
-        </AnimatePresence>
-        {many && (
-          <>
-            <button type="button" onClick={() => turn(-1)} aria-label={isEn ? "Previous image" : "Imagem anterior"}>
-              <FiChevronLeft size={22} aria-hidden />
-            </button>
-            <button type="button" onClick={() => turn(1)} aria-label={isEn ? "Next image" : "Próxima imagem"}>
-              <FiChevronRight size={22} aria-hidden />
-            </button>
-            <span className="beach-many">
-              {String(index + 1).padStart(2, "0")} / {String(pictures.length).padStart(2, "0")}
-            </span>
-          </>
-        )}
-      </div>
-      {many && (
-        <div className="beach-thumbs">
-          {pictures.map((img, i) => (
-            <button
-              key={img}
-              type="button"
-              onClick={() => setIndex(i)}
-              aria-label={`${isEn ? "Show image" : "Mostrar imagem"} ${i + 1}`}
-              aria-current={i === index ? "true" : undefined}
-            >
-              <img src={img} alt="" loading="lazy" />
-            </button>
-          ))}
+    <div className="beach-gallery signpost" style={{ ["--lean" as string]: leanOf(project) }}>
+      <div className="signpost-body">
+        <div className="signpost-frame">
+          <div
+            className="signpost-picture beach-screen"
+            // The sign's small copy, for the board not to be blank until the picture arrives.
+            style={project.image ? { backgroundImage: `url(${thumbOf(project)})` } : undefined}
+            onTouchStart={many ? (event) => { event.stopPropagation(); from.current = event.touches[0].clientX; } : undefined}
+            onTouchEnd={many ? (event) => {
+              event.stopPropagation();
+              const moved = event.changedTouches[0].clientX - (from.current ?? 0);
+              if (Math.abs(moved) > SWIPE_PX) turn(moved < 0 ? 1 : -1);
+            } : undefined}
+          >
+            <AnimatePresence initial={false}>
+              {picture ? (
+                <motion.img
+                  key={picture}
+                  src={picture}
+                  alt={`${project.name} — ${index + 1}`}
+                  draggable={false}
+                  initial={onScreen ? false : { opacity: 0, x: 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+                />
+              ) : (
+                <div className="beach-noimage beach-title" aria-hidden="true" style={{ background: lookOf(project).colors[0] }}>{project.name}</div>
+              )}
+            </AnimatePresence>
+            {many && (
+              <>
+                <button type="button" onClick={() => turn(-1)} aria-label={isEn ? "Previous image" : "Imagem anterior"}>
+                  <FiChevronLeft size={22} aria-hidden />
+                </button>
+                <button type="button" onClick={() => turn(1)} aria-label={isEn ? "Next image" : "Próxima imagem"}>
+                  <FiChevronRight size={22} aria-hidden />
+                </button>
+                <span className="beach-many">
+                  {String(index + 1).padStart(2, "0")} / {String(pictures.length).padStart(2, "0")}
+                </span>
+              </>
+            )}
+          </div>
         </div>
-      )}
+        <div className="signpost-plank beach-plank">
+          {many ? (
+            <div className="beach-thumbs">
+              {pictures.map((img, i) => (
+                <button
+                  key={img}
+                  type="button"
+                  onClick={() => setIndex(i)}
+                  aria-label={`${isEn ? "Show image" : "Mostrar imagem"} ${i + 1}`}
+                  aria-current={i === index ? "true" : undefined}
+                >
+                  <img src={img} alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p>{[isEn ? project.typeEn : project.type, project.year].filter(Boolean).join(" · ")}</p>
+          )}
+        </div>
+        {project.featured && <Decor kind="starfish" colors={["#ff6542", "#ffd9c2"]} className="signpost-star" />}
+      </div>
     </div>
   );
 }

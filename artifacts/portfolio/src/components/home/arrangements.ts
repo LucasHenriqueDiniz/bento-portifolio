@@ -5,125 +5,75 @@
  */
 export const CARDS = {
   A: "about",
-  H: "hello",
   P: "projects",
-  W: "wow",
-  E: "experience",
-  G: "github",
-  N: "anime",
   D: "photos",
-  Y: "gallery",
+  N: "anime",
+  E: "experience",
   M: "music",
-  S: "steam",
+  W: "wow",
+  G: "github",
   T: "workout",
-  K: "sky",
+  S: "steam",
+  Y: "gallery",
 } as const;
 
 type Letter = keyof typeof CARDS;
 export type CardName = (typeof CARDS)[Letter];
 
-const WIDTHS = ["phone", "tablet", "wide"] as const;
+export const MAPS = {
+  wide: `
+    A A P P D D
+    N N P P D D
+    E E E M W W
+    G G T S Y Y`,
+  tablet: `
+    A A D D
+    P P D D
+    P P N N
+    E E E M
+    W W G G
+    T S Y Y`,
+  phone: `
+    A A
+    A A
+    A A
+    P P
+    P P
+    P P
+    P P
+    D D
+    D D
+    D D
+    E E
+    E E
+    E E
+    W W
+    W W
+    N N
+    N N
+    M S
+    M S
+    G G
+    G G
+    T Y
+    T Y`,
+};
+type Width = keyof typeof MAPS;
 
-interface Arrangement extends Record<(typeof WIDTHS)[number], string> {
-  /** Who takes the place of a card with nothing to show, by preference. Without one here, any neighbor. */
-  heirs: Partial<Record<Letter, string>>;
-}
-
-export const ARRANGEMENTS = {
-  a: {
-    wide: `
-      A A P P W W
-      D D P P N N
-      G G E E E M
-      T T Y Y K S`,
-    tablet: `
-      A A A A
-      P P N N
-      P P W W
-      E E E M
-      D D G G
-      T T K S
-      Y Y Y Y`,
-    phone: `
-      A A
-      A A
-      P P
-      P P
-      P P
-      P P
-      E E
-      E E
-      E E
-      W W
-      W W
-      N N
-      N N
-      M S
-      M S
-      D Y
-      D Y
-      G G
-      G G
-      T T
-      T T
-      K K`,
-    heirs: { W: "N", M: "ES", S: "KM", T: "YG" },
-  },
-  b: {
-    wide: `
-      H H P P N N
-      H H P P D S
-      H H E E E M
-      W W G G T Y`,
-    tablet: `
-      H H H H
-      H H H H
-      P P N N
-      P P D S
-      E E E M
-      W W G G
-      T T Y Y`,
-    phone: `
-      H H
-      H H
-      H H
-      H H
-      P P
-      P P
-      P P
-      P P
-      E E
-      E E
-      E E
-      W W
-      W W
-      N N
-      N N
-      M S
-      M S
-      D Y
-      D Y
-      G G
-      G G
-      T T
-      T T`,
-    heirs: { W: "H", M: "E", S: "DM", T: "YG" },
-  },
-} satisfies Record<string, Arrangement>;
-
-export type ArrangementName = keyof typeof ARRANGEMENTS;
+/** Who takes the place of a card with nothing to show, by preference. Without one here, any neighbor. */
+const HEIRS: Partial<Record<Letter, string>> = { W: "D", M: "ES", S: "YM", T: "GY" };
 
 /**
  * The map without the cards in `missing`, and with no hole where they were: a row that was only theirs
  * goes, unless the rows have a screen to fill, and in the others a card beside them grows into their cells.
  */
-export function settle(map: string, missing: string, heirs: Arrangement["heirs"] = {}, keepRows = false): string[][] {
+export function settle(map: string, missing: string, keepRows = false): string[][] {
   let rows = map.trim().split("\n").map((row) => row.trim().split(/\s+/));
   if (!keepRows) rows = rows.filter((row) => row.some((letter) => !missing.includes(letter)));
 
   const grow = (gone: string): boolean => {
     const present = [...new Set(rows.flat())].filter((letter) => !missing.includes(letter));
-    const heir = [...(heirs[gone as Letter] ?? ""), ...present].find((letter) => present.includes(letter) && isBlock(rows, gone, letter));
+    const heir = [...(HEIRS[gone as Letter] ?? ""), ...present].find((letter) => present.includes(letter) && isBlock(rows, gone, letter));
     if (heir) rows = rows.map((row) => row.map((letter) => (letter === gone ? heir : letter)));
     return Boolean(heir);
   };
@@ -144,17 +94,15 @@ function isBlock(rows: string[][], one: string, other: string) {
   return cells.length === (Math.max(...xs) - Math.min(...xs) + 1) * (Math.max(...ys) - Math.min(...ys) + 1);
 }
 
-/** The arrangement as the variables home.css reads, for the cards there are. */
-export function gridAreas(name: ArrangementName, missing: CardName[]): Record<`--${(typeof WIDTHS)[number]}`, string> {
-  const { heirs, ...maps } = ARRANGEMENTS[name];
+/** The maps as the variables home.css reads, for the cards there are. */
+export function gridAreas(missing: CardName[]): Record<`--${Width}`, string> {
   const letters = Object.keys(CARDS).filter((letter) => missing.includes(CARDS[letter as Letter])).join("");
-  const areas = (width: (typeof WIDTHS)[number]) =>
-    settle(maps[width], letters, heirs, width === "wide")
+  const areas = (width: Width) =>
+    settle(MAPS[width], letters, width === "wide")
       .map((row) => `"${row.map((letter) => CARDS[letter as Letter]).join(" ")}"`)
       .join(" ");
   return { "--phone": areas("phone"), "--tablet": areas("tablet"), "--wide": areas("wide") };
 }
 
-/** The cards of an arrangement, in the order the map of the phone shows them. */
-export const cardsOf = (name: ArrangementName): CardName[] =>
-  [...new Set(ARRANGEMENTS[name].phone.trim().split(/\s+/))].map((letter) => CARDS[letter as Letter]);
+/** The cards in the order the map of the phone shows them. */
+export const CARDS_IN_ORDER = [...new Set(MAPS.phone.trim().split(/\s+/))].map((letter) => CARDS[letter as Letter]);
