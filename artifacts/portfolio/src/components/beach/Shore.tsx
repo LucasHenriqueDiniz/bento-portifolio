@@ -13,6 +13,9 @@ const WIDE = "(min-width: 900px)";
 const GREETS_FOR_MS = 4_000;
 const CHEERS_FOR_MS = 1_300;
 const ASLEEP_AFTER_MS = 40_000;
+/** From the middle of the crab to the balloon, and from the balloon to the edge of the screen. */
+const REACH = 62;
+const EDGE = 12;
 
 interface ShoreProps {
   world: RefObject<HTMLElement | null>;
@@ -38,7 +41,9 @@ export function Shore({ world, at, from, found, filter, onFilter, previous, next
   const crab = useRef<HTMLDivElement>(null);
   const names = useRef<HTMLOListElement>(null);
   const walker = useRef<ReturnType<typeof makeWalker>>(null);
-  const [pointed, setPointed] = useState<{ id: string; text: string } | null>(null);
+  const balloon = useRef<HTMLParagraphElement>(null);
+  const balloonWidth = useRef(0);
+  const [pointed, setPointed] = useState<{ id: string; text: string; side: "left" | "right" } | null>(null);
   // Not in the server's HTML: it would repeat every project's name in the page of each one.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
@@ -48,21 +53,35 @@ export function Shore({ world, at, from, found, filter, onFilter, previous, next
   const isLeaving = !isOpen && Boolean(from);
   const says = pointed && !isOpen ? pointed.text : null;
   // What it said stays written while the balloon goes.
-  const said = useRef("");
-  if (says) said.current = says;
+  const said = useRef({ text: "", side: "right" as "left" | "right" });
+  if (says) said.current = { text: says, side: pointed!.side };
   const greets = useMoment(isOpen ? null : "map", GREETS_FOR_MS);
   const cheers = useMoment(isOpen && ready ? at : null, CHEERS_FOR_MS);
   const nobodyThere = useNobodyThere(ASLEEP_AFTER_MS);
   const mood: CrabMood = cheers ? "happy" : found.length === 0 && !isOpen ? "lost" : says ? "point" : nobodyThere ? "asleep" : greets ? "wave" : "calm";
 
+  // The balloon goes with the crab, and stays whole on the screen while it is still on the way.
+  const keepWhole = (x: number) => {
+    if (!balloon.current || !balloonWidth.current) return;
+    const over = said.current.side === "right" ? Math.min(0, window.innerWidth - EDGE - (x + REACH + balloonWidth.current)) : Math.max(0, EDGE - (x - REACH - balloonWidth.current));
+    balloon.current.style.translate = `${over.toFixed(1)}px 0`;
+  };
+
   useLayoutEffect(() => {
     if (!crab.current) return;
-    const made = makeWalker(crab.current, (ground) => {
+    const made = makeWalker(crab.current, ({ x, ground }) => {
       if (names.current) names.current.scrollLeft = ground;
+      keepWhole(x);
     });
     walker.current = made;
     return () => made.stop();
   }, []);
+
+  useLayoutEffect(() => {
+    if (!says) return;
+    balloonWidth.current = balloon.current!.offsetWidth;
+    keepWhole(walker.current!.now.x);
+  }, [says]);
 
   // On the map: beside the sign pointed at or, on a phone, along as the page is read.
   useEffect(() => {
@@ -84,7 +103,7 @@ export function Shore({ world, at, from, found, filter, onFilter, previous, next
       // To the left of it, with the claw under it and room for what it says.
       const x = Math.min(root.clientWidth - 90, Math.max(70, left + width * 0.2));
       if (wide) walker.current?.to({ x }, still);
-      setPointed({ id: sign.dataset.id!, text: sign.querySelector(".sign-line")?.textContent ?? "" });
+      setPointed({ id: sign.dataset.id!, text: sign.querySelector(".sign-line")?.textContent ?? "", side: x > root.clientWidth / 2 ? "left" : "right" });
     };
     const leave = (event: Event) => {
       const to = (event as PointerEvent | FocusEvent).relatedTarget as Element | null;
@@ -190,8 +209,8 @@ export function Shore({ world, at, from, found, filter, onFilter, previous, next
       <div ref={crab} className="shore-crab">
         <Crab alive mood={mood} />
         {/* The sign itself says it to screen readers. */}
-        <p className="shore-says" aria-hidden="true" data-on={says ? "" : undefined}>
-          {says ?? said.current}
+        <p ref={balloon} className="shore-says" aria-hidden="true" data-side={said.current.side} data-on={says ? "" : undefined}>
+          {said.current.text}
         </p>
       </div>
     </div>

@@ -549,7 +549,8 @@ html:has(.world) { scrollbar-gutter: stable; }
 .world[data-at="map"] .shore-crab { bottom: 12px; }
 .shore-crab .crab { pointer-events: auto; cursor: pointer; }
 .shore-crab .crab-snore { color: var(--beach-ink); }
-.shore-says { position: absolute; left: calc(100% + 10px); bottom: 14px; width: max-content; max-width: min(60ch, 46vw); padding: 9px 15px; border-radius: 15px 15px 15px 4px; background: var(--beach-board); font-size: 15px; font-weight: 550; line-height: 1.3; opacity: 0; scale: 0.9; transform-origin: 0 100%; transition: opacity 0.15s, scale 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.shore-says { position: absolute; left: calc(100% + 10px); bottom: 14px; width: max-content; max-width: min(60ch, 42vw); padding: 9px 15px; border-radius: 15px 15px 15px 4px; background: var(--beach-board); font-size: 15px; font-weight: 550; line-height: 1.3; opacity: 0; scale: 0.9; transform-origin: 0 100%; transition: opacity 0.15s, scale 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.shore-says[data-side="left"] { left: auto; right: calc(100% + 10px); border-radius: 15px 15px 4px; transform-origin: 100% 100%; }
 .shore-says[data-on] { opacity: 1; scale: 1; }
 @media (max-width: 899px) { .shore-says { display: none; } }
 @media (min-width: 900px) {

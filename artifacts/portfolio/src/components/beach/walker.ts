@@ -12,7 +12,7 @@ interface Walk {
  * Walks the crab along: `to` gives it somewhere to be and, where the ground moves under it, how far that
  * goes too. It moves the elements itself, frame by frame, and the legs keep the pace (crab.css).
  */
-export function makeWalker(crab: HTMLElement, moveGround: (ground: number) => void) {
+export function makeWalker(crab: HTMLElement, onMove: (now: Readonly<Walk>) => void) {
   const now: Walk = { x: NaN, ground: 0 };
   const goal: Walk = { x: 0, ground: 0 };
   let frame = 0;
@@ -22,7 +22,7 @@ export function makeWalker(crab: HTMLElement, moveGround: (ground: number) => vo
 
   const place = () => {
     crab.style.transform = `translate3d(${now.x.toFixed(1)}px,0,0)`;
-    moveGround(now.ground);
+    onMove(now);
   };
   const paint = (time: number) => {
     const elapsed = Math.min(40, time - before || 16);
@@ -55,6 +55,7 @@ export function makeWalker(crab: HTMLElement, moveGround: (ground: number) => vo
         frame = requestAnimationFrame(paint);
       }
     },
+    now: now as Readonly<Walk>,
     stop: () => cancelAnimationFrame(frame),
   };
 }
