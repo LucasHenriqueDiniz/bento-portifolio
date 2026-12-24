@@ -9,7 +9,6 @@ import { Scene } from "@/components/beach/Scene";
 import { Crab } from "@/components/crab/Crab";
 import { useCopy } from "@/hooks/useCopy";
 import { useTheme } from "@/hooks/useTheme";
-import "@/components/beach/stand.css";
 
 interface DonateMethod {
   id: string;
