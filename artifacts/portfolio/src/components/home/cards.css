@@ -143,7 +143,7 @@
 @keyframes record-turn { to { transform: rotate(1turn); } }
 /* With the mouse there it comes into the card, and the music out of it. */
 .record { transition: translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), scale 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.player:hover .record { translate: -7% 6%; scale: 1.08; }
+.player:hover .record { translate: -9% -1%; scale: 1.06; } /* No lower than it was: the words are right under it. */
 .record-disc { transition: rotate 0.25s ease-out; }
 .record-note { position: absolute; left: calc(-4% - var(--i) * 13%); top: calc(52% - var(--i) * 17%); width: 17%; height: auto; opacity: 0; color: var(--text-main); stroke-width: 2.4; }
 .player:hover .record-note { animation: record-note 1.7s ease-out calc(var(--i) * 0.45s) infinite; }
