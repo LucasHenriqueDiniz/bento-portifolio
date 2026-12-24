@@ -102,6 +102,6 @@ export const DEVLOG: DevlogEntry[] = [
       en: "On the first day, a blow already tore pieces off the zombie, with flesh and bone inside. The same day brought a house with things to take, and day turning into night. By the 18th, the neighborhood had zombies on the street.",
     },
     picture: { still: "diario-bairro" },
-    alt: { pt: "O bairro de casas do começo, com gramado, e um taco com pregos na mão.", en: "The suburb of the beginning, with lawns, and a nailed bat in hand." },
+    alt: { pt: "O bairro de casas do começo, com gramado na frente.", en: "The suburb of the beginning, with lawns in front." },
   },
 ];
