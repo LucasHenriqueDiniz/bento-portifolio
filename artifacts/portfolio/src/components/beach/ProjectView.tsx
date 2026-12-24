@@ -177,11 +177,17 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
                 {isEn ? "View Code" : "Ver Código"}
               </a>
             )}
+            {project.orgUrl && (
+              <a href={project.orgUrl} target="_blank" rel="noreferrer" className={`beach-button ${project.url || project.storeUrl ? "beach-button-quiet" : ""}`}>
+                <FiGithub size={17} aria-hidden />
+                {isEn ? "GitHub organization" : "Organização no GitHub"}
+              </a>
+            )}
           </div>
           {project.extraLinks && project.extraLinks.length > 0 && (
             <p className="beach-extra">
               {project.extraLinks.map((link) => (
-                <a key={link.url} href={link.url}>
+                <a key={link.url} href={link.url} onClick={link.url.startsWith("/projects/") ? go(link.url.slice("/projects/".length)) : undefined}>
                   {isEn ? link.labelEn : link.label}
                 </a>
               ))}

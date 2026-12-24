@@ -9,7 +9,7 @@ describe("content links", () => {
   it.each([
     ["contacts", contacts.map((contact) => contact.url)],
     ["jobs", jobExperiences.flatMap((job) => job.url ?? [])],
-    ["projects", projects.flatMap((project) => [project.url ?? [], project.repoUrl ?? [], project.storeUrl ?? []].flat())],
+    ["projects", projects.flatMap((project) => [project.url ?? [], project.repoUrl ?? [], project.orgUrl ?? [], project.storeUrl ?? []].flat())],
   ])("every link in %s is absolute", (_source, links) => {
     expect(links.length).toBeGreaterThan(0);
     expect(links.filter((link) => !/^(https:\/\/|mailto:)/.test(link))).toEqual([]);

@@ -195,7 +195,7 @@ describe("what a page shows without JavaScript", () => {
     const doc = parse(await (await ask(`/projects/${id}`, PORTUGUESE)).text());
 
     expect(doc.querySelector("#root")?.textContent).toContain(project.highlight);
-    for (const address of [project.url, project.repoUrl, project.storeUrl]) {
+    for (const address of [project.url, project.repoUrl, project.orgUrl, project.storeUrl]) {
       if (!address) continue;
       const link = [...doc.querySelectorAll("#root a")].find((a) => a.getAttribute("href") === address);
       expect(link, address).toBeDefined();

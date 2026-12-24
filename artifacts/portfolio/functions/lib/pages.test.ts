@@ -6,6 +6,7 @@ import { causes } from "../../src/constants/causes";
 import { projects } from "../../src/constants/projects";
 import { pageHead } from "../../src/lib/seo";
 import { PAGES } from "../../src/routes";
+import { projectDetailMarkdown } from "./markdown";
 import { findPage, visitorLang } from "./pages";
 
 const root = path.resolve(__dirname, "..", "..");
@@ -85,8 +86,15 @@ describe("structured data", () => {
   it.each([
     ["tglinks", "CreativeWork"],
     ["teste-de-qi", "SoftwareApplication"],
+    ["botschannel", "SoftwareApplication"],
   ])("calls %s, with no public code, a %s", (id, type) => {
     expect(blocksOf(id)[0]["@type"]).toBe(type);
+  });
+
+  it("does not take the organization of a project for its repository", () => {
+    expect(blocksOf("botschannel")[0]).toMatchObject({ sameAs: ["https://botschannel-showcase.pages.dev/"], codeRepository: undefined });
+    expect(projectDetailMarkdown("botschannel")).toContain("**Organização no GitHub:** https://github.com/BotsChannel");
+    expect(projectDetailMarkdown("botschannel")).not.toContain("Repositório");
   });
 
   it("gives this site no other address of its own", () => {

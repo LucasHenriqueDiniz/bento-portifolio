@@ -27,8 +27,8 @@ const methods: DonateMethod[] = [
   {
     id: "buymeacoffee",
     name: "Buy Me a Coffee",
-    description: "Uma forma simples de apoiar meu trabalho mensalmente.",
-    descriptionEn: "A simple way to support my work monthly.",
+    description: "Uma forma simples de apoiar meu trabalho.",
+    descriptionEn: "A simple way to support my work.",
     url: "https://buymeacoffee.com/lucashenriquediniz",
     icon: FiCreditCard,
     color: "#FFAC04",

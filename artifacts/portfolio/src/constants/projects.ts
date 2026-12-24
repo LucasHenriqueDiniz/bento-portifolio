@@ -11,8 +11,10 @@ export interface Project {
   techStack: string[];
   url?: string;
   repoUrl?: string;
+  /** The organization on GitHub, for a project whose code is not open: it is no repository. */
+  orgUrl?: string;
   storeUrl?: string;
-  /** Secondary links (privacy policy, terms…) shown under the main buttons. */
+  /** Secondary links (privacy policy, terms, a project of the same team…) shown under the main buttons. */
   extraLinks?: { label: string; labelEn: string; url: string }[];
   featured?: boolean;
   status?: "workInProgress" | "discontinued" | "experimental" | "completed";
@@ -441,6 +443,7 @@ export const projects: Project[] = [
     highlight: "Plataforma emergencial de desaparecidos no RS — sem produção ativa, código aberto no repositório",
     highlightEn: "RS missing-people emergency platform — no live production, source open in the repository",
     repoUrl: "https://github.com/BotsChannel/resgate-rs",
+    extraLinks: [{ label: "Da mesma equipe: BotsChannel", labelEn: "By the same team: BotsChannel", url: "/projects/botschannel" }],
     featured: false,
     status: "completed",
     category: "website",
@@ -529,7 +532,8 @@ export const projects: Project[] = [
     highlight: "SaaS serverless para automação de chatbots multi-canal",
     highlightEn: "Serverless SaaS for multi-channel chatbot automation",
     url: "https://botschannel-showcase.pages.dev/",
-    repoUrl: "https://github.com/LucasHenriqueDiniz/botschannel",
+    orgUrl: "https://github.com/BotsChannel",
+    extraLinks: [{ label: "Da mesma equipe: Resgate RS", labelEn: "By the same team: Resgate RS", url: "/projects/resgate-rs" }],
     status: "discontinued",
     category: "software",
     role: "Desenvolvedor fullstack",
