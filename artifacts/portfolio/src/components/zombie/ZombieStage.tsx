@@ -68,7 +68,8 @@ export function ZombieStage({ stage, label, weapon, onHit, posters = ["", "-alto
 
   return (
     <div className="zombie-stage" data-stage={stage} data-ready={isReady || undefined}>
-      <picture>
+      {/* A new one too, or the last street stays there while the next one loads. */}
+      <picture key={stage}>
         <source media="(max-width: 699px)" srcSet={`/games/voxel-zombie/${stage}${posters[1]}.webp`} />
         <img src={`/games/voxel-zombie/${stage}${posters[0]}.webp`} alt="" loading={isFirst ? "eager" : "lazy"} fetchPriority={isFirst ? "high" : undefined} decoding="async" />
       </picture>
