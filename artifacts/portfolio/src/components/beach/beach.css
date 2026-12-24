@@ -133,7 +133,7 @@
 
 /* ── The hours and the weather ── */
 /* It ends on the horizon, and goes along with it. */
-.beach-glow { position: absolute; inset: 0 0 auto; height: 100svh; transform: translateY(calc(var(--horizon) + 10px - 100svh)); opacity: 0; background: var(--glow, #ffb07a); mask: linear-gradient(transparent 30%, #000); transition: opacity 0.8s, background-color 0.8s; }
+.beach-glow { position: absolute; inset: 0 0 auto; height: 100svh; transform: translateY(calc(var(--horizon) + 30px - 100svh)); opacity: 0; background: var(--glow, #ffb07a); mask: linear-gradient(transparent 30%, #000); transition: opacity 0.8s, background-color 0.8s; }
 [data-hour="dawn"] .beach-glow { --glow: #fff0d2; opacity: 1; }
 [data-hour="sunset"] .beach-glow { --glow: #ff9d5e; opacity: 0.95; }
 .dark [data-hour="dawn"] .beach-glow { --glow: #5b4a86; }

@@ -52,7 +52,7 @@ function moveShore({ root, map, move }: Places, { from, asleep }: { from: number
   const tops = steps.map(({ way, shore }) => Math.max(0, shore) + (asleep - Math.max(0, from)) * (1 - ramp(way, 0, 0.15)));
   move(root.querySelector(".world-sand"), tops.map((top) => ({ transform: `translateY(${top}px)` })), options);
   move(root.querySelector(".beach-sea"), tops.map((top) => ({ transform: `translateY(calc(${top}px - var(--sea)))` })), options);
-  move(root.querySelector(".beach-glow"), tops.map((top) => ({ transform: `translateY(calc(${top}px - var(--sea) + 10px - 100svh))` })), options);
+  move(root.querySelector(".beach-glow"), tops.map((top) => ({ transform: `translateY(calc(${top}px - var(--sea) + 30px - 100svh))` })), options);
   // On a phone the map has its own sand, which goes along with the page.
   const ground = map.querySelector(".world-ground");
   if (ground && getComputedStyle(ground, "::before").content !== "none") {

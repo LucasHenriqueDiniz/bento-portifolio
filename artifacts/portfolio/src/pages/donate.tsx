@@ -120,7 +120,8 @@ export default function DonatePage() {
                   transition={{ type: "spring", damping: 24, stiffness: 340 }}
                   initial={{ y: "100%", opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: "-120%", opacity: 0 }}
+                  // All of it at once, for the name's place not to stay empty.
+                  exit={{ y: "-120%", opacity: 0, transition: { duration: 0.16, ease: "easeIn" } }}
                 />
               )}{" "}
               {isEn ? "stay alive" : "a continuar vivo"}
