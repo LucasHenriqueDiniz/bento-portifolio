@@ -229,6 +229,8 @@
 .beach-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-bottom: 6px; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .beach-line { max-width: 34ch; margin-top: 12px; font-size: 18px; line-height: 1.42; }
 .beach-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+/* A long address takes two lines on a phone, where it went past the edge in one. */
+.beach-actions .beach-button { max-width: 100%; padding-block: 8px; line-height: 1.25; text-align: center; text-wrap: balance; white-space: normal; }
 /* A project's sign: a frame with its picture and a plank under it, on two posts. It is one object, on the map
    and on the project's page: every size in it is a share of its width, for the camera to go from one to the other. */
 .signpost { --legs: 7cqw; container-type: inline-size; rotate: var(--lean, -1deg); }
