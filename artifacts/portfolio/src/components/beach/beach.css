@@ -231,7 +231,7 @@
 /* A project's sign: a frame with its picture and a plank under it, on two posts. It is one object, on the map
    and on the project's page: every size in it is a share of its width, for the camera to go from one to the other. */
 .signpost { --legs: 7cqw; container-type: inline-size; rotate: var(--lean, -1deg); }
-.signpost-body { position: relative; isolation: isolate; }
+.signpost-body { position: relative; display: flow-root; isolation: isolate; } /* It ends where its plank does, with the margin that has while it changes. */
 .signpost-body::before, .signpost-body::after { content: ""; position: absolute; z-index: -1; top: 40cqw; bottom: calc(-1 * var(--legs)); width: 3.6cqw; border-radius: 0 0 0.8cqw 0.8cqw; background: var(--wood); }
 .signpost-body::before { left: 13cqw; }
 .signpost-body::after { right: 13cqw; }
@@ -410,10 +410,9 @@ html:has(.world) { scrollbar-gutter: stable; }
 .sign[data-out]:not([data-sinking]) { display: none; }
 .sign[data-sinking] { position: absolute; z-index: -1; pointer-events: none; }
 .sign[data-sinking], .sign[data-rising] { clip-path: inset(-30px -30px -6px); }
-.sign[data-open] .sign-body { opacity: 0; } /* And not hidden: it may have the focus. */
 .sign-body { transition: translate 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .world[data-travels] .sign-body { transition: none; }
-.sign:hover .sign-body, .sign:has(:focus-visible) .sign-body { translate: 0 -5px; }
+.sign:not([data-open]):is(:hover, :has(:focus-visible)) .sign-body { translate: 0 -5px; }
 /* Its shadow on the sand. */
 .sign::after { content: ""; position: absolute; z-index: -1; left: 6%; right: -4%; bottom: -15px; height: 14px; border-radius: 50%; background: radial-gradient(closest-side, #6b3f1060, transparent); }
 .dark .sign::after { background: radial-gradient(closest-side, #0008, transparent); }

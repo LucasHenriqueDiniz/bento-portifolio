@@ -19,6 +19,8 @@ export const SETTLE = "cubic-bezier(0.32, 0.9, 0.26, 1)";
 const OPEN_MS = 1050;
 const CLOSE_MS = 900;
 const STEPS = 34;
+/** How much of the way, next to the map, the board and the sign of the map are both there. */
+const GIVES_WAY = 0.03;
 
 /** The title and the search. On a phone they have no box around them (beach.css). */
 const topOf = (map: HTMLElement) => {
@@ -92,6 +94,8 @@ function takeTo(places: Places, opening: boolean) {
   const board = view.querySelector<HTMLElement>(".beach-gallery")!;
   const play = <T,>(frames: T[]) => (opening ? frames : [...frames].reverse());
   const options = { duration: opening ? OPEN_MS : CLOSE_MS, easing: "linear" };
+  // It leaves from where it is, raised by the mouse on it, and lands on the sand, to rise after that if it has to.
+  if (!opening) sign.dataset.open = "";
 
   const legsOf = (post: HTMLElement) => parseFloat(getComputedStyle(partOf(post, "body"), "::before").bottom) * -1;
   const [small, large] = [partOf(sign, "frame"), partOf(board, "frame")].map((frame) => middle(frame.getBoundingClientRect()));
@@ -113,7 +117,11 @@ function takeTo(places: Places, opening: boolean) {
     play(moments.map(({ x, y }, i) => ({ translate: `${x - box.x - (large.x - box.x) * shares[i]}px ${y - box.y - (large.y - box.y) * shares[i]}px`, scale: `${shares[i]}` }))),
     options
   );
-  move(partOf(board, "body"), play(moments.map(({ y, foot }, i) => ({ "--legs": `${(foot - y) / shares[i] - (largeEnd - large.y)}px` }))), options);
+  const legs = play(moments.map(({ y, foot }, i) => ({ bottom: `${largeEnd - large.y - (foot - y) / shares[i]}px` })));
+  ["::before", "::after"].forEach((pseudoElement) => move(partOf(board, "body"), legs, { ...options, pseudoElement }));
+  // Next to the map, the sign of the map is already under the board, and takes its place little by little.
+  move(board, play(moments.map(({ way }) => ({ opacity: ramp(way, 0, GIVES_WAY) }))), options);
+  move(partOf(sign, "body"), play(moments.map(({ way }) => ({ opacity: way < GIVES_WAY * 2 ? 1 : 0 }))), options);
   // The plank of the map is as tall as what is written on it; the one of the project, as what it has there.
   const height = moments.map(({ way }) => tall.from + (tall.to - tall.from) * way);
   move(plank.large, play(height.map((px) => ({ height: `${px}px`, marginBottom: `${tall.to - px}px` }))), options);
@@ -136,7 +144,7 @@ function takeTo(places: Places, opening: boolean) {
     const isRidge = element.matches(".world-dune");
     const standing: Standing = isRidge
       ? { x: small.x, foot: at.top, width: 0, height: 0 }
-      : { x: at.left + at.width / 2, foot: at.bottom + legs, width: at.width, height: at.height + legs };
+      : { x: at.left + at.width / 2, foot: element === sign ? foot.from : at.bottom + legs, width: at.width, height: at.height + legs };
     return [{ element, isRidge, standing, lift: at.height / 2 + legs }];
   });
   const seen = see(things.filter(({ element }) => element !== sign).map(({ standing }) => standing));
