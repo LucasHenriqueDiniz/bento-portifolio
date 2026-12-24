@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { apps } from "../../src/constants/apps";
+import { causes } from "../../src/constants/causes";
 import { projects } from "../../src/constants/projects";
 import { pageHead } from "../../src/lib/seo";
 import { PAGES } from "../../src/routes";
@@ -11,7 +13,7 @@ const root = path.resolve(__dirname, "..", "..");
 describe("findPage", () => {
   // Without this, a page added to the site would open for visitors and answer 404 to everyone else.
   it("knows every page of src/routes.ts", () => {
-    expect(Object.keys(PAGES).filter((route) => !findPage(route.replace(":id?", projects[0].id), "en"))).toEqual([]);
+    expect(Object.keys(PAGES).filter((route) => !findPage(route.replace(":id?", projects[0].id).replace(":cause", causes[0].slug).replace(":app", apps[0].slug), "en"))).toEqual([]);
   });
 
   it.each(["/projects/", "/Projects", "/projects/heartopia-guide/", "/projects/heartopia%2Dguide"])("finds the page at %s, as the site's router does", (address) => {
@@ -26,7 +28,7 @@ describe("findPage", () => {
 describe.each(["pt", "en"] as const)("descriptions in %s", (lang) => {
   // Shorter, a search shows an empty line; longer, it cuts the end.
   it("have the length a search shows whole", () => {
-    const addresses = [...Object.keys(PAGES).filter((route) => !route.includes(":")), "/projects", ...projects.map(({ id }) => `/projects/${id}`)];
+    const addresses = [...Object.keys(PAGES).filter((route) => !route.includes(":")), "/projects", ...projects.map(({ id }) => `/projects/${id}`), ...causes.map(({ slug }) => `/donate/${slug}`), ...apps.map(({ slug }) => `/apps/${slug}`)];
     const lengths = addresses.map((address) => [address, pageHead(findPage(address, lang) ?? {}, lang).description.length] as const);
 
     expect(lengths.filter(([, length]) => length < 110 || length > 160)).toEqual([]);

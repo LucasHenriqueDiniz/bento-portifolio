@@ -52,6 +52,18 @@ describe("_middleware", () => {
     expect(res.headers.get("location")).toBe("https://lucashdo.com/projects/small-web-apps");
   });
 
+  it.each([
+    ["/doar", "/donate"],
+    ["/doar/jikan", "/donate/jikan"],
+    ["/Doar/pingo/", "/donate/pingo/"],
+    ["/doar?project=DropCut", "/donate?project=DropCut"],
+  ])("sends %s on to %s", async (address, to) => {
+    const res = await onRequest(makeContext(address, spaShell, "text/html"));
+
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe(`https://lucashdo.com${to}`);
+  });
+
   it("sends a page as it was when what goes in its head cannot be read", async () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     vi.mocked(findPage).mockImplementationOnce(() => {

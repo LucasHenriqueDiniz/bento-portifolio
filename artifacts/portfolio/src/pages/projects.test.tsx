@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import i18n from "@/i18n";
-import { SHELF } from "@/components/beach/shelf";
+import { SHELF, SHOWN } from "@/components/beach/shelf";
 import { projects } from "@/constants";
 import Projects from "./projects";
 
@@ -39,11 +39,17 @@ beforeEach(async () => {
 });
 
 describe("the map of the projects", () => {
-  it("has every project at once", () => {
+  it("has the ones on show, and every project one touch away", () => {
     openPage();
 
+    expect(standing()).toEqual(SHOWN.map(({ id }) => id));
+    expect(screen.getByText(`${SHOWN.length} em destaque, de ${projects.length}`, { exact: false })).toBeInTheDocument();
+    // The others are in the page too, for who does not run JavaScript to find them.
+    expect(document.querySelectorAll(".sign-link")).toHaveLength(projects.length);
+
+    fireEvent.click(kind("Todos"));
     expect(standing()).toEqual(SHELF.map(({ id }) => id));
-    expect(screen.getByText(`${projects.length} projetos`, { exact: false })).toBeInTheDocument();
+    expect(window.location.search).toBe("?type=all");
   });
 
   it("keeps only the kind that was picked, says how many, and leaves it in the address", () => {
@@ -86,7 +92,7 @@ describe("the map of the projects", () => {
     expect(standing()).toEqual([]);
     expect(screen.getAllByText("Nenhum projeto encontrado.")).not.toHaveLength(0);
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
-    expect(standing()).toHaveLength(projects.length);
+    expect(standing()).toHaveLength(SHOWN.length);
   });
 });
 
@@ -139,7 +145,7 @@ describe("going in and out of a project", () => {
     fireEvent.keyDown(document.body, { key: "Escape" });
 
     await waitFor(() => expect(window.location.pathname).toBe("/projects"));
-    expect(standing()).toHaveLength(projects.length);
+    expect(standing()).toHaveLength(SHOWN.length);
   });
 
   it("gives Escape to the menu while it is open", () => {

@@ -27,8 +27,14 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
   becomes the page's meta description, and `highlight` is the line on the home card.
 - `type`/`typeEn` say what the project is in a few words, up to 40 characters ("API de anime e mangá"), and go in the
   page's title: "Jikan Edge: projeto de API de anime e mangá".
-- The home shows the first 5 `featured` projects by ascending `priority`, and the projects page has the featured ones
-  first, up to 9 (`featuredProjects`). Count them before featuring another: the one with the highest number drops off.
+- On the beach a starfish marks the `featured` projects. `featuredProjects`, by ascending `priority`, keeps up to 9 of
+  them. Count them before featuring another: the one with the highest number drops off.
+- `/projects` opens with the ones listed in `showcase.ts`, and the rest is in "all". The home shows the first 5 of the
+  same list. Who enters it is Lucas's choice, and a test fails on an id there that no project has.
+- `causes.ts` says what the money given to a project pays for. Say only a cost it has today. Other sites link to
+  `/doar/<slug>`, so a slug does not change.
+- An app in a store has its page in `apps.ts`, with pictures of the store in `public/apps/<slug>/`. A new one also goes
+  in `ROUTE_SOURCES` of the sitemap script. What it says of data follows the app's privacy policy.
 - Images go in `public/projects/` as WebP, about 1440 px wide, named after the project. `image` is the
   cover and `images` the gallery, cover included. With no good image, leave both out: the pages fall
   back to the initial.

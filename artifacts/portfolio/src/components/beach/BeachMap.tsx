@@ -4,29 +4,33 @@ import { useLocation } from "wouter";
 import { FiSearch, FiX } from "react-icons/fi";
 import { projects, type Project } from "@/constants";
 import { Decor } from "./Decor";
-import { KINDS, NO_FILTER, SHELF, find, parseYears, widen, type Filter } from "./shelf";
+import { KINDS, NO_FILTER, SHELF, SHOWN, find, widen, type Filter } from "./shelf";
 import { Sign } from "./Sign";
 import { rowsOf } from "./fit";
 import { useSigns } from "./useSigns";
 import { leaveMap } from "./useTravel";
 
-const years = projects.flatMap(({ year }) => parseYears(year));
-const STATS = {
-  live: projects.filter(({ url }) => Boolean(url)).length,
-  years: years.length ? Math.max(...years) - Math.min(...years) + 1 : 0,
-};
+const LIVE = projects.filter(({ url }) => Boolean(url)).length;
 
 /**
- * How many signs stand in each row, in every arrangement beach.css may give the map: three or five across on a screen
- * that scrolls, and on a wide one, where they are all in sight, four rows or three, however many projects there are.
+ * How many signs stand in each row, in every arrangement beach.css may give the map: so many across on a phone and on a
+ * tablet, where the page scrolls, and so many rows on a wide screen, tall, low or upright, where they are all in sight. It is
+ * for the projects on show: the ones a filter brings are arranged by useSigns.ts.
  */
-const WIDE = [4, 3];
+const COUNT = SHOWN.length;
+const MANY = COUNT > 20;
+const ACROSS_BY = { phone: MANY ? 3 : 2, tablet: MANY ? 5 : 4 };
+const ROWS_BY = { tall: MANY ? 4 : 3, low: MANY ? 3 : 2, upright: 4 };
 const LAYOUTS = [
-  ...[3, 5].map((columns) => ({ name: `across-${columns}`, each: Array.from({ length: Math.ceil(SHELF.length / columns) }, () => columns) })),
-  ...WIDE.map((rows) => ({ name: `rows-${rows}`, each: rowsOf(SHELF.length, rows) })),
+  ...Object.entries(ACROSS_BY).map(([name, columns]) => ({ name, each: Array.from({ length: Math.ceil(COUNT / columns) }, () => columns) })),
+  ...Object.entries(ROWS_BY).map(([name, rows]) => ({ name, each: rowsOf(COUNT, rows) })),
 ].map(({ name, each }) => ({ name, each, first: each.map((_, row) => each.slice(0, row).reduce((sum, n) => sum + n, 0)) }));
-const COLUMNS = Object.fromEntries(WIDE.map((rows) => [`--cols-${rows}`, SHELF.length / rows]));
-const ACROSS = SHELF.map((_, i) => Object.fromEntries(LAYOUTS.map(({ name, each, first }) => [`--in-${name}`, each[first.findLastIndex((from) => from <= i)]])));
+const ARRANGED = Object.fromEntries([
+  ...Object.entries(ACROSS_BY).map(([name, columns]) => [`--cols-${name}`, columns]),
+  ...Object.entries(ROWS_BY).flatMap(([name, rows]) => [[`--cols-${name}`, COUNT / rows], [`--rows-${name}`, rows]]),
+]);
+// A row with fewer of them has larger signs, but none larger than there is height for.
+const ACROSS = SHELF.map((_, i) => Object.fromEntries(LAYOUTS.map(({ name, each, first }) => [`--in-${name}`, Math.max(each[first.findLastIndex((from) => from <= i)], COUNT / each.length)])));
 
 interface BeachMapProps {
   filter: Filter;
@@ -42,7 +46,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
   const { t } = useTranslation("projects");
   const [, navigate] = useLocation();
   const signs = useRef<HTMLUListElement>(null);
-  const isFiltered = filter.kind !== "all" || filter.query.trim() !== "";
+  const isFiltered = filter.kind !== NO_FILTER.kind || filter.query.trim() !== "";
   const kept = useMemo(() => new Set(found), [found]);
   // What each kind has of what is being searched for, so that nobody picks one with nothing in it.
   const perKind = useMemo(() => Object.fromEntries(KINDS.map((kind) => [kind, find({ kind, query: filter.query }, lang).length])), [filter.query, lang]);
@@ -57,7 +61,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
   };
 
   const query = filter.query.trim();
-  const count = t(query ? "beach.count.query" : `beach.count.${filter.kind}`, { count: found.length, query });
+  const count = t(query ? "beach.count.query" : `beach.count.${filter.kind}`, { count: found.length, query, all: SHELF.length });
 
   return (
     <section className="world-map" data-part="map" hidden={away}>
@@ -68,7 +72,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
             {found.length > 0 ? count : t("index.empty")}
             {!isFiltered && (
               <span>
-                {" · "}{STATS.live} {t("index.stats.live").toLowerCase()} · {STATS.years} {t("index.stats.years").toLowerCase()}
+                {" · "}{LIVE} {t("index.stats.live").toLowerCase()}
               </span>
             )}
           </p>
@@ -79,7 +83,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
           <div role="group" aria-label={t("index.filter")} className="world-kinds">
             {KINDS.map((kind) => (
               <button key={kind} type="button" aria-pressed={filter.kind === kind} onClick={() => onFilter({ ...filter, kind })}>
-                {kind === "all" ? t("index.all") : t(`index.categories.${kind}`)} <span>{perKind[kind]}</span>
+                {kind === "all" || kind === "show" ? t(`index.${kind}`) : t(`index.categories.${kind}`)} <span>{perKind[kind]}</span>
               </button>
             ))}
           </div>
@@ -102,7 +106,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
         </form>
       </div>
 
-      <div className="world-ground" style={COLUMNS as Record<string, number>}>
+      <div className="world-ground" style={ARRANGED as Record<string, number>}>
         <div className="world-things" aria-hidden="true">
           <Decor kind="palm" className="world-palm" />
           <Decor kind="parasol" className="world-parasol" />
@@ -132,7 +136,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
           <div className="world-nothing">
             <p className="beach-title">{t("index.empty")}</p>
             <button type="button" className="beach-button" onClick={() => onFilter(NO_FILTER)}>
-              {t("beach.showAll", { count: SHELF.length })}
+              {t("beach.showAll", { count: SHOWN.length })}
             </button>
           </div>
         )}

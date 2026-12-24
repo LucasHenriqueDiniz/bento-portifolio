@@ -7,7 +7,7 @@ import { BeachMap } from "@/components/beach/BeachMap";
 import { MORNING_SKY, lookOf } from "@/components/beach/look";
 import { ProjectView } from "@/components/beach/ProjectView";
 import { Scene } from "@/components/beach/Scene";
-import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors, type Filter } from "@/components/beach/shelf";
+import { NO_FILTER, SHELF, SHOWN, filterFromSearch, filterToSearch, find, neighbors, type Filter } from "@/components/beach/shelf";
 import { Shore } from "@/components/beach/Shore";
 import { useTravel } from "@/components/beach/useTravel";
 import { projects } from "@/constants";
@@ -24,7 +24,7 @@ function useFilter(isMap: boolean) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
   const [isRead, setIsRead] = useState(false);
 
-  // After mounting: the server's HTML has every project, whatever the address asks for.
+  // After mounting: the server's HTML is the same whatever the address asks for.
   useEffect(() => {
     if (window.location.search) setFilter(filterFromSearch(window.location.search));
     setIsRead(true);
@@ -93,7 +93,7 @@ function Beach({ open }: { open: string }) {
   // What is still leaving the scene keeps the colors of the project it was in.
   const last = useRef(look);
   if (look) last.current = look;
-  const day = project ? SHELF.indexOf(project) / (SHELF.length - 1) : 0;
+  const day = project ? Math.min(1, SHELF.indexOf(project) / (SHOWN.length - 1)) : 0;
   const views = [from, at].filter((id): id is string => Boolean(id)).map((id) => byId(id)!);
 
   return (
