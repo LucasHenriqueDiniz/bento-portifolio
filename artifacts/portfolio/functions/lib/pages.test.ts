@@ -23,6 +23,16 @@ describe("findPage", () => {
   });
 });
 
+describe.each(["pt", "en"] as const)("descriptions in %s", (lang) => {
+  // Shorter, a search shows an empty line; longer, it cuts the end.
+  it("have the length a search shows whole", () => {
+    const addresses = [...Object.keys(PAGES).filter((route) => !route.includes(":")), "/projects", ...projects.map(({ id }) => `/projects/${id}`)];
+    const lengths = addresses.map((address) => [address, pageHead(findPage(address, lang) ?? {}, lang).description.length] as const);
+
+    expect(lengths.filter(([, length]) => length < 110 || length > 160)).toEqual([]);
+  });
+});
+
 describe.each(["pt", "en"] as const)("link previews of projects in %s", (lang) => {
   const heads = projects.map((project) => ({ id: project.id, ...pageHead(findPage(`/projects/${project.id}`, lang) ?? {}, lang) }));
 

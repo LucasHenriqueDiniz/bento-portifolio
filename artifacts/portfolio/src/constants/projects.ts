@@ -374,11 +374,11 @@ export const projects: Project[] = [
     id: "simple-overlay-timer",
     name: "Overlay Timer",
     description:
-      "• Construí um timer/cronômetro overlay para Windows usando Tauri, React e TypeScript\n" +
+      "• Construí um timer e cronômetro que fica por cima das outras janelas do Windows, com atalhos globais, presets e notificações\n" +
       "• Implementei atalhos globais, múltiplos timers, repetições, presets Pomodoro e notificações\n" +
       "• Adicionei customização de posição, monitor, cores, ícones e modo compacto para uso em jogos ou trabalho",
     descriptionEn:
-      "• Built a Windows overlay timer/stopwatch using Tauri, React and TypeScript\n" +
+      "• Built a timer and stopwatch that stays on top of your other windows on Windows, with global shortcuts, presets and notifications\n" +
       "• Implemented global shortcuts, multiple timers, repeats, Pomodoro presets and notifications\n" +
       "• Added customization for position, monitor, colors, icons and compact mode for games or work",
     techStack: ["Tauri", "React", "TypeScript", "Rust"],

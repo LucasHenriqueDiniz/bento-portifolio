@@ -32,27 +32,27 @@
   "seo": {
     "default": {
       "title": "Lucas Diniz — Full-stack Developer",
-      "description": "Portfolio of Lucas Diniz — Full-stack developer passionate about code, design and turning ideas into reality."
+      "description": "Portfolio of Lucas Diniz — Full-stack developer passionate about code, design and turning ideas into something real."
     },
     "projects": {
       "title": "Projects",
-      "description": "Explore the projects of Lucas Diniz — from browser extensions to web apps and software."
+      "description": "The projects of Lucas Diniz: live sites such as Heartopia Guide, FunSona and Pingo Estudos, an anime API, extensions, and Windows and Android apps."
     },
     "resume": {
       "title": "Resume",
-      "description": "Resume of Lucas Diniz — Full-stack developer with experience in web, mobile and automation."
+      "description": "Resume of Lucas Diniz, a full-stack developer with experience in web, mobile and automation: work, education, projects and certifications."
     },
     "contact": {
       "title": "Contact",
-      "description": "Get in touch with Lucas Diniz — available for collaborations, freelance work and opportunities."
+      "description": "Get in touch with Lucas Diniz about collaborations, freelance work and opportunities: by email, or on LinkedIn, GitHub and Instagram."
     },
     "gallery": {
       "title": "Gallery",
-      "description": "Gallery of art and illustrations by Lucas Diniz — digital drawings and concept art."
+      "description": "Digital drawings, illustrations and concept art by Lucas Diniz, hung on a beach year by year, from the oldest, of 2021, to the newest."
     },
     "donate": {
       "title": "Donate",
-      "description": "Support the work of Lucas Diniz — donations via Pix, Ko-fi, Buy Me a Coffee and more."
+      "description": "Support the work of Lucas Diniz with Ko-fi, Buy Me a Coffee, PayPal or Pix, and help keep the sites, the extensions and the tools online."
     },
     "notFound": {
       "title": "Page not found"

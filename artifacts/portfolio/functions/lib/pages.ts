@@ -12,7 +12,7 @@ const PAGES: Record<string, (lang: SiteLang) => PageSeo> = {
   "/donate": (lang) => ({ ...seoTexts[lang].donate, url: "/donate" }),
   [voxelGame.path]: (lang) => ({
     title: voxelGame.name,
-    description: voxelGame.tagline[lang],
+    description: voxelGame.summary[lang],
     image: voxelGame.screenshots[0]?.src,
     url: voxelGame.path,
   }),
