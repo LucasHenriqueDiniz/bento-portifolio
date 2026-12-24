@@ -45,6 +45,8 @@ export function ZombieCard() {
     if (!zombie.down) return;
     const wait = window.setTimeout(() => {
       setZombie(newZombie());
+      // The pieces of the last one go with it.
+      setBursts([]);
       setRound((n) => n + 1);
     }, NEXT_ONE_AFTER);
     return () => window.clearTimeout(wait);
