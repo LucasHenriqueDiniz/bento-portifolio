@@ -11,7 +11,7 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
 
 - `src/constants/`: the site's content (projects, jobs, education, skills), read by the frontend, the
   Markdown pages in `functions/lib/markdown.ts` and the sitemap. To add or update content, use the
-  `site-content` skill. Gallery pieces are in `src/pages/gallery.tsx` instead.
+  `site-content` skill.
 - `src/i18n/locales/{pt,en}/`: interface text. A new key goes in both languages.
 - `src/lib/`: utilities with no UI in them.
 - `src/components/beach/`: the world of the projects and the 404. `/projects` and `/projects/<id>` are one
@@ -27,6 +27,9 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   letter per cell, and a card without data gives its place to a neighbor. On a wide screen the grid is the
   whole screen, with no scroll. What moves inside each card is in `cards.css`, and `timeline.ts` has the line
   of time of work and studies, which draws itself from the entries in `src/constants/`.
+- `src/components/gallery/`: the gallery, an exhibition along the same beach. What hangs on each rope, from the
+  oldest to the newest, is in `src/constants/gallery.ts`. A piece has its address, `/gallery#id`, which opens it from
+  close (`useCloseUp.ts`, `CloseUp.tsx`).
 - `src/components/SiteFooter.tsx`: the way to `/donate`, which is not in the menu. The home on a wide screen has no
   footer, since it does not scroll.
 - `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.

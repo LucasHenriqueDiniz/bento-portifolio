@@ -645,33 +645,3 @@
     color: black !important;
   }
 }
-
-/* The gallery's tiles where src/components/Masonry.tsx puts them, for before it can measure the
-   page. The number of columns and the gap are the ones it uses. */
-.masonry-still { --cols: 1; height: var(--h1); }
-.masonry-still > * {
-  --col: var(--c1);
-  --top: var(--y1);
-  top: 0;
-  left: 0;
-  width: calc((100% - 16px * (var(--cols) - 1)) / var(--cols));
-  /* A percentage here is of the tile's own width. gsap moves the tiles with transform too, so the
-     layout does not shift when it takes over. */
-  transform: translate(calc(var(--col) * (100% + 16px)), var(--top));
-}
-@media (min-width: 400px) {
-  .masonry-still { --cols: 2; height: var(--h2); }
-  .masonry-still > * { --col: var(--c2); --top: var(--y2); }
-}
-@media (min-width: 600px) {
-  .masonry-still { --cols: 3; height: var(--h3); }
-  .masonry-still > * { --col: var(--c3); --top: var(--y3); }
-}
-@media (min-width: 1000px) {
-  .masonry-still { --cols: 4; height: var(--h4); }
-  .masonry-still > * { --col: var(--c4); --top: var(--y4); }
-}
-@media (min-width: 1500px) {
-  .masonry-still { --cols: 5; height: var(--h5); }
-  .masonry-still > * { --col: var(--c5); --top: var(--y5); }
-}

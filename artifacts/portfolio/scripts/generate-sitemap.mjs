@@ -19,7 +19,7 @@ const ROUTE_SOURCES = {
   "/projects": [PROJECTS_FILE, ...texts("projects")],
   "/resume": [PROJECTS_FILE, ...CAREER, "src/constants/languages.ts", "src/constants/publications.ts", ...texts("resume")],
   "/contact": ["src/pages/contact.tsx", "src/constants/contacts.ts"],
-  "/gallery": ["src/pages/gallery.tsx", "src/components/gallery/AboutCharacterCard.tsx", "public/gallery", ...texts("gallery")],
+  "/gallery": ["src/constants/gallery.ts", "public/gallery", ...texts("gallery")],
   "/donate": ["src/pages/donate.tsx"],
   "/games/voxel-zombie": ["src/pages/voxel-game.tsx", "src/constants/voxelGame.ts", "public/games/voxel-zombie"],
 };

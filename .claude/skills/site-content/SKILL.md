@@ -65,6 +65,14 @@ overrides `image` for the ids it lists.
 - The home's photos are listed in `src/components/home/photos.ts`, with their size and a caption in both languages.
 - Skills: `skillsData.ts` feeds the resume.
 
+## Drawings
+
+- The gallery's pieces are in `src/constants/gallery.ts`: a room of ropes for the drawings, `FILMS` for what moves, and
+  `SENSITIVE` for what only opens after a warning. The title and the year are Lucas's to say: leave nothing guessed.
+- Never delete or shrink a file of `public/gallery/`: it is the original, which the close-up opens. One over some 100 KB
+  hangs as lighter copies, named by their width and listed in `copies`:
+  `magick <file> -resize '640x>' -quality 80 public/gallery/web/<name>-640.webp`, and the same with 1280.
+
 ## Done when
 
 `pnpm --filter @workspace/portfolio test` passes: it checks that every image path in `src/` exists in

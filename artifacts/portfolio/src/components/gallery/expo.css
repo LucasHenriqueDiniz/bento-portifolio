@@ -1,0 +1,227 @@
+/* The gallery: drawings on ropes along the beach, a cinema at night and the Pingo on the water. */
+.expo {
+  --sky-a: #ffc48f;
+  --sun: #ff7a3d;
+  --sun-x: 66%;
+  --sea: 84px;
+  --shore-at: 344px;
+  --rope: #8a5f36;
+  --paper: #fffefb;
+  --gutter: 18px;
+  --dusk: #b5795c;
+  min-height: 100svh;
+  background: var(--beach-dune);
+  overflow: clip;
+}
+.dark .expo { --rope: #a98560; --dusk: #33263f; }
+html:has(.expo) { scrollbar-gutter: stable; }
+.expo > .beach-scene { bottom: auto; height: calc(var(--shore-at) + 40px); }
+.expo > .beach-scene .beach-sea { height: calc(var(--sea) + 40px); translate: none; }
+.expo-sand { position: absolute; inset: var(--shore-at) 0 0; background: var(--grains), var(--beach-dune); mask: var(--dunes) 0 0 / 620px 30px repeat-x, linear-gradient(#000 0 0) 0 29px / 100% 100% no-repeat; }
+.expo main { position: relative; z-index: 1; }
+
+/* ── The way in ── */
+.expo-top { position: relative; padding: calc(var(--head) + 16px) var(--gutter) 0; }
+.expo-title h1 { max-width: 9ch; font-size: clamp(44px, 12.4vw, 52px); }
+.expo-title p { max-width: 246px; font-size: 16px; line-height: 1.4; }
+.expo-title .expo-count { margin-top: 10px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.expo-painter { position: absolute; right: 4px; top: calc(var(--shore-at) - 208px); width: 128px; }
+.expo-painter .easel { display: block; width: 100%; }
+.expo-painter .crab { position: absolute; left: -46px; bottom: -8px; width: 72px; }
+/* One from each year, along the shore. */
+.years { position: relative; display: flex; gap: 14px; margin: 76px calc(-1 * var(--gutter)) 0; padding: 10px var(--gutter) 6px; overflow-x: auto; scrollbar-width: none; --high: 112px; }
+.years::-webkit-scrollbar { display: none; }
+.years::before, .years::after { content: ""; position: absolute; display: none; top: -12px; bottom: -14px; width: 11px; border-radius: 4px; background: var(--wood); }
+.years li { position: relative; flex: none; }
+.years li::before { content: ""; position: absolute; left: -14px; right: -14px; top: 3px; height: 3px; background: var(--rope); }
+.years a { position: relative; display: block; text-align: center; }
+.years .piece-paper { padding: 5px; rotate: calc(var(--turn) * 1.2deg); }
+.years .piece-paper img { width: auto; height: var(--high); }
+.years a::before, .years a::after { width: 6px; height: 17px; top: -8px; }
+.years b { display: block; margin-top: 7px; font-size: 24px; }
+.years a:hover .piece-paper { translate: 0 -4px; }
+
+.expo-parts { position: sticky; top: var(--head); z-index: 20; display: flex; gap: 6px; margin-top: 18px; padding: 8px var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.expo-parts::-webkit-scrollbar { display: none; }
+.expo-parts a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 14px; background: var(--beach-board); font-size: 15px; font-weight: 600; white-space: nowrap; box-shadow: 0 1px 2px #6b3f1030; transition: background-color 0.18s, color 0.18s; }
+.expo-parts a:hover { background: var(--beach-board-2); }
+.expo-parts a[aria-current] { background: var(--beach-button); color: var(--beach-on-button); }
+
+/* ── A part of it ── */
+.expo-part { position: relative; isolation: isolate; padding: 34px var(--gutter) 20px; scroll-margin-top: calc(var(--head) + 50px); }
+/* The name of the part, on a sign like the ones of the projects. */
+.expo-sign { position: relative; width: fit-content; max-width: min(100%, 460px); margin-bottom: 52px; padding: 13px 24px 15px; border-radius: 16px; background: var(--beach-board); rotate: -1.4deg; box-shadow: 0 2px 0 var(--beach-board-2); }
+.expo-sign::before, .expo-sign::after { content: ""; position: absolute; top: 100%; height: 34px; width: 11px; border-radius: 0 0 3px 3px; background: var(--wood); }
+.expo-sign::before { left: 16%; }
+.expo-sign::after { right: 16%; }
+.expo-sign h2 { font-size: clamp(34px, 9vw, 40px); }
+.expo-sign p { margin-top: 5px; font-size: 16px; line-height: 1.38; }
+.expo-sign .expo-when { font-weight: 650; font-variant-numeric: tabular-nums; }
+
+/* ── The ropes ── */
+/* On a phone, narrow drawings go two by two, and each of the others has the whole width. */
+.rope { position: relative; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px 4%; }
+.piece { position: relative; flex: var(--ratio) 1 calc(var(--ratio) * 69%); min-width: 0; scroll-margin-top: calc(var(--head) + 84px); }
+.piece::before { content: ""; position: absolute; left: calc(-1 * var(--gutter)); right: calc(-1 * var(--gutter)); top: 1px; height: 3px; background: var(--rope); }
+.piece > a, .years a { position: relative; display: block; }
+.piece-paper { position: relative; display: block; padding: clamp(6px, 0.75vw, 12px); border-radius: 3px; background: var(--paper); rotate: var(--lean); transform-origin: 50% 0; box-shadow: 0 1px 1px #0000001f, 0 18px 26px -14px #5a310c80; animation: piece-sway 5s ease-in-out calc(var(--sag, 0) * -31s) infinite alternate; transition: translate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1), rotate 0.25s; }
+.dark .piece-paper { box-shadow: 0 18px 26px -14px #000c; }
+.piece-paper img { display: block; width: 100%; height: auto; }
+@keyframes piece-sway { from { transform: rotate(-0.5deg); } to { transform: rotate(0.6deg); } }
+.piece > a:hover .piece-paper { translate: 0 -5px; rotate: 0deg; }
+/* Two pegs. */
+.piece > a::before, .piece > a::after, .years a::before, .years a::after { content: ""; position: absolute; z-index: 2; top: -9px; width: 10px; height: 27px; border-radius: 3px 3px 5px 5px; background: linear-gradient(90deg, #e0ab72 45%, #bd7f45 45%); box-shadow: 0 1px 2px #0003; }
+.piece > a::before, .years a::before { left: 13%; rotate: -4deg; }
+.piece > a::after, .years a::after { right: 13%; rotate: 5deg; }
+.piece-name { display: block; margin-top: 11px; font-size: 16px; font-weight: 650; line-height: 1.3; }
+.piece-year { font-weight: 500; font-variant-numeric: tabular-nums; }
+.piece-year::before { content: "· "; }
+[data-taken] { visibility: hidden; }
+
+/* Behind each rope the beach goes up a little, and hides the feet of the posts. */
+.expo-ridge { position: relative; height: 58px; margin-inline: calc(-1 * var(--gutter)); pointer-events: none; }
+.expo-ridge::before { content: ""; position: absolute; inset: 14px 0 auto; height: 130px; background: linear-gradient(color-mix(in oklab, var(--beach-dune), var(--beach-sand) 60%) 20px, transparent); mask: var(--dunes) 210px 0 / 620px 30px repeat-x, linear-gradient(#000 0 0) 0 29px / 100% 100% no-repeat; }
+.expo-part > .expo-sign { z-index: 9; }
+/* What lies on the sand beside the name of each part. */
+.expo-part > .beach-decor { display: none; z-index: 0; }
+
+@media (min-width: 700px) {
+  .expo { --gutter: max(54px, calc(50vw - 640px)); --shore-at: 276px; --sea: 58px; }
+  .expo-title h1 { max-width: none; font-size: clamp(52px, 5.4vw, 74px); }
+  .expo-title p { max-width: none; font-size: 17px; }
+  .expo-painter { right: calc(var(--gutter) + 6px); top: calc(var(--head) + 30px); width: 158px; }
+  .expo-painter .crab { left: -74px; bottom: 0; width: 98px; }
+  /* All eight in sight, each as wide as it is for the height they share. */
+  .years { gap: clamp(8px, 1.3vw, 18px); margin-inline: 0; margin-top: 88px; padding-inline: 0; overflow: visible; }
+  .years::before, .years::after { display: block; }
+  .years::before { left: -34px; }
+  .years::after { right: -34px; }
+  .years li { flex: var(--ratio) 1 0; }
+  .years li:first-child::before { left: -34px; }
+  .years li:last-child::before { right: -34px; }
+  .years .piece-paper img { width: 100%; height: auto; }
+  .expo-parts { flex-wrap: wrap; overflow: visible; margin-top: 24px; }
+
+  .expo-part { padding-block: 40px 30px; }
+  .expo-sign { margin-left: -18px; }
+
+  .rope { --gap: clamp(20px, 2.6vw, 38px); --tall: min(68svh, 640px); flex-wrap: nowrap; gap: var(--gap); width: min(100%, calc(var(--all) * var(--tall) + (var(--count) - 1) * var(--gap))); margin-inline: auto; }
+  /* It hangs in a curve from one post to the other: 3px down at them and 30px halfway. */
+  .rope::before { content: ""; position: absolute; z-index: 1; inset: 0 -26px auto; height: 60px; background: var(--rope); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='3.4'%3E%3Cpath d='M0 3Q50 57 100 3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100%; pointer-events: none; }
+  .rope::after { content: ""; position: absolute; z-index: -1; inset: -16px -32px -46px; border-inline: 13px solid var(--wood); border-radius: 6px; pointer-events: none; }
+  .rope .piece { flex: var(--ratio) 1 0; margin-top: calc(2px + var(--sag) * 108px); }
+  .piece::before { content: none; }
+  .expo-part > .beach-decor { display: block; }
+  .expo-parasol { width: 150px; right: calc(var(--gutter) + 40px); top: 8px; rotate: 8deg; }
+  .expo-ball { width: 62px; right: calc(var(--gutter) + 210px); top: 122px; }
+  .expo-surfboard { width: 52px; right: calc(var(--gutter) + 60px); top: 12px; rotate: 9deg; }
+  .expo-chest { width: 128px; right: calc(var(--gutter) + 40px); top: 66px; rotate: -3deg; }
+  .expo-castle { width: 150px; right: calc(var(--gutter) + 50px); top: 28px; }
+  .expo-bucket { width: 74px; right: calc(var(--gutter) + 60px); top: 88px; rotate: 5deg; }
+}
+
+/* ── The cinema ── */
+.expo-night { padding-block: 220px 230px; background: linear-gradient(transparent, var(--dusk) 90px, #3a2c48 190px, #241c31 280px calc(100% - 270px), #3a2c48 calc(100% - 170px), var(--dusk) calc(100% - 80px), transparent); }
+.expo-night::before { content: ""; position: absolute; inset: 250px 0 220px; opacity: 0.55; background: radial-gradient(circle, #ffe7b8 1px, transparent 1.6px) 20px 30px / 173px 131px, radial-gradient(circle, #fff 1px, transparent 1.4px) 90px 80px / 227px 187px; }
+.cinema { position: relative; display: grid; gap: 40px; }
+.cinema-cloth { position: relative; }
+.cinema-cloth::before { content: ""; position: absolute; z-index: -1; inset: -14px 2.4% -44px; border-inline: 12px solid var(--wood); border-radius: 6px; }
+/* The light of the film on the sand. */
+.cinema-cloth::after { content: ""; position: absolute; z-index: -1; inset: 60% -8% -90px; border-radius: 50%; background: radial-gradient(closest-side, #ffe2b055, transparent); }
+.cinema-screen { position: relative; display: grid; place-items: center; padding: clamp(7px, 1vw, 14px); overflow: hidden; border-radius: 4px; background: #fffaf0; box-shadow: 0 0 90px #ffe2b03d; }
+.cinema-screen > * { width: 100%; height: auto; min-height: 0; aspect-ratio: 16 / 9; object-fit: contain; background: #0b0910; }
+.cinema-screen[data-kind="component"] > * { border-radius: 0; }
+.cinema-crab { position: absolute; left: 7%; bottom: -74px; width: clamp(74px, 9vw, 112px); }
+.cinema-list { display: grid; gap: 18px; align-content: center; justify-items: start; padding-top: 34px; }
+.cinema-list ul { display: grid; gap: 6px; width: 100%; }
+.cinema-list li { scroll-margin-top: calc(var(--head) + 84px); }
+/* Tickets, with a bite on each side. */
+.cinema-list li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 7px 22px; background: #4a3b5c; font-size: 15.5px; line-height: 1.25; mask: radial-gradient(circle 7px at 0 50%, transparent 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle 7px at 100% 50%, transparent 98%, #000) 100% 0 / 51% 100% no-repeat; transition: background-color 0.18s, translate 0.18s; }
+.cinema-list li a:hover { translate: 5px 0; }
+.cinema-list li a b { font-weight: 600; }
+.cinema-list li a span { font-variant-numeric: tabular-nums; }
+.cinema-list li a[aria-current] { background: #ffd45e; color: #1c1633; }
+@media (min-width: 900px) {
+  .cinema { grid-template-columns: minmax(0, 1fr) 272px; gap: 46px; }
+  .cinema-list { padding-top: 0; }
+}
+
+/* ── The cabins ── */
+.expo-cabins { padding-bottom: 64px; }
+.cabins { display: flex; gap: 22px; }
+.cabin { position: relative; display: block; width: min(42vw, 176px); cursor: pointer; text-align: center; }
+.cabin-roof { display: block; height: 54px; margin-inline: -9px; background: #1f9fb4; clip-path: polygon(50% 0, 100% 84%, 100% 100%, 0 100%, 0 84%); }
+.cabin-door { position: relative; display: flex; align-items: end; height: 214px; padding: 10px; background: repeating-linear-gradient(90deg, #e8523a 0 12.5%, #fffaf0 12.5% 25%); box-shadow: inset 0 9px 0 #0002, inset 0 0 0 5px #fffaf0; }
+.dark .cabin-door { filter: brightness(0.82); }
+.cabin-door::after { content: ""; position: absolute; right: 16px; top: 86px; width: 11px; height: 11px; border-radius: 50%; background: #ffd45e; box-shadow: 0 1px 2px #0006; }
+.cabin-plank { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 6px; width: 100%; padding: 8px 6px; border-radius: 9px; background: #fffaf0; color: #1c1633; font-size: 15px; line-height: 1.3; }
+.cabin:hover .cabin-door { translate: 0 -3px; }
+.cabin-door, .cabin-roof { transition: translate 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.cabin:hover .cabin-roof { translate: 0 -6px; }
+
+/* ── The Pingo, on his ice ── */
+.expo-sea { --ice: #ffffff; --ice-back: #dff1f8; --ice-shade: #c5e4f0; --ice-under: #9fd0e2; --water: #58b7c8; margin-top: 30px; padding-block: 70px 26px; background: linear-gradient(transparent 26px, var(--water) 26px, #2f9ab0); isolation: isolate; }
+.dark .expo-sea { --ice: #dcebf4; --ice-back: #8fb2c8; --ice-shade: #7aa0b8; --ice-under: #5f8aa3; --water: #123b52; background: linear-gradient(transparent 26px, var(--water) 26px, #061d2b); }
+.expo-sea::before, .expo-sea::after { content: ""; position: absolute; z-index: -1; left: 0; width: calc(100% + 240px); height: 60px; animation: beach-swell 5s ease-in-out infinite alternate; mask: var(--waves) 0 0 / 240px 26px repeat-x, linear-gradient(#000 0 0) 0 25px / 100% 100% no-repeat; }
+.expo-sea::before { top: 0; background: #ffffffd9; }
+.dark .expo-sea::before { background: #ffffff3d; }
+.expo-sea::after { top: 9px; background: var(--water); animation-duration: 3.8s; }
+.pingos { display: grid; gap: 54px; }
+.floe { position: relative; padding: 70px 5% 0; animation: floe 7s ease-in-out infinite alternate; }
+@keyframes floe { from { transform: translateY(0) rotate(-0.35deg); } to { transform: translateY(7px) rotate(0.45deg); } }
+.floe-ice { position: absolute; inset: 0; width: 100%; height: 100%; }
+.floe ul { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; padding-bottom: 15%; }
+/* He stands by himself, with no paper and no rope. */
+.piece[data-cut-out] { margin: 0; }
+.piece[data-cut-out]::before, .piece[data-cut-out] > a::before, .piece[data-cut-out] > a::after { content: none; }
+.piece[data-cut-out] .piece-paper { padding: 0; background: none; box-shadow: none; rotate: none; animation: none; transform-origin: 50% 100%; }
+.piece[data-cut-out] .piece-name { margin-top: 2px; text-align: center; color: #1c1633; }
+.piece[data-cut-out] > a:hover .piece-paper { translate: none; animation: pingo-hop 0.62s cubic-bezier(0.3, 0, 0.5, 1); }
+@keyframes pingo-hop { 0%, 100% { transform: none; } 18% { transform: scale(1.06, 0.93); } 50% { transform: translateY(-20px) scale(0.97, 1.04); } 82% { transform: scale(1.04, 0.95); } }
+.years li[data-cut-out] .piece-paper { background: #dff1f8; }
+.pingo-icons { display: grid; gap: 14px; justify-items: start; }
+.pingo-icons ul { width: 100%; max-width: 380px; }
+.pingo-icons p { max-width: 30ch; font-size: 19px; font-weight: 600; line-height: 1.35; }
+.pingo-icons .piece > a::before, .pingo-icons .piece > a::after, .pingo-icons .piece::before { content: none; }
+.pingo-icons .piece .piece-paper { padding: 0; border-radius: 14px; overflow: hidden; background: #1d0b16; }
+.expo-sea footer { margin-top: 46px; }
+@media (min-width: 700px) {
+  .floe ul { grid-template-columns: repeat(4, 1fr); gap: 2.6%; padding-bottom: 7.6%; }
+  .floe { padding-top: 110px; }
+}
+@media (min-width: 900px) {
+  .expo-cabins { display: flex; align-items: center; gap: 76px; }
+  .expo-cabins .expo-sign { margin-bottom: 40px; max-width: 380px; }
+  .expo-cabins .expo-parasol { top: auto; bottom: 66px; width: 190px; right: calc(var(--gutter) + 20px); }
+  .expo-cabins .expo-ball { top: auto; bottom: 58px; width: 74px; right: calc(var(--gutter) + 230px); }
+  .pingos { grid-template-columns: minmax(0, 1fr) 280px; align-items: center; gap: 62px; }
+}
+
+/* ── One of them, from close ── */
+.closeup { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--beach-ink); pointer-events: auto; }
+.closeup::backdrop { background: color-mix(in srgb, #f6dcae 96%, transparent); animation: closeup-in 0.3s; }
+.dark .closeup::backdrop { background: color-mix(in srgb, #17121f 95%, transparent); }
+.closeup[data-leaving]::backdrop { opacity: 0; transition: opacity 0.32s; }
+@keyframes closeup-in { from { opacity: 0; } }
+.closeup-stage { position: absolute; inset: 0; display: grid; place-items: center; padding: 58px 3vw 104px; overflow: hidden; touch-action: pan-y pinch-zoom; }
+.closeup-stage[data-large] { display: block; overflow: auto; padding: 0; touch-action: auto; cursor: grab; }
+.closeup-view { --fit: min(94vw, (100svh - 162px) * var(--ratio), var(--own) * 1.8); position: relative; grid-area: 1 / 1; width: var(--fit); aspect-ratio: var(--ratio); background: var(--paper) var(--small, none) 0 0 / 100% 100%; box-shadow: 0 24px 60px -22px #3a1f0890; cursor: zoom-in; }
+.closeup-view[data-cut-out] { background: none; box-shadow: none; }
+.dark .closeup-view[data-cut-out] { background: radial-gradient(closest-side, #dff1f8, #dff1f800); }
+.closeup-view[data-kind] { cursor: default; }
+.closeup-view > * { width: 100%; height: 100%; }
+.closeup-view > video { background: #0b0910; }
+.closeup-stage[data-large] .closeup-view { width: clamp(var(--fit) * 1.9, var(--own), var(--fit) * 3.2); margin: 0 auto; cursor: zoom-out; }
+.closeup-plank { position: absolute; left: 50%; bottom: 18px; translate: -50% 0; display: flex; align-items: center; gap: 5px; width: max-content; max-width: calc(100vw - 20px); padding: 7px; border-radius: 19px; background: var(--beach-board); box-shadow: 0 12px 30px -12px #0009; animation: closeup-in 0.3s 0.12s both; }
+.closeup-plank p { display: grid; flex: 1; min-width: min(38vw, 210px); padding: 0 8px; font-size: 14px; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; }
+.closeup-plank b { font-size: 16px; font-weight: 650; }
+.closeup-plank :is(button, a), .closeup-close { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; cursor: pointer; }
+.closeup-plank :is(button, a):hover { background: var(--beach-board-2); }
+.closeup-plank button:disabled { opacity: 0.3; cursor: default; background: none; }
+.closeup-close { position: absolute; right: 12px; top: 10px; border-radius: 15px; background: var(--beach-button); color: var(--beach-on-button); }
+.closeup[data-leaving] :is(.closeup-plank, .closeup-close) { opacity: 0; transition: opacity 0.15s; animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-paper, .floe, .expo-sea::before, .expo-sea::after, .piece[data-cut-out] > a:hover .piece-paper, .closeup-plank, .closeup::backdrop { animation: none; }
+  .piece-paper, .cabin-door, .cabin-roof, .closeup[data-leaving]::backdrop { transition: none; }
+}
