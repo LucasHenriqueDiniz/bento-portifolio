@@ -202,5 +202,31 @@
   "commits": {
     "title": "Latest commits",
     "open": "Open commit {{sha}} on GitHub"
+  },
+  "place": {
+    "zombie": {
+      "title": "My zombie game",
+      "line": "All voxels, still without a name. Hit it: every blow tears a piece off.",
+      "open": "See the game",
+      "hit": "Hit the zombie with the crowbar"
+    },
+    "quiz": {
+      "official": "Brazilian driving test",
+      "right": "Right!",
+      "wrong": "It was {{letter}}",
+      "another": "Another",
+      "count": "{{number}} at"
+    },
+    "air": {
+      "title": "{{count}} projects live",
+      "all": "see them all"
+    },
+    "chooser": {
+      "label": "Preview: what takes the place of Warcraft",
+      "now": "Today",
+      "one": "Game",
+      "two": "Question",
+      "three": "Live"
+    }
   }
 }

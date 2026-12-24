@@ -202,5 +202,31 @@
   "commits": {
     "title": "Últimos commits",
     "open": "Abrir o commit {{sha}} no GitHub"
+  },
+  "place": {
+    "zombie": {
+      "title": "Meu jogo de zumbi",
+      "line": "Tudo em voxel, ainda sem nome. Bata nele: cada golpe arranca um pedaço.",
+      "open": "Ver o jogo",
+      "hit": "Bater no zumbi com o pé de cabra"
+    },
+    "quiz": {
+      "official": "Questão da CNH",
+      "right": "Acertou!",
+      "wrong": "Era a {{letter}}",
+      "another": "Outra",
+      "count": "{{number}} no"
+    },
+    "air": {
+      "title": "{{count}} projetos no ar",
+      "all": "ver todos"
+    },
+    "chooser": {
+      "label": "Prévia: o que fica no lugar do Warcraft",
+      "now": "Hoje",
+      "one": "Jogo",
+      "two": "Questão",
+      "three": "No ar"
+    }
   }
 }

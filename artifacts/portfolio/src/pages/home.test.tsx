@@ -46,14 +46,13 @@ function cardsWith(changed: Record<string, Answer> = {}) {
 }
 
 it("has no tech stack card, not even in the place of a card without data", () => {
-  const { names } = cardsWith({ useGetWowCharacterCached: NOTHING });
+  const { names } = cardsWith({ useGetLastWorkoutCached: NOTHING });
 
-  expect(names).not.toContain("wow");
+  expect(names).not.toContain("workout");
   expect(names).toHaveLength(10);
 });
 
 it.each([
-  ["wow", { useGetWowCharacterCached: NOTHING }],
   ["steam", { useGetSteamDataCached: { data: { recentGames: [] }, isLoading: false } }],
   ["workout", { useGetLastWorkoutCached: NOTHING }],
   ["music", { useGetNowPlaying: NOTHING, useGetTopArtists: NOTHING, useGetTopTracks: NOTHING }],
