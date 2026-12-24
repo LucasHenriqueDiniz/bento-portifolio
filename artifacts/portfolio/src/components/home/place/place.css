@@ -1,6 +1,6 @@
 /* The card of the game in development. Sizes follow the card, by its own units (cqw and cqh of .home-cell). */
 .undead { position: relative; height: 100%; overflow: hidden; border-radius: inherit; color: #fff4e4; background: #14100f; }
-.undead::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(12 8 9 / 0.86), rgb(12 8 9 / 0.76) 32%, rgb(12 8 9 / 0.62) 47%, transparent 64%); }
+.undead::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(12 8 9 / 0.84), rgb(12 8 9 / 0.68) 32%, rgb(12 8 9 / 0.5) 47%, transparent 62%); }
 .undead-words { position: absolute; z-index: 1; inset: 0 auto 0 0; display: flex; width: 47%; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 0 0 clamp(14px, 3.4cqw, 26px); pointer-events: none; }
 .undead-status { display: flex; align-items: center; gap: 7px; font-size: clamp(11px, 6.6cqh, 13px); font-weight: 650; }
 .undead-status::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #ff5b3d; }
