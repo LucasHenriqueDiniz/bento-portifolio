@@ -3,6 +3,12 @@
 @property --beach-dune { syntax: "<color>"; inherits: true; initial-value: #fbe7c3; }
 @property --beach-sand { syntax: "<color>"; inherits: true; initial-value: #f0c988; }
 @property --beach-ink { syntax: "<color>"; inherits: true; initial-value: #1c1633; }
+@property --beach-board { syntax: "<color>"; inherits: true; initial-value: #fffaf0; }
+@property --beach-board-2 { syntax: "<color>"; inherits: true; initial-value: #f3e8d3; }
+@property --beach-button { syntax: "<color>"; inherits: true; initial-value: #1c1633; }
+@property --beach-on-button { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --beach-quiet { syntax: "<color>"; inherits: true; initial-value: #fffaf0; }
+@property --wood { syntax: "<color>"; inherits: true; initial-value: #b0713d; }
 
 /* The beach: the projects page and each project's, the not-found page and the loading one.
    By day in the light theme, at night in the dark one, and where a project says it is night (data-hour). */
@@ -338,7 +344,7 @@
   --shore-at: var(--shore-map);
   min-height: 100svh;
   background: var(--beach-dune);
-  transition: --beach-dune 0.6s, --beach-sand 0.6s, --beach-ink 0.5s;
+  transition: --beach-dune 0.6s, --beach-sand 0.6s, --beach-ink 0.5s, --beach-board 0.6s, --beach-board-2 0.6s, --beach-button 0.6s, --beach-on-button 0.6s, --beach-quiet 0.6s, --wood 0.6s;
 }
 /* The map fits the screen and a project does not: a scroll bar coming in between would push everything aside. */
 html:has(.world) { scrollbar-gutter: stable; }

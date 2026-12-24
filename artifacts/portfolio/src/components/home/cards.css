@@ -309,7 +309,7 @@
 .home-cloud:nth-of-type(2) { translate: calc((50% - var(--glow-x, 50%)) * 0.32) calc((50% - var(--glow-y, 50%)) * 0.18); }
 .wow-far { translate: calc((var(--glow-x, 50%) - 50%) * 0.04) calc((var(--glow-y, 50%) - 50%) * 0.04); }
 .wow-near { translate: calc((50% - var(--glow-x, 50%)) * 0.09) calc((50% - var(--glow-y, 50%)) * 0.04); }
-.home-sun { cursor: pointer; }
+.home-sun { z-index: 1; cursor: pointer; } /* Over the words, whose box takes the whole card. */
 .home-sun:hover { scale: 1.08; }
 .home-sun:active { scale: 0.94; }
 .home-sun:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
