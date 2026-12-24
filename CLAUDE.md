@@ -34,9 +34,11 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   in the "all" of that page, in the search and at their addresses. `causes.ts` has the projects with a donate page of
   their own, `/donate/<slug>` (the sites link to `/doar/<slug>`, which goes there), and `apps.ts` the page of each app
   in a store, `/apps/<slug>`.
-- `src/components/game/`: the page of the zombie game, `/games/voxel-zombie`. Its diary is `src/constants/devlog.ts`: a new
-  entry goes at the top of the list, with its picture in `public/games/voxel-zombie`. `Film.tsx` shows a picture and the
-  film that begins at it, which only loads in sight.
+- `src/components/game/`: the page of the zombie game, `/games/voxel-zombie`. Its texts by language are in `game.json`, and
+  what changes with the game is in `src/constants/`: `voxelGame.ts` (pictures, the week's sprint, what comes next),
+  `devlog.ts` (the diary, by weeks: a new entry goes at the top, with its picture in `public/games/voxel-zombie`) and
+  `gameMap.ts` (the neighborhood that `CityMap.tsx` draws, copied from the game). `Film.tsx` shows a picture and the film
+  that begins at it, which only loads in sight.
 - `src/components/SiteFooter.tsx`: the way to `/donate`, which is not in the menu. The home on a wide screen has no
   footer, since it does not scroll.
 - `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.

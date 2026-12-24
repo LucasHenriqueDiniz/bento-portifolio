@@ -1,99 +1,107 @@
 import type { Localized, Take } from "./voxelGame";
 
 export interface DevlogEntry {
-  /** Year, month and day. The newest entry comes first. */
-  date: string;
+  /** The first and the last day it tells of, both in the same month: a week, or close to it. */
+  from: string;
+  to: string;
   title: Localized;
   /** Two to four sentences: what changed for who plays. */
   text: Localized;
-  picture: Take;
+  /** Without one, the entry is a note. */
+  picture?: Take;
   /** What the picture shows, for who does not see it. */
-  alt: Localized;
+  alt?: Localized;
 }
 
 /**
- * The diary of the zombie game. For a new entry, put its picture in public/games/voxel-zombie and the entry at the
- * top of this list. The page finds a place for any number of them.
+ * The diary of the zombie game, by weeks: only what changed for who plays, and each thing is in the history of the game.
+ * A new entry goes at the top of this list, with its picture in public/games/voxel-zombie. The page groups them by month.
  */
 export const DEVLOG: DevlogEntry[] = [
   {
-    date: "2026-12-24",
-    title: { pt: "A cidade começou a reagir", en: "The city started to react" },
+    from: "2026-12-21",
+    to: "2026-12-24",
+    title: { pt: "Carro, neve e mochila", en: "Cars, snow and the backpack" },
     text: {
-      pt: "Estou fazendo o mundo responder. A tempestade arrebenta fio de luz, a porta aberta bate com o vento, e o pombo voa do susto e entrega onde você está. Duas latas num barbante na porta avisam quando alguém passa. Ainda estou ajustando tudo isso.",
-      en: "I am making the world answer back. The storm snaps power lines, an open door slams in the wind, and a pigeon takes off in fright and gives you away. Two cans on a string across a doorway tell you when someone comes through. I am still tuning all of it.",
+      pt: "O carro anda, amassa do lado que bateu e se conserta na mão, peça por peça. A neve junta no chão e guarda a pegada. E a mochila virou uma grade, em que cada coisa ocupa o espaço dela.",
+      en: "Cars drive, dent on the side that hit and get fixed by hand, part by part. Snow piles up on the ground and keeps your footprints. And the backpack became a grid, where each thing takes its own room.",
     },
-    picture: { still: "diario-mundo" },
-    alt: { pt: "Rua do jogo na chuva, com fios de luz passando por cima.", en: "A street of the game in the rain, with power lines overhead." },
+    picture: { still: "diario-para-brisa" },
+    alt: { pt: "Carro parado na rua, com o para-brisa trincado em dois lugares.", en: "A car parked on the street, its windshield cracked in two places." },
   },
   {
-    date: "2026-12-24",
-    title: { pt: "Fazer curativo ficou rápido", en: "Bandaging got quick" },
+    from: "2026-12-15",
+    to: "2026-12-20",
+    title: { pt: "O jogo mudou para Nova York", en: "The game moved to New York" },
     text: {
-      pt: "Cuidar de uma mordida e de um arranhão levava uns 20 segundos. Agora leva a metade. Você vê cada ferida no corpo e trata tudo num botão, ou aperta uma tecla na rua e enfaixa a pior. Perna e pé, só sentado.",
-      en: "Taking care of a bite and a scratch used to take some 20 seconds. Now it takes half. You see each wound on the body and treat them all with one button, or press one key on the street to bandage the worst. Legs and feet, only sitting down.",
+      pt: "Deixei o bairro de casas para trás e montei um pedaço de Nova York: seis quarteirões, com loja embaixo, apartamento em cima, escada de incêndio e trem elevado. No dia 20, o jogo passou a abrir lá.",
+      en: "I left the suburb behind and put together a piece of New York: six blocks, with shops below, apartments above, fire escapes and an elevated train. On the 20th, the game started to open there.",
     },
-    picture: { still: "saude" },
-    alt: { pt: "Tela de saúde: o corpo com as feridas marcadas e o botão de tratar tudo.", en: "Health screen: the body with its wounds marked and the button that treats them all." },
+    picture: { still: "lojas" },
+    alt: { pt: "Fachadas de lojas de ferragens e pizza e da delegacia, com escadas de incêndio em cima.", en: "The fronts of a hardware store, a pizza place and the police station, with fire escapes above." },
   },
   {
-    date: "2026-12-23",
-    title: { pt: "Dois mapas: o da rua e o seu", en: "Two maps: the city's and yours" },
+    from: "2026-11-23",
+    to: "2026-11-28",
+    title: { pt: "Medo, gerador e extintor", en: "Fear, a generator and an extinguisher" },
     text: {
-      pt: "Um é o mapa impresso da cidade, com as lojas e o metrô. O outro é feito a lápis e só mostra o nome das ruas e das lojas que você já viu. Dá para marcar lugares, e as marcas ficam lá quando você volta.",
-      en: "One is the printed map of the city, with the shops and the subway. The other is drawn in pencil and only names the streets and shops you have seen. You can mark places, and the marks are still there when you come back.",
+      pt: "O personagem agora entra em pânico: a mão treme, a respiração pesa e o golpe sai pior. O gerador liga a casa por um cabo no chão, e o extintor apaga o fogo. E os zumbis aprenderam a derrubar a parede que você construiu.",
+      en: "The character panics now: the hands shake, the breath gets heavy and the blows get worse. The generator powers the house through a cable on the floor, and the extinguisher puts fires out. And zombies learned to bring down the wall you built.",
     },
-    picture: { still: "diario-mapa" },
-    alt: { pt: "O mapa a lápis: algumas ruas e fachadas desenhadas num papel dobrado.", en: "The pencil map: a few streets and shop fronts drawn on folded paper." },
   },
   {
-    date: "2026-12-23",
-    title: { pt: "A mochila virou uma grade", en: "The backpack became a grid" },
+    from: "2026-11-09",
+    to: "2026-11-15",
+    title: { pt: "A comida queima, e o resto também", en: "Food burns, and so does the rest" },
     text: {
-      pt: "Cada coisa ocupa o espaço dela na mochila. Você gira para caber e empilha o que é igual. No chão e nos móveis tudo se arruma sozinho, e aí quem manda é o peso. Falta dividir uma pilha em duas.",
-      en: "Each thing takes its own room in the backpack. You turn it to make it fit and stack what is the same. On the floor and in furniture everything sorts itself out, and there the limit is the weight. Splitting a stack in two is still missing.",
+      pt: "A comida ganhou ponto: crua, pronta, queimando e queimada. Um dia depois veio o fogo de verdade, que se espalha pelo que é de queimar. Só a chuva apagava.",
+      en: "Food got its stages: raw, done, burning and burnt. A day later came real fire, which spreads through whatever can burn. Only rain would put it out.",
     },
-    picture: { still: "diario-mochila" },
-    alt: { pt: "Inventário: o personagem de um lado e a mochila em grade do outro.", en: "Inventory: the character on one side and the backpack as a grid on the other." },
+    picture: { still: "diario-fogao" },
+    alt: { pt: "Ovo e bacon fritando numa frigideira em cima do fogão.", en: "An egg and bacon frying in a pan on the stove." },
   },
   {
-    date: "2026-12-23",
-    title: { pt: "A roupa protege de verdade", en: "Clothes really protect you" },
+    from: "2026-11-01",
+    to: "2026-11-08",
+    title: { pt: "O golpe vai para onde você puxa", en: "The blow goes where you pull it" },
     text: {
-      pt: "Cada peça segura um tanto de vento, de chuva e de dente de zumbi, só na parte do corpo que ela cobre. E pesa na hora de correr. São 28 peças até agora, e dá para comparar antes de trocar.",
-      en: "Each piece holds back some wind, some rain and some zombie teeth, only on the part of the body it covers. And it weighs on you when you run. There are 28 pieces so far, and you can compare before you change.",
+      pt: "Uma seta na mira mostra de que lado sai o próximo golpe, e segurar o botão arma um golpe forte. Também refiz a cozinha das casas em voxel mais fino, com armário, pia e fogão.",
+      en: "An arrow on the crosshair shows which side the next blow comes from, and holding the button winds up a strong one. I also rebuilt the kitchens in finer voxels, with cabinets, a sink and a stove.",
     },
-    picture: { still: "diario-roupa" },
-    alt: { pt: "Tela de roupa: o personagem vestido e a jaqueta com o que ela protege.", en: "Clothes screen: the character dressed, and the jacket with what it protects from." },
+    picture: { still: "diario-cozinha" },
+    alt: { pt: "Cozinha com armários de madeira, pia embaixo da janela e fogão.", en: "A kitchen with wooden cabinets, a sink under the window and a stove." },
   },
   {
-    date: "2026-12-22",
-    title: { pt: "Neve, tempestade e frio", en: "Snow, storm and cold" },
+    from: "2026-10-26",
+    to: "2026-10-31",
+    title: { pt: "Construir em qualquer lugar", en: "Building anywhere" },
     text: {
-      pt: "Agora neva. A neve junta no chão, no telhado e no carro, e guarda a marca do seu pé, do pé do zumbi e da roda. Na tempestade o vento entorta a chuva e balança os fios. E o frio pega você: o corpo treme e a respiração sai branca.",
-      en: "It snows now. The snow piles up on the ground, on roofs and on cars, and keeps the prints of your feet, of the zombies' and of the wheels. In a storm the wind bends the rain and swings the power lines. And the cold gets to you: you shiver, and your breath shows.",
+      pt: "Deu para levantar parede no mundo todo, e não só em casa. Chegou a primeira besta. E a noite de chuva ganhou poça e o reflexo do poste no asfalto.",
+      en: "Walls could go up anywhere in the world, not only at home. The first crossbow arrived. And rainy nights got puddles and the street light shining on the asphalt.",
     },
-    picture: { still: "neve" },
-    alt: { pt: "Rua do jogo coberta de névoa enquanto neva.", en: "A street of the game in the fog while it snows." },
+    picture: { still: "diario-parede" },
+    alt: { pt: "Um pedaço de parede de tábuas construído no meio da rua do bairro antigo.", en: "A piece of plank wall built in the middle of the street, in the old suburb." },
   },
   {
-    date: "2026-12-22",
-    title: { pt: "O carro anda, e amassa", en: "Cars drive, and crumple" },
+    from: "2026-10-19",
+    to: "2026-10-25",
+    title: { pt: "O zumbi virou bloco", en: "The zombie turned into blocks" },
     text: {
-      pt: "Dá para dirigir 13 tipos de veículo, se tiver chave ou ligação direta, bateria e gasolina. Batida fraca amassa o lado que bateu. A forte derruba o para-choque, estoura o farol e, de frente, mata o motor. A roda e a bateria saem na mão e servem em outro carro.",
-      en: "You can drive 13 kinds of vehicle, with a key or a hot-wire, a battery and gas. A light crash dents the side that hit. A hard one knocks the bumper off, blows the headlight and, head-on, kills the engine. Wheels and batteries come off by hand and fit another car.",
+      pt: "Testei mais de um jeito de fazer o zumbi. No dia 21, o de blocos virou o padrão, e é ele que está no jogo até hoje.",
+      en: "I tried more than one way to make the zombie. On the 21st, the one made of blocks became the standard, and it is the one in the game to this day.",
     },
-    picture: { still: "diario-carro" },
-    alt: { pt: "Um táxi amarelo e uma picape parados na rua.", en: "A yellow taxi and a pickup parked on the street." },
+    picture: { still: "diario-zumbis" },
+    alt: { pt: "Três zumbis de blocos em pé na sala de teste.", en: "Three zombies made of blocks standing in the test room." },
   },
   {
-    date: "2026-12-21",
-    title: { pt: "Tem o que ver dentro dos prédios", en: "There is something inside the buildings" },
+    from: "2026-10-13",
+    to: "2026-10-18",
+    title: { pt: "O primeiro corte", en: "The first cut" },
     text: {
-      pt: "Mobiliei 12 tipos de loja, os apartamentos, a clínica, a delegacia, os escritórios e a academia. Cada lugar tem os móveis dele e as coisas que fazem sentido ali. Só não conte com o armário de armas da delegacia: quase sempre já levaram tudo.",
-      en: "I furnished 12 kinds of shop, the apartments, the clinic, the police station, the offices and the gym. Each place has its own furniture and the things that make sense there. Just do not count on the gun locker at the police station: most of the time someone got there first.",
+      pt: "No primeiro dia, o golpe já arrancava pedaço do zumbi, com carne e osso por dentro. No mesmo dia vieram uma casa com coisas para pegar e a passagem do dia para a noite. No dia 18, o bairro já tinha zumbi na rua.",
+      en: "On the first day, a blow already tore pieces off the zombie, with flesh and bone inside. The same day brought a house with things to take, and day turning into night. By the 18th, the neighborhood had zombies on the street.",
     },
-    picture: { still: "sala" },
-    alt: { pt: "Sala de um apartamento, com sofá, estante e televisão.", en: "The living room of an apartment, with a sofa, a bookcase and a television." },
+    picture: { still: "diario-bairro" },
+    alt: { pt: "O bairro de casas do começo, com gramado, e um taco com pregos na mão.", en: "The suburb of the beginning, with lawns, and a nailed bat in hand." },
   },
 ];

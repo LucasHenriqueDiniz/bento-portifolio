@@ -22,7 +22,7 @@ const ROUTE_SOURCES = {
   "/gallery": ["src/constants/gallery.ts", "public/gallery", ...texts("gallery")],
   "/donate": ["src/pages/donate.tsx"],
   "/apps/teste-de-qi": ["src/constants/apps.ts", "public/apps/teste-de-qi", ...texts("apps")],
-  "/games/voxel-zombie": ["src/pages/voxel-game.tsx", "src/constants/voxelGame.ts", "src/constants/devlog.ts", "public/games/voxel-zombie"],
+  "/games/voxel-zombie": ["src/pages/voxel-game.tsx", "src/constants/voxelGame.ts", "src/constants/devlog.ts", "public/games/voxel-zombie", ...texts("game")],
 };
 
 /**

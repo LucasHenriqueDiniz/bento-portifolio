@@ -1,9 +1,14 @@
 /* The page of the zombie game: cards side by side, as in the home, with a street of it at the top. */
+@font-face {
+  /* Covered By Your Grace, by Kimberly Geswein, under the SIL Open Font License 1.1. Latin only. It is the hand of the map in the game. */
+  font-family: "Covered By Your Grace";
+  src: url("../../assets/fonts/covered-by-your-grace.woff2") format("woff2");
+  font-display: swap;
+}
 .game { min-height: 100svh; padding-top: 56px; }
 .game main { display: grid; gap: clamp(30px, 5vw, 56px); padding: 8px 8px 24px; }
 .game section > h2, .game-end h2 { font-size: clamp(28px, 3.6vw, 46px); }
 .game section > h2 { padding: 0 clamp(8px, 1.4vw, 20px); }
-.game-lead { margin-top: 8px; padding: 0 clamp(8px, 1.4vw, 20px); font-size: 17px; color: var(--text-sub); }
 
 /* A piece of the game: the still picture, and over it the film that begins at it. */
 .film { position: absolute; inset: 0; overflow: hidden; }
@@ -13,6 +18,17 @@
 .film-stop { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 14px; color: #fff4e4; background: rgb(16 11 12 / 0.72); outline: none; transition: background-color 0.2s; }
 .film-stop:hover { background: rgb(16 11 12 / 0.92); }
 .film-stop:focus-visible { box-shadow: 0 0 0 3px #fff4e4; }
+
+/* Streets one after the other, each coming slowly closer while it is on. */
+.streets, .street { position: absolute; inset: 0; }
+.street { opacity: 0; transition: opacity 1.4s; }
+.street[data-on] { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .street .film { animation: street-come 9s ease-out both paused; }
+  .street[data-on] .film { animation-play-state: running; }
+  .streets[data-stopped] .film { animation-play-state: paused; }
+}
+@keyframes street-come { from { scale: 1; } to { scale: 1.07; } }
 
 /* The top: a street of the game all over it, and the name on its left. */
 .game-top { position: relative; display: flex; height: clamp(500px, 100svh - 130px, 960px); align-items: center; overflow: hidden; border-radius: 24px; color: #fff4e4; background: #14100f; }
@@ -50,99 +66,137 @@
 .shot-picks button[aria-pressed="true"] { color: #1f0d0a; background: #ffb14a; }
 .shot-picks button:focus-visible { box-shadow: 0 0 0 3px #fff4e4; }
 @media (pointer: coarse) { .shot-picks button { min-height: 44px; } }
-.shot-cars, .shot-weapons, .shot-houses { grid-column: span 5; }
+.shot-combat { grid-column: span 5; }
 /* The one to look at from close: two rows of the others. */
 .shot-gore { grid-column: span 7; grid-row: span 2; }
-.shot-weapons img { object-position: 100% 0; filter: brightness(1.55); transform-origin: 80% 100%; transition: scale 0.6s, rotate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.shot-weapons:hover img { scale: 1.08; rotate: -1.5deg; }
-/* Two pictures cut along a line, which moves to the side of the mouse. */
-.shot[data-two] > .film { transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.shot[data-two] > .film:nth-child(1) { translate: -14% 0; clip-path: polygon(0 0, 74% 0, 62% 100%, 0 100%); }
-.shot[data-two] > .film:nth-child(2) { translate: 20% 0; clip-path: polygon(40.6% 0, 100% 0, 100% 100%, 28.6% 100%); }
-.shot[data-two]:hover > .film:nth-child(1) { translate: -4% 0; clip-path: polygon(0 0, 82% 0, 70% 100%, 0 100%); }
-.shot[data-two]:hover > .film:nth-child(2) { translate: 26% 0; clip-path: polygon(52.6% 0, 100% 0, 100% 100%, 40.6% 100%); }
+.shot-combat img { transform-origin: 80% 100%; transition: scale 0.6s, rotate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.shot-combat:hover img { scale: 1.08; rotate: -1.5deg; }
+/* The city: the street over the room, cut along a line. */
+.shot-city { grid-column: span 4; grid-row: span 2; }
+.shot-city > .film { transition: scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.shot-city > .film:nth-child(1) { bottom: 44%; }
+.shot-city > .film:nth-child(2) { top: 50%; clip-path: polygon(0 12%, 100% 0, 100% 100%, 0 100%); }
+.shot-city:hover > .film { scale: 1.03; }
+
 /* The screens of the game lie on their card, whole, to be read. */
-.shot-body, .shot-map { display: grid; align-items: center; gap: 20px; padding: clamp(18px, 1.8vw, 30px); }
-.shot-body { grid-column: span 7; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); background: #6b1f1c; }
-.shot-map { grid-column: span 5; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); color: #2b1c10; background: #e9c98f; }
-.shot-body > .shot-words, .shot-map > .shot-words { position: static; padding: 0; background: none; }
+.shot-wounds, .shot-inventory { display: grid; grid-column: span 5; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); align-items: center; gap: 18px; padding: clamp(16px, 1.5vw, 26px); }
+.shot-wounds { background: #6b1f1c; }
+.shot-inventory { background: #3d4a2a; }
+:is(.shot-wounds, .shot-inventory, .city-map) > .shot-words { position: static; padding: 0; background: none; }
 .shot-screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; box-shadow: 0 14px 30px -8px rgb(0 0 0 / 0.55); rotate: 1.6deg; transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.shot-map .shot-screen { rotate: -2.4deg; }
+.shot-inventory .shot-screen { rotate: -1.8deg; }
 .shot:hover > .shot-screen { rotate: 0deg; scale: 1.04; }
 
-/* The diary: photos taped on a sheet of cardboard. The first entry takes a whole row, and so does what is left alone at the end. */
+/* The car: whole and dented on the left, and from its seat on the right. */
+.shot-vehicles { display: grid; grid-column: 1 / -1; grid-row: span 1; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4px; background: #0c0809; }
+.shot-driving { position: relative; overflow: hidden; }
+@property --cut { syntax: "<number>"; inherits: true; initial-value: 0.5; }
+.crash { --line: calc(22px + (100% - 44px) * var(--cut)); position: relative; overflow: hidden; }
+.crash img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.crash-before { clip-path: inset(0 calc(100% - var(--line)) 0 0); }
+.crash-tag { position: absolute; bottom: 14px; left: 14px; padding: 4px 12px; border-radius: 9px; font-size: 14px; font-weight: 700; background: rgb(16 11 12 / 0.78); }
+.crash-tag + .crash-tag { right: 14px; left: auto; }
+.crash-line { position: absolute; top: 0; bottom: 0; left: var(--line); width: 4px; margin-left: -2px; pointer-events: none; background: #fff4e4; box-shadow: 0 0 0 1px rgb(16 11 12 / 0.35); }
+.crash-line::after { content: ""; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px; border-radius: 14px; background: #ffb14a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%231f0d0a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 15l-7 7 7 7M27 15l7 7-7 7'/%3E%3C/svg%3E"); }
+.crash input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; cursor: ew-resize; opacity: 0; touch-action: pan-y; }
+.crash input::-webkit-slider-thumb { width: 44px; height: 44px; }
+.crash input::-moz-range-thumb { width: 44px; height: 44px; }
+.crash:has(input:focus-visible) .crash-line::after { box-shadow: 0 0 0 3px #1f0d0a, 0 0 0 6px #fff4e4; }
+@media (prefers-reduced-motion: no-preference) {
+  .crash[data-shows] { animation: crash-show 3.6s 0.4s cubic-bezier(0.6, 0, 0.3, 1); }
+}
+@keyframes crash-show { 35% { --cut: 0.92; } 75% { --cut: 0.08; } }
+
+/* The map: a sheet of paper, folded three times, that a pencil fills in. */
+.city-map { --graphite: #4a4844; display: grid; grid-column: span 8; grid-row: span 2; grid-template-rows: auto minmax(0, 1fr); color: #2b2823; background:
+  linear-gradient(90deg, transparent 33.2%, rgb(90 74 40 / 0.16) 33.33%, rgb(255 255 255 / 0.5) 33.5%, transparent 34.4%, transparent 66.5%, rgb(90 74 40 / 0.16) 66.66%, rgb(255 255 255 / 0.5) 66.8%, transparent 67.7%),
+  linear-gradient(0deg, transparent 49.8%, rgb(90 74 40 / 0.14) 50%, rgb(255 255 255 / 0.5) 50.3%, transparent 51.4%),
+  #ece4d0; }
+.city-map > .shot-words { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; padding: clamp(18px, 1.8vw, 30px) clamp(18px, 1.8vw, 30px) 0; }
+.city-map .city-map-key { gap: 5px 14px; margin-top: 10px; }
+.city-map .city-map-key li { display: flex; align-items: center; gap: 7px; padding: 0; background: none; }
+.city-map-key li::before { content: ""; width: 14px; height: 14px; border-radius: 4px; background: var(--pencil); }
+.city-map button { display: inline-flex; min-height: 44px; align-items: center; gap: 9px; padding: 0 16px; border-radius: 13px; font-size: 15px; font-weight: 700; white-space: nowrap; color: #fff4e4; background: #2b2823; outline-offset: 3px; transition: background-color 0.2s; }
+.city-map button:hover { background: #4a4438; }
+.city-map button:focus-visible { outline: 3px solid #2b2823; }
+.city-map [data-trade] { --pencil: #c9651b; }
+.city-map [data-trade="health"] { --pencil: #c2302b; }
+.city-map [data-trade="tools"] { --pencil: #4e7a2f; }
+.city-map [data-trade="police"] { --pencil: #2d5fa8; }
+.city-map [data-trade="service"] { --pencil: #7a5196; }
+.city-map > svg { display: block; width: 100%; height: 100%; padding: clamp(8px, 1vw, 16px); }
+.city-map > svg path { fill: none; stroke: var(--graphite); stroke-linecap: round; stroke-linejoin: round; stroke-width: 0.55; }
+.city-map > svg .curb { stroke-width: 0.75; }
+.city-map > svg .house { stroke-width: 0.6; }
+.city-map > svg .shade { stroke-width: 0.9; opacity: 0.26; }
+.city-map > svg .shade[data-trade] { stroke: var(--pencil); stroke-width: 1.5; opacity: 0.62; }
+.city-map > svg .rail { stroke-width: 0.7; }
+.city-map > svg .faint { stroke-width: 0.5; opacity: 0.55; }
+.city-map text { font-family: "Covered By Your Grace", "Comic Sans MS", cursive; font-size: 6.4px; text-anchor: middle; fill: #2b2823; stroke: #ece4d0; stroke-width: 1.4; paint-order: stroke; stroke-linejoin: round; }
+.city-map text[data-shop] { font-size: 4.9px; stroke-width: 1.7; }
+.city-map > svg .walker { fill: #f2b705; stroke: #2b2823; stroke-width: 0.6; }
+.city-map[data-phase="blank"] > svg > * { opacity: 0; }
+.city-map[data-phase="drawing"] > svg path[pathLength] { stroke-dasharray: 1 2; animation: pencil 1.1s var(--at) ease-in-out both; }
+.city-map[data-phase="drawing"] > svg .shade { animation-duration: 1.5s; }
+.city-map[data-phase="drawing"] > svg :is(.faint, text) { animation: pencil-in 0.7s var(--at) both; }
+/* From past the end of the line, or its round tip would show as a dot. */
+@keyframes pencil { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
+@keyframes pencil-in { from { opacity: 0; } }
+
+/* The diary: photos taped on a sheet of cardboard, month by month. */
 .devlog { --ink: #2b1a0c; padding: clamp(20px, 2.6vw, 44px) clamp(14px, 2.6vw, 44px) clamp(26px, 3vw, 52px); border-radius: 24px; color: var(--ink); background: #dcae72; }
 .dark .devlog { background: #c4935a; }
 .game .devlog > h2 { padding: 0; }
-.devlog-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 17px; font-weight: 500; }
-.devlog-entries { display: grid; gap: clamp(30px, 3vw, 52px) clamp(20px, 2.2vw, 40px); grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: clamp(26px, 2.6vw, 44px); }
-.devlog-entries > li { grid-column: span 2; }
-.devlog-entries > :is(li:first-child, li:last-child:nth-child(3n + 2)) { grid-column: 1 / -1; }
-.devlog-entries > :is(li:last-child:nth-child(3n), li:nth-last-child(2):nth-child(3n + 2)) { grid-column: span 3; }
+.devlog-month { display: grid; gap: 22px clamp(20px, 2.4vw, 44px); margin-top: clamp(26px, 2.6vw, 44px); padding-top: clamp(26px, 2.6vw, 44px); border-top: 3px dashed rgb(43 26 12 / 0.38); }
+.devlog-month > h3 { font-size: 17px; font-weight: 700; }
+.devlog-month > h3 span { display: block; font-size: clamp(26px, 2.5vw, 42px); text-transform: capitalize; }
+.devlog-entries { display: grid; gap: clamp(30px, 3vw, 52px) clamp(20px, 2.2vw, 40px); }
 .entry-photo { position: relative; aspect-ratio: 16 / 9; border: solid #fff6e6; border-width: 9px 9px 14px; border-radius: 5px; background: #17120f; box-shadow: 0 10px 22px -8px rgb(54 28 6 / 0.6); rotate: -1.1deg; transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .devlog-entries > li:nth-child(even) .entry-photo { rotate: 1.3deg; }
-.devlog-entries > li:nth-child(3n) .entry-photo { rotate: -0.5deg; }
 .entry:hover .entry-photo { rotate: 0deg; translate: 0 -4px; }
 /* The tape. */
-.entry-photo::after { content: ""; position: absolute; top: -24px; left: 50%; width: 104px; height: 28px; margin-left: -52px; border-radius: 2px; background: #fff3c4b8; box-shadow: 0 1px 2px rgb(54 28 6 / 0.25); rotate: -3deg; }
+.entry-photo::after, .entry[data-note]::after { content: ""; position: absolute; top: -24px; left: 50%; width: 104px; height: 28px; margin-left: -52px; border-radius: 2px; background: #fff3c4b8; box-shadow: 0 1px 2px rgb(54 28 6 / 0.25); rotate: -3deg; }
 .entry-words { padding: 16px 4px 0; }
-/* A stamp of the day. */
-.entry time { display: inline-flex; align-items: baseline; gap: 5px; padding: 1px 10px 2px; border: 2px solid #7c170c; border-radius: 7px; font-size: 14px; font-weight: 700; color: #671006; rotate: -2deg; }
+/* With no photo, a note on lined paper. */
+.entry[data-note] { position: relative; padding: 8px 20px 22px; border-radius: 4px; background: repeating-linear-gradient(0deg, transparent 0 27px, rgb(74 110 160 / 0.2) 27px 28px), #fff6e6; box-shadow: 0 10px 22px -8px rgb(54 28 6 / 0.6); rotate: 0.8deg; }
+.entry[data-note]::after { top: -14px; }
+/* A stamp of the days. */
+.entry time { display: inline-flex; align-items: baseline; gap: 5px; padding: 1px 10px 2px; border: 2px solid #6a1208; border-radius: 7px; font-size: 14px; font-weight: 700; color: #520a02; rotate: -2deg; }
 .entry time b { font-size: 21px; font-weight: 850; line-height: 1.2; letter-spacing: -0.02em; }
-.entry h3 { margin-top: 9px; font-size: clamp(20px, 1.55vw, 27px); font-weight: 800; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
+.entry h4 { margin-top: 9px; font-size: clamp(20px, 1.55vw, 27px); font-weight: 800; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
 .entry p { margin-top: 7px; max-width: 58ch; font-size: clamp(15px, 1.08vw, 17.5px); font-weight: 500; line-height: 1.46; text-wrap: pretty; }
-@media (min-width: 700px) {
-  .devlog-entries > :is(li:first-child, li:last-child:nth-child(3n + 2)) .entry { display: grid; align-items: center; gap: clamp(22px, 3vw, 56px); grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
-  .devlog-entries > li:last-child:nth-child(3n + 2) .entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .devlog-entries > li:last-child:nth-child(3n + 2) .entry-photo { order: 1; }
-  .devlog-entries > :is(li:first-child, li:last-child:nth-child(3n + 2)) .entry-words { padding: 0; }
-  .devlog-entries > li:first-child h3 { font-size: clamp(26px, 2.7vw, 46px); }
-  .devlog-entries > li:first-child p { font-size: clamp(16px, 1.3vw, 21px); }
+@media (min-width: 700px) { .devlog-entries { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } }
+@media (min-width: 1100px) {
+  .devlog-month { grid-template-columns: clamp(150px, 15vw, 250px) minmax(0, 1fr); }
+  .devlog-month > h3 { position: sticky; top: 84px; align-self: start; }
 }
 
-/* The way there: a street, with a sign for each step. */
-.road { position: relative; height: clamp(300px, 26vw, 560px); margin-top: 16px; overflow: hidden; border-radius: 22px; color: #fff; background: #4a5059; }
-/* The street is the one of the game, seen from across. */
-.road::before { content: ""; position: absolute; inset: 0; background: url("/games/voxel-zombie/lojas.webp") 50% 58% / cover; }
-.dark .road::before { filter: brightness(0.5) saturate(0.8) hue-rotate(12deg); }
-.road ol { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
-.road li { position: relative; display: flex; height: 62%; flex-direction: column; align-items: flex-start; padding: clamp(16px, 1.8vw, 28px) 0 0 clamp(14px, 3vw, 60px); }
-.road li:first-child { padding-left: clamp(120px, 21vw, 420px); }
-/* The post. */
-.road li::before { content: ""; position: absolute; top: clamp(16px, 1.8vw, 28px); bottom: 0; width: 7px; margin-left: 18px; background: linear-gradient(90deg, #6b737c, #aab2ba 45%, #6b737c); }
-.road-sign { position: relative; padding: 7px 14px; border: 2px solid #fff; border-radius: 9px; font-size: clamp(14px, 1.35vw, 21px); font-weight: 800; background: #0d6b45; box-shadow: 0 0 0 2px #0d6b45; }
-.road li[aria-current] .road-sign { color: #1d1206; border-color: #1d1206; background: #ffc53a; box-shadow: 0 0 0 2px #ffc53a; }
-.road-note { position: relative; display: flex; align-items: center; gap: 8px; margin: 8px 0 0 2px; padding: 3px 10px; border-radius: 8px; font-size: 14px; font-weight: 600; background: #171b22; }
-.road-walkers { position: absolute; bottom: 4%; left: clamp(6px, 2vw, 40px); display: flex; }
-.road-walkers i { width: calc(64px * var(--much, 1.6)); height: calc(100px * var(--much, 1.6)); margin-right: calc(-26px * var(--much, 1.6)); background: url("/games/voxel-zombie/anda-0.png") 0 0 / auto 100%; image-rendering: pixelated; }
-.road-walkers i:nth-child(1) { translate: 0 -9%; }
-.road-walkers i:nth-child(3) { translate: 0 5%; }
-.road-walkers i[data-who="1"] { background-image: url("/games/voxel-zombie/anda-1.png"); }
-.road-walkers i[data-who="2"] { background-image: url("/games/voxel-zombie/anda-2.png"); }
-@media (min-width: 1300px) { .road-walkers i { --much: 2; } }
-@media (min-width: 1700px) { .road-walkers i { --much: 3; } }
-@media (prefers-reduced-motion: no-preference) {
-  .road:not([data-in]) .road-walkers { translate: -110% 0; }
-  .road[data-in] .road-walkers { animation: road-come 4.8s linear; }
-  .road[data-in] .road-walkers i { animation: road-walk 1.2s steps(8) 4; }
-  .road[data-in] .road-walkers i:nth-child(2) { animation-delay: -0.4s; }
-  .road[data-in] .road-walkers i:nth-child(3) { animation-delay: -0.75s; }
+/* The week and what comes after it, in one panel: the farther a thing is, the smaller. */
+.sprint { display: grid; border-radius: 24px; color: #fff4e4; background: #1d1714; }
+.sprint > section { padding: clamp(22px, 2.6vw, 44px); }
+.game .sprint h2 { padding: 0; }
+.sprint-days { margin-top: 6px; font-size: 17px; font-weight: 600; color: #d8c9b6; }
+.sprint-count { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 20px; font-size: 15px; font-weight: 700; }
+.sprint-voxels { display: flex; gap: 5px; }
+.sprint-voxels i { width: clamp(18px, 2vw, 30px); aspect-ratio: 1; border-radius: 5px; background: #ffffff1f; }
+.sprint-voxels i[data-done] { background: #ffb14a; }
+.sprint > section > ul { display: grid; gap: 12px; margin-top: 22px; font-size: clamp(16px, 1.25vw, 19px); font-weight: 550; line-height: 1.32; }
+.sprint > section > ul > li { display: flex; gap: 12px; }
+/* A check for what is done, and half a voxel for what is not yet. */
+.sprint > section > ul > li::before { content: ""; flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 5px; background: linear-gradient(0deg, #8d7a66 50%, #ffffff1f 50%); }
+.sprint > section > ul > li[data-done]::before { background: #ffb14a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%231f0d0a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 10.5l3.4 3.4L15 6.8'/%3E%3C/svg%3E"); }
+.sprint ol { display: grid; gap: 22px; margin-top: 22px; }
+.sprint ol > li { font-size: clamp(17px, 1.45vw, 22px); }
+.sprint ol > li:nth-child(2) { font-size: clamp(16px, 1.25vw, 19px); color: #ddd0c0; }
+.sprint ol > li:nth-child(3) { font-size: clamp(15px, 1.1vw, 17px); color: #c0b2a2; }
+.sprint ol h3 { font-size: 14px; font-weight: 700; color: #ffb14a; }
+.sprint ol ul { display: grid; gap: 4px; margin-top: 5px; font-weight: 600; line-height: 1.3; }
+.sprint > section > p:last-child { margin-top: 22px; font-size: 14px; color: #c0b2a2; }
+@media (min-width: 900px) {
+  .sprint { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .sprint > section + section { border-left: 3px dashed #ffffff24; }
 }
-@keyframes road-come { from { translate: -110% 0; } }
-@keyframes road-walk { to { background-position-x: calc(-512px * var(--much, 1.6)); } }
-
-.state { display: grid; gap: 8px; grid-template-columns: 1.7fr 1fr 1fr; margin-top: 8px; }
-.state article { padding: clamp(18px, 1.8vw, 30px); border-radius: 22px; color: #fff; background: #14613f; }
-.state article[data-state="halfway"] { color: #2b1a02; background: #f5b941; }
-.state article[data-state="planned"] { background: #55408f; }
-.state h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: clamp(19px, 1.6vw, 26px); font-weight: 800; letter-spacing: -0.02em; }
-.state ul { display: grid; gap: 9px; margin-top: 14px; font-size: 16px; font-weight: 500; line-height: 1.35; }
-.state li { display: flex; gap: 11px; }
-/* A voxel for each: whole, half made, or only its outline. */
-.state li::before { content: ""; flex: none; width: 13px; height: 13px; margin-top: 4px; border: 2px solid currentColor; border-radius: 3px; background: currentColor; }
-.state [data-state="halfway"] li::before { background: linear-gradient(0deg, currentColor 50%, transparent 50%); }
-.state [data-state="planned"] li::before { border-style: dashed; background: none; }
-@media (min-width: 1200px) { .state [data-state="works"] ul { grid-template-columns: 1fr 1fr; column-gap: 26px; } }
+@media (max-width: 899px) { .sprint > section + section { border-top: 3px dashed #ffffff24; } }
 
 .game-end { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: clamp(20px, 2.4vw, 40px); border-radius: 24px; color: #2b1206; background: #ff9d6b; }
 .game-end > div { flex: 1 1 340px; }
@@ -153,8 +207,6 @@
 .game-end a:focus-visible { outline: 3px solid #3a170b; }
 .game-credit { padding: 0 clamp(8px, 1.4vw, 20px); font-size: 14px; color: var(--text-sub); }
 
-.to-check { display: inline-block; padding: 1px 8px; white-space: nowrap; border: 2px dashed #5e4300; border-radius: 7px; font-size: 13px; font-weight: 700; color: #2b1f00; background: #ffe14d; }
-
 @media (max-width: 899px) {
   .game-top { height: clamp(560px, 100svh - 84px, 820px); align-items: flex-start; }
   .game-top::after { background: linear-gradient(180deg, rgb(12 8 9 / 0.86), rgb(12 8 9 / 0.72) 44%, transparent 72%); }
@@ -164,22 +216,16 @@
   .shots { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
   .shot { grid-column: auto; min-height: 320px; }
   .shot-gore { grid-row: auto; min-height: 420px; }
-  .shot-body, .shot-map { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .road { height: 330px; }
-  .road ol { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: start; gap: 8px; padding: 14px; }
-  .road li, .road li:first-child { height: auto; flex-flow: row wrap; align-items: center; gap: 6px 10px; padding: 0; }
-  .road li::before { display: none; }
-  .road-sign { white-space: nowrap; }
-  .road-note { margin: 0; }
-  .road-walkers { --much: 1.45; bottom: 5%; left: auto; right: 34px; }
-  .state { grid-template-columns: minmax(0, 1fr); }
-  .devlog-entries { grid-template-columns: minmax(0, 1fr); }
-  .devlog-entries > li:nth-child(n) { grid-column: auto; }
+  .shot-wounds, .shot-inventory { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .shot-vehicles { grid-template-columns: minmax(0, 1fr); }
+  .shot-vehicles > * { min-height: 290px; }
+  .city-map { grid-row: auto; }
+  .shot-city { grid-row: auto; min-height: 560px; }
+  /* Wider than the card: a phone sees the middle of the neighborhood, large enough to be read. */
+  .city-map > svg { width: 720px; height: 380px; margin-left: calc(50% - 360px); }
 }
 @media (min-width: 700px) and (max-width: 899px) {
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shot-skies, .shot-gore, .shot-body, .shot-map { grid-column: 1 / -1; }
-  .shot-body, .shot-map { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr); }
-  .devlog-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .devlog-entries > :is(li:first-child, li:last-child:nth-child(even)) { grid-column: 1 / -1; }
+  .shot-skies, .shot-gore, .shot-vehicles, .city-map, .shot-city { grid-column: 1 / -1; }
+  .shot-combat { grid-column: 1 / -1; }
 }

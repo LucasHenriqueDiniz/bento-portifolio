@@ -1,5 +1,4 @@
 {
-  "check": "to confirm",
   "workingTitle": "working title",
   "film": {
     "stop": "Stop the video",
@@ -7,53 +6,72 @@
   },
   "top": {
     "devlog": "Read the devlog",
-    "today": "What you can do already"
+    "today": "What works already"
   },
   "today": {
-    "title": "What you can do already",
+    "title": "What works already",
     "skies": {
-      "title": "Walk in the rain, the snow and the dark",
-      "text": "The weather changes the street and the temperature of your body. The right clothes protect you."
+      "title": "Weather and time",
+      "text": "Sun, rain, snow, wind and night change the street and the temperature of your body. The right clothes protect you."
     },
-    "zombies": {
-      "title": "Open a zombie up",
-      "text": "Under the clothes there is skin, flesh, bone and brain. A blade on a joint takes the limb off, and with no head it falls."
+    "combat": {
+      "title": "Combat",
+      "text": "You pick the side of the blow. Hold to hit harder, thrust or shove."
     },
-    "weapons": {
-      "title": "Choose what to hit with"
+    "gore": {
+      "title": "Reactive gore",
+      "text": "A blow opens the zombie where it lands: skin, flesh, bone. A blade on a joint takes the limb off, and with no head it falls."
     },
-    "cars": {
-      "title": "Drive, and dent the car",
-      "text": "From a taxi to a pickup. Crash it and the metal shows."
-    },
-    "houses": {
-      "title": "Go into the buildings",
-      "text": "Apartments, shops, the police, a clinic, a gym and the subway platform."
-    },
-    "body": {
-      "title": "Look after your body",
-      "text": "Bites, blood, pain, hunger and thirst show on the part of the body they are in. Bandage it before you pass out.",
+    "wounds": {
+      "title": "Wounds",
+      "text": "Bites, blood and pain stay on the part of the body where they happened. Bandage it before you pass out.",
       "alt": "Health screen of the game: a body with a bite on the left arm and a scratch on the right leg, and the bandages beside it."
     },
+    "inventory": {
+      "title": "Inventory",
+      "text": "Each thing takes its own room in the backpack. Turn it to make it fit and stack what is the same.",
+      "alt": "Inventory of the game: the character on one side and the backpack as a grid on the other."
+    },
+    "vehicles": {
+      "title": "Vehicles",
+      "text": "There are 13, from a taxi to a truck. Crash one and it dents on that side. In the rain, turn the wipers on.",
+      "before": "Whole",
+      "after": "Dented",
+      "drag": "Drag between the whole car and the dented one",
+      "alt": "A blue sedan after a crash, its hood bent and the bumper on the ground."
+    },
+    "city": {
+      "title": "New York",
+      "text": "The city is New York, around the year 2000. You can go into apartments, shops, the police station, a clinic and a gym, and up to the elevated train."
+    },
     "map": {
-      "title": "Find your way on the map",
-      "text": "A paper map of the neighborhood, street by street.",
-      "alt": "Printed map of the neighborhood in the game: six blocks, with the shops in color and the train line beside them."
+      "title": "Map",
+      "text": "It starts blank. You walk, and the character draws in pencil what they saw.",
+      "again": "Draw it again",
+      "skip": "Show it finished",
+      "alt": "Pencil map of the neighborhood in the game: six blocks between four avenues and three streets, with the shops in the color of what they sell.",
+      "trades": {
+        "food": "Food",
+        "health": "Health",
+        "tools": "Tools",
+        "police": "Police",
+        "service": "Services"
+      }
     }
   },
   "devlog": {
-    "title": "Devlog",
-    "text": "What changed in the game, from the newest to the oldest.",
-    "draft": "draft, not read by Lucas yet"
+    "title": "Devlog"
   },
-  "status": {
-    "title": "Where it stands",
-    "text": "It is a prototype. It has no final name, demo or date yet.",
-    "here": "it is here",
-    "noDate": "no date",
-    "works": "Works already",
-    "halfway": "Halfway",
-    "planned": "Only a plan"
+  "sprint": {
+    "now": "This sprint",
+    "last": "Last sprint",
+    "count": "{{done}} of {{all}} done",
+    "done": "done",
+    "doing": "in progress"
+  },
+  "forecast": {
+    "title": "What comes next",
+    "text": "No dates: the order may change."
   },
   "end": {
     "title": "Want to talk about the game?",

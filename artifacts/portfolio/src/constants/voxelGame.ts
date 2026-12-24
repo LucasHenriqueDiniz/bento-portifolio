@@ -31,60 +31,83 @@ export const voxelGame = {
   progress: 10,
   /** What a link preview shows. With no gore, as the top and the home card. */
   cover: `${GAME_PICTURES}/capa.jpg`,
-  /** Behind the name, at the top of the page. */
-  top: { still: "topo", film: "topo", tall: true } as Take,
+  /** Behind the name, at the top of the page: streets of the game, one after the other. */
+  top: [
+    { still: "rua-tarde", tall: true },
+    { still: "rua-noite", tall: true },
+    { still: "rua-hidrante", tall: true },
+  ] as Take[],
   /** On the home card. */
-  card: { still: "cartao", film: "cartao" } as Take,
+  card: { still: "cartao" } as Take,
   tagline: {
-    pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço.",
-    en: "First-person survival against zombies made of voxels, where every blow tears a piece off.",
+    pt: "Sobrevivência inspirada em Project Zomboid, mas em primeira pessoa e com zumbis de voxel que se desfazem a cada golpe.",
+    en: "Survival inspired by Project Zomboid, but in first person, with voxel zombies that come apart blow by blow.",
   } satisfies Localized,
   /** What a search and a link preview say of it: longer than the tagline, which alone looks empty there. */
   summary: {
-    pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço. Veja como está o protótipo.",
-    en: "First-person survival against zombies made of voxels, where every blow tears a piece off. See how the prototype is going.",
+    pt: "Sobrevivência inspirada em Project Zomboid, mas em primeira pessoa, numa Nova York de voxel. Veja o que já funciona e o diário do protótipo.",
+    en: "Survival inspired by Project Zomboid, but in first person, in a New York made of voxels. See what works already and the devlog of the prototype.",
   } satisfies Localized,
   stage: { pt: "Protótipo", en: "Prototype" } satisfies Localized,
 
-  /** The same street of the game at other times, and another one in the snow. */
   skies: [
-    { id: "sun", picture: "rua-dia", name: { pt: "Sol", en: "Sun" } },
-    { id: "rain", picture: "chuva", name: { pt: "Chuva", en: "Rain" } },
-    { id: "night", picture: "rua-noite", name: { pt: "Noite", en: "Night" } },
-    { id: "snow", picture: "neve", name: { pt: "Neve", en: "Snow" } },
+    { id: "sun", picture: "tempo-sol", name: { pt: "Sol", en: "Sun" } },
+    { id: "rain", picture: "tempo-chuva", name: { pt: "Chuva", en: "Rain" } },
+    { id: "night", picture: "tempo-noite", name: { pt: "Noite", en: "Night" } },
+    { id: "snow", picture: "tempo-neve", name: { pt: "Neve", en: "Snow" } },
   ] as Array<{ id: string; picture: string; name: Localized }>,
-  /** One or two of each, side by side. */
-  gore: [{ still: "zumbis" }] as Take[],
-  cars: [{ still: "taxi" }, { still: "picape" }] as Take[],
-  houses: [{ still: "sala" }, { still: "predio" }] as Take[],
+  gore: { still: "zumbis" } as Take,
+  combat: { still: "combate" } as Take,
+  /** The same car from the same place, whole and after a crash. */
+  crash: { before: "sedan-inteiro", after: "sedan-amassado" },
+  driving: { still: "dirigindo" } as Take,
+  /** The city from outside and from inside. */
+  city: [{ still: "calcada" }, { still: "sala" }] as Take[],
   /** What a person holds in it. */
   weapons: {
     pt: ["machado", "facão", "faca", "taco com pregos", "martelo", "marreta", "lança", "frigideira"],
     en: ["fire axe", "machete", "knife", "nailed bat", "hammer", "sledgehammer", "spear", "frying pan"],
   },
 
-  /** The way there, with no dates: the first is where it is now. */
-  steps: [
-    { pt: "Protótipo", en: "Prototype" },
-    { pt: "Teste com jogadores", en: "Test with players" },
-    { pt: "Lançamento", en: "Release" },
-  ] as Localized[],
-  works: [
-    { pt: "Golpe para o lado que você quiser, golpe forte, estocada e empurrão", en: "Blows to the side you want, strong blows, thrusts and shoves" },
-    { pt: "Braço, perna e cabeça que saem no corte", en: "Arms, legs and heads that come off with a cut" },
-    { pt: "Zumbis que perseguem, tropeçam e se arrastam", en: "Zombies that chase, stagger and crawl" },
-    { pt: "Ferimento em cada parte do corpo, com curativo", en: "Wounds on each part of the body, with bandages" },
-    { pt: "Carros, prédios, chuva, neve, dia e noite", en: "Cars, buildings, rain, snow, day and night" },
-  ] as Localized[],
-  halfway: [
-    { pt: "Inventário", en: "Inventory" },
-    { pt: "Construir", en: "Building" },
-    { pt: "Cozinhar", en: "Cooking" },
-  ] as Localized[],
-  planned: [
-    { pt: "Jogar com amigos", en: "Playing with friends" },
-    { pt: "Hordas grandes", en: "Big hordes" },
-    { pt: "Fogo que se espalha", en: "Fire that spreads" },
-    { pt: "O subsolo da cidade", en: "The city underground" },
-  ] as Localized[],
+  /** What this week is for. A new week changes the days and the list. */
+  sprint: {
+    from: "2026-12-21",
+    to: "2026-12-27",
+    items: [
+      { pt: "Carro que dirige, amassa e se conserta na mão", en: "Cars that drive, dent and get fixed by hand", done: true },
+      { pt: "Neve, tempestade e chuva no vidro", en: "Snow, storms and rain on the glass", done: true },
+      { pt: "Roupa que protege do frio e da mordida", en: "Clothes that hold back cold and bites", done: true },
+      { pt: "Mapa desenhado a lápis", en: "A map drawn in pencil", done: true },
+      { pt: "Curativo mais rápido", en: "Quicker bandaging", done: true },
+      { pt: "Inventário em grade", en: "Backpack as a grid", done: false },
+      { pt: "Mundo que reage: fio, vidro, fumaça e pombo", en: "A world that reacts: wires, glass, smoke and pigeons", done: false },
+      { pt: "Ladeira e terreno irregular", en: "Slopes and rough ground", done: false },
+    ] as Array<Localized & { done: boolean }>,
+  },
+  /** What comes after it, from the nearest to the farthest, with no dates. */
+  forecast: [
+    {
+      when: { pt: "Em seguida", en: "Up next" },
+      items: [
+        { pt: "Criar o seu personagem", en: "Making your own character" },
+        { pt: "Céu com nuvens e a cidade ao longe", en: "A sky with clouds and the city far away" },
+        { pt: "Construir e cozinhar em Nova York", en: "Building and cooking in New York" },
+      ],
+    },
+    {
+      when: { pt: "Depois", en: "Later" },
+      items: [
+        { pt: "O metrô por baixo da rua", en: "The subway under the street" },
+        { pt: "Recorde de dias vivos", en: "A record of days alive" },
+        { pt: "Primeiro teste com jogadores", en: "A first test with players" },
+      ],
+    },
+    {
+      when: { pt: "Mais longe", en: "Further away" },
+      items: [
+        { pt: "Jogar com amigos", en: "Playing with friends" },
+        { pt: "Hordas de centenas", en: "Hordes of hundreds" },
+      ],
+    },
+  ] as Array<{ when: Localized; items: Localized[] }>,
 };

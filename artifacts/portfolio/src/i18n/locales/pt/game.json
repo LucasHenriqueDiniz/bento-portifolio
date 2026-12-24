@@ -1,5 +1,4 @@
 {
-  "check": "a confirmar",
   "workingTitle": "nome provisório",
   "film": {
     "stop": "Parar o vídeo",
@@ -7,53 +6,72 @@
   },
   "top": {
     "devlog": "Ler o diário",
-    "today": "O que já dá para fazer"
+    "today": "O que já funciona"
   },
   "today": {
-    "title": "O que já dá para fazer",
+    "title": "O que já funciona",
     "skies": {
-      "title": "Andar na chuva, na neve e no escuro",
-      "text": "O tempo muda a rua e a temperatura do seu corpo. A roupa certa protege."
+      "title": "Clima e tempo",
+      "text": "Sol, chuva, neve, vento e noite mudam a rua e a temperatura do seu corpo. A roupa certa protege."
     },
-    "zombies": {
-      "title": "Abrir um zumbi",
-      "text": "Por baixo da roupa tem pele, carne, osso e miolo. A lâmina na junta arranca o membro, e sem cabeça ele cai."
+    "combat": {
+      "title": "Combate",
+      "text": "Você escolhe o lado do golpe. Segure para bater mais forte, estoque ou empurre."
     },
-    "weapons": {
-      "title": "Escolher com o que bater"
+    "gore": {
+      "title": "Gore reativo",
+      "text": "A pancada abre o zumbi onde acertou: pele, carne, osso. A lâmina na junta arranca o membro, e sem cabeça ele cai."
     },
-    "cars": {
-      "title": "Dirigir, e amassar o carro",
-      "text": "Tem de táxi a picape. Bateu, a lataria sente."
-    },
-    "houses": {
-      "title": "Entrar nos prédios",
-      "text": "Apartamentos, lojas, delegacia, clínica, academia e a plataforma do metrô."
-    },
-    "body": {
-      "title": "Cuidar do corpo",
-      "text": "Mordida, sangue, dor, fome e sede aparecem na parte do corpo em que estão. Enfaixe antes de desmaiar.",
+    "wounds": {
+      "title": "Ferimentos",
+      "text": "Mordida, sangue e dor ficam na parte do corpo em que aconteceram. Enfaixe antes de desmaiar.",
       "alt": "Tela de saúde do jogo: um corpo com uma mordida no braço esquerdo e um arranhão na perna direita, e os curativos ao lado."
     },
+    "inventory": {
+      "title": "Inventário",
+      "text": "Cada coisa ocupa o espaço dela na mochila. Gire para caber e empilhe o que é igual.",
+      "alt": "Inventário do jogo: o personagem de um lado e a mochila em grade do outro."
+    },
+    "vehicles": {
+      "title": "Veículos",
+      "text": "São 13, de táxi a caminhão. Bateu, amassa daquele lado. Choveu, ligue o limpador.",
+      "before": "Inteiro",
+      "after": "Amassado",
+      "drag": "Arrastar entre o carro inteiro e o amassado",
+      "alt": "Um sedan azul depois da batida, com o capô dobrado e o para-choque no chão."
+    },
+    "city": {
+      "title": "Nova York",
+      "text": "A cidade é Nova York, por volta do ano 2000. Dá para entrar em apartamento, loja, delegacia, clínica e academia, e subir até o trem elevado."
+    },
     "map": {
-      "title": "Se achar no mapa",
-      "text": "Um mapa de papel do bairro, rua por rua.",
-      "alt": "Mapa impresso do bairro no jogo: seis quarteirões, com as lojas em cores e a linha do trem ao lado."
+      "title": "Mapa",
+      "text": "Começa em branco. Você anda, e o personagem desenha a lápis o que viu.",
+      "again": "Desenhar de novo",
+      "skip": "Ver pronto",
+      "alt": "Mapa a lápis do bairro do jogo: seis quarteirões entre quatro avenidas e três ruas, com as lojas pintadas pela cor do que vendem.",
+      "trades": {
+        "food": "Comida",
+        "health": "Saúde",
+        "tools": "Ferramenta",
+        "police": "Polícia",
+        "service": "Serviço"
+      }
     }
   },
   "devlog": {
-    "title": "Diário de desenvolvimento",
-    "text": "O que mudou no jogo, do mais novo para o mais velho.",
-    "draft": "rascunho, falta o Lucas ler"
+    "title": "Diário de desenvolvimento"
   },
-  "status": {
-    "title": "Em que pé está",
-    "text": "É um protótipo. Ainda não tem nome final, demo nem data.",
-    "here": "está aqui",
-    "noDate": "sem data",
-    "works": "Já funciona",
-    "halfway": "Pela metade",
-    "planned": "Ainda é plano"
+  "sprint": {
+    "now": "Esta sprint",
+    "last": "Última sprint",
+    "count": "{{done}} de {{all}} prontos",
+    "done": "pronto",
+    "doing": "em andamento"
+  },
+  "forecast": {
+    "title": "O que vem",
+    "text": "Sem data: a ordem pode mudar."
   },
   "end": {
     "title": "Quer falar do jogo?",
