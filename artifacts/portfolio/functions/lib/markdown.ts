@@ -55,7 +55,7 @@ export function projectsListMarkdown(): string {
     "",
     ...projects.map(
       (p) =>
-        `## ${p.name}\n\n${p.description}\n\n**Stack:** ${p.techStack.join(", ")}\n**Status:** ${p.status ?? "n/a"}${p.url ? `\n**URL:** ${p.url}` : ""}${p.repoUrl ? `\n**Repositório:** ${p.repoUrl}` : ""}\n\n[Detalhes](${SITE_URL}/projects/${p.id})\n`
+        `## ${p.name}\n\n${p.description}\n\n**Stack:** ${p.techStack.join(", ")}\n**Status:** ${p.status ?? "n/a"}${p.url ? `\n**URL:** ${p.url}` : ""}${p.repoUrl ? `\n**Repositório:** ${p.repoUrl}` : ""}${p.orgUrl ? `\n**Organização no GitHub:** ${p.orgUrl}` : ""}\n\n[Detalhes](${SITE_URL}/projects/${p.id})\n`
     ),
   ];
   return lines.join("\n");
@@ -79,6 +79,7 @@ export function projectDetailMarkdown(id: string): string | null {
     p.year ? `**Ano:** ${p.year}` : "",
     p.url ? `**URL:** ${p.url}` : "",
     p.repoUrl ? `**Repositório:** ${p.repoUrl}` : "",
+    p.orgUrl ? `**Organização no GitHub:** ${p.orgUrl}` : "",
     "",
     `[Ver todos os projetos](${SITE_URL}/projects)`,
   ];
