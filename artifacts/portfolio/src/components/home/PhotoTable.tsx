@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
-import { PHOTOS, type Photo } from "./photos";
+import { PHOTOS, type Lying, type Photo } from "./photos";
 
 interface Point {
   x: number;
@@ -16,6 +16,8 @@ interface Spot extends Point {
 }
 
 const STEP = 40;
+/** How long the photos take back to the pile, where the ones showing arrive at the same time. */
+const LEAVE_MS = 420;
 /** The white around the picture, and the caption's strip, in shares of the width. As in cards.css. */
 const FRAME = 0.06;
 const CAPTION = 0.17;
@@ -32,6 +34,8 @@ const THROWS = [
   [0.05, 0.12, 4],
   [-0.08, -0.08, -4],
 ];
+
+const IN_PILE = PHOTOS.map((_, i) => PHOTOS.length - 1 - i);
 
 /** A place for each photo that leaves none of them covered, on a screen of any shape. */
 export function spread(width: number, height: number): Spot[] {
@@ -57,7 +61,8 @@ interface PolaroidProps {
   photo: Photo;
   caption: string;
   index: number;
-  from: Point;
+  /** Where it is in the pile, when it is one of those showing there, or the middle of the pile. */
+  from: Lying | Point;
   spot: Spot;
   /** The photo's width with the whole screen for it. */
   full: number;
@@ -75,11 +80,14 @@ interface PolaroidProps {
 function Polaroid({ photo, caption, index, from, spot, full, place, screen, still, onPick, buttonRef }: PolaroidProps) {
   const height = full * heightOf(photo);
   const corner = (point: Point) => ({ x: point.x - full / 2, y: point.y - height / 2 });
-  const x = useMotionValue(corner(from).x);
-  const y = useMotionValue(corner(from).y);
-  const rotate = useMotionValue(spot.rotate * 2);
-  const scale = useMotionValue(0.12);
-  const opacity = useMotionValue(0);
+  // The ones under the others in the pile come out from behind them.
+  const inPile = () => ("width" in from ? { ...corner(from), rotate: from.rotate, scale: from.width / full, opacity: 1 } : { ...corner(from), rotate: spot.rotate * 2, scale: 0.12, opacity: 0 });
+  const start = useRef(inPile());
+  const x = useMotionValue(start.current.x);
+  const y = useMotionValue(start.current.y);
+  const rotate = useMotionValue(start.current.rotate);
+  const scale = useMotionValue(start.current.scale);
+  const opacity = useMotionValue(start.current.opacity);
   /** Where it was left on the table: the first place, until somebody drags it. */
   const left = useRef<Point>(spot);
   const dragged = useRef(false);
@@ -94,10 +102,12 @@ function Polaroid({ photo, caption, index, from, spot, full, place, screen, stil
         ? { ...corner({ x: screen.width / 2, y: screen.height / 2 }), rotate: 0, scale: 1, opacity: 1 }
         : place === "table"
           ? { ...corner(left.current), rotate: spot.rotate, scale: spot.width / full, opacity: 1 }
-          : { ...corner(from), rotate: spot.rotate * 2, scale: 0.12, opacity: 0 };
+          : inPile();
     const move = still
       ? { duration: 0 }
-      : { type: "spring" as const, stiffness: 210, damping: 25, mass: 0.9, delay: place === "front" ? 0 : (place === "pile" ? PHOTOS.length - 1 - index : index) * 0.028 };
+      : place === "pile"
+        ? { duration: LEAVE_MS / 1000, ease: [0.4, 0, 0.2, 1] as const, delay: 0 }
+        : { type: "spring" as const, stiffness: 210, damping: 25, mass: 0.9, delay: place === "front" ? 0 : index * 0.028 };
     const moves = [
       animate(x, to.x, move),
       animate(y, to.y, move),
@@ -174,8 +184,10 @@ function useScreen(dialog: RefObject<HTMLDialogElement | null>) {
 }
 
 interface PhotoTableProps {
-  /** The middle of the pile they come from. */
-  from: Point;
+  /** Where the photos of the pile are, now. */
+  lying: () => Lying[];
+  /** They are here, and the pile can let go of them. */
+  onShown: () => void;
   onClosed: () => void;
 }
 
@@ -183,7 +195,7 @@ interface PhotoTableProps {
  * Every photo thrown over the page as Polaroids: they can be dragged around, and one at a time comes to the
  * front. With the keyboard, the arrows push the photo that has the focus, or change the one in front.
  */
-export default function PhotoTable({ from, onClosed }: PhotoTableProps) {
+export default function PhotoTable({ lying, onShown, onClosed }: PhotoTableProps) {
   const { t, i18n } = useTranslation("home");
   const lang = i18n.language?.startsWith("en") ? "en" : "pt";
   const still = useReducedMotion() ?? false;
@@ -192,8 +204,9 @@ export default function PhotoTable({ from, onClosed }: PhotoTableProps) {
   const screen = useScreen(dialog);
   const [front, setFront] = useState<number | null>(null);
   const [leaving, setLeaving] = useState(false);
+  const [pile, setPile] = useState(lying);
   /** From the bottom of the pile to the top: whoever is touched goes on top. */
-  const [order, setOrder] = useState(() => PHOTOS.map((_, i) => PHOTOS.length - 1 - i));
+  const [order, setOrder] = useState(IN_PILE);
   const spots = useMemo(() => spread(screen.width, screen.height), [screen]);
 
   useLayoutEffect(() => {
@@ -201,9 +214,11 @@ export default function PhotoTable({ from, onClosed }: PhotoTableProps) {
     if (!box.open) box.showModal();
     const { overflow } = document.documentElement.style;
     document.documentElement.style.overflow = "hidden";
+    onShown();
     return () => {
       document.documentElement.style.overflow = overflow;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as it opens
   }, []);
 
   useEffect(() => {
@@ -211,12 +226,17 @@ export default function PhotoTable({ from, onClosed }: PhotoTableProps) {
     const timer = setTimeout(() => {
       dialog.current?.close(); // The focus goes back to the pile.
       onClosed();
-    }, still ? 0 : 420);
+    }, still ? 0 : LEAVE_MS + 20);
     return () => clearTimeout(timer);
   }, [leaving, still, onClosed]);
 
   const raise = (index: number) => setOrder((old) => [...old.filter((i) => i !== index), index]);
-  const back = () => (front === null ? setLeaving(true) : setFront(null));
+  const back = () => {
+    if (front !== null) return setFront(null);
+    setPile(lying());
+    setOrder(IN_PILE);
+    setLeaving(true);
+  };
   const show = (index: number) => {
     raise(index);
     setFront(index);
@@ -248,7 +268,7 @@ export default function PhotoTable({ from, onClosed }: PhotoTableProps) {
             photo={photo}
             caption={photo.caption[lang]}
             index={i}
-            from={from}
+            from={pile[i] ?? { x: pile[0].x, y: pile[0].y }}
             spot={spots[i]}
             full={Math.min(screen.width * 0.86, (screen.height * 0.84) / heightOf(photo), photo.width * 1.15)}
             place={leaving ? "pile" : front === i ? "front" : "table"}

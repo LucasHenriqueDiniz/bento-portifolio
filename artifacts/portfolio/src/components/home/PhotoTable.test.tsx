@@ -20,7 +20,7 @@ const inFront = () => screen.queryByRole("button", { pressed: true });
 
 describe("PhotoTable", () => {
   it("has every photo, brings one at a time to the front and changes it with the arrows", () => {
-    render(<PhotoTable from={{ x: 100, y: 100 }} onClosed={() => {}} />);
+    render(<PhotoTable lying={() => [{ x: 100, y: 100, rotate: 4, width: 160 }]} onShown={() => {}} onClosed={() => {}} />);
     PHOTOS.forEach((_, i) => expect(photo(i)).toBeInTheDocument());
     expect(inFront()).toBeNull();
 
@@ -37,7 +37,7 @@ describe("PhotoTable", () => {
   it("puts the photo back first, and only then closes", () => {
     vi.useFakeTimers();
     const onClosed = vi.fn();
-    render(<PhotoTable from={{ x: 100, y: 100 }} onClosed={onClosed} />);
+    render(<PhotoTable lying={() => [{ x: 100, y: 100, rotate: 4, width: 160 }]} onShown={() => {}} onClosed={onClosed} />);
     fireEvent.click(photo(0));
     const dialog = screen.getByRole("dialog", { name: "Fotos" });
 
