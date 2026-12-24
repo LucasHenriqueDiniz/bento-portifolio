@@ -50,3 +50,29 @@
 }
 @media (min-width: 1600px) and (min-height: 900px) { .donate { --large: 1.24; } }
 @media (prefers-reduced-motion: reduce) { .stand-icon { transition: none; } }
+
+/* ── The stand of one project ── */
+.cause { --coral: var(--one, #ff6542); --chip: var(--on-one, #1c1633); }
+.cause .donate-text h1 { font-size: min(60px, 100cqw / 7.4); }
+.cause .donate-text h1 .donate-name { display: block; color: var(--chip); }
+.cause .stand-awning { background: repeating-linear-gradient(90deg, var(--one) 0 10%, #fffaf0 10% 20%); }
+.cause-sign { width: min(100%, 330px); --legs: 13cqw; justify-self: center; }
+.cause-sign img { width: 100%; height: auto; object-fit: cover; object-position: 0 0; }
+.cause-sign .beach-plank p { padding: 8px 14px; font-size: 14px; text-align: center; }
+.cause-decor { display: none; }
+.cause-others { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding-bottom: 6px; font-size: 14.5px; font-weight: 600; }
+.cause-others:hover { text-decoration: underline; text-underline-offset: 4px; }
+.stand-window .stand-pingo { position: absolute; left: 50%; bottom: -26px; width: 96px; height: auto; margin-left: -48px; transform-origin: 50% 100%; animation: stand-pingo 2.4s ease-in-out infinite; }
+@keyframes stand-pingo { 50% { transform: scale(1.03, 0.96); } }
+.stand:hover .stand-pingo { animation: stand-pingo-hop 0.6s cubic-bezier(0.3, 0.6, 0.5, 1) infinite; }
+@keyframes stand-pingo-hop { 0%, 100% { transform: scale(1.05, 0.93); } 45% { transform: translateY(-13px) scale(0.98, 1.04); } }
+@media (min-width: 900px) {
+  /* The words and, under them, the sign with its feet in the sand; the stand beside both. */
+  .cause main { grid-template-rows: 1fr auto; row-gap: 18px; }
+  .cause .donate-text { align-self: center; padding-bottom: 0; }
+  .cause .stand { grid-column: 2; grid-row: 1 / 3; }
+  .cause-sign { justify-self: start; width: clamp(230px, 34svh, 330px); margin-bottom: 0; }
+  .cause-decor { display: block; z-index: 0; left: max(400px, calc(50vw - 170px)); bottom: calc(var(--sand) - 34px); width: 92px; }
+}
+@media (min-width: 900px) and (max-height: 640px) { .cause-sign { display: none; } }
+@media (prefers-reduced-motion: reduce) { .stand-pingo { animation: none !important; } }

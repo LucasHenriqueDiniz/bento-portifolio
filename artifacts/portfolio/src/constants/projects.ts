@@ -83,6 +83,7 @@ export const projects: Project[] = [
     storeUrl:
       "https://play.google.com/store/apps/details?id=com.lhdiniz.testeqi&referrer=utm_source%3Dlucashdo.com%26utm_medium%3Dportfolio",
     extraLinks: [
+      { label: "Página do app", labelEn: "App page", url: "/apps/teste-de-qi" },
       { label: "Política de privacidade", labelEn: "Privacy policy", url: "/teste-de-qi/privacy" },
       { label: "Termos de uso", labelEn: "Terms of use", url: "/teste-de-qi/terms" },
     ],
@@ -671,11 +672,11 @@ export const projects: Project[] = [
     id: "small-web-apps",
     name: "Small Web Apps",
     description:
-      "• Criei ferramentas de PDF, imagem e histórico do YouTube que rodam inteiras no navegador: o arquivo nunca sai do computador\n" +
+      "• Criei ferramentas de PDF, imagem, vídeo e histórico do YouTube que rodam inteiras no navegador: o arquivo nunca sai do computador\n" +
       "• Extraio o texto de fotos e de PDFs digitalizados com OCR local, e devolvo o PDF pronto para pesquisar\n" +
       "• Trouxe para cá o TubeTrace, que lê a exportação do Google Takeout e mostra como você assiste ao YouTube",
     descriptionEn:
-      "• Built PDF, image and YouTube history tools that run entirely in the browser: the file never leaves the computer\n" +
+      "• Built PDF, image, video and YouTube history tools that run entirely in the browser: the file never leaves the computer\n" +
       "• Extract the text of photos and scanned PDFs with local OCR, and give back a searchable PDF\n" +
       "• Brought in TubeTrace, which reads the Google Takeout export and shows how you watch YouTube",
     techStack: ["Astro", "React", "TypeScript", "Tailwind CSS"],

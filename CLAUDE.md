@@ -30,6 +30,10 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
 - `src/components/gallery/`: the gallery, an exhibition along the same beach. What hangs on each rope, from the
   oldest to the newest, is in `src/constants/gallery.ts`. A piece has its address, `/gallery#id`, which opens it from
   close (`useCloseUp.ts`, `CloseUp.tsx`).
+- What is on show: `src/constants/showcase.ts` has the projects that `/projects` opens with, in order. The others stay
+  in the "all" of that page, in the search and at their addresses. `causes.ts` has the projects with a donate page of
+  their own, `/donate/<slug>` (the sites link to `/doar/<slug>`, which goes there), and `apps.ts` the page of each app
+  in a store, `/apps/<slug>`.
 - `src/components/SiteFooter.tsx`: the way to `/donate`, which is not in the menu. The home on a wide screen has no
   footer, since it does not scroll.
 - `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.

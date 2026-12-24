@@ -21,6 +21,7 @@ const ROUTE_SOURCES = {
   "/contact": ["src/pages/contact.tsx", "src/constants/contacts.ts"],
   "/gallery": ["src/constants/gallery.ts", "public/gallery", ...texts("gallery")],
   "/donate": ["src/pages/donate.tsx"],
+  "/apps/teste-de-qi": ["src/constants/apps.ts", "public/apps/teste-de-qi", ...texts("apps")],
   "/games/voxel-zombie": ["src/pages/voxel-game.tsx", "src/constants/voxelGame.ts", "public/games/voxel-zombie"],
 };
 

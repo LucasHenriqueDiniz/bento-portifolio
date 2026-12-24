@@ -1,5 +1,7 @@
 import enCommon from "../i18n/locales/en/common.json";
 import ptCommon from "../i18n/locales/pt/common.json";
+import type { AppPage } from "../constants/apps";
+import type { Cause } from "../constants/causes";
 import type { Project } from "../constants/projects";
 import { SITE_URL } from "../constants/site";
 import { homeStructuredData, projectStructuredData } from "./structuredData";
@@ -96,3 +98,23 @@ export function projectSeo(project: Project, lang: SiteLang): PageSeo {
 }
 
 export const homeSeo = (): PageSeo => ({ structuredData: homeStructuredData() });
+
+/** The donate page of one project. */
+export function causeSeo(cause: Cause, project: Project, lang: SiteLang): PageSeo {
+  return {
+    title: lang === "en" ? `Help ${project.name} stay alive` : `Ajude ${project.name} a continuar vivo`,
+    description: cause.pays[lang],
+    image: `/projects/previews/${project.id}.jpg`,
+    url: `/donate/${cause.slug}`,
+  };
+}
+
+/** The page of an app in the stores. */
+export function appSeo(app: AppPage, lang: SiteLang): PageSeo {
+  return {
+    title: app.name[lang],
+    description: `${app.line[lang]} ${lang === "en" ? "Free, for Android." : "Grátis, para Android."}`,
+    image: `/projects/previews/${app.project}.jpg`,
+    url: `/apps/${app.slug}`,
+  };
+}

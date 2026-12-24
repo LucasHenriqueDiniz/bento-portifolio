@@ -37,7 +37,7 @@ interface SignProps {
   /** How wide it is on the screen, for the browser to pick the size of the picture. */
   sizes: string;
   i: number;
-  /** How many there are in its row, for each number of columns of the map. */
+  /** How many there are in its row, for each arrangement of the map. */
   across: Record<string, number>;
 }
 

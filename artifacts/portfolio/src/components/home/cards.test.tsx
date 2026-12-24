@@ -77,7 +77,7 @@ describe("ProjectsCard", () => {
     for (const project of featuredProjects.slice(0, 5)) {
       expect(screen.getByRole("link", { name: new RegExp(`^${shortName(project)}`) })).toHaveAttribute("href", `/projects/${project.id}`);
     }
-    expect(screen.getByRole("link", { name: `ver os ${projects.length}` })).toHaveAttribute("href", "/projects");
+    expect(screen.getByRole("link", { name: "ver todos" })).toHaveAttribute("href", "/projects");
     expect(screen.getByRole("link", { name: /^Em desenvolvimento: / })).toHaveAttribute("href", "/games/voxel-zombie");
   });
 });

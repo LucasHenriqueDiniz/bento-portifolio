@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { projects } from "@/constants";
-import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors, widen } from "./shelf";
+import { SHOWCASE } from "@/constants/showcase";
+import { NO_FILTER, SHELF, SHOWN, filterFromSearch, filterToSearch, find, neighbors, widen } from "./shelf";
 
 const ids = (list: { id: string }[]) => list.map(({ id }) => id);
 
 describe("the shelf", () => {
-  it("has every project once, the featured ones first", () => {
+  it("has every project once, the ones on show first and in their order", () => {
     expect(ids(SHELF).sort()).toEqual(ids(projects).sort());
-    const featured = SHELF.map(({ featured }) => Boolean(featured));
-    expect(featured.lastIndexOf(true)).toBeLessThan(featured.indexOf(false));
+    expect(ids(SHELF).slice(0, SHOWCASE.length)).toEqual(SHOWCASE);
+  });
+
+  it("puts on show only projects there are, and few enough to look at", () => {
+    expect(ids(find(NO_FILTER, "pt"))).toEqual(SHOWCASE);
+    expect(ids(SHOWN).filter((id) => !ids(projects).includes(id))).toEqual([]);
+    expect(SHOWN.length).toBeLessThanOrEqual(14);
   });
 });
 
@@ -33,6 +39,11 @@ describe("find", () => {
 describe("widen", () => {
   it("lets go of a kind with nothing of what is searched for, when another kind has it", () => {
     expect(widen({ kind: "software", query: "pingo japones" }, "pt")).toEqual({ kind: "all", query: "pingo japones" });
+  });
+
+  it("searches among all of them, and not only the ones on show", () => {
+    expect(widen({ kind: "show", query: "arca" }, "pt")).toEqual({ kind: "all", query: "arca" });
+    expect(widen(NO_FILTER, "pt")).toEqual(NO_FILTER);
   });
 
   it("keeps the kind when it has something, or when nothing has", () => {
@@ -65,7 +76,7 @@ describe("the filter in the address", () => {
   it.each([
     [NO_FILTER, ""],
     [{ kind: "software", query: "" }, "?type=software"],
-    [{ kind: "all", query: " c# & go " }, "?q=c%23+%26+go"],
+    [{ kind: "all", query: " c# & go " }, "?type=all&q=c%23+%26+go"],
   ] as const)("%o is %s, and back", (filter, search) => {
     expect(filterToSearch(filter)).toBe(search);
     expect(filterFromSearch(search)).toEqual({ ...filter, query: filter.query.trim() });

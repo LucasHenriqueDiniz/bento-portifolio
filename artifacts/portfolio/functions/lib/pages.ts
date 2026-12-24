@@ -1,6 +1,8 @@
+import { apps } from "../../src/constants/apps";
+import { causes } from "../../src/constants/causes";
 import { projects } from "../../src/constants/projects";
 import { voxelGame } from "../../src/constants/voxelGame";
-import { homeSeo, projectSeo, seoTexts, type PageSeo, type SiteLang } from "../../src/lib/seo";
+import { appSeo, causeSeo, homeSeo, projectSeo, seoTexts, type PageSeo, type SiteLang } from "../../src/lib/seo";
 
 /** The pages of src/routes.ts, other than a project's, with what each page passes to `<SEO>`. */
 const PAGES: Record<string, (lang: SiteLang) => PageSeo> = {
@@ -37,6 +39,12 @@ export function findPage(pathname: string, lang: SiteLang): PageSeo | null {
   const path = pagePath(pathname);
   const page = PAGES[path.toLowerCase()];
   if (page) return page(lang);
+
+  const cause = causes.find(({ slug }) => path === `/donate/${slug}`);
+  if (cause) return causeSeo(cause, projects.find((project) => project.id === cause.project)!, lang);
+
+  const app = apps.find(({ slug }) => path === `/apps/${slug}`);
+  if (app) return appSeo(app, lang);
 
   const id = path.match(/^\/projects\/([^/]+)$/i)?.[1];
   const project = projects.find((p) => p.id === id);

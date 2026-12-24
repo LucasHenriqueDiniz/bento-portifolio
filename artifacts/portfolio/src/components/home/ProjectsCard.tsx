@@ -6,13 +6,12 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/Card";
 import { useCarousel } from "@/hooks/useCarousel";
 import { lookOf } from "@/components/beach/look";
-import { shortName } from "@/components/beach/shelf";
+import { SHELF, shortName } from "@/components/beach/shelf";
 import { thumbOf } from "@/components/beach/Sign";
-import { featuredProjects, projects } from "@/constants";
 import { voxelGame } from "@/constants/voxelGame";
 
-const SHOWN = featuredProjects.slice(0, 5);
-const FOLDED = projects.filter((project) => !SHOWN.includes(project));
+const SHOWN = SHELF.slice(0, 5);
+const FOLDED = SHELF.slice(5);
 
 /**
  * The first projects as towels piled up, each in the color it has on the beach of the projects page. One is
@@ -49,7 +48,7 @@ export function ProjectsCard() {
             href="/projects"
             className="group inline-flex h-full items-center gap-1 rounded-lg px-2.5 text-[12px] font-semibold text-brand outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--accent)"
           >
-            {t("projectsCta.all", { count: projects.length })}
+            {t("projectsCta.all")}
             <ArrowRight size={13} aria-hidden className="transition-transform group-hover:translate-x-0.5" />
           </Link>
         </div>

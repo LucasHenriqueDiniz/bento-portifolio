@@ -185,25 +185,31 @@
 .dark .photos-towel { background-color: #0f5f70; }
 .photos { position: relative; display: block; width: 100%; height: 100%; cursor: pointer; border-radius: 20px; outline: none; }
 .photos:focus-visible { box-shadow: 0 0 0 3px var(--accent); }
-.photos-pile { position: absolute; inset: 0; transition: opacity 0.2s; }
-.photos[data-away="true"] .photos-pile { opacity: 0; }
+.photos-pile { position: absolute; inset: 0; }
+.photos[data-away] .photos-pile { visibility: hidden; }
 .photos .polaroid {
-  --wide: min(41cqw, 55cqh);
-  --out: 1;
+  /* What a photo of three by four has: the pile fits in the card with it whole. */
+  --base: min(44cqw, 57cqh);
+  --wide: calc(var(--base) * var(--girth));
   position: absolute;
-  left: calc(50% - var(--wide) / 2);
-  top: calc(50% - var(--wide) * 0.555);
+  left: 50%;
+  top: 48%;
   width: var(--wide);
-  padding: calc(var(--wide) * 0.055) calc(var(--wide) * 0.055) 0;
-  transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) rotate(calc(var(--turn) * 1deg));
-  transition: transform 0.5s cubic-bezier(0.3, 1.35, 0.4, 1);
+  padding: calc(var(--wide) * 0.06) calc(var(--wide) * 0.06) 0;
+  transform: translate(-50%, -50%) translate(calc(var(--x) * 1cqw), calc(var(--y) * 1cqh)) rotate(calc(var(--turn) * 1deg));
+  transition: transform 0.55s cubic-bezier(0.25, 1.25, 0.4, 1) calc(var(--late) * 25ms);
 }
-.photos .polaroid img { aspect-ratio: 1; }
-.photos .polaroid-caption { font-size: 11px; }
-.photos:is(:hover, :focus-visible) .polaroid { --out: 1.15; transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) rotate(calc(var(--turn) * -0.6deg)); }
-/* The one under the mouse comes to the front, straight and nearer. */
-.photos .polaroid:hover { z-index: 8 !important; transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) scale(1.13); }
-.photos-open { position: absolute; bottom: 12px; left: 50%; z-index: 10; transform: translateX(-50%); border-radius: 999px; background: #1c1633; color: #fff6e6; padding: 6px 13px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgb(0 0 0 / 0.3); }
+.photos .polaroid-caption { font-size: calc(var(--wide) * 0.062); }
+.photos:is([data-fan], :focus-visible) .polaroid { transform: translate(-50%, -50%) translate(calc(var(--fan-x) * 1cqw), calc(var(--fan-y) * 1cqh)) rotate(calc(var(--fan-turn) * 1deg)) scale(0.76); }
+@media (hover: hover) {
+  .photos:hover .polaroid { transform: translate(-50%, -50%) translate(calc(var(--fan-x) * 1cqw), calc(var(--fan-y) * 1cqh)) rotate(calc(var(--fan-turn) * 1deg)) scale(0.76); }
+  /* The one under the mouse is pulled out of the hand, still behind the ones it was behind. */
+  .photos .polaroid:hover { transform: translate(-50%, -50%) translate(calc(var(--fan-x) * 1cqw), calc(var(--fan-y) * 1cqh)) rotate(calc(var(--fan-turn) * 1deg)) translateY(-11%) scale(0.84); transition-delay: 0s; }
+  .photos .polaroid:hover::after { content: ""; position: absolute; inset: 100% 0 auto; height: 16%; }
+}
+.photos-open { position: absolute; bottom: 12px; left: 50%; z-index: 10; transform: translate(-50%, 8px); opacity: 0; transition: opacity 0.2s, transform 0.3s; border-radius: 999px; background: #1c1633; color: #fff6e6; padding: 6px 13px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgb(0 0 0 / 0.3); }
+.photos:is(:hover, [data-fan], :focus-visible) .photos-open { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) { .photos:not([data-fan]) .photos-open { opacity: 0; } }
 
 /* The photos thrown over the page. */
 .table { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; overflow: hidden; border: 0; padding: 0; background: rgba(22, 14, 12, 0.74); color: #fff; animation: table-in 0.25s; transition: background-color 0.3s; }

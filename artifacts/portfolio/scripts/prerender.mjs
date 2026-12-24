@@ -27,8 +27,10 @@ export async function prerender(outDir = path.join(root, "dist/public/server-htm
   try {
     const { renderPage } = await vite.ssrLoadModule("/src/prerender.tsx");
     const projectsSource = readFileSync(path.join(root, "src/constants/projects.ts"), "utf-8");
+    // The donate page of a project is for who comes from its site, so the sitemap leaves it out.
+    const { causes } = await vite.ssrLoadModule("/src/constants/causes.ts");
     // Any address with no page renders the not-found page.
-    const addresses = [...listRoutes(projectsSource).map(({ route }) => route), "/not-found"];
+    const addresses = [...listRoutes(projectsSource).map(({ route }) => route), ...causes.map(({ slug }) => `/donate/${slug}`), "/not-found"];
     for (const lang of LANGS) {
       for (const address of addresses) {
         const file = path.join(outDir, lang, `${address === "/" ? "index" : address.slice(1)}.txt`);

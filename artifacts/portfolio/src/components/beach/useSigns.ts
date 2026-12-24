@@ -4,7 +4,8 @@ import { fitSigns } from "./fit";
 
 /** From this width on every sign is in sight at once; on a narrower screen the page scrolls. */
 const ALL_IN_SIGHT = "(min-width: 900px)";
-const FEW = 12;
+const FEW = 14;
+const TABLET = "(min-width: 640px)";
 
 const GROW = "cubic-bezier(0.3, 1.25, 0.45, 1)";
 const SINK_MS = 340;
@@ -30,7 +31,7 @@ function arrange(list: HTMLElement, count: number, filtered: boolean) {
   list.toggleAttribute("data-filtered", filtered);
   if (!filtered || count === 0) return;
   if (!window.matchMedia(ALL_IN_SIGHT).matches) {
-    if (count <= FEW) list.style.setProperty("--cols", count === 1 ? "1" : "2");
+    list.style.setProperty("--cols", count === 1 ? "1" : count <= FEW ? "2" : window.matchMedia(TABLET).matches ? "5" : "3");
     return;
   }
   const ground = list.parentElement!;
@@ -52,6 +53,7 @@ function arrange(list: HTMLElement, count: number, filtered: boolean) {
 export function useSigns(list: RefObject<HTMLUListElement | null>, found: string[], filtered: boolean, away: boolean) {
   const spots = useRef(new Map<string, Spot>());
   const wasAway = useRef(away);
+  const isFirst = useRef(true);
   const key = found.join();
 
   useLayoutEffect(() => {
@@ -60,13 +62,15 @@ export function useSigns(list: RefObject<HTMLUListElement | null>, found: string
     const isBack = wasAway.current;
     wasAway.current = away;
     if (!element || away) return;
+    const isArrival = isFirst.current;
+    isFirst.current = false;
     const signs = [...element.querySelectorAll<HTMLElement>(".sign")];
     const before = spots.current;
     arrange(element, found.length, filtered);
     const shown = new Set(found);
     const after = new Map(signs.filter((sign) => shown.has(sign.dataset.id!)).map((sign) => [sign.dataset.id!, spotOf(sign)]));
     spots.current = after;
-    if (isBack || (before.size === 0 && after.size === signs.length)) return;
+    if (isBack || (isArrival && !filtered)) return;
     if (prefersStill() || !element.animate || same(before, after)) return;
 
     const running: Animation[] = [];

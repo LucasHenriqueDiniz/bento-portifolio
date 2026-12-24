@@ -143,11 +143,13 @@ const pageResponse = async ({ request, env, next }: PageContext): Promise<Respon
 
 export const onRequest: PagesFunction<Env> = async (context) => {
   const { request } = context;
-  const { pathname } = new URL(request.url);
+  const { pathname, search } = new URL(request.url);
 
   if (isRefused(pathname)) return notFoundResponse();
 
-  const moved = MOVED[pagePath(pathname)];
+  // The donate page in Portuguese, easier to say to who speaks it: /doar and /doar/jikan. A site may name the project
+  // after a question mark, so what comes there goes along.
+  const moved = MOVED[pagePath(pathname)] ?? (/^\/doar(\/|$)/i.test(pathname) && pathname.toLowerCase().replace("/doar", "/donate") + search);
   if (moved) return Response.redirect(new URL(moved, request.url).href, 301);
 
   if (pathname.startsWith("/assets/")) {

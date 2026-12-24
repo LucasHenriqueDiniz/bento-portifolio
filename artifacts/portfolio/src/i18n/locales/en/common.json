@@ -92,5 +92,11 @@
     "to": "To Lucas",
     "copy": "Copy the email address",
     "copied": "Email address copied"
+  },
+  "cause": {
+    "help": "Help",
+    "alive": "stay alive",
+    "project": "See the project",
+    "others": "PayPal and other ways"
   }
 }

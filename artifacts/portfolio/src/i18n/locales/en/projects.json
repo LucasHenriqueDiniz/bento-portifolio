@@ -28,7 +28,8 @@
       "website": "Website",
       "software": "Software",
       "extension": "Extension"
-    }
+    },
+    "show": "Highlights"
   },
   "beach": {
     "nav": "Projects on the beach",
@@ -41,6 +42,8 @@
     "openStore": "Google Play",
     "openCode": "See the code",
     "count": {
+      "show_one": "{{count}} highlights, out of {{all}}",
+      "show_other": "{{count}} highlights, out of {{all}}",
       "all_one": "{{count}} project",
       "all_other": "{{count}} projects",
       "website_one": "{{count}} website",
@@ -53,6 +56,7 @@
       "query_other": "{{count}} with “{{query}}”"
     },
     "kinds": {
+      "show": "The highlights",
       "all": "All kinds",
       "website": "Websites only",
       "software": "Software only",

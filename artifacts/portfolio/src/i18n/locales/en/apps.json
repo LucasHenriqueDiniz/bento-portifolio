@@ -1,0 +1,34 @@
+{
+  "store": "Get it on Google Play",
+  "sections": "On this page",
+  "shots": "Pictures of the app",
+  "modes": "As long as you have time for",
+  "matrix": {
+    "asks": "Which piece is missing?",
+    "grid": "Three rows of three pieces. First: circle, triangle and square. Second: triangle, square and circle. Third: square, circle and the missing one. They are full in the first column, half full in the second and empty in the third.",
+    "hint": "Pick one of the four.",
+    "right": "That is it! The app has 20, 40 or 90 of these.",
+    "wrong": "Not yet. Look at the rows and the columns.",
+    "shapes": {
+      "circle": "Circle",
+      "triangle": "Triangle",
+      "square": "Square"
+    },
+    "fills": {
+      "full": "full",
+      "half": "half full",
+      "empty": "empty"
+    }
+  },
+  "privacy": {
+    "title": "Privacy",
+    "stays": "Stays in your device",
+    "leaves": "Uses the internet",
+    "whole": "The whole privacy policy",
+    "terms": "Terms of use"
+  },
+  "help": {
+    "title": "Help",
+    "write": "Write to the developer"
+  }
+}
