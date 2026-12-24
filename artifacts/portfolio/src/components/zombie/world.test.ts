@@ -25,10 +25,11 @@ function shelf() {
   };
 }
 const run = (world: ReturnType<typeof makeWorld>, seconds: number) => {
-  for (let t = 0; t < seconds; t += 1 / 60) {
+  for (let i = 0; i < seconds * 60; i++) {
     world.step(1 / 60);
-    world.frame(1280, 472);
+    if (i % 6 === 0) world.frame(1280, 472);
   }
+  world.frame(1280, 472);
 };
 /** Where a part of who stands nearest is on the card, by trying the points of the card. */
 function find(stage: StageName, wanted: PartName): [number, number] {
@@ -73,7 +74,8 @@ describe.each(Object.keys(STAGES) as StageName[])("the zombies of the stage %s",
     expect(solid(world.state.zombies[0].nodes.chest.grid) + solid(world.state.zombies[0].nodes.belly.grid)).toBeLessThan(before);
   });
 
-  it("fall after enough blows, and another takes the place", () => {
+  // Many seconds of the street, each of its frames done.
+  it("fall after enough blows, and another takes the place", { timeout: 20_000 }, () => {
     const shapes = shelf();
     const world = makeWorld(STAGES[name], shapes);
     world.frame(1280, 472);

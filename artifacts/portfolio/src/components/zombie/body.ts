@@ -86,25 +86,26 @@ export function emptyGrid(size: Vec3, from: Vec3): Grid {
   return { size, from, kind: new Uint8Array(count), rgb: new Uint8Array(count * 3) };
 }
 export function put(grid: Grid, x: number, y: number, z: number, kind: number, rgb: Rgb, shade = 1) {
-  if (!inside(grid.size, x, y, z)) return;
-  const i = at(grid.size, x, y, z);
-  grid.kind[i] = kind;
-  for (let c = 0; c < 3; c++) grid.rgb[i * 3 + c] = Math.max(0, Math.min(255, rgb[c] * shade));
+  const { size, kind: kinds, rgb: colors } = grid;
+  if (x < 0 || y < 0 || z < 0 || x >= size[0] || y >= size[1] || z >= size[2]) return;
+  const i = x + size[0] * (y + size[1] * z);
+  kinds[i] = kind;
+  colors[i * 3] = Math.min(255, rgb[0] * shade);
+  colors[i * 3 + 1] = Math.min(255, rgb[1] * shade);
+  colors[i * 3 + 2] = Math.min(255, rgb[2] * shade);
 }
 
 /** Soft patches, for the skin to be blotched and the cloth to be worn instead of noisy. */
 function patches(seed: number) {
   const random = chance(seed);
   const table = Array.from({ length: 512 }, random);
-  const value = (x: number, y: number, z: number) => table[(x * 73 + y * 179 + z * 283) & 511];
   return (x: number, y: number, z: number, size: number) => {
-    const [a, b, c] = [x / size, y / size, z / size];
-    const [i, j, k] = [Math.floor(a), Math.floor(b), Math.floor(c)];
-    const [u, v, w] = [a - i, b - j, c - k];
+    const i = Math.floor(x / size), j = Math.floor(y / size), k = Math.floor(z / size);
+    const u = x / size - i, v = y / size - j, w = z / size - k;
     let sum = 0;
     for (let n = 0; n < 8; n++) {
-      const [dx, dy, dz] = [n & 1, (n >> 1) & 1, n >> 2];
-      sum += value(i + dx, j + dy, k + dz) * (dx ? u : 1 - u) * (dy ? v : 1 - v) * (dz ? w : 1 - w);
+      const dx = n & 1, dy = (n >> 1) & 1, dz = n >> 2;
+      sum += table[((i + dx) * 73 + (j + dy) * 179 + (k + dz) * 283) & 511] * (dx ? u : 1 - u) * (dy ? v : 1 - v) * (dz ? w : 1 - w);
     }
     return sum;
   };
@@ -152,18 +153,17 @@ export function makeBody(outfit: Outfit, seed: number): Record<PartName, Grid> {
     const isTop = type === "belly" || type === "chest" || type === "arm" || (type === "fore" && outfit.sleeves === "long");
     const isBottom = type === "hips" || type === "leg" || type === "shin";
     const isShoe = type === "foot";
+    const isLimb = type === "arm" || type === "fore" || type === "leg" || type === "shin" || type === "neck";
 
     for (let z = low[2]; z <= high[2]; z++)
       for (let y = low[1]; y <= high[1]; y++)
         for (let x = low[0]; x <= high[0]; x++) {
-          const [px, py, pz] = [x - low[0], y - low[1], z - low[2]];
-          const sides = [Math.min(px, w - 1 - px), Math.min(py, h - 1 - py), Math.min(pz, d - 1 - pz)];
+          const px = x - low[0], py = y - low[1], pz = z - low[2];
+          const acrossX = Math.min(px, w - 1 - px), acrossY = Math.min(py, h - 1 - py), acrossZ = Math.min(pz, d - 1 - pz);
           // The corners of the block, for it not to look cut with a ruler.
-          const edges = sides.filter((side) => side === 0).length;
+          const edges = Number(acrossX === 0) + Number(acrossY === 0) + Number(acrossZ === 0);
           if (edges === 3 && type !== "foot") continue;
-          const isLimb = type === "arm" || type === "fore" || type === "leg" || type === "shin" || type === "neck";
-          const deep = isLimb ? Math.min(sides[0], sides[2]) : Math.min(...sides);
-          const wear = patch(x + phase, y, z, 3.2);
+          const deep = isLimb ? Math.min(acrossX, acrossZ) : Math.min(acrossX, acrossY, acrossZ);
           const grain = 0.9 + random() * 0.2;
 
           // A short sleeve ends in the middle of the arm.
@@ -172,6 +172,7 @@ export function makeBody(outfit: Outfit, seed: number): Record<PartName, Grid> {
           if (type === "arm" && !isSleeved && deep === 0 && edges === 2) continue;
 
           if (deep === 0 && dressed) {
+            const wear = patch(x + phase, y, z, 3.2);
             const isTorn = !isShoe && wear > 0.775 && type !== "hips";
             if (!isTorn) {
               let rgb = isShoe ? outfit.shoes : isBottom ? outfit.trousers : outfit.top;
@@ -204,11 +205,10 @@ export function makeBody(outfit: Outfit, seed: number): Record<PartName, Grid> {
           } else if (type === "belly") kind = pz <= 3 && cx <= 1 ? BONE : deep > 2 ? ORGAN : FLESH;
           else if (type === "hips") kind = deep === 2 && py > 2 ? BONE : FLESH;
           else if (type === "foot") kind = deep >= 2 && pz > 1 ? BONE : FLESH;
-          const shade = grain * (0.8 + wear * 0.4);
-          if (kind === BONE) put(grid, x, y, z, BONE, BONE_RGB, 0.88 + random() * 0.14);
+                    if (kind === BONE) put(grid, x, y, z, BONE, BONE_RGB, 0.88 + random() * 0.14);
           else if (kind === BRAIN) put(grid, x, y, z, BRAIN, (x + y + z) % 3 ? [222, 150, 156] : [176, 92, 104], grain);
-          else if (kind === ORGAN) put(grid, x, y, z, ORGAN, py > 7 ? [142, 40, 58] : [176, 92, 78], shade);
-          else put(grid, x, y, z, FLESH, random() < 0.2 ? [104, 14, 18] : FLESH_RGB, shade);
+          else if (kind === ORGAN) put(grid, x, y, z, ORGAN, py > 7 ? [142, 40, 58] : [176, 92, 78], grain);
+          else put(grid, x, y, z, FLESH, random() < 0.2 ? [104, 14, 18] : FLESH_RGB, grain);
         }
 
     if (type === "head") drawFace(grid, outfit, random);

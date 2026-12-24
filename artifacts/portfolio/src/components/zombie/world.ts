@@ -1,4 +1,5 @@
-import { BONES, BRAIN, EMPTY, HAIR, OUTFITS, SKIN, VOXEL, kindAt, makeBody, type Grid, type PartName, type Rgb } from "./body";
+import { BONE, BONES, BRAIN, EMPTY, HAIR, SKIN, VOXEL, kindAt, type Grid, type PartName, type Rgb } from "./body";
+import { makeCast, type Cast } from "./cast";
 import { carve, split, type Torn } from "./cut";
 import { add, chance, clamp, cross, dot, euler, length, lerp, place, qmul, qunit, rotate, slerp, smooth, STILL, sub, times, turn, undo, unit, type Quat, type Vec3 } from "./math";
 import { meshOf } from "./mesh";
@@ -69,6 +70,8 @@ interface Bit {
 
 const MOST_BITS = 900;
 const PARTS = BONES.map(({ name }) => name);
+/** What opens under the pointer. */
+const OPENS: PartName[] = ["head", "neck", "chest", "armL", "armR"];
 const CHILDREN = Object.fromEntries(PARTS.map((name) => [name, BONES.filter(({ parent }) => parent === name).map((bone) => bone.name)])) as Record<PartName, PartName[]>;
 
 /** The way a weapon goes: the angle it starts and ends at around the hand, and which side its edge looks to. */
@@ -81,7 +84,7 @@ const BELOW: Vec3 = [0.7, -1.25, -0.7];
 const RAISE = 0.13, FALL = 0.1, STOP = 0.085, BACK = 0.42;
 
 /** The street with its zombies, and the hand that holds a weapon. It moves by steps of time and draws nothing itself. */
-export function makeWorld(stage: Stage, shaper: Shaper, seed = 7) {
+export function makeWorld(stage: Stage, shaper: Shaper, seed = 7, cast: Cast = makeCast(stage.cast)) {
   const random = chance(seed);
   const around = (much: number) => (random() - 0.5) * 2 * much;
   const field = new Uint8Array(FIELD * FIELD);
@@ -126,16 +129,18 @@ export function makeWorld(stage: Stage, shaper: Shaper, seed = 7) {
   // ── Who walks in ──
   function born(slot: number, isHere: boolean) {
     const own = next++;
-    const outfit = OUTFITS[stage.cast[own % stage.cast.length]];
-    const body = makeBody(outfit, 100 + own * 17);
+    const { outfit, parts } = cast.take(own);
     const nodes = {} as Zombie["nodes"];
     for (const { name, parent, joint } of BONES) {
       // The arms of who is wider start further out.
       const wider: Vec3 = name.startsWith("arm") ? [Math.sign(joint[0]) * (outfit.wide ?? 0), 0, 0] : [0, 0, 0];
-      nodes[name] = { name, parent, joint: add(joint, wider), grid: body[name], mesh: shape(body[name]), isOn: true, isStale: false, bend: [0, 0, 0], bending: [0, 0, 0], at: [0, 0, 0], turn: STILL };
+      const { grid, faces } = parts[name];
+      const mesh = shaper.mesh();
+      shaper.fill(mesh, faces);
+      nodes[name] = { name, parent, joint: add(joint, wider), grid, mesh, isOn: true, isStale: false, bend: [0, 0, 0], bending: [0, 0, 0], at: [0, 0, 0], turn: STILL };
     }
     const spot = stage.slots[slot];
-    const brains = body.head.kind.reduce((sum, kind) => sum + Number(kind === BRAIN), 0);
+    const brains = parts.head.grid.kind.reduce((sum, kind) => sum + Number(kind === BRAIN), 0);
     const zombie: Zombie = {
       nodes, seed: own, slot, at: isHere ? [...spot.at] : [...stage.door], facing: isHere ? spot.facing : 0, phase: random() * 6, pace: isHere ? 0 : 1,
       height: 0.9, life: 5, shove: [0, 0, 0], brains, fall: null, gone: 0, tilt: around(0.12),
@@ -644,41 +649,47 @@ export function makeWorld(stage: Stage, shaper: Shaper, seed = 7) {
     if (!zombie || !stage.opens) return count;
     const way = ray(look);
     const width = 0.105 * open;
-    for (const name of PARTS) {
+    for (const name of OPENS) {
       const node = zombie.nodes[name];
-      if (!node.isOn || !["head", "neck", "chest", "armL", "armR"].includes(name)) continue;
+      if (!node.isOn) continue;
       const { grid } = node;
       const back = undo(node.turn);
-      const start = sub(times(rotate(back, sub(stage.at, node.at)), 1 / VOXEL), grid.from);
+      const [sx, sy, sz] = sub(times(rotate(back, sub(stage.at, node.at)), 1 / VOXEL), grid.from);
       const go = rotate(back, way);
-      const [w, h] = grid.size;
-      let shown: Uint8Array | null = null;
+      const [w, h, d] = grid.size;
+      const reach = width / VOXEL;
       const front = reachOf(node, stage.at, way) / VOXEL;
-      for (let i = 0; i < grid.kind.length; i++) {
-        if (grid.kind[i] === EMPTY) continue;
-        const v: Vec3 = [(i % w) + 0.5, (Math.floor(i / w) % h) + 0.5, Math.floor(i / (w * h)) + 0.5];
-        const from = sub(v, start);
-        const along = dot(from, go);
-        const off = sub(from, times(go, along));
-        const far = length(off) * VOXEL;
-        if (far > width) continue;
-        // Deeper in the middle, like a bowl. Hair and skin open first and bone last.
-        const bowl = 1 - (far / width) ** 2;
-        const deep = along - (Number.isFinite(front) ? front : along);
-        const tough = grid.kind[i] === HAIR ? -2 : grid.kind[i] === SKIN ? 0 : grid.kind[i] === 3 ? 2.6 : 1.2;
-        const much = smooth(0, 1.6, bowl * 7.5 * open - deep - tough);
-        if (much <= 0.02) continue;
-        shown ??= grid.kind.slice();
-        shown[i] = EMPTY;
-        if (count >= flying.length / BIT - 1) continue;
-        const wild = Math.sin(i * 12.9898) * 43758.5453;
-        const loose = wild - Math.floor(wild);
-        if (much > 0.9 && loose > 0.5) continue;
-        const out = add(times(unit(off), (width / VOXEL - far / VOXEL) * 0.75 * much + loose * 2.4 * much), times(go, -(1.5 + loose * 5.5) * much));
-        const wave = Math.sin(time * 2.2 + loose * 20) * 0.5 * much;
-        const at = add(node.at, rotate(node.turn, times(add(add(add(v, grid.from), out), [0, wave, 0]), VOXEL)));
-        bitAt(count++, at, VOXEL * (1 - 0.36 * much), qmul(node.turn, turn([loose - 0.5, 0.7, loose], much * (loose * 3 + time * 0.4))), [grid.rgb[i * 3], grid.rgb[i * 3 + 1], grid.rgb[i * 3 + 2]], false);
-      }
+      let shown: Uint8Array | null = null;
+      for (let z = 0, i = 0; z < d; z++)
+        for (let y = 0; y < h; y++)
+          for (let x = 0; x < w; x++, i++) {
+            const kind = grid.kind[i];
+            if (kind === EMPTY) continue;
+            // From the line of sight: how far along it, and how far to its side.
+            const [fx, fy, fz] = [x + 0.5 - sx, y + 0.5 - sy, z + 0.5 - sz];
+            const along = fx * go[0] + fy * go[1] + fz * go[2];
+            const [ox, oy, oz] = [fx - go[0] * along, fy - go[1] * along, fz - go[2] * along];
+            const far = Math.sqrt(ox * ox + oy * oy + oz * oz);
+            if (far > reach) continue;
+            // Deeper in the middle, like a bowl. Hair and skin open first and bone last.
+            const bowl = 1 - (far / reach) ** 2;
+            const deep = Number.isFinite(front) ? along - front : 0;
+            const tough = kind === HAIR ? -2 : kind === SKIN ? 0 : kind === BONE ? 2.6 : 1.2;
+            const much = smooth(0, 1.6, bowl * 7.5 * open - deep - tough);
+            if (much <= 0.02) continue;
+            shown ??= grid.kind.slice();
+            shown[i] = EMPTY;
+            if (count >= flying.length / BIT - 1) continue;
+            const wild = Math.sin(i * 12.9898) * 43758.5453;
+            const loose = wild - Math.floor(wild);
+            if (much > 0.9 && loose > 0.5) continue;
+            const aside = ((reach - far) * 0.75 * much + loose * 2.4 * much) / (far || 1);
+            const near = -(1.5 + loose * 5.5) * much;
+            const wave = Math.sin(time * 2.2 + loose * 20) * 0.5 * much;
+            const spot: Vec3 = [x + 0.5 + grid.from[0] + ox * aside + go[0] * near, y + 0.5 + grid.from[1] + oy * aside + go[1] * near + wave, z + 0.5 + grid.from[2] + oz * aside + go[2] * near];
+            const at = add(node.at, rotate(node.turn, times(spot, VOXEL)));
+            bitAt(count++, at, VOXEL * (1 - 0.36 * much), qmul(node.turn, turn([loose - 0.5, 0.7, loose], much * (loose * 3 + time * 0.4))), [grid.rgb[i * 3], grid.rgb[i * 3 + 1], grid.rgb[i * 3 + 2]], false);
+          }
       if (shown) {
         shaper.fill(node.mesh, meshOf({ ...grid, kind: shown }));
         node.isStale = true;
@@ -774,6 +785,12 @@ export function makeWorld(stage: Stage, shaper: Shaper, seed = 7) {
     point(at: [number, number] | null) {
       pointer = at;
       if (at) sinceTouch = 0;
+    },
+    /** Makes the next one that comes, for it to be ready by then. */
+    prepare: () => cast.prepare(next),
+    /** Something moves fast. */
+    get isBusy() {
+      return swing !== null || slow > 0 || chunks.some(({ age }) => age < 1.5) || zombies.some(({ fall, gone }) => fall && gone < 1.5);
     },
     get hits() {
       return hits;

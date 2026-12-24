@@ -1,3 +1,4 @@
+import { makeCast } from "./cast";
 import { makeRenderer } from "./renderer";
 import { STAGES, type StageName } from "./stages";
 import type { WeaponName } from "./weapon";
@@ -10,6 +11,8 @@ const picture = (src: string) =>
     image.onerror = fail;
     image.src = src;
   });
+
+const breath = () => new Promise((done) => setTimeout(done));
 
 interface Options {
   /** Less motion was asked for: nothing moves by itself, and a blow shows only how it ends. */
@@ -27,14 +30,21 @@ export async function play(canvas: HTMLCanvasElement, name: StageName, { still, 
   const [street, lit] = await Promise.all([picture(stage.picture), "lit" in stage ? picture(stage.lit) : null]);
   renderer.picture(0, street);
   if (lit) renderer.picture(1, lit);
-  const world = makeWorld(stage, renderer);
+  // One body at a time, so that the page answers in between.
+  const cast = makeCast(stage.cast);
+  for (let who = 0; who < stage.slots.length; who++) {
+    await breath();
+    cast.prepare(who);
+  }
+  await breath();
+  const world = makeWorld(stage, renderer, 7, cast);
 
   let last = 0;
   let frame = 0;
   let isSeen = true;
   let isOver = false;
   let busyUntil = 0;
-  let skip = false;
+  let ready = 0;
   let hits = 0;
 
   function fit() {
@@ -55,9 +65,14 @@ export async function play(canvas: HTMLCanvasElement, name: StageName, { still, 
   }
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop);
-    // With nothing going on, half of the frames are enough.
-    skip = !skip;
-    if (now > busyUntil && skip) return;
+    // With nothing going on, thirty frames a second are enough, and it makes who comes next.
+    if (now > busyUntil && !world.isBusy) {
+      if (last && now - last < 30) return;
+      if (now > ready) {
+        ready = now + 1000;
+        world.prepare();
+      }
+    }
     const dt = last ? Math.min((now - last) / 1000, 0.1) : 0.016;
     last = now;
     world.step(dt);
