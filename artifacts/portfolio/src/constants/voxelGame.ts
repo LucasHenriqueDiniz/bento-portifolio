@@ -61,8 +61,10 @@ export const voxelGame = {
   /** The same car from the same place, whole and after a crash. Without them, the picture of the car takes their place. */
   crash: undefined as { before: string; after: string } | undefined,
   driving: { still: "dirigindo" } as Take,
-  /** The city from outside and from inside. */
-  city: [{ still: "calcada" }, { still: "cozinha" }] as Take[],
+  /** Places one gets into: the streets are already at the top. */
+  city: [{ still: "lanchonete" }, { still: "quarto" }] as Take[],
+  /** Where the zombies come from. Its license, Creative Commons Attribution, asks for the author, the link and a word on the changes. */
+  model: { name: "Free Stylized Dark Fantasy Zombie", url: "https://sketchfab.com/3d-models/free-stylized-dark-fantasy-zombie-v1-9e8ec26242d3467ca75314a84c43eb24" },
   /** What a person holds in it. */
   weapons: {
     pt: ["machado", "facão", "faca", "taco com pregos", "martelo", "marreta", "lança", "frigideira"],

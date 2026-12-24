@@ -207,6 +207,7 @@
 .game-end a:nth-of-type(2) { background: #ffffff59; }
 .game-end a:focus-visible { outline: 3px solid #3a170b; }
 .game-credit { padding: 0 clamp(8px, 1.4vw, 20px); font-size: 14px; color: var(--text-sub); }
+.game-credit a { text-decoration: underline; text-underline-offset: 3px; }
 
 @media (max-width: 899px) {
   .game-top { height: clamp(560px, 100svh - 84px, 820px); align-items: flex-start; }

@@ -35,7 +35,7 @@
     "vehicles": {
       "title": "Veículos",
       "text": "São 13, de táxi a caminhão. Bateu, amassa daquele lado. Choveu, ligue o limpador.",
-      "car": "Sedan vermelho parado na frente de um prédio, no sol.",
+      "car": "Sedan vermelho parado na frente de um bar, no sol.",
       "before": "Inteiro",
       "after": "Amassado",
       "drag": "Arrastar entre o carro inteiro e o amassado",
@@ -80,5 +80,5 @@
     "contact": "Me escrever",
     "projects": "Ver os outros projetos"
   },
-  "credit": "As imagens são do protótipo. O visual dos zumbis parte de um modelo de Hotstrike Studio, com licença Creative Commons Atribuição."
+  "credit": "As imagens são do protótipo. Os zumbis partem de um modelo de Hotstrike Studio, com licença Creative Commons Atribuição, que mudei para o jogo:"
 }

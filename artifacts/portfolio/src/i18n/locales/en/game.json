@@ -35,7 +35,7 @@
     "vehicles": {
       "title": "Vehicles",
       "text": "There are 13, from a taxi to a truck. Crash one and it dents on that side. In the rain, turn the wipers on.",
-      "car": "A red sedan parked in front of a building, in the sun.",
+      "car": "A red sedan parked in front of a bar, in the sun.",
       "before": "Whole",
       "after": "Dented",
       "drag": "Drag between the whole car and the dented one",
@@ -80,5 +80,5 @@
     "contact": "Write to me",
     "projects": "See the other projects"
   },
-  "credit": "The pictures are from the prototype. The look of the zombies starts from a model by Hotstrike Studio, under a Creative Commons Attribution license."
+  "credit": "The pictures are from the prototype. The zombies start from a model by Hotstrike Studio, under a Creative Commons Attribution license, which I changed for the game:"
 }

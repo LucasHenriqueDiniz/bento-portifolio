@@ -117,7 +117,9 @@ export default function VoxelGamePage() {
             </Link>
             <Link href="/projects">{t("end.projects")}</Link>
           </section>
-          <p className="game-credit">{t("credit")}</p>
+          <p className="game-credit">
+            {t("credit")} <a href={voxelGame.model.url} target="_blank" rel="noreferrer">{voxelGame.model.name}</a>.
+          </p>
         </main>
         <SiteFooter className="pb-4 text-sub" />
       </div>
