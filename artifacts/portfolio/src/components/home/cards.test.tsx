@@ -6,8 +6,7 @@ import { GalleryCard } from "./GalleryCard";
 import { ProjectsCard } from "./ProjectsCard";
 import { skyOf } from "./Sky";
 import { WowCard, raceBackdropUrl } from "./WowCard";
-import { shortName } from "@/components/beach/shelf";
-import { featuredProjects, projects } from "@/constants";
+import { SHELF, shortName } from "@/components/beach/shelf";
 import { WOW_CHARACTER } from "@/test/fixtures/wowCharacter";
 
 beforeEach(async () => {
@@ -54,7 +53,7 @@ describe("AboutCard", () => {
 });
 
 describe("ProjectsCard", () => {
-  const [first, second, third] = featuredProjects;
+  const [first, second, third] = SHELF;
   const open = () => document.querySelector(".towel[data-open=true]")!;
 
   it("goes on to the next project by itself, and to the one that is reached for", () => {
@@ -74,10 +73,10 @@ describe("ProjectsCard", () => {
   it("goes to each project on it, to all of them and to the one being built", () => {
     render(<ProjectsCard />);
 
-    for (const project of featuredProjects.slice(0, 5)) {
+    for (const project of SHELF.slice(0, 5)) {
       expect(screen.getByRole("link", { name: new RegExp(`^${shortName(project)}`) })).toHaveAttribute("href", `/projects/${project.id}`);
     }
-    expect(screen.getByRole("link", { name: "ver todos" })).toHaveAttribute("href", "/projects");
+    expect(screen.getByRole("link", { name: "ver todos" })).toHaveAttribute("href", "/projects?type=all");
     expect(screen.getByRole("link", { name: /^Em desenvolvimento: / })).toHaveAttribute("href", "/games/voxel-zombie");
   });
 });

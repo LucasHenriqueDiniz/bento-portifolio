@@ -94,5 +94,7 @@ export function filterToSearch({ kind, query }: Filter): string {
 export function filterFromSearch(search: string): Filter {
   const params = new URLSearchParams(search);
   const kind = params.get("type") as Kind;
-  return { kind: KINDS.includes(kind) ? kind : NO_FILTER.kind, query: params.get("q") ?? "" };
+  const query = params.get("q") ?? "";
+  // A search looks among all of them, also in an address from before there were ones on show.
+  return { kind: KINDS.includes(kind) ? kind : query.trim() ? "all" : NO_FILTER.kind, query };
 }

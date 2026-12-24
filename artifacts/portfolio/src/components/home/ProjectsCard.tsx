@@ -45,7 +45,7 @@ export function ProjectsCard() {
             ))}
           </div>
           <Link
-            href="/projects"
+            href="/projects?type=all"
             className="group inline-flex h-full items-center gap-1 rounded-lg px-2.5 text-[12px] font-semibold text-brand outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-(--accent)"
           >
             {t("projectsCta.all")}

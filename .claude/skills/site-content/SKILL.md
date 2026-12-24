@@ -30,8 +30,7 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
 - On the beach a starfish marks the `featured` projects. `featuredProjects`, by ascending `priority`, keeps up to 9 of
   them. Count them before featuring another: the one with the highest number drops off.
 - `/projects` opens with the ones listed in `showcase.ts`, and the rest is in "all". The home shows the first 5 of the
-  same list. Who enters it is Lucas's
-  choice, and a test fails on an id there that no project has.
+  same list. Who enters it is Lucas's choice, and a test fails on an id there that no project has.
 - `causes.ts` says what the money given to a project pays for. Say only a cost it has today. Other sites link to
   `/doar/<slug>`, so a slug does not change.
 - An app in a store has its page in `apps.ts`, with pictures of the store in `public/apps/<slug>/`. A new one also goes

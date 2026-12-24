@@ -26,6 +26,14 @@ it.each(causes)("says what the money of $slug pays for, and leads to Ko-fi and B
   expect(screen.getByRole("link", { name: /outros jeitos/ })).toHaveAttribute("href", "/donate");
 });
 
+it.each(causes)("says it of $slug in English too", async ({ slug, pays }) => {
+  await i18n.changeLanguage("en");
+  open(`/donate/${slug}`);
+
+  expect(screen.getByText(pays.en)).toBeInTheDocument();
+  expect(screen.getByRole("heading", { level: 1, name: /^Help .+ stay alive$/ })).toBeInTheDocument();
+});
+
 it("has no page for a project that is not in the list", async () => {
   await i18n.changeLanguage("pt");
   open("/donate/nada");

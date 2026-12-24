@@ -24,7 +24,7 @@ function useFilter(isMap: boolean) {
   const [filter, setFilter] = useState<Filter>(NO_FILTER);
   const [isRead, setIsRead] = useState(false);
 
-  // After mounting: the server's HTML has every project, whatever the address asks for.
+  // After mounting: the server's HTML is the same whatever the address asks for.
   useEffect(() => {
     if (window.location.search) setFilter(filterFromSearch(window.location.search));
     setIsRead(true);

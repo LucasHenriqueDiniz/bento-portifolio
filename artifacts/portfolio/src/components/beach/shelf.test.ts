@@ -82,6 +82,10 @@ describe("the filter in the address", () => {
     expect(filterFromSearch(search)).toEqual({ ...filter, query: filter.query.trim() });
   });
 
+  it("searches among all of them when the address only has words", () => {
+    expect(filterFromSearch("?q=arca")).toEqual({ kind: "all", query: "arca" });
+  });
+
   it("ignores a kind that does not exist", () => {
     expect(filterFromSearch("?type=nada")).toEqual(NO_FILTER);
   });

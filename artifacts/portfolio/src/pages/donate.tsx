@@ -34,7 +34,7 @@ export default function DonatePage() {
     if (typeof window === "undefined") return currentLang === "pt";
     const lang = (navigator.language || "").toLowerCase();
     const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    return lang.includes("pt-br") || timeZone.includes("America/Sao_Paulo");
+    return currentLang === "pt" || lang.includes("pt-br") || timeZone.includes("America/Sao_Paulo");
   }, [currentLang]);
 
   return (
