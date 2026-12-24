@@ -42,11 +42,22 @@ export function Film({ take, alt = "", isFirst = false, isOn }: FilmProps) {
 
   useEffect(() => {
     if (!plays || source) return;
-    const choose = () => setSource(file(take.tall && window.matchMedia("(max-width: 699px)").matches ? `${take.film}-pe` : take.film!, "mp4"));
-    if (document.readyState === "complete") return choose();
-    window.addEventListener("load", choose, { once: true });
-    return () => window.removeEventListener("load", choose);
+    const asking = new AbortController();
+    // Whole, for being short: Safari only plays from the address of a server that gives it in pieces, and the previews do not.
+    const ask = async () => {
+      const name = take.tall && window.matchMedia("(max-width: 699px)").matches ? `${take.film}-pe` : take.film!;
+      const answer = await fetch(file(name, "mp4"), { signal: asking.signal }).catch(() => null);
+      const film = answer?.ok ? await answer.blob().catch(() => null) : null;
+      if (film && !asking.signal.aborted) setSource(URL.createObjectURL(film));
+    };
+    if (document.readyState === "complete") void ask();
+    else window.addEventListener("load", ask, { once: true, signal: asking.signal });
+    return () => asking.abort();
   }, [plays, source, take]);
+
+  useEffect(() => () => {
+    if (source) URL.revokeObjectURL(source);
+  }, [source]);
 
   useEffect(() => {
     if (plays) void video.current?.play()?.catch(() => {}); // A browser that does not let it start keeps the picture.
