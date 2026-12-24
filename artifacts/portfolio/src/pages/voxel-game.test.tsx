@@ -74,15 +74,15 @@ describe("voxel game page", () => {
     expect(films.filter((film) => !fs.existsSync(path.resolve(__dirname, "../../public", `.${GAME_PICTURES}/${film}.mp4`)))).toEqual([]);
   });
 
-  it("tells what changed by months, from the newest week to the oldest", () => {
+  it("tells the story from the idea to today, by months and with no day", () => {
     renderPage();
     const diary = screen.getByRole("region", { name: "Diário de desenvolvimento" });
+    const entries = within(diary).getAllByRole("article");
 
-    expect(within(diary).getAllByRole("heading", { level: 3 }).map((month) => month.textContent)).toEqual(["dezembro 2026", "novembro 2026", "outubro 2026"]);
-    expect(within(diary).getAllByRole("heading", { level: 4 }).map((title) => title.textContent)).toEqual(DEVLOG.map(({ title }) => title.pt));
-    expect(within(diary).getAllByRole("article").at(-1)).toHaveTextContent("13 a 18 out");
-    expect(DEVLOG.map(({ from }) => from)).toEqual(DEVLOG.map(({ from }) => from).sort().reverse());
-    expect(DEVLOG.filter(({ from, to }) => to < from || to.slice(0, 7) !== from.slice(0, 7))).toEqual([]);
+    expect(within(diary).getAllByRole("heading", { level: 3 }).map((title) => title.textContent)).toEqual(DEVLOG.map(({ title }) => title.pt));
+    expect(entries[0]).toHaveTextContent("fevereiro 2026");
+    expect(entries.at(-1)).toHaveTextContent("dezembro 2026");
+    expect(DEVLOG.map(({ month }) => month)).toEqual(DEVLOG.map(({ month }) => month).sort());
   });
 
   it("shows the car whole and dented, as much of each as one drags", () => {

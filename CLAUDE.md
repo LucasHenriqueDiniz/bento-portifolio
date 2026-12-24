@@ -36,7 +36,7 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   in a store, `/apps/<slug>`.
 - `src/components/game/`: the page of the zombie game, `/games/voxel-zombie`. Its texts by language are in `game.json`, and
   what changes with the game is in `src/constants/`: `voxelGame.ts` (pictures, the week's sprint, what comes next),
-  `devlog.ts` (the diary, by weeks: a new entry goes at the top, with its picture in `public/games/voxel-zombie`) and
+  `devlog.ts` (the diary, by months: a new entry goes at the end, with its picture in `public/games/voxel-zombie`) and
   `gameMap.ts` (the neighborhood that `CityMap.tsx` draws, copied from the game). `Film.tsx` shows a picture and the film
   that begins at it, which only loads in sight.
 - `src/components/SiteFooter.tsx`: the way to `/donate`, which is not in the menu. The home on a wide screen has no

@@ -33,7 +33,8 @@ export const voxelGame = {
   cover: `${GAME_PICTURES}/capa.jpg`,
   /** Behind the name, at the top of the page: streets of the game, one after the other. */
   top: [
-    { still: "rua-tarde", tall: true },
+    { still: "rua-manha", film: "rua-manha", tall: true },
+    { still: "rua-contraluz", film: "rua-contraluz", tall: true },
     { still: "rua-neve", tall: true },
   ] as Take[],
   /** On the home card. */

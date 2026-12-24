@@ -1,11 +1,10 @@
 import type { Localized, Take } from "./voxelGame";
 
 export interface DevlogEntry {
-  /** The first and the last day it tells of, both in the same month: a week, or close to it. */
-  from: string;
-  to: string;
+  /** The month it tells of, with no day: `2026-02`. */
+  month: string;
   title: Localized;
-  /** Two to four sentences: what changed for who plays. */
+  /** Two to four sentences, as one tells a friend. */
   text: Localized;
   /** Without one, the entry is a note. */
   picture?: Take;
@@ -14,94 +13,111 @@ export interface DevlogEntry {
 }
 
 /**
- * The diary of the zombie game, by weeks: only what changed for who plays, and each thing is in the history of the game.
- * A new entry goes at the top of this list, with its picture in public/games/voxel-zombie. The page groups them by month.
+ * The story of the zombie game, told by who makes it, from the idea to today. A new entry goes at the end, with its
+ * picture in public/games/voxel-zombie. The order and the months are Lucas's: the repository of the game only starts in
+ * October 2026.
  */
 export const DEVLOG: DevlogEntry[] = [
   {
-    from: "2026-12-21",
-    to: "2026-12-24",
-    title: { pt: "Carro, neve e mochila", en: "Cars, snow and the backpack" },
+    month: "2026-02",
+    title: { pt: "Um Zomboid em primeira pessoa", en: "A first-person Zomboid" },
     text: {
-      pt: "O carro anda, amassa do lado que bateu e se conserta na mão, peça por peça. A neve junta no chão e guarda a pegada. E a mochila virou uma grade, em que cada coisa ocupa o espaço dela.",
-      en: "Cars drive, dent on the side that hit and get fixed by hand, part by part. Snow piles up on the ground and keeps your footprints. And the backpack became a grid, where each thing takes its own room.",
-    },
-    picture: { still: "diario-neve" },
-    alt: { pt: "Rua de Nova York à noite, coberta de neve, com a luz amarela dos postes.", en: "A New York street at night, covered in snow, under the yellow street lights." },
-  },
-  {
-    from: "2026-12-15",
-    to: "2026-12-20",
-    title: { pt: "O jogo mudou para Nova York", en: "The game moved to New York" },
-    text: {
-      pt: "Deixei o bairro de casas para trás e montei um pedaço de Nova York: seis quarteirões, com loja embaixo, apartamento em cima, escada de incêndio e trem elevado. No dia 20, o jogo passou a abrir lá.",
-      en: "I left the suburb behind and put together a piece of New York: six blocks, with shops below, apartments above, fire escapes and an elevated train. On the 20th, the game started to open there.",
-    },
-    picture: { still: "lojas" },
-    alt: { pt: "Fachadas de lojas de ferragens e pizza e da delegacia, com escadas de incêndio em cima.", en: "The fronts of a hardware store, a pizza place and the police station, with fire escapes above." },
-  },
-  {
-    from: "2026-11-23",
-    to: "2026-11-28",
-    title: { pt: "Medo, gerador e extintor", en: "Fear, a generator and an extinguisher" },
-    text: {
-      pt: "O personagem agora entra em pânico: a mão treme, a respiração pesa e o golpe sai pior. O gerador liga a casa por um cabo no chão, e o extintor apaga o fogo. E os zumbis aprenderam a derrubar a parede que você construiu.",
-      en: "The character panics now: the hands shake, the breath gets heavy and the blows get worse. The generator powers the house through a cable on the floor, and the extinguisher puts fires out. And zombies learned to bring down the wall you built.",
+      pt: "A ideia era simples: Project Zomboid, só que pelos olhos do personagem. A mesma sobrevivência sem pressa, mas com o zumbi vindo na sua cara. Nessa época nem era de voxel ainda.",
+      en: "The idea was simple: Project Zomboid, but through the character's eyes. The same unhurried survival, except the zombie is coming at your face. Back then it wasn't even made of voxels.",
     },
   },
   {
-    from: "2026-11-09",
-    to: "2026-11-15",
-    title: { pt: "A comida queima, e o resto também", en: "Food burns, and so does the rest" },
+    month: "2026-03",
+    title: { pt: "Primeiro, andar", en: "Walking comes first" },
     text: {
-      pt: "A comida ganhou ponto: crua, pronta, queimando e queimada. Um dia depois veio o fogo de verdade, que se espalha pelo que é de queimar. Só a chuva apagava.",
-      en: "Food got its stages: raw, done, burning and burnt. A day later came real fire, which spreads through whatever can burn. Only rain would put it out.",
+      pt: "Comecei pelo movimento: andar, correr, agachar, ficar sem fôlego. Parece pouca coisa, mas é o que você faz o jogo inteiro. Se andar for chato, o resto não salva.",
+      en: "I started with movement: walking, running, crouching, running out of breath. It sounds like little, but it's what you do for the whole game. If walking is dull, nothing else saves it.",
+    },
+  },
+  {
+    month: "2026-04",
+    title: { pt: "Construir", en: "Building" },
+    text: {
+      pt: "Depois fui para a construção. Tábua, prego, martelo, e a parede sobe onde você quiser, até no meio da rua. Sobreviver sem poder fechar uma janela não tinha graça.",
+      en: "Then I went for building. Planks, nails, a hammer, and the wall goes up wherever you want, even in the middle of the street. Surviving without being able to board up a window was no fun.",
+    },
+    picture: { still: "diario-parede" },
+    alt: { pt: "Um pedaço de parede de tábuas construído no meio da rua do bairro.", en: "A piece of plank wall built in the middle of the neighborhood's street." },
+  },
+  {
+    month: "2026-05",
+    title: { pt: "Um bairro inteiro para revirar", en: "A whole neighborhood to search" },
+    text: {
+      pt: "Faltava lugar para isso tudo acontecer. Montei um bairro de casas com gramado na frente, daqueles de filme americano, e dava para entrar e revirar os armários atrás de comida.",
+      en: "All of that needed a place to happen. I put together a suburb with lawns in front, like the ones in American movies, and you could walk in and go through the cupboards for food.",
+    },
+    picture: { still: "diario-bairro" },
+    alt: { pt: "O bairro de casas, com gramado na frente.", en: "The suburb, with lawns in front of the houses." },
+  },
+  {
+    month: "2026-06",
+    title: { pt: "E se fosse nos anos 2000?", en: "What if it were the 2000s?" },
+    text: {
+      pt: "Foi aqui que decidi a história: tudo acontece por volta do ano 2000. TV de tubo, videocassete, telefone com fio. Desde então, antes de modelar qualquer coisa, eu vou ver como ela era naquela época.",
+      en: "This is where I settled the story: it all happens around the year 2000. Tube TVs, VCRs, phones with a cord. Since then, before I model anything, I go look at how it was back then.",
+    },
+  },
+  {
+    month: "2026-08",
+    title: { pt: "Fome, sede e pânico", en: "Hunger, thirst and panic" },
+    text: {
+      pt: "Peguei do Zomboid a ideia dos moodles, aqueles ícones no canto que avisam como você está. Fome, sede, enjoo, pânico. E o pânico não fica só no ícone: a mão treme e o golpe sai pior.",
+      en: "I took the idea of moodles from Zomboid, those icons in the corner that tell how you are doing. Hunger, thirst, nausea, panic. And panic is more than an icon: your hands shake and your blows get worse.",
+    },
+  },
+  {
+    month: "2026-09",
+    title: { pt: "Cozinhar de verdade", en: "Actually cooking" },
+    text: {
+      pt: "Eu queria uma cozinha mais realista do que apertar um botão e receber o prato. Então tem fogão, frigideira e o ponto da comida: cru, pronto, queimando, queimado. Esqueceu no fogo, perdeu o almoço.",
+      en: "I wanted cooking to be more real than pressing a button and getting a plate. So there is a stove, a pan and how done the food is: raw, ready, burning, burnt. Forget it on the fire and lunch is gone.",
     },
     picture: { still: "diario-fogao" },
     alt: { pt: "Ovo e bacon fritando numa frigideira em cima do fogão.", en: "An egg and bacon frying in a pan on the stove." },
   },
   {
-    from: "2026-11-01",
-    to: "2026-11-08",
-    title: { pt: "O golpe vai para onde você puxa", en: "The blow goes where you pull it" },
+    month: "2026-10",
+    title: { pt: "Bater em zumbi", en: "Hitting zombies" },
     text: {
-      pt: "Uma seta na mira mostra de que lado sai o próximo golpe, e segurar o botão arma um golpe forte. Também refiz a cozinha das casas em voxel mais fino, com armário, pia e fogão.",
-      en: "An arrow on the crosshair shows which side the next blow comes from, and holding the button winds up a strong one. I also rebuilt the kitchens in finer voxels, with cabinets, a sink and a stove.",
-    },
-    picture: { still: "diario-cozinha" },
-    alt: { pt: "Cozinha com armários de madeira, pia embaixo da janela e fogão.", en: "A kitchen with wooden cabinets, a sink under the window and a stove." },
-  },
-  {
-    from: "2026-10-26",
-    to: "2026-10-31",
-    title: { pt: "Construir em qualquer lugar", en: "Building anywhere" },
-    text: {
-      pt: "Deu para levantar parede no mundo todo, e não só em casa. Chegou a primeira besta. E a noite de chuva ganhou poça e o reflexo do poste no asfalto.",
-      en: "Walls could go up anywhere in the world, not only at home. The first crossbow arrived. And rainy nights got puddles and the street light shining on the asphalt.",
-    },
-    picture: { still: "diario-parede" },
-    alt: { pt: "Um pedaço de parede de tábuas construído no meio da rua do bairro antigo.", en: "A piece of plank wall built in the middle of the street, in the old suburb." },
-  },
-  {
-    from: "2026-10-19",
-    to: "2026-10-25",
-    title: { pt: "O zumbi virou bloco", en: "The zombie turned into blocks" },
-    text: {
-      pt: "Testei mais de um jeito de fazer o zumbi. No dia 21, o de blocos virou o padrão, e é ele que está no jogo até hoje.",
-      en: "I tried more than one way to make the zombie. On the 21st, the one made of blocks became the standard, and it is the one in the game to this day.",
+      pt: "Com o zumbi feito de blocos, o golpe tinha que arrancar bloco. Agora ele abre onde você acertou, com carne e osso por dentro, e é você que escolhe de que lado bater.",
+      en: "With a zombie made of blocks, a blow had to knock blocks off. Now it opens where you hit it, flesh and bone inside, and you pick the side the blow comes from.",
     },
     picture: { still: "diario-zumbis" },
     alt: { pt: "Três zumbis de blocos em pé na sala de teste.", en: "Three zombies made of blocks standing in the test room." },
   },
   {
-    from: "2026-10-13",
-    to: "2026-10-18",
-    title: { pt: "O primeiro corte", en: "The first cut" },
+    month: "2026-11",
+    title: { pt: "A mão que segura a arma", en: "The hand that holds the weapon" },
     text: {
-      pt: "No primeiro dia, o golpe já arrancava pedaço do zumbi, com carne e osso por dentro. No mesmo dia vieram uma casa com coisas para pegar e a passagem do dia para a noite. No dia 18, o bairro já tinha zumbi na rua.",
-      en: "On the first day, a blow already tore pieces off the zombie, with flesh and bone inside. The same day brought a house with things to take, and day turning into night. By the 18th, the neighborhood had zombies on the street.",
+      pt: "Animação de arma dá trabalho. Em primeira pessoa a mão está na tela o tempo todo, então qualquer dedo torto aparece. Cada arma precisou do seu jeito de segurar e do seu jeito de bater.",
+      en: "Animating weapons is hard work. In first person the hand is on screen all the time, so every crooked finger shows. Each weapon needed its own way to be held and its own way to swing.",
     },
-    picture: { still: "diario-bairro" },
-    alt: { pt: "O bairro de casas do começo, com gramado na frente.", en: "The suburb of the beginning, with lawns in front." },
+    picture: { still: "diario-facao" },
+    alt: { pt: "A mão segurando um facão sujo de sangue, no meio da rua.", en: "A hand holding a bloody machete, in the middle of the street." },
+  },
+  {
+    month: "2026-12",
+    title: { pt: "Agora tem carro", en: "Now there are cars" },
+    text: {
+      pt: "O carro anda, amassa do lado que bateu e se conserta na mão, peça por peça. Os primeiros que fiz ficaram feios, então estou refazendo. Este aqui é dos novos.",
+      en: "Cars drive, dent on the side that hit and get fixed by hand, part by part. The first ones I made came out ugly, so I'm redoing them. This is one of the new ones.",
+    },
+    picture: { still: "diario-carro" },
+    alt: { pt: "Um sedan branco parado na rua, no sol.", en: "A white sedan parked on the street, in the sun." },
+  },
+  {
+    month: "2026-12",
+    title: { pt: "Mudança para Nova York", en: "Moving to New York" },
+    text: {
+      pt: "Eu estava jogando GTA 4 e fiquei pensando em como aquela cidade ia ser legal com zumbi. Aí larguei o bairro e comecei uma Nova York: loja embaixo, apartamento em cima, escada de incêndio e trem elevado. É lá que o jogo abre hoje.",
+      en: "I was playing GTA 4 and kept thinking how good that city would be with zombies. So I left the suburb behind and started a New York: shops below, apartments above, fire escapes and an elevated train. That's where the game opens today.",
+    },
+    picture: { still: "lojas" },
+    alt: { pt: "Fachadas de lojas de ferragens e pizza e da delegacia, com escadas de incêndio em cima.", en: "The fronts of a hardware store, a pizza place and the police station, with fire escapes above." },
   },
 ];

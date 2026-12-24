@@ -144,14 +144,11 @@
 @keyframes pencil { from { stroke-dashoffset: 1.05; } to { stroke-dashoffset: 0; } }
 @keyframes pencil-in { from { opacity: 0; } }
 
-/* The diary: photos taped on a sheet of cardboard, month by month. */
+/* The diary: photos and notes taped on a sheet of cardboard. */
 .devlog { --ink: #2b1a0c; padding: clamp(20px, 2.6vw, 44px) clamp(14px, 2.6vw, 44px) clamp(26px, 3vw, 52px); border-radius: 24px; color: var(--ink); background: #dcae72; }
 .dark .devlog { background: #c4935a; }
 .game .devlog > h2 { padding: 0; }
-.devlog-month { display: grid; gap: 22px clamp(20px, 2.4vw, 44px); margin-top: clamp(26px, 2.6vw, 44px); padding-top: clamp(26px, 2.6vw, 44px); border-top: 3px dashed rgb(43 26 12 / 0.38); }
-.devlog-month > h3 { font-size: 17px; font-weight: 700; }
-.devlog-month > h3 span { display: block; font-size: clamp(26px, 2.5vw, 42px); text-transform: capitalize; }
-.devlog-entries { display: grid; gap: clamp(30px, 3vw, 52px) clamp(20px, 2.2vw, 40px); }
+.devlog-entries { display: grid; gap: clamp(38px, 3.6vw, 60px) clamp(22px, 2.6vw, 48px); margin-top: clamp(34px, 3.2vw, 54px); }
 .entry-photo { position: relative; aspect-ratio: 16 / 9; border: solid #fff6e6; border-width: 9px 9px 14px; border-radius: 5px; background: #17120f; box-shadow: 0 10px 22px -8px rgb(54 28 6 / 0.6); rotate: -1.1deg; transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
 .devlog-entries > li:nth-child(even) .entry-photo { rotate: 1.3deg; }
 .entry:hover .entry-photo { rotate: 0deg; translate: 0 -4px; }
@@ -161,16 +158,14 @@
 /* With no photo, a note on lined paper. */
 .entry[data-note] { position: relative; padding: 8px 20px 22px; border-radius: 4px; background: repeating-linear-gradient(0deg, transparent 0 27px, rgb(74 110 160 / 0.2) 27px 28px), #fff6e6; box-shadow: 0 10px 22px -8px rgb(54 28 6 / 0.6); rotate: 0.8deg; }
 .entry[data-note]::after { top: -14px; }
-/* A stamp of the days. */
+/* A stamp of the month. */
 .entry time { display: inline-flex; align-items: baseline; gap: 5px; padding: 1px 10px 2px; border: 2px solid #6a1208; border-radius: 7px; font-size: 14px; font-weight: 700; color: #520a02; rotate: -2deg; }
-.entry time b { font-size: 21px; font-weight: 850; line-height: 1.2; letter-spacing: -0.02em; }
-.entry h4 { margin-top: 9px; font-size: clamp(20px, 1.55vw, 27px); font-weight: 800; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
+.entry time b { font-size: 18px; font-weight: 850; line-height: 1.35; letter-spacing: -0.01em; }
+.entry time b::first-letter { text-transform: uppercase; }
+.entry h3 { margin-top: 9px; font-size: clamp(20px, 1.55vw, 27px); font-weight: 800; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
 .entry p { margin-top: 7px; max-width: 58ch; font-size: clamp(15px, 1.08vw, 17.5px); font-weight: 500; line-height: 1.46; text-wrap: pretty; }
-@media (min-width: 700px) { .devlog-entries { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } }
-@media (min-width: 1100px) {
-  .devlog-month { grid-template-columns: clamp(150px, 15vw, 250px) minmax(0, 1fr); }
-  .devlog-month > h3 { position: sticky; top: 84px; align-self: start; }
-}
+@media (min-width: 700px) { .devlog-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .devlog-entries { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* The week and what comes after it, in one panel: the farther a thing is, the smaller. */
 .sprint { display: grid; border-radius: 24px; color: #fff4e4; background: #1d1714; }
