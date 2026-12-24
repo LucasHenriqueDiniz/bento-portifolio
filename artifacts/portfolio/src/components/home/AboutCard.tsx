@@ -54,7 +54,7 @@ export function AboutCard({ visits, onToggleTheme }: AboutCardProps) {
           </h1>
           <p className="about-now" title={city}>
             <span className="font-bold tabular-nums text-(--ink)">{time}</span> · {temperature}
-            <span className="block min-[700px]:max-[1339px]:sr-only">{description}</span>
+            <span className="about-weather min-[700px]:max-[1339px]:sr-only">{description}</span>
             {visits !== undefined && (
               <span className="block">
                 <span className="font-bold tabular-nums text-(--ink)">{formatCount(visits, i18n.language)}</span> {t("views.short")}
