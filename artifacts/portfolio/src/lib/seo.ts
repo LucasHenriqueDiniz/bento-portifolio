@@ -66,10 +66,27 @@ function projectTitle({ name, type, typeEn }: Project, lang: SiteLang): string {
   return `${name}: projeto de ${kind}`;
 }
 
+/** What a search shows under the title: any shorter and it looks empty, any longer and it is cut. */
+const DESCRIPTION = { enough: 110, most: 160 };
+
+// What some projects have among their technologies that is a kind of work.
+const NOT_A_TOOL = /Extension|Integration|Processing|Design|Scraping/;
+
+/** The first thing the project says of itself and, when that is short, some of what it is made with that it did not say. */
+function projectSummary(project: Project, lang: SiteLang): string {
+  const [first] = projectDescriptionLines(project, lang);
+  if (first.length >= DESCRIPTION.enough) return first;
+  const list = new Intl.ListFormat(lang === "en" ? "en-GB" : "pt-BR");
+  const made = lang === "en" ? "Made with" : "Feito com";
+  const unsaid = project.techStack.filter((tech) => !first.includes(tech) && !NOT_A_TOOL.test(tech));
+  const summaries = unsaid.map((_, i) => `${first}. ${made} ${list.format(unsaid.slice(0, i + 1))}.`).filter(({ length }) => length <= DESCRIPTION.most);
+  return summaries.find(({ length }) => length >= DESCRIPTION.enough) ?? summaries.at(-1) ?? first;
+}
+
 export function projectSeo(project: Project, lang: SiteLang): PageSeo {
   return {
     title: projectTitle(project, lang),
-    description: projectDescriptionLines(project, lang)[0],
+    description: projectSummary(project, lang),
     // The cover in JPEG: LinkedIn is not known to read WebP, which most covers are.
     image: project.image || project.images?.length ? `/projects/previews/${project.id}.jpg` : undefined,
     type: "article",
