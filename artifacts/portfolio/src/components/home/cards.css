@@ -305,6 +305,7 @@
 /* Under a finger, as tall as there is room for. */
 @media (pointer: coarse) {
   .folded { pointer-events: none; }
+  .home-sun::after { content: ""; position: absolute; inset: -5px; }
   .towel-next { height: 44px; }
   .timeline-lanes { gap: 1px; }
   .timeline-bar { height: 25px; border-radius: 13px; }

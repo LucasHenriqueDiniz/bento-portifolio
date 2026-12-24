@@ -67,7 +67,7 @@ export function AboutCard({ visits, onToggleTheme }: AboutCardProps) {
             linkClassName="font-bold underline underline-offset-2 hover:decoration-2"
           />
           <Profiles
-            className="mt-auto w-[min(232px,64cqw)] pt-1"
+            className="mt-auto w-[min(232px,64cqw)] pt-1 pointer-coarse:w-[244px]"
             linkClassName="bg-(--ink) text-(--sky-low) outline-none focus-visible:ring-2 focus-visible:ring-(--ink) focus-visible:ring-offset-2"
           />
         </div>

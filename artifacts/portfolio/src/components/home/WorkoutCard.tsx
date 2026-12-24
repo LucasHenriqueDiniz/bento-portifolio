@@ -87,7 +87,7 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
         </div>
 
         <div
-          className="relative mt-4.5 flex-1 min-h-[44px] flex items-stretch gap-1"
+          className="relative mt-4 flex-1 min-h-[34px] flex items-stretch gap-1"
           role="list"
           aria-label={t("workout.exercises")}
           onMouseLeave={() => setPicked(null)}
@@ -151,7 +151,7 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
           })}
         </div>
 
-        <div className="mt-1.5 h-[24px] border-t border-base pt-1.5 text-[10px] leading-tight overflow-hidden">
+        <div className="mt-1.5 h-[24px] shrink-0 border-t border-base pt-1.5 text-[10px] leading-tight overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={active}
