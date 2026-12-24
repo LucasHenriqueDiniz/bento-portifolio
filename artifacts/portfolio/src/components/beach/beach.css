@@ -95,9 +95,9 @@
 .beach-cloud-one { left: 26%; top: 92px; }
 .beach-cloud-two { left: 68%; top: 76px; width: 148px; }
 .beach-cloud-three { left: 108%; top: 124px; }
-@media (max-width: 899px) { /* Where no text is: the moon is as light as the letters. */
+@media (max-width: 899px) { /* Where no text is, and it stays there: the moon is as light as the letters. */
   .beach-sun { left: 65%; top: 48px; width: 72px; height: 72px; box-shadow: 0 0 0 14px #fff6c955; }
-  .beach-moon { left: 60%; top: -1px; scale: 0.46; }
+  .beach-moon { left: 60%; top: -1px; transform: none; scale: 0.46; }
   .beach-cloud-one { left: -14%; top: 58px; }
   .beach-cloud-two { left: 118%; }
   .beach-cloud-three { left: 176%; }
