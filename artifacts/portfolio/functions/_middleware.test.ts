@@ -45,6 +45,13 @@ describe("_middleware", () => {
     expect(res.headers.get("content-type")).toContain("text/plain");
   });
 
+  it.each(["/projects/tubetrace", "/projects/tubetrace/"])("sends %s on to the project it became part of", async (address) => {
+    const res = await onRequest(makeContext(address, spaShell, "text/html"));
+
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://lucashdo.com/projects/small-web-apps");
+  });
+
   it("sends a page as it was when what goes in its head cannot be read", async () => {
     vi.spyOn(console, "error").mockImplementationOnce(() => {});
     vi.mocked(findPage).mockImplementationOnce(() => {

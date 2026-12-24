@@ -22,14 +22,9 @@ const fadeUp = (delay = 0) => ({
 });
 
 const projectImageMap: Record<string, string> = {
-  "heartopia-guide": "/projects/heartopiaguide.webp",
-  "weeb-profile": "/projects/weebprofile.webp",
   "windows-xp-online": "/projects/windows_xp_online.webp",
   "include-gurias": "/projects/include-gurias.webp",
-  "botschannel": "/projects/bots-channel.webp",
   "resgate-rs": "/projects/resgate-rs.webp",
-  "itemmarketcap": "/projects/itemmarketcap.webp",
-  "comunica-mulher": "/projects/comunicamulher.webp",
   "mannco-enhancer": "/projects/mannco-enhancer.webp",
   "hypixel-daily-skip": "/projects/hypixel-auto-join.webp",
   "clearcut": "/projects/clearcut.webp",

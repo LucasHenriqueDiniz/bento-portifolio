@@ -34,6 +34,9 @@ const notFoundResponse = () =>
 // last copy for up to a week, so taking one down also means refusing its name.
 const REMOVED_FILES = ["tokyo-sakura-gaoka.pdf"];
 
+// Projects that became part of another one: their address goes on to it.
+const MOVED: Record<string, string> = { "/projects/tubetrace": "/projects/small-web-apps" };
+
 // Where scripts/prerender.mjs left what each page shows, as HTML. It goes inside the page, so it has
 // no address of its own.
 const CONTENT_FILES = "/server-html/";
@@ -143,6 +146,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const { pathname } = new URL(request.url);
 
   if (isRefused(pathname)) return notFoundResponse();
+
+  const moved = MOVED[pagePath(pathname)];
+  if (moved) return Response.redirect(new URL(moved, request.url).href, 301);
 
   if (pathname.startsWith("/assets/")) {
     const response = await context.next();

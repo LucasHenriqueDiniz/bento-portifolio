@@ -30,11 +30,10 @@ export function fitSigns(count: number, { width, height, gap }: Room): { columns
 }
 
 /**
- * How many signs stand in each row, from the water to whoever is looking, with about `columns` in each: the
- * same width of beach takes more of them the farther they are.
+ * How many signs stand in each row, from the water to whoever is looking: the same width of beach takes more
+ * of them the farther they are.
  */
-export function rowsOf(count: number, columns: number): number[] {
-  const rows = Math.ceil(count / columns);
+export function rowsOf(count: number, rows: number): number[] {
   const each = Array.from({ length: rows }, (_, row) => Math.ceil((count - row) / rows));
   if (rows > 2 && each[0] === each[rows - 1]) {
     each[0]++;

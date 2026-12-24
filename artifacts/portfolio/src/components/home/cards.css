@@ -277,7 +277,10 @@
 .timeline-years > span { position: absolute; top: 0; height: 13px; border-left: 1px solid var(--border-hover); container-type: inline-size; }
 .dark .timeline-years > span { border-color: #5a536a; }
 .timeline-years > span > span { display: block; padding-left: 4px; font-size: 10px; line-height: 13px; font-weight: 600; color: var(--text-faint); font-variant-numeric: tabular-nums; }
-@container (max-width: 25px) { .timeline-years > span > span { display: none; } }
+.timeline-years i { font-style: normal; }
+/* A narrow year says ’19 for 2019, and a very narrow one says nothing: it never goes over the line of the next. */
+@container (max-width: 33px) { .timeline-years i { font-size: 0; } .timeline-years i::after { content: "’"; font-size: 10px; } }
+@container (max-width: 19px) { .timeline-years > span > span { display: none; } }
 .timeline-awards { position: relative; height: 16px; }
 .timeline-awards li { position: absolute; transform: translateX(-50%); }
 .timeline-awards button { display: flex; height: 16px; align-items: center; gap: 1px; padding: 0 5px; border-radius: 9px; background: var(--study-soft); color: var(--study); font-size: 10px; font-weight: 700; outline: none; }
