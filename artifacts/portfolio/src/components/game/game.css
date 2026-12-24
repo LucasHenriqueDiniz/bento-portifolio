@@ -229,7 +229,7 @@
 @media (max-width: 699px) {
   /* The words and the list of weapons take half of the card: the blow stays above them. */
   .shot-combat { min-height: 470px; }
-  .shot-combat > .film { bottom: 41%; }
+  .shot-combat > .film { bottom: 41%; mask-image: linear-gradient(#000 70%, transparent); }
 }
 @media (min-width: 700px) and (max-width: 899px) {
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
