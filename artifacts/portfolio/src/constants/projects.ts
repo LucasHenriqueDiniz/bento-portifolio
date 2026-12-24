@@ -35,17 +35,17 @@ export const projects: Project[] = [
     id: "heartopia-guide",
     name: "Heartopia Guide",
     description:
-      "• Construí o heartopia.guide, site de guias do jogo Heartopia, com Next.js App Router e rotas dinâmicas\n" +
-      "• Estruturei guias, eventos e páginas indexáveis com foco em SEO e manutenção\n" +
-      "• Trabalhei em cache, sitemap, metadados e otimizações para reduzir custo de rotas dinâmicas",
+      "• Construí o heartopia.guide, guia do jogo Heartopia com o mapa da ilha, receitas, criaturas, personagens e o que falta colecionar\n" +
+      "• Refiz em React com Vite o site que era em Next.js, com cada página já pronta no HTML e entregue pelo Cloudflare Pages\n" +
+      "• Organizei mais de 1.000 itens em dados tipados, sem consultar um banco para abrir uma página",
     descriptionEn:
-      "• Built heartopia.guide, a guide site for the game Heartopia, with Next.js App Router and dynamic routes\n" +
-      "• Structured guides, events and indexable pages with SEO and maintainability in mind\n" +
-      "• Worked on caching, sitemap, metadata and optimizations to reduce dynamic route cost",
-    techStack: ["Next.js", "TypeScript", "SEO", "App Router"],
-    highlight: "Plataforma de conteúdo em produção com arquitetura focada em SEO",
-    highlightEn: "Production content platform with SEO-focused architecture",
-    url: "https://heartopia.guide/en",
+      "• Built heartopia.guide, a guide to the game Heartopia with the island map, recipes, creatures, characters and what is left to collect\n" +
+      "• Rebuilt in React with Vite a site that was in Next.js, with every page ready in the HTML and served by Cloudflare Pages\n" +
+      "• Organized over 1,000 items as typed data, with no database query to open a page",
+    techStack: ["React", "TypeScript", "Vite", "Leaflet", "Cloudflare Pages"],
+    highlight: "Mapa da ilha, receitas, criaturas e o que falta colecionar no jogo Heartopia",
+    highlightEn: "Island map, recipes, creatures and collection tracker for the game Heartopia",
+    url: "https://heartopia.guide/",
     featured: true,
     status: "completed",
     category: "website",
@@ -55,14 +55,13 @@ export const projects: Project[] = [
     typeEn: "Game guide site",
     year: "2025-2026",
     priority: 1,
-    image: "/projects/heartopia-hero.webp",
     showInDonate: true,
+    image: "/projects/heartopia-home.webp",
     images: [
-      "/projects/heartopia-hero.webp",
-      "/projects/heartopiaguide.webp",
-      "/projects/heartopia-guide-2.webp",
-      "/projects/heartopia-guide-3.webp",
-      "/projects/heartopia-guide-4.webp",
+      "/projects/heartopia-home.webp",
+      "/projects/heartopia-map.webp",
+      "/projects/heartopia-npcs.webp",
+      "/projects/heartopia-tracker.webp",
     ],
   },
   {
@@ -146,7 +145,7 @@ export const projects: Project[] = [
     url: "https://dropcut.pages.dev",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
     featured: true,
-    status: "workInProgress",
+    status: "completed",
     category: "software",
     role: "Desenvolvedor fullstack solo",
     roleEn: "Solo fullstack developer",
@@ -188,28 +187,29 @@ export const projects: Project[] = [
     typeEn: "UI component library",
     year: "2026",
     priority: 0,
-    image: "/projects/lucas-ui-vault.webp",
+    showInDonate: false,
+    image: "/projects/uivault-index.webp",
     images: [
-      "/projects/lucas-ui-vault.webp",
-      "/projects/uivault-home.png",
+      "/projects/uivault-index.webp",
+      "/projects/uivault-timeline.webp",
+      "/projects/uivault-button.webp",
       "/gallery/portfolio-character-component.png",
     ],
-    showInDonate: false,
   },
   {
     id: "weeb-profile",
     name: "Weeb Profile",
     description:
-      "• Construí um sistema de geração dinâmica de SVG para GitHub README com plugins configuráveis\n" +
-      "• Integrei GitHub, Last.fm e MyAnimeList para renderizar estatísticas e cards customizados\n" +
-      "• Automatizei coleta, geração e publicação via GitHub Actions e armazenamento em Gist/repositório",
+      "• Criei um painel que monta um card com o seu código, anime, jogos e música para o README do GitHub, sem Action nem YAML\n" +
+      "• Escrevi 20 plugins com mais de 100 seções, com dados de GitHub, MyAnimeList, ListenBrainz, Steam e Duolingo\n" +
+      "• Gero cada SVG com React em um Cloudflare Worker, sem navegador, e atualizo todos sozinho a cada dia",
     descriptionEn:
-      "• Built a dynamic SVG generation system for GitHub READMEs with configurable plugins\n" +
-      "• Integrated GitHub, Last.fm and MyAnimeList to render statistics and custom cards\n" +
-      "• Automated collection, generation and publishing through GitHub Actions and Gist/repository storage",
-    techStack: ["Node.js", "TypeScript", "GitHub Actions", "SVG", "API Integration"],
-    highlight: "Geração dinâmica de SVG com plugins, múltiplas APIs e pipeline no GitHub Actions",
-    highlightEn: "Dynamic SVG generation with plugins, multiple APIs and GitHub Actions pipeline",
+      "• Built a dashboard that makes a card with your code, anime, games and music for the GitHub README, with no Action and no YAML\n" +
+      "• Wrote 20 plugins with over 100 sections, fed by GitHub, MyAnimeList, ListenBrainz, Steam and Duolingo\n" +
+      "• Render each SVG with React in a Cloudflare Worker, with no browser, and refresh all of them every day",
+    techStack: ["React", "TypeScript", "Cloudflare Workers", "D1", "SVG"],
+    highlight: "O seu código, anime, jogos e música em um card no README do GitHub",
+    highlightEn: "Your code, anime, games and music on a card in your GitHub README",
     url: "https://weebprofile-dashboard.pages.dev",
     repoUrl: "https://github.com/LucasHenriqueDiniz/WeebProfile",
     featured: false,
@@ -221,9 +221,13 @@ export const projects: Project[] = [
     typeEn: "GitHub README card generator",
     year: "2024-2026",
     priority: 8,
-    image: "/projects/weebprofile-dashboard.jpg",
-    images: ["/projects/weebprofile-dashboard.jpg", "/projects/weebprofile.webp"],
     showInDonate: true,
+    image: "/projects/weebprofile-home.webp",
+    images: [
+      "/projects/weebprofile-home.webp",
+      "/projects/weebprofile-plugins.webp",
+      "/projects/weebprofile-github.webp",
+    ],
   },
   {
     id: "context-tools",
@@ -463,7 +467,7 @@ export const projects: Project[] = [
     highlight: "Sistema de denúncias com moderação, filtros e dashboard administrativo",
     highlightEn: "Complaint management system with moderation, filters and admin dashboard",
     url: "https://reclame-mulher.vercel.app/",
-    status: "workInProgress",
+    status: "completed",
     category: "website",
     role: "Desenvolvedor fullstack",
     roleEn: "Fullstack developer",
@@ -471,12 +475,11 @@ export const projects: Project[] = [
     typeEn: "Complaint management system",
     year: "2025",
     priority: 14,
-    image: "/projects/comunicamulher-hero.jpg",
+    image: "/projects/comunicamulher-home.webp",
     images: [
-      "/projects/comunicamulher-hero.jpg",
-      "/projects/comunicamulher.webp",
-      "/projects/comunica-mulher-2.webp",
-      "/projects/comunica-mulher-3.webp",
+      "/projects/comunicamulher-home.webp",
+      "/projects/comunicamulher-perfil.webp",
+      "/projects/comunicamulher-blog.webp",
     ],
   },
   {
@@ -503,12 +506,11 @@ export const projects: Project[] = [
     typeEn: "Steam market analytics",
     year: "2025",
     priority: 15,
-    image: "/projects/itemmarketcap-hero.png",
+    image: "/projects/itemmarketcap-overview.webp",
     images: [
-      "/projects/itemmarketcap-hero.png",
-      "/projects/itemmarketcap.webp",
-      "/projects/item-market-cap-2.webp",
-      "/projects/item-market-cap-3.webp",
+      "/projects/itemmarketcap-overview.webp",
+      "/projects/itemmarketcap-item.webp",
+      "/projects/itemmarketcap-search.webp",
     ],
   },
   {
@@ -535,9 +537,10 @@ export const projects: Project[] = [
     typeEn: "Chatbot automation SaaS",
     year: "2024",
     priority: 16,
-    image: "/projects/botschannel-hero.png",
+    image: "/projects/botschannel-home.webp",
     images: [
-      "/projects/botschannel-hero.png",
+      "/projects/botschannel-home.webp",
+      "/projects/botschannel-platform.webp",
       "/projects/bots-channel.webp",
       "/projects/bots-channel-2.webp",
     ],
@@ -571,20 +574,20 @@ export const projects: Project[] = [
     id: "funsona",
     name: "FunSona",
     description:
-      "• Construí uma plataforma de quizzes SEO-first para criar, jogar e compartilhar quizzes de trivia e personalidade\n" +
-      "• Estruturei monorepo com Astro + React no frontend e API Hono em Cloudflare Workers, com auth via Clerk\n" +
-      "• Implementei gamificação (XP, streaks, leaderboards, achievements), busca full-text em Postgres e premium via Stripe",
+      "• Construí uma plataforma para criar, jogar e compartilhar quizzes de personalidade e de conhecimento\n" +
+      "• Estruturei um monorepo com Astro e React no site e uma API em Hono no Cloudflare Workers, com D1 e login pelo Clerk\n" +
+      "• Implementei XP, sequência de dias, conquistas e ranking, e um resultado com imagem pronta para compartilhar",
     descriptionEn:
-      "• Built an SEO-first quiz platform for creating, playing and sharing trivia and personality quizzes\n" +
-      "• Structured a monorepo with Astro + React frontend and a Hono API on Cloudflare Workers, with Clerk auth\n" +
-      "• Implemented gamification (XP, streaks, leaderboards, achievements), Postgres full-text search and Stripe premium",
-    techStack: ["Astro", "React", "TypeScript", "Hono", "Cloudflare Workers", "Supabase", "Stripe"],
-    highlight: "Plataforma de quizzes SEO-first com gamificação e monetização — sucessora do QuizHub",
-    highlightEn: "SEO-first quiz platform with gamification and monetization — successor to QuizHub",
+      "• Built a platform to create, play and share personality and trivia quizzes\n" +
+      "• Structured a monorepo with an Astro and React site and a Hono API on Cloudflare Workers, with D1 and Clerk sign-in\n" +
+      "• Implemented XP, streaks, achievements and a leaderboard, and a result with an image ready to share",
+    techStack: ["Astro", "React", "TypeScript", "Hono", "Cloudflare Workers", "D1"],
+    highlight: "Quizzes para criar, jogar e compartilhar, com XP, conquistas e ranking",
+    highlightEn: "Quizzes to create, play and share, with XP, achievements and a leaderboard",
     url: "https://funsona.com/",
     repoUrl: "https://github.com/LucasHenriqueDiniz/funsona",
     featured: true,
-    status: "workInProgress",
+    status: "completed",
     category: "website",
     role: "Desenvolvedor fullstack solo",
     roleEn: "Solo fullstack developer",
@@ -592,28 +595,27 @@ export const projects: Project[] = [
     typeEn: "Quiz platform",
     year: "2025-2026",
     priority: 2,
-    image: "/projects/funsona.webp",
+    image: "/projects/funsona-home.webp",
     images: [
-      "/projects/funsona.webp",
-      "/projects/funsona-explore.png",
-      "/projects/funsona-quiz.jpg",
-      "/projects/funsona-leaderboard.png",
+      "/projects/funsona-home.webp",
+      "/projects/funsona-explorar.webp",
+      "/projects/funsona-pergunta.webp",
     ],
   },
   {
     id: "koto-by-pingo", // the old name: the id is the public address
     name: "Pingo Japonês",
     description:
-      "• Desenvolvi uma app interativa de aprendizado de japonês com 7 modos de treinamento (Hiragana, Katakana, Kanji, vocabulário)\n" +
-      "• Implementei simulados JLPT, rastreamento de progresso e interface responsiva com Framer Motion\n" +
-      "• Otimizei performance com Vite, TypeScript strict e deploy em Cloudflare Pages",
+      "• Desenvolvi um site para aprender japonês em treinos curtos, com hiragana, katakana, kanji e vocabulário\n" +
+      "• Criei sete jeitos de treinar o kana, do traçado com o dedo à escuta, e simulados do JLPT N5 e N4\n" +
+      "• O progresso fica no navegador, sem cadastro, e uma conta opcional leva tudo para outro aparelho",
     descriptionEn:
-      "• Built an interactive Japanese learning app with 7 training modes (Hiragana, Katakana, Kanji, vocabulary)\n" +
-      "• Implemented JLPT mock exams, progress tracking and responsive UI with Framer Motion\n" +
-      "• Optimized performance with Vite, strict TypeScript and Cloudflare Pages deployment",
-    techStack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
-    highlight: "Plataforma de aprendizado de japonês com múltiplos modos de treinamento",
-    highlightEn: "Japanese learning platform with multiple training modes",
+      "• Built a site to learn Japanese in short sessions, with hiragana, katakana, kanji and vocabulary\n" +
+      "• Created seven ways to practice kana, from tracing with a finger to listening, and JLPT N5 and N4 mock exams\n" +
+      "• Progress stays in the browser, with no sign-up, and an optional account takes it to another device",
+    techStack: ["React", "TypeScript", "Vite", "Tailwind CSS", "Cloudflare Workers"],
+    highlight: "Japonês em treinos curtos com o Pingo: kana, kanji, vocabulário e simulados",
+    highlightEn: "Japanese in short sessions with Pingo: kana, kanji, vocabulary and mock exams",
     url: "https://japones.pingoestudos.com/",
     repoUrl: "https://github.com/LucasHenriqueDiniz/koto-by-pingo",
     featured: false,
@@ -625,56 +627,60 @@ export const projects: Project[] = [
     typeEn: "Japanese learning app",
     year: "2025-2026",
     priority: 5,
-    image: "/projects/koto-by-pingo.png",
+    image: "/projects/pingo-japones-home.webp",
     images: [
-      "/projects/koto-by-pingo.png",
-      "/projects/koto-home.png",
-      "/projects/koto-vocab.png",
-      "/projects/koto-simulados.png",
-      "/projects/koto-escuta.png",
+      "/projects/pingo-japones-home.webp",
+      "/projects/pingo-japones-trilha.webp",
+      "/projects/pingo-japones-kana.webp",
+      "/projects/pingo-japones-kanji.webp",
     ],
   },
   {
-    id: "tubetrace",
-    name: "TubeTrace",
+    id: "pingo-estudos",
+    name: "Pingo Estudos",
     description:
-      "• Criei um analisador de histórico do YouTube com processamento 100% local no navegador\n" +
-      "• Implementei 8 arcétipos de personalidade de visualização, mapas de calor (horário/diário/mensal/anual) e detecção de binges\n" +
-      "• Adicionei suporte multi-idiomas (EN, PT, ES, FR, DE, IT), exportação de arquivos e modo demo com Recharts",
+      "• Criei um site para treinar de graça com as provas do ENEM de 2009 a 2026 e as 1.494 questões oficiais da CNH, com a correção na hora\n" +
+      "• Uso um código só, em Expo, para o site, com uma página por questão, e para os apps do ENEM, da CNH e de concursos\n" +
+      "• Mostro só provas oficiais, com o crédito da banca, do órgão e do ano",
     descriptionEn:
-      "• Built a YouTube watch history analyzer with 100% local browser-side processing\n" +
-      "• Implemented 8 viewing personality archetypes, heatmaps (hourly/daily/monthly/yearly) and binge detection\n" +
-      "• Added multilingual support (EN, PT, ES, FR, DE, IT), file export and demo mode with Recharts",
-    techStack: ["React", "TypeScript", "Vite", "Recharts", "Framer Motion"],
-    highlight: "Analisador de histórico do YouTube com processamento totalmente local",
-    highlightEn: "Privacy-focused YouTube history analyzer with local processing",
-    repoUrl: "https://github.com/LucasHenriqueDiniz/tubetrace",
+      "• Built a free site to practice with every ENEM exam from 2009 to 2026 and the 1,494 official questions of the Brazilian driving test, corrected on the spot\n" +
+      "• Use one Expo codebase for the site, with a page for each question, and for the ENEM, driving test and civil service apps\n" +
+      "• Show only official exams, crediting the board, the agency and the year",
+    techStack: ["Expo", "React Native", "TypeScript", "Hono", "Cloudflare Workers"],
+    highlight: "Questões do ENEM, da CNH e de concursos, grátis e com a correção na hora",
+    highlightEn: "Free practice for Brazilian exams, corrected on the spot",
+    url: "https://pingoestudos.com/",
     featured: true,
     status: "completed",
     category: "website",
     role: "Desenvolvedor solo",
     roleEn: "Solo developer",
-    type: "Analisador de histórico do YouTube",
-    typeEn: "YouTube history analyzer",
-    year: "2025-2026",
-    priority: 8,
-    image: "/projects/tubetrace.png",
-    images: ["/projects/tubetrace.png", "/projects/tubetrace2.png", "/projects/tubetrace3.png"],
+    type: "Questões do ENEM, CNH e concursos",
+    typeEn: "Practice for Brazilian exams",
+    year: "2026",
+    priority: 3,
+    image: "/projects/pingo-estudos-home.webp",
+    images: [
+      "/projects/pingo-estudos-home.webp",
+      "/projects/pingo-estudos-enem.webp",
+      "/projects/pingo-estudos-cnh.webp",
+      "/projects/pingo-estudos-concursos.webp",
+    ],
   },
   {
     id: "small-web-apps",
     name: "Small Web Apps",
     description:
-      "• Compilei uma coleção de 136+ ferramentas gratuitas de navegador (JSON formatter, JWT decoder, ferramentas PDF, processamento de imagens, utilidades do YouTube)\n" +
-      "• Implementei arquitetura com Astro + React, processamento 100% local e interface intuitiva\n" +
-      "• Otimizei para performance, acessibilidade e SEO com Tailwind CSS e deploy em Cloudflare Pages",
+      "• Criei ferramentas de PDF, imagem e histórico do YouTube que rodam inteiras no navegador: o arquivo nunca sai do computador\n" +
+      "• Extraio o texto de fotos e de PDFs digitalizados com OCR local, e devolvo o PDF pronto para pesquisar\n" +
+      "• Trouxe para cá o TubeTrace, que lê a exportação do Google Takeout e mostra como você assiste ao YouTube",
     descriptionEn:
-      "• Compiled a collection of 136+ free browser-based tools (JSON formatter, JWT decoder, PDF tools, image processing, YouTube utilities)\n" +
-      "• Implemented Astro + React architecture with 100% local processing and intuitive UI\n" +
-      "• Optimized for performance, accessibility and SEO with Tailwind CSS and Cloudflare Pages deployment",
+      "• Built PDF, image and YouTube history tools that run entirely in the browser: the file never leaves the computer\n" +
+      "• Extract the text of photos and scanned PDFs with local OCR, and give back a searchable PDF\n" +
+      "• Brought in TubeTrace, which reads the Google Takeout export and shows how you watch YouTube",
     techStack: ["Astro", "React", "TypeScript", "Tailwind CSS"],
-    highlight: "Coleção de ferramentas web gratuitas sem contas, uploads ou servidores",
-    highlightEn: "Free web tools collection - no accounts, uploads, or servers",
+    highlight: "Ferramentas de PDF, imagem e YouTube que não enviam o seu arquivo",
+    highlightEn: "PDF, image and YouTube tools that never upload your file",
     url: "https://smallwebapps.com/",
     repoUrl: "https://github.com/LucasHenriqueDiniz/smallwebapps",
     featured: true,
@@ -682,17 +688,16 @@ export const projects: Project[] = [
     category: "website",
     role: "Desenvolvedor solo",
     roleEn: "Solo developer",
-    type: "Coleção de ferramentas web gratuitas",
-    typeEn: "Free web tools collection",
+    type: "Ferramentas de arquivo no navegador",
+    typeEn: "In-browser file tools",
     year: "2025-2026",
     priority: 6,
-    image: "/projects/smallwebapps-hero.webp",
+    image: "/projects/smallwebapps-home.webp",
     images: [
-      "/projects/smallwebapps-hero.webp",
-      "/projects/smallwebapps-apps.png",
-      "/projects/smallwebapps.png",
-      "/projects/smallwebapps2.png",
-      "/projects/smallwebapps3.png",
+      "/projects/smallwebapps-home.webp",
+      "/projects/smallwebapps-tools.webp",
+      "/projects/smallwebapps-tubetrace.webp",
+      "/projects/smallwebapps-ocr.webp",
     ],
   },
   {
@@ -720,11 +725,11 @@ export const projects: Project[] = [
     typeEn: "Brazilian financial calculator",
     year: "2025-2026",
     priority: 7,
-    image: "/projects/calculebrasil-hero.webp",
+    image: "/projects/calculebrasil-home.webp",
     images: [
-      "/projects/calculebrasil-hero.webp",
-      "/projects/calculebrasil.png",
-      "/projects/calculebrasil-2.png",
+      "/projects/calculebrasil-home.webp",
+      "/projects/calculebrasil-carro.webp",
+      "/projects/calculebrasil-lista.webp",
     ],
   },
   {
@@ -742,7 +747,7 @@ export const projects: Project[] = [
     highlight: "Diretório de comunidades públicas do Telegram, em inglês e português",
     highlightEn: "Directory of public Telegram communities, in English and Portuguese",
     url: "https://tglinks.net/",
-    status: "workInProgress",
+    status: "completed",
     category: "website",
     role: "Desenvolvedor solo",
     roleEn: "Solo developer",
@@ -750,6 +755,11 @@ export const projects: Project[] = [
     typeEn: "Telegram group directory",
     year: "2026",
     priority: 11,
+    image: "/projects/tglinks-categorias.webp",
+    images: [
+      "/projects/tglinks-categorias.webp",
+      "/projects/tglinks-programacao.webp",
+    ],
   },
   {
     id: "adsense-site-auditor",
@@ -780,27 +790,29 @@ export const projects: Project[] = [
     id: "arca",
     name: "Arca",
     description:
-      "• Plataforma web moderna construída com foco em experiência do usuário e performance\n" +
-      "• Implementei com React, TypeScript e deploy em Cloudflare Pages\n" +
-      "• Arquitetura escalável e componentes reutilizáveis",
+      "• Construí um espaço de finanças pessoais para acompanhar contas, cartões, metas e gastos\n" +
+      "• Implementei o site em React e a API em Cloudflare Workers com D1, com login pelo Clerk",
     descriptionEn:
-      "• Modern web platform built with focus on user experience and performance\n" +
-      "• Implemented with React, TypeScript and Cloudflare Pages deployment\n" +
-      "• Scalable architecture and reusable components",
-    techStack: ["React", "TypeScript", "Cloudflare Pages"],
-    highlight: "Aplicação web moderna com arquitetura escalável",
-    highlightEn: "Modern web application with scalable architecture",
+      "• Built a personal finance space to track accounts, cards, goals and spending\n" +
+      "• Implemented the site in React and the API on Cloudflare Workers with D1, with Clerk sign-in",
+    techStack: ["React", "TypeScript", "Cloudflare Workers", "D1", "Clerk"],
+    highlight: "Contas, cartões, metas e gastos em um lugar calmo",
+    highlightEn: "Accounts, cards, goals and spending in one calm place",
     url: "https://arca-web.pages.dev/",
     status: "completed",
     category: "website",
     role: "Desenvolvedor fullstack",
     roleEn: "Fullstack developer",
-    type: "Aplicação web",
-    typeEn: "Web application",
+    type: "App de finanças pessoais",
+    typeEn: "Personal finance app",
     year: "2025",
     priority: 11,
-    image: "/projects/arca.png",
-    images: ["/projects/arca.png", "/projects/arca-2.png", "/projects/arca-3.png"],
+    image: "/projects/arca-home.webp",
+    images: [
+      "/projects/arca-home.webp",
+      "/projects/arca-2.png",
+      "/projects/arca-3.png",
+    ],
   },
   {
     id: "argo-studios",
@@ -885,8 +897,41 @@ export const projects: Project[] = [
     typeEn: "Anime and manga API",
     year: "2026",
     priority: 3,
-    image: "/projects/jikan-edge.webp",
-    images: ["/projects/jikan-edge.webp", "/projects/jikan-edge-docs.png"],
+    image: "/projects/jikan-edge-home.webp",
+    images: [
+      "/projects/jikan-edge-home.webp",
+      "/projects/jikan-edge-docs.webp",
+    ],
+  },
+  {
+    id: "gold-reckon",
+    name: "Gold Reckon",
+    description:
+      "• Construí um site com os preços do leilão de World of Warcraft: Forever, atualizados de hora em hora em 24 mercados das Américas e da Europa\n" +
+      "• Comparo cada retrato do leilão com o seguinte para separar o que vendeu do que venceu ou foi cancelado\n" +
+      "• Escrevi a coleta em Node com SQLite, no meu servidor, e o site em um Cloudflare Worker com D1, sem framework",
+    descriptionEn:
+      "• Built a site with auction house prices for World of Warcraft: Forever, refreshed every hour across 24 markets in the Americas and Europe\n" +
+      "• Compare each snapshot of the auction house with the next to tell what sold from what expired or was cancelled\n" +
+      "• Wrote the collector in Node with SQLite, on my own server, and the site as a Cloudflare Worker with D1, with no framework",
+    techStack: ["Node.js", "TypeScript", "SQLite", "Cloudflare Workers", "D1"],
+    highlight: "Por quanto as coisas vendem de verdade no leilão do WoW, hora a hora",
+    highlightEn: "What things really sell for in the WoW auction house, hour by hour",
+    url: "https://goldreckon.com/",
+    status: "completed",
+    category: "website",
+    role: "Desenvolvedor solo",
+    roleEn: "Solo developer",
+    type: "Preços do leilão do WoW",
+    typeEn: "WoW auction house prices",
+    year: "2026",
+    priority: 1,
+    image: "/projects/goldreckon-home.webp",
+    images: [
+      "/projects/goldreckon-home.webp",
+      "/projects/goldreckon-armor.webp",
+      "/projects/goldreckon-flips.webp",
+    ],
   },
   {
     id: "word-genie",
@@ -912,12 +957,11 @@ export const projects: Project[] = [
     typeEn: "Word game solver",
     year: "2026",
     priority: 10,
-    image: "/projects/word-genie-hero.png",
+    image: "/projects/word-genie-home.webp",
     images: [
-      "/projects/word-genie-hero.png",
-      "/projects/word-genie-gartic.png",
-      "/projects/word-genie-gtb.png",
-      "/projects/word-genie.png",
+      "/projects/word-genie-home.webp",
+      "/projects/word-genie-games.webp",
+      "/projects/word-genie-solver.webp",
     ],
   },
   {
@@ -925,12 +969,12 @@ export const projects: Project[] = [
     name: "Chimer",
     description:
       "• Construí um seletor de esquemas de som para Windows 10/11: escolha um pack, ouça a prévia e aplique\n" +
-      "• Incluí os esquemas clássicos do XP, Vista e 7 mais dois originais, com editor evento a evento\n" +
+      "• Incluí 30 pacotes, dos clássicos do Windows a originais, com editor evento a evento\n" +
       "• Implementei backup automático do esquema atual antes de cada aplicação, tornando toda mudança reversível\n" +
       "• Escrevi a escrita no registro do Windows em Rust via Tauri, com landing page bilíngue PT/EN",
     descriptionEn:
       "• Built a sound scheme picker for Windows 10/11: choose a pack, hear the preview, apply it\n" +
-      "• Included the classic XP, Vista and 7 schemes plus two originals, with a per-event editor\n" +
+      "• Included 30 packs, from the Windows classics to originals, with a per-event editor\n" +
       "• Implemented automatic backup of the current scheme before each apply, making every change reversible\n" +
       "• Wrote the Windows registry layer in Rust through Tauri, with a bilingual PT/EN landing page",
     techStack: ["Tauri", "Rust", "React", "TypeScript", "Windows Registry"],
@@ -946,22 +990,26 @@ export const projects: Project[] = [
     typeEn: "Windows sound scheme changer",
     year: "2026",
     priority: 16,
-    image: "/projects/sounddeck.png",
+    image: "/projects/chimer-home.webp",
+    images: [
+      "/projects/chimer-home.webp",
+      "/projects/chimer-packs.webp",
+    ],
   },
   {
     id: "bento-portfolio",
     name: "Bento Portfolio",
     description:
-      "• Construí este portfólio em estilo bento com React, Vite e Cloudflare Pages Functions\n" +
-      "• Integrei GitHub, ListenBrainz, MyAnimeList (via Jikan Edge), Steam e Lyfta server-side com cache em KV\n" +
-      "• Adicionei currículo em PDF e i18n PT/EN",
+      "• Construí este portfólio em estilo bento, com os projetos numa praia ilustrada e a galeria como exposição na areia\n" +
+      "• Integrei GitHub, ListenBrainz, MyAnimeList (via Jikan Edge), Steam e Lyfta no servidor, com cache em KV\n" +
+      "• Adicionei currículo em PDF e o site inteiro em português e inglês",
     descriptionEn:
-      "• Built this bento-style portfolio with React, Vite and Cloudflare Pages Functions\n" +
-      "• Integrated GitHub, ListenBrainz, MyAnimeList (via Jikan Edge), Steam and Lyfta server-side with KV caching\n" +
-      "• Added PDF resume generation and PT/EN i18n",
+      "• Built this portfolio in bento style, with the projects on an illustrated beach and the gallery as an exhibition on the sand\n" +
+      "• Integrated GitHub, ListenBrainz, MyAnimeList (via Jikan Edge), Steam and Lyfta on the server, with KV caching\n" +
+      "• Added a PDF resume and the whole site in Portuguese and English",
     techStack: ["React", "Vite", "TypeScript", "Tailwind CSS", "Cloudflare Pages Functions"],
-    highlight: "Este site: cards bento com integrações ao vivo e backend serverless",
-    highlightEn: "This site: bento cards with live integrations and a serverless backend",
+    highlight: "Este site: cards com dados ao vivo e uma praia com todos os projetos",
+    highlightEn: "This site: cards with live data and a beach with all the projects",
     url: "https://lucashdo.com/",
     repoUrl: "https://github.com/LucasHenriqueDiniz/bento-portifolio",
     status: "completed",
@@ -972,7 +1020,13 @@ export const projects: Project[] = [
     typeEn: "Portfolio website",
     year: "2025-2026",
     priority: 14,
-    image: "/projects/bento-portfolio.jpg",
+    image: "/projects/portfolio-home.webp",
+    images: [
+      "/projects/portfolio-home.webp",
+      "/projects/portfolio-projects.webp",
+      "/projects/portfolio-gallery.webp",
+      "/projects/portfolio-contact.webp",
+    ],
   },
 ];
 

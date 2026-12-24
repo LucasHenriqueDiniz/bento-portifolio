@@ -405,7 +405,7 @@ html:has(.world) { scrollbar-gutter: stable; }
 /* Between one row and the next the beach has a ridge, darker the nearer it is, and it hides the feet of the row behind. */
 .world-dune { position: relative; flex: 0 0 100%; height: 0; display: none; }
 .world-dune::before { content: ""; position: absolute; left: calc(50% - 60vw); width: 120vw; top: -17px; height: 120px; background: linear-gradient(color-mix(in oklab, var(--beach-dune), var(--beach-sand) calc(24% + var(--near) * 62%)) 24px, transparent); mask: var(--dunes) calc(var(--near) * 410px) 0 / 620px 30px repeat-x, linear-gradient(#000 0 0) 0 29px / 100% 100% no-repeat; }
-.world-signs:not([data-filtered]) .world-dune[data-columns="3"] { display: block; }
+.world-signs:not([data-filtered]) .world-dune[data-layout="across-3"] { display: block; }
 .sign { position: relative; top: var(--step); flex: none; margin-bottom: var(--row); width: calc((100% - (var(--in, var(--cols)) - 1) * var(--gap)) / var(--in, var(--cols)) - 0.02px); }
 .world-signs[data-filtered] .sign { --in: var(--cols) !important; top: 0; }
 .sign[data-out]:not([data-sinking]) { display: none; }
@@ -430,7 +430,7 @@ html:has(.world) { scrollbar-gutter: stable; }
 .sign-outside { position: absolute; right: 9px; top: 9px; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border-radius: 10px; background: #1c1633d9; color: #fff; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.15s; }
 .sign:hover .sign-outside, .sign-outside:focus-visible { opacity: 1; }
 @media (hover: none) { .sign-outside { opacity: 1; } }
-@media (min-width: 640px) { .world-ground { --cols: 5; --gap: 12px; } .world-signs { } .world-ground { --row: 26px; } .world-signs:not([data-filtered]) { .world-dune[data-columns="3"] { display: none; } .world-dune[data-columns="5"] { display: block; } } }
+@media (min-width: 640px) { .world-ground { --cols: 5; --gap: 12px; } .world-signs { } .world-ground { --row: 26px; } .world-signs:not([data-filtered]) { .world-dune[data-layout="across-3"] { display: none; } .world-dune[data-layout="across-5"] { display: block; } } }
 @media (min-width: 900px) {
   .world { --top: 104px; --sand: 66px; --sea: 64px; --gutter: max(26px, calc(50vw - 1100px)); }
   .world-top { position: relative; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 0 30px; height: calc(var(--head) + var(--top)); padding: calc(var(--head) + 2px) var(--gutter) 26px; }
@@ -448,8 +448,8 @@ html:has(.world) { scrollbar-gutter: stable; }
   .world-things { display: block; }
   /* All of them in sight: as wide as the columns allow, unless the rows are then too tall. */
   .world-ground {
-    --cols: 8;
-    --rows: var(--rows-8);
+    --cols: var(--cols-4);
+    --rows: 4;
     --gap: 14px;
     --words: 27px;
     --tall: calc((100svh - var(--head) - var(--top) - var(--sand) - 44px - (var(--rows) - 1) * var(--row)) / var(--rows));
@@ -464,16 +464,16 @@ html:has(.world) { scrollbar-gutter: stable; }
     /* What is left of the beach on each side of them. */
     --side: calc((100vw - var(--cols) * var(--sign) - (var(--cols) - 1) * var(--gap)) / 2);
   }
-  .sign { --in: var(--in-8); }
-  .world-signs:not([data-filtered]) { .world-dune[data-columns] { display: none; } .world-dune[data-columns="8"] { display: block; } }
+  .sign { --in: var(--in-rows-4); }
+  .world-signs:not([data-filtered]) { .world-dune[data-layout] { display: none; } .world-dune[data-layout="rows-4"] { display: block; } }
   .sign-name { -webkit-line-clamp: 1; font-size: clamp(12px, 10.2cqw, 13.5px); word-break: break-all; }
 }
 @media (min-width: 900px) and (max-width: 1199px) { .world-lead { display: none; } .world-top { grid-template-columns: auto auto; justify-content: space-between; } }
 /* A laptop with the browser's bars is wide and low: three rows, and then the names have two lines. */
 @media (min-width: 1200px) and (min-aspect-ratio: 39/20) and (max-height: 800px) {
-  .world-ground { --cols: 11; --rows: var(--rows-11); --words: 40px; --gap: 12px; }
-  .sign { --in: var(--in-11); }
-  .world-signs:not([data-filtered]) { .world-dune[data-columns="8"] { display: none; } .world-dune[data-columns="11"] { display: block; } }
+  .world-ground { --cols: var(--cols-3); --rows: 3; --words: 40px; --gap: 12px; }
+  .sign { --in: var(--in-rows-3); }
+  .world-signs:not([data-filtered]) { .world-dune[data-layout="rows-4"] { display: none; } .world-dune[data-layout="rows-3"] { display: block; } }
   .sign-name { -webkit-line-clamp: 2; word-break: normal; }
 }
 /* The same widths as in fit.ts, which works out how tall a sign gets. */

@@ -148,7 +148,10 @@ export function ExperienceCard() {
           <div className="timeline-years" aria-hidden>
             {axis.years.map(({ year, from, width }) => (
               <span key={year} style={{ left: `${from * 100}%`, width: `${width * 100}%` }}>
-                <span>{year}</span>
+                <span>
+                  <i>{String(year).slice(0, 2)}</i>
+                  {String(year).slice(2)}
+                </span>
               </span>
             ))}
           </div>

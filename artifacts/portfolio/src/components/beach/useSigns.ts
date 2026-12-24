@@ -47,7 +47,7 @@ function arrange(list: HTMLElement, count: number, filtered: boolean) {
 
 /**
  * Shows what a filter found at once: the signs it leaves out sink into the sand, the ones it keeps come
- * together and grow, and the ones it brings back rise. All 32 stay in the page: `data-out` hides one.
+ * together and grow, and the ones it brings back rise. All of them stay in the page: `data-out` hides one.
  */
 export function useSigns(list: RefObject<HTMLUListElement | null>, found: string[], filtered: boolean, away: boolean) {
   const spots = useRef(new Map<string, Spot>());

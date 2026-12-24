@@ -44,6 +44,10 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
   beside the file says when two in a row are alike.
 - `/projects/<id>` and its sitemap entry are generated from the file. Changing an `id` breaks the
   public URL.
+- One that became part of another leaves the list, and its address goes in `MOVED` of `functions/_middleware.ts`,
+  with its preview and its two thumbs deleted.
+- A picture of a live site shows nobody's name or data: leave out rankings, profiles and comments, and refuse its cookies
+  first.
 
 The resume picks projects by id, in three lists: `resumeProjectIds` and `atsProjectIds` in
 `src/pages/resume.tsx`, and `ATS_PROJECT_IDS` in `src/components/resume/ResumePdfDocument.tsx`. An

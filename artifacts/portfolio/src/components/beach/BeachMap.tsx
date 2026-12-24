@@ -16,13 +16,17 @@ const STATS = {
   years: years.length ? Math.max(...years) - Math.min(...years) + 1 : 0,
 };
 
-/** The numbers of columns beach.css may give the map, and the rows of each. */
-const LAYOUTS = [3, 5, 8, 11].map((columns) => {
-  const each = columns < 8 ? Array.from({ length: Math.ceil(SHELF.length / columns) }, () => columns) : rowsOf(SHELF.length, columns);
-  return { columns, each, first: each.map((_, row) => each.slice(0, row).reduce((sum, n) => sum + n, 0)) };
-});
-const ROWS = Object.fromEntries(LAYOUTS.map(({ columns, each }) => [`--rows-${columns}`, each.length]));
-const ACROSS = SHELF.map((_, i) => Object.fromEntries(LAYOUTS.map(({ columns, each, first }) => [`--in-${columns}`, each[first.findLastIndex((from) => from <= i)]])));
+/**
+ * How many signs stand in each row, in every arrangement beach.css may give the map: three or five across on a screen
+ * that scrolls, and on a wide one, where they are all in sight, four rows or three, however many projects there are.
+ */
+const WIDE = [4, 3];
+const LAYOUTS = [
+  ...[3, 5].map((columns) => ({ name: `across-${columns}`, each: Array.from({ length: Math.ceil(SHELF.length / columns) }, () => columns) })),
+  ...WIDE.map((rows) => ({ name: `rows-${rows}`, each: rowsOf(SHELF.length, rows) })),
+].map(({ name, each }) => ({ name, each, first: each.map((_, row) => each.slice(0, row).reduce((sum, n) => sum + n, 0)) }));
+const COLUMNS = Object.fromEntries(WIDE.map((rows) => [`--cols-${rows}`, SHELF.length / rows]));
+const ACROSS = SHELF.map((_, i) => Object.fromEntries(LAYOUTS.map(({ name, each, first }) => [`--in-${name}`, each[first.findLastIndex((from) => from <= i)]])));
 
 interface BeachMapProps {
   filter: Filter;
@@ -98,7 +102,7 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
         </form>
       </div>
 
-      <div className="world-ground" style={ROWS as Record<string, number>}>
+      <div className="world-ground" style={COLUMNS as Record<string, number>}>
         <div className="world-things" aria-hidden="true">
           <Decor kind="palm" className="world-palm" />
           <Decor kind="parasol" className="world-parasol" />
@@ -111,8 +115,8 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
         <ul ref={signs} className="world-signs">
           {SHELF.map((project, i) => (
             <Fragment key={project.id}>
-              {LAYOUTS.filter(({ first }) => first.includes(i)).map(({ columns, each, first }) => (
-                <li key={columns} aria-hidden="true" className="world-dune" data-columns={columns} style={{ ["--near" as string]: (first.indexOf(i) + 1) / each.length }} />
+              {LAYOUTS.filter(({ first }) => first.includes(i)).map(({ name, each, first }) => (
+                <li key={name} aria-hidden="true" className="world-dune" data-layout={name} style={{ ["--near" as string]: (first.indexOf(i) + 1) / each.length }} />
               ))}
               <Sign project={project} lang={lang} i={i} across={ACROSS[i]} out={!kept.has(project)} sizes={isFiltered ? "(min-width: 900px) 22vw, 45vw" : "(min-width: 900px) 12vw, 30vw"} />
             </Fragment>
