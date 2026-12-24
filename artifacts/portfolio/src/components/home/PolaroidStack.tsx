@@ -6,6 +6,9 @@ import { PHOTOS } from "./photos";
 const bringTable = () => import("./PhotoTable");
 const PhotoTable = lazy(bringTable);
 
+/** About how wide a photo of the pile is on the screen. */
+const PRINT_SIZES = "(min-width: 700px) 13vw, 37vw";
+
 /** Where each photo of the pile lies, from the middle of the card and as a share of it, and how it is turned. */
 const ON_TOP = [
   { photo: PHOTOS[0], x: -20, y: -16, turn: -7 },
@@ -37,7 +40,7 @@ export const PolaroidStack = memo(function PolaroidStack() {
         <span className="photos-pile">
           {ON_TOP.map(({ photo, x, y, turn }, i) => (
             <span key={photo.src} className="polaroid" style={{ ["--x" as string]: x, ["--y" as string]: y, ["--turn" as string]: turn, zIndex: i === 0 ? 6 : i }}>
-              <img src={photo.src} alt={i === 0 ? photo.caption[lang] : ""} loading="lazy" draggable={false} />
+              <img src={photo.src} srcSet={photo.small && `${photo.small} 400w, ${photo.src} ${photo.width}w`} sizes={PRINT_SIZES} alt={i === 0 ? photo.caption[lang] : ""} loading="lazy" draggable={false} />
               <span aria-hidden className="polaroid-caption">{photo.caption[lang]}</span>
             </span>
           ))}

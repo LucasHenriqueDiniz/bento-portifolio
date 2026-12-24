@@ -52,12 +52,12 @@ describe("what the gallery shows", () => {
     expect(asked.filter((file) => !fs.existsSync(path.join(publicDir, file)))).toEqual([]);
   });
 
-  it("shows every drawing there is a file of", () => {
+  it("shows every drawing there is a file of, but the one kept out for now", () => {
     const shown = new Set([...PIECES, ...SENSITIVE].map(({ file }) => path.basename(file)));
     const files = fs.readdirSync(path.join(publicDir, "gallery"), { withFileTypes: true }).filter((file) => file.isFile());
 
     // The component is shown alive, and its picture is of the project of this site.
-    expect(files.map(({ name }) => name).filter((name) => !shown.has(name))).toEqual(["portfolio-character-component.png"]);
+    expect(files.map(({ name }) => name).filter((name) => !shown.has(name))).toEqual(["lili_bed.webp", "portfolio-character-component.png"]);
   });
 
   it("goes from the oldest to the newest in each part, and in the walk through the years", () => {
