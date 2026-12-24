@@ -56,7 +56,7 @@ export const voxelGame = {
     { id: "snow", picture: "tempo-neve", name: { pt: "Neve", en: "Snow" } },
   ] as Array<{ id: string; picture: string; name: Localized }>,
   gore: { still: "pancada" } as Take,
-  combat: { still: "combate" } as Take,
+  combat: { still: "combate", tall: true } as Take,
   car: { still: "sedan-novo" } as Take,
   /** The same car from the same place, whole and after a crash. Without them, the picture of the car takes their place. */
   crash: undefined as { before: string; after: string } | undefined,

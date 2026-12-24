@@ -226,6 +226,11 @@
   /* Wider than the card: a phone sees the middle of the neighborhood, large enough to be read. */
   .city-map > svg { width: 720px; height: 380px; margin-left: calc(50% - 360px); }
 }
+@media (max-width: 699px) {
+  /* The words and the list of weapons take half of the card: the blow stays above them. */
+  .shot-combat { min-height: 470px; }
+  .shot-combat > .film { bottom: 41%; }
+}
 @media (min-width: 700px) and (max-width: 899px) {
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .shot-skies, .shot-gore, .shot-vehicles, .city-map, .shot-city { grid-column: 1 / -1; }
