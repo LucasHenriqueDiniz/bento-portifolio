@@ -12,16 +12,21 @@ interface FilmProps {
   isFirst?: boolean;
   /** Plays only while this is true, with no button to stop it. Without it, it plays whenever it is in sight. */
   isOn?: boolean;
+  /** Its turn is the next: the film comes, and waits. */
+  isNext?: boolean;
+  onPlay?: () => void;
+  /** With it, the film plays once each time it is on. Without it, it starts over by itself. */
+  onEnd?: () => void;
 }
 
 const file = (name: string, kind: string) => `${GAME_PICTURES}/${name}.${kind}`;
 const wantsLess = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
 /**
- * A piece of the game: a still picture, which comes with the page, and the film that starts from it. The film is only
+ * A piece of the game: a still picture, which comes with the page, and the film that goes over it. The film is only
  * asked for when it comes into sight, after the page has loaded, and never for who wants less motion or less data.
  */
-export function Film({ take, alt = "", isFirst = false, isOn }: FilmProps) {
+export function Film({ take, alt = "", isFirst = false, isOn, isNext = false, onPlay, onEnd }: FilmProps) {
   const { t } = useTranslation("game");
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -32,6 +37,7 @@ export function Film({ take, alt = "", isFirst = false, isOn }: FilmProps) {
   const [isStopped, setIsStopped] = useState(false);
   const hasFilm = Boolean(take.film) && !still;
   const plays = isSeen && !isStopped && (isOn ?? true);
+  const isWanted = plays || (isSeen && isNext);
 
   useEffect(() => {
     if (!hasFilm || !box.current || wantsLess()) return;
@@ -41,7 +47,7 @@ export function Film({ take, alt = "", isFirst = false, isOn }: FilmProps) {
   }, [hasFilm]);
 
   useEffect(() => {
-    if (!plays || source) return;
+    if (!isWanted || source) return;
     const asking = new AbortController();
     // Whole, for being short: Safari only plays from the address of a server that gives it in pieces, and the previews do not.
     const ask = async () => {
@@ -53,7 +59,7 @@ export function Film({ take, alt = "", isFirst = false, isOn }: FilmProps) {
     if (document.readyState === "complete") void ask();
     else window.addEventListener("load", ask, { once: true, signal: asking.signal });
     return () => asking.abort();
-  }, [plays, source, take]);
+  }, [isWanted, source, take]);
 
   useEffect(() => () => {
     if (source) URL.revokeObjectURL(source);
@@ -70,7 +76,7 @@ export function Film({ take, alt = "", isFirst = false, isOn }: FilmProps) {
         {take.tall && <source media="(max-width: 699px)" srcSet={file(`${take.still}-pe`, "webp")} />}
         <img src={file(take.still, "webp")} alt={alt} loading={isFirst ? "eager" : "lazy"} fetchPriority={isFirst ? "high" : undefined} decoding="async" />
       </picture>
-      {hasFilm && source && <video ref={video} src={source} muted loop playsInline aria-hidden tabIndex={-1} onPlaying={() => setIsReady(true)} />}
+      {hasFilm && source && <video ref={video} src={source} muted loop={!onEnd} playsInline aria-hidden tabIndex={-1} onPlaying={() => { setIsReady(true); onPlay?.(); }} onEnded={onEnd} />}
       {hasFilm && source && isOn === undefined && (
         <button type="button" className="film-stop" onClick={() => setIsStopped(!isStopped)} aria-label={t(isStopped ? "film.play" : "film.stop")}>
           {isStopped ? <Play size={18} aria-hidden /> : <Pause size={18} aria-hidden />}

@@ -35,11 +35,10 @@
     "vehicles": {
       "title": "Veículos",
       "text": "São 13, de táxi a caminhão. Bateu, amassa daquele lado. Choveu, ligue o limpador.",
-      "car": "Sedan vermelho parado na frente de um bar, no sol.",
       "before": "Inteiro",
       "after": "Amassado",
       "drag": "Arrastar entre o carro inteiro e o amassado",
-      "alt": "Um sedan azul depois da batida, com o capô dobrado e o para-choque no chão."
+      "alt": "Um sedan vermelho depois da batida, com o capô dobrado, um farol quebrado e o para-brisa trincado."
     },
     "city": {
       "title": "Nova York",

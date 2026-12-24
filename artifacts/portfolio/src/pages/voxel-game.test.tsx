@@ -68,7 +68,7 @@ describe("voxel game page", () => {
   });
 
   it("shows only films that exist", () => {
-    const films = [...voxelGame.top, voxelGame.card, voxelGame.car, voxelGame.gore, voxelGame.combat, voxelGame.driving, ...voxelGame.city, ...DEVLOG.flatMap(({ picture }) => picture ?? [])]
+    const films = [...voxelGame.top, voxelGame.card, ...voxelGame.gore, voxelGame.combat, voxelGame.driving, ...voxelGame.city, ...DEVLOG.flatMap(({ picture }) => picture ?? [])]
       .flatMap(({ film, tall }) => (film ? (tall ? [film, `${film}-pe`] : [film]) : []));
 
     expect(films.filter((film) => !fs.existsSync(path.resolve(__dirname, "../../public", `.${GAME_PICTURES}/${film}.mp4`)))).toEqual([]);

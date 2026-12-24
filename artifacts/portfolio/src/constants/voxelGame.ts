@@ -13,7 +13,7 @@ export const GAME_PICTURES = "/games/voxel-zombie";
 
 /**
  * Something to show of the game, by the names of its files in that folder: `<still>.webp` and, if it moves,
- * `<film>.mp4`, which begins at the still. `tall` is for one that also has both cut for a phone, ending in `-pe`.
+ * `<film>.mp4`. The still is the start of the film, or its best moment. `tall` is for one that also has both cut for a phone, ending in `-pe`.
  */
 export interface Take {
   still: string;
@@ -56,11 +56,16 @@ export const voxelGame = {
     { id: "night", picture: "tempo-noite", name: { pt: "Noite", en: "Night" } },
     { id: "snow", picture: "tempo-neve", name: { pt: "Neve", en: "Snow" } },
   ] as Array<{ id: string; picture: string; name: Localized }>,
-  gore: { still: "pancada" } as Take,
+  /** One blow after the other. */
+  gore: [
+    { still: "pancada-1", film: "pancada-1" },
+    { still: "pancada-3", film: "pancada-3" },
+    { still: "pancada-4", film: "pancada-4" },
+    { still: "pancada-2", film: "pancada-2" },
+  ] as Take[],
   combat: { still: "combate", tall: true } as Take,
-  car: { still: "sedan-novo" } as Take,
-  /** The same car from the same place, whole and after a crash. Without them, the picture of the car takes their place. */
-  crash: undefined as { before: string; after: string } | undefined,
+  /** The same car from the same place, whole and after a crash. */
+  crash: { before: "sedan-inteiro", after: "sedan-amassado" },
   driving: { still: "dirigindo" } as Take,
   /** Places one gets into: the streets are already at the top. */
   city: [{ still: "lanchonete" }, { still: "quarto" }] as Take[],

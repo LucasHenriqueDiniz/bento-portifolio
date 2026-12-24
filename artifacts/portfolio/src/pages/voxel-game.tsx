@@ -8,9 +8,9 @@ import { CityMap } from "@/components/game/CityMap";
 import { Crash } from "@/components/game/Crash";
 import { Devlog } from "@/components/game/Devlog";
 import { Film } from "@/components/game/Film";
+import { Reel } from "@/components/game/Reel";
 import { Skies } from "@/components/game/Skies";
 import { Sprint } from "@/components/game/Sprint";
-import { Streets } from "@/components/game/Streets";
 import { voxelGame } from "@/constants/voxelGame";
 import { useTheme } from "@/hooks/useTheme";
 
@@ -27,7 +27,7 @@ export default function VoxelGamePage() {
         <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
         <main>
           <section className="game-top">
-            <Streets takes={voxelGame.top} />
+            <Reel takes={voxelGame.top} isFirst />
             <div className="game-top-words">
               <p className="game-top-stage">
                 {voxelGame.stage[lang]}
@@ -58,7 +58,7 @@ export default function VoxelGamePage() {
                 </div>
               </article>
               <article className="shot shot-gore">
-                <Film take={voxelGame.gore} />
+                <Reel takes={voxelGame.gore} />
                 <div className="shot-words">
                   <h3>{t("today.gore.title")}</h3>
                   <p>{t("today.gore.text")}</p>
@@ -76,7 +76,7 @@ export default function VoxelGamePage() {
                 </article>
               ))}
               <article className="shot shot-vehicles">
-                {voxelGame.crash ? <Crash {...voxelGame.crash} /> : <div className="shot-car"><Film take={voxelGame.car} alt={t("today.vehicles.car")} /></div>}
+                <Crash {...voxelGame.crash} />
                 <div className="shot-driving">
                   <Film take={voxelGame.driving} />
                   <div className="shot-words">

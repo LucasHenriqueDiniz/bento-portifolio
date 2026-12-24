@@ -35,11 +35,10 @@
     "vehicles": {
       "title": "Vehicles",
       "text": "There are 13, from a taxi to a truck. Crash one and it dents on that side. In the rain, turn the wipers on.",
-      "car": "A red sedan parked in front of a bar, in the sun.",
       "before": "Whole",
       "after": "Dented",
       "drag": "Drag between the whole car and the dented one",
-      "alt": "A blue sedan after a crash, its hood bent and the bumper on the ground."
+      "alt": "A red sedan after a crash, its hood bent, a headlight broken and the windshield cracked."
     },
     "city": {
       "title": "New York",
