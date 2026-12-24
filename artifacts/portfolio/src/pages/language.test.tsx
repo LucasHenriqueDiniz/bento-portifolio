@@ -13,7 +13,6 @@ import Donate from "./donate";
 import Gallery from "./gallery";
 import Home from "./home";
 import NotFound from "./not-found";
-import ProjectDetail from "./project-detail";
 import Projects from "./projects";
 import Resume from "./resume";
 
@@ -66,7 +65,7 @@ describe.each(["pt", "en"] as const)("pages read in %s", (lang) => {
   });
 
   it.each(projects.map((project) => [project.id, project] as const))("project %s has its subtitle in that language", (id, project) => {
-    openPage(ProjectDetail, `/projects/${id}`);
+    openPage(Projects, `/projects/${id}`);
 
     const subtitle = screen.getByRole("heading", { level: 1, name: project.name }).nextElementSibling;
     expect(subtitle).toHaveTextContent(lang === "en" ? project.highlightEn : project.highlight);

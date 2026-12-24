@@ -15,11 +15,11 @@ const texts = (name) => ["pt", "en"].map((lang) => `src/i18n/locales/${lang}/${n
 const PROJECTS_FILE = "src/constants/projects.ts";
 const CAREER = ["jobExperiences", "academicExperiences", "skillsData"].map((name) => `src/constants/${name}.ts`);
 const ROUTE_SOURCES = {
-  "/": [PROJECTS_FILE, ...CAREER, "src/constants/contacts.ts", "src/constants/personSchema.ts", "src/constants/voxelGame.ts", "src/components/home/PolaroidStack.tsx", ...texts("home")],
+  "/": [PROJECTS_FILE, ...CAREER, "src/constants/contacts.ts", "src/constants/personSchema.ts", "src/constants/voxelGame.ts", "src/components/home/photos.ts", ...texts("home")],
   "/projects": [PROJECTS_FILE, ...texts("projects")],
   "/resume": [PROJECTS_FILE, ...CAREER, "src/constants/languages.ts", "src/constants/publications.ts", ...texts("resume")],
   "/contact": ["src/pages/contact.tsx", "src/constants/contacts.ts"],
-  "/gallery": ["src/pages/gallery.tsx", "src/components/gallery/AboutCharacterCard.tsx", "public/gallery", ...texts("gallery")],
+  "/gallery": ["src/constants/gallery.ts", "public/gallery", ...texts("gallery")],
   "/donate": ["src/pages/donate.tsx"],
   "/games/voxel-zombie": ["src/pages/voxel-game.tsx", "src/constants/voxelGame.ts", "public/games/voxel-zombie"],
 };

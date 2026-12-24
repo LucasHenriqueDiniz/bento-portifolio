@@ -1,10 +1,9 @@
-import React from "react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { memo, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { SiSteam } from "react-icons/si";
 import { WidgetCard } from "@/components/WidgetCard";
-import { CarouselProgress, useCarousel } from "@/components/CarouselProgress";
-import { fadeUpSoft } from "@/lib/animations";
+import { useCarousel } from "@/hooks/useCarousel";
 import { formatTimeAgo } from "@/lib/dateFormatter";
 import { formatCount } from "@/lib/numberFormat";
 
@@ -25,26 +24,26 @@ interface SteamData {
 interface SteamCardProps {
   steam: SteamData | undefined;
   isLoading: boolean;
-  isDark: boolean;
 }
 
-/**
- * The games played last on Steam, cycling every few seconds, with lifetime hours
- * and how long ago each one was played.
- */
-export const SteamCard = React.memo(function SteamCard({ steam, isLoading }: SteamCardProps) {
-  const { t, i18n } = useTranslation("home");
-  const games = steam?.recentGames ?? [];
-  const still = useReducedMotion() ?? false;
-  const [paused, setPaused] = React.useState(false);
-  // The cycle lives here rather than in the page, so only this card re-renders on it.
-  const { index } = useCarousel(games.length, paused || still);
-  const [failedImages, setFailedImages] = React.useState<ReadonlySet<string>>(() => new Set());
+const IN_PILE = 3;
 
-  const game = games.length ? games[index] : undefined;
-  const imageUrl = game?.imageUrl && !failedImages.has(game.appId) ? game.imageUrl : null;
+/**
+ * The games played last on Steam, piled up with one on top, which changes every few seconds. The pile
+ * opens like a hand of cards under the mouse, the keyboard or a tap, and the words follow the game picked.
+ */
+export const SteamCard = memo(function SteamCard({ steam, isLoading }: SteamCardProps) {
+  const { t, i18n } = useTranslation("home");
+  const games = (steam?.recentGames ?? []).slice(0, IN_PILE);
+  const still = useReducedMotion() ?? false;
+  const [open, setOpen] = useState(false);
+  // The cycle lives here rather than in the page, so only this card re-renders on it.
+  const { index, setIndex } = useCarousel(games.length, open || still);
+  const [failedImages, setFailedImages] = useState<ReadonlySet<string>>(() => new Set());
+
+  const game = games[index];
+  const playingNow = Boolean(game && steam?.currentGame === game.name);
   const ago = formatTimeAgo(game?.lastPlayedAt, i18n.language);
-  const playingNow = Boolean(game && steam?.currentGame && steam.currentGame === game.name);
 
   return (
     <WidgetCard
@@ -52,77 +51,73 @@ export const SteamCard = React.memo(function SteamCard({ steam, isLoading }: Ste
       error={!game ? t("steam.error") : null}
       loadingIcon={<SiSteam size={28} className="text-brand" />}
       emptyIcon={<SiSteam size={24} className="text-brand" />}
-      className="h-full rounded-2xl overflow-hidden"
-      style={{ border: `1px solid var(--border-base)` }}
+      className="h-full border border-base bg-panel"
       glowColor="var(--accent-glow)"
     >
       {game && (
-        <motion.div
-          custom={13}
-          variants={fadeUpSoft}
-          initial="hidden"
-          animate="show"
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          className="w-full h-full relative rounded-2xl overflow-hidden"
+        <div
+          className="games"
+          data-open={open}
+          onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+          onPointerLeave={(e) => e.pointerType === "mouse" && setOpen(false)}
+          onFocus={() => setOpen(true)}
+          onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setOpen(false)}
         >
-          <AnimatePresence>
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, scale: 1.08 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0"
-            >
-              {imageUrl ? (
-                <img
-                  src={imageUrl}
-                  alt={game.name}
-                  className="w-full h-full object-cover"
-                  onError={() => setFailedImages((prev) => new Set(prev).add(game.appId))}
-                />
-              ) : (
-                <div className="absolute inset-0 bg-gradient-to-br from-[#1b2838] to-[#2a475e] flex items-center justify-center">
-                  <SiSteam size={48} className="text-white/20" />
-                </div>
-              )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/35 to-black/30" />
-
-              <div className="absolute bottom-0 left-0 right-0 p-3">
-                <p className="text-[9px] uppercase tracking-widest font-semibold mb-1 flex items-center gap-1.5 text-white/70">
-                  {playingNow ? (
-                    <>
-                      <span className="relative flex h-1.5 w-1.5">
-                        <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-70 animate-ping" />
-                        <span className="relative h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                      </span>
-                      {t("steam.playing")}
-                    </>
-                  ) : (
-                    <>
-                      <SiSteam size={9} aria-hidden />
-                      {t("steam.title")}
-                    </>
-                  )}
-                </p>
-                <p className="text-white text-[13px] font-bold leading-tight truncate">{game.name}</p>
-                <p className="text-white/70 text-[10px] font-medium mt-0.5 tabular-nums">
-                  {formatCount(game.hoursPlayed, i18n.language)}
-                  {t("steam.hours")}
-                  {ago && ` · ${ago}`}
-                </p>
-              </div>
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="absolute left-2.5 right-2.5 top-2.5 z-10 flex items-center gap-2">
-            <CarouselProgress count={games.length} index={index} paused={paused} still={still} className="flex-1" />
-            <span className="ml-auto shrink-0 rounded-full bg-black/55 backdrop-blur-sm border border-white/15 px-2 py-0.5 text-[9px] font-bold text-white tabular-nums">
+          <p className="flex items-center justify-between text-[10px] font-semibold text-faint">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-main">
+              <SiSteam size={13} aria-hidden className="text-brand" />
+              {t("steam.title")}
+            </span>
+            <span className="tabular-nums">
               {steam?.totalGames ?? 0} {t("steam.games")}
             </span>
+          </p>
+
+          <ul className="games-pile">
+            {games.map((item, i) => (
+              <li
+                key={item.appId}
+                data-picked={i === index}
+                style={{ ["--behind" as string]: (i - index + games.length) % games.length, ["--spot" as string]: i - (games.length - 1) / 2 }}
+                onPointerEnter={() => open && setIndex(i)}
+              >
+                <a
+                  href={`https://store.steampowered.com/app/${item.appId}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${item.name}, ${formatCount(item.hoursPlayed, i18n.language)}${t("steam.hours")}`}
+                  onFocus={() => setIndex(i)}
+                  onPointerDown={(e) => {
+                    // On a touch screen the first tap opens the pile, and only the next one a game.
+                    if (e.pointerType !== "mouse" && !open) e.currentTarget.dataset.opening = "true";
+                  }}
+                  onClick={(e) => {
+                    if (!e.currentTarget.dataset.opening) return;
+                    delete e.currentTarget.dataset.opening;
+                    e.preventDefault();
+                    setOpen(true);
+                  }}
+                >
+                  {item.imageUrl && !failedImages.has(item.appId) ? (
+                    <img src={item.imageUrl} alt="" draggable={false} onError={() => setFailedImages((prev) => new Set(prev).add(item.appId))} />
+                  ) : (
+                    <SiSteam size={28} aria-hidden />
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-extrabold leading-tight text-main">{game.name}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 truncate text-[10px] leading-tight text-sub tabular-nums">
+              {playingNow && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />}
+              {playingNow
+                ? t("steam.playing")
+                : [`${formatCount(game.hoursPlayed, i18n.language)}${t("steam.hours")}`, ago].filter(Boolean).join(" · ")}
+            </p>
           </div>
-        </motion.div>
+        </div>
       )}
     </WidgetCard>
   );

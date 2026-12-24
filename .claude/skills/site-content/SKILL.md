@@ -27,14 +27,21 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
   becomes the page's meta description, and `highlight` is the line on the home card.
 - `type`/`typeEn` say what the project is in a few words, up to 40 characters ("API de anime e mangá"), and go in the
   page's title: "Jikan Edge: projeto de API de anime e mangá".
-- The home carousel shows `featured` projects by ascending `priority` and stops at 9
-  (`featuredProjects`). Count them before featuring another: the one with the highest number drops off.
+- The home shows the first 5 `featured` projects by ascending `priority`, and the projects page has the featured ones
+  first, up to 9 (`featuredProjects`). Count them before featuring another: the one with the highest number drops off.
 - Images go in `public/projects/` as WebP, about 1440 px wide, named after the project. `image` is the
   cover and `images` the gallery, cover included. With no good image, leave both out: the pages fall
   back to the initial.
 - A project with a cover also needs `public/projects/previews/<id>.jpg`, the cover in JPEG and 1200 px
   wide, for link previews. A new cover means a new preview, which no test notices:
   `sips -s format jpeg -s formatOptions 80 --resampleWidth 1200 <cover> --out <preview>`.
+- It also needs its cover twice more, small, for its sign on the projects page. A new cover means new ones:
+  `magick <cover> -resize 640x -quality 76 public/projects/thumbs/<id>.webp` and
+  `magick <cover> -resize 320x -quality 72 public/projects/thumbs/small/<id>.webp`.
+- Where a project is on the beach is in `src/components/beach/look.ts`: the color of its sky, the hour, rain,
+  a pier, a lighthouse, an island, a meadow or the seafloor, and what lies on the sand by it. One left out of it
+  gets one of six by its id. Give a new one a place that goes with its color and is not its neighbor's: the test
+  beside the file says when two in a row are alike.
 - `/projects/<id>` and its sitemap entry are generated from the file. Changing an `id` breaks the
   public URL.
 
@@ -46,17 +53,25 @@ overrides `image` for the ids it lists.
 
 ## Jobs, education and skills
 
-- Jobs: `jobExperiences.ts`, in both languages. The home resume card shows the first entry with no
-  `endDate`, so the current job comes first and a job that ended needs its `endDate`.
+- Jobs: `jobExperiences.ts`, in both languages. The current job comes first, and a job that ended
+  needs its `endDate`: without one the home shows it as going on.
 - The order of jobs in the printable resume is by hand: `jobPriority` in `resume.tsx` and
   `JOB_PRIORITY` in `ResumePdfDocument.tsx`. A job in neither goes last.
-- Only the first five `tags` of a job show on the home card; put the ones that matter first.
 - When the current job changes, so do `personSchema.ts` and `header.role` and `header.summary` in
   `src/i18n/locales/{pt,en}/resume.json`.
-- Education: `academicExperiences.ts`, in both languages, for the resume and the home card. The card
-  shows `highlights` under the description.
-- Skills: `skillsData.ts` feeds the resume and the home Tech Stack card, which shows the `featured`
-  ones.
+- Education: `academicExperiences.ts`, in both languages, for the resume and the home card.
+- The home draws jobs, courses and certificates on a line of time by their dates (`showInTimeline`). On a bar the
+  name of a place goes up to its first " - ", and one longer than some 20 letters may not fit.
+- The home's photos are listed in `src/components/home/photos.ts`, with their size and a caption in both languages.
+- Skills: `skillsData.ts` feeds the resume.
+
+## Drawings
+
+- The gallery's pieces are in `src/constants/gallery.ts`: a room of ropes for the drawings, `FILMS` for what moves, and
+  `SENSITIVE` for what only opens after a warning. The title and the year are Lucas's to say: leave nothing guessed.
+- Never delete or shrink a file of `public/gallery/`: it is the original, which the close-up opens. One over some 100 KB
+  hangs as lighter copies, named by their width and listed in `copies`:
+  `magick <file> -resize '640x>' -quality 80 public/gallery/web/<name>-640.webp`, and the same with 1280.
 
 ## Done when
 

@@ -1,383 +1,143 @@
-import { useCallback, useMemo, useState } from "react";
-import { motion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "wouter";
-import { FiSearch } from "react-icons/fi";
+import { useLocation, useRoute } from "wouter";
 import SiteHeader from "@/components/SiteHeader";
 import SEO from "@/components/SEO";
+import { BeachMap } from "@/components/beach/BeachMap";
+import { MORNING_SKY, lookOf } from "@/components/beach/look";
+import { ProjectView } from "@/components/beach/ProjectView";
+import { Scene } from "@/components/beach/Scene";
+import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors, type Filter } from "@/components/beach/shelf";
+import { Shore } from "@/components/beach/Shore";
+import { useTravel } from "@/components/beach/useTravel";
+import { projects } from "@/constants";
 import { useTheme } from "@/hooks/useTheme";
-import { projects, type Project } from "@/constants";
+import { prefersStill } from "@/lib/motion";
+import { projectSeo } from "@/lib/seo";
+import NotFound from "./not-found";
 
-type ProjectTag = "all" | "website" | "software" | "extension";
+const byId = (id: string) => projects.find((project) => project.id === id);
+const addressOf = (id: string) => (id ? `/projects/${id}` : "/projects");
 
-const statusLabels: Record<string, { color: string; labelPt: string; labelEn: string }> = {
-  completed: { color: "var(--status-completed)", labelPt: "Concluído", labelEn: "Completed" },
-  workInProgress: { color: "var(--status-progress)", labelPt: "Em progresso", labelEn: "In progress" },
-  experimental: { color: "var(--status-experimental)", labelPt: "Experimental", labelEn: "Experimental" },
-  discontinued: { color: "var(--status-discontinued)", labelPt: "Descontinuado", labelEn: "Discontinued" },
-};
+/** What was picked, kept while the visitor goes in and out of projects, and in the map's address. */
+function useFilter(isMap: boolean) {
+  const [filter, setFilter] = useState<Filter>(NO_FILTER);
+  const [isRead, setIsRead] = useState(false);
 
-/** Years are stored as "2025" or "2025-2026"; returns every year mentioned. */
-function parseYears(year?: string): number[] {
-  if (!year) return [];
-  return year.split("-").map((part) => Number(part.trim())).filter((n) => Number.isFinite(n) && n > 1990);
+  // After mounting: the server's HTML has every project, whatever the address asks for.
+  useEffect(() => {
+    if (window.location.search) setFilter(filterFromSearch(window.location.search));
+    setIsRead(true);
+  }, []);
+  useEffect(() => {
+    if (!isMap || !isRead) return;
+    const { pathname, search } = window.location;
+    const wanted = filterToSearch(filter);
+    if (search !== wanted) window.history.replaceState(window.history.state, "", pathname + wanted);
+  }, [filter, isMap, isRead]);
+
+  return [filter, setFilter] as const;
 }
 
-function lastYear(year?: string): string {
-  const years = parseYears(year);
-  return years.length ? String(years[years.length - 1]) : "—";
-}
-
-export default function ProjectsPage() {
+/**
+ * The projects, as one beach: seen from above with all of them on it, or from the sand in front of one.
+ * Both addresses are this page, so going from one to the other moves what is on the screen and loads nothing.
+ */
+function Beach({ open }: { open: string }) {
   const { t, i18n } = useTranslation(["projects", "common"]);
-  const currentLang = i18n.language?.split("-")[0] || "pt";
-  const isEn = currentLang === "en";
-  const [query, setQuery] = useState("");
-  const [activeTag, setActiveTag] = useState<ProjectTag>("all");
-  const [hovered, setHovered] = useState<{ project: Project; x: number; y: number } | null>(null);
+  const isEn = i18n.language?.split("-")[0] === "en";
+  const lang = isEn ? "en" : "pt";
   const { isDark, toggleTheme } = useTheme();
+  const [, navigate] = useLocation();
+  const world = useRef<HTMLDivElement>(null);
 
-  const describe = useCallback(
-    (project: Project) => (isEn ? project.highlightEn : project.highlight),
-    [isEn]
+  const [{ at, from }, setTrip] = useState<{ at: string; from: string | null }>({ at: open, from: null });
+  if (at !== open) setTrip({ at: open, from: at });
+  useTravel(world, { at, from }, () => setTrip((trip) => ({ ...trip, from: null })));
+
+  const [filter, setFilter] = useFilter(at === "");
+  const found = useMemo(() => find(filter, lang), [filter, lang]);
+  const project = byId(at);
+  const { previous, next } = neighbors(at, found);
+
+  // Once seen, the map stays behind the projects as it was left. An address of a project does not bring it.
+  const [hasMap, setHasMap] = useState(open === "");
+  if (!hasMap && at === "") setHasMap(true);
+
+  const go = useCallback(
+    (id: string) => {
+      const cameFromMap = Boolean((window.history.state as { fromMap?: boolean } | null)?.fromMap);
+      if (id === "" && cameFromMap) return window.history.back();
+      // From the map, however many projects were seen, the browser's Back goes to the map.
+      navigate(addressOf(id), { replace: cameFromMap && id !== "", state: cameFromMap && id !== "" ? { fromMap: true } : null });
+    },
+    [navigate]
   );
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return projects.filter((p) => {
-      if (activeTag !== "all" && p.category !== activeTag) return false;
-      if (!q) return true;
-      const localized = [
-        p.name,
-        isEn ? p.descriptionEn : p.description,
-        isEn ? p.highlightEn : p.highlight,
-        isEn ? p.typeEn : p.type,
-        (isEn ? p.roleEn : p.role) ?? "",
-        p.year ?? "",
-        p.techStack.join(" "),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return localized.includes(q);
-    });
-  }, [query, activeTag, isEn]);
-
-  const featured = useMemo(
-    () =>
-      filtered
-        .filter((p) => p.featured)
-        .sort((a, b) => (a.priority ?? 999) - (b.priority ?? 999)),
-    [filtered]
-  );
-
-  const rest = useMemo(
-    () =>
-      filtered
-        .filter((p) => !p.featured)
-        .sort((a, b) => {
-          const byYear = (parseYears(b.year).pop() ?? 0) - (parseYears(a.year).pop() ?? 0);
-          return byYear !== 0 ? byYear : (a.priority ?? 999) - (b.priority ?? 999);
-        }),
-    [filtered]
-  );
-
-  const stats = useMemo(() => {
-    const allYears = projects.flatMap((p) => parseYears(p.year));
-    const span = allYears.length ? Math.max(...allYears) - Math.min(...allYears) + 1 : 0;
-    return {
-      total: projects.length,
-      live: projects.filter((p) => Boolean(p.url)).length,
-      years: span,
+  useEffect(() => {
+    if (at === "") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.defaultPrevented) return;
+      if ((event.target as HTMLElement).closest?.("input, textarea, select, aside")) return;
+      if (event.key === "Escape") go("");
+      else if (event.key === "ArrowRight" && next) go(next.id);
+      else if (event.key === "ArrowLeft" && previous) go(previous.id);
+      else return;
+      event.preventDefault();
     };
-  }, []);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [at, next, previous, go]);
 
-  const categoryTags = useMemo(
-    () =>
-      [
-        { value: "all", label: t("index.all") },
-        { value: "website", label: t("index.categories.website") },
-        { value: "software", label: t("index.categories.software") },
-        { value: "extension", label: t("index.categories.extension") },
-      ] as const,
-    [t]
-  );
-
-  const handleHover = useCallback((project: Project, event: React.MouseEvent) => {
-    setHovered({ project, x: event.clientX, y: event.clientY });
-  }, []);
-
-  const isEmpty = filtered.length === 0;
-  const numberOf = (project: Project) => String(projects.indexOf(project) + 1).padStart(2, "0");
+  const look = project && lookOf(project);
+  // What is still leaving the scene keeps the colors of the project it was in.
+  const last = useRef(look);
+  if (look) last.current = look;
+  const day = project ? SHELF.indexOf(project) / (SHELF.length - 1) : 0;
+  const views = [from, at].filter((id): id is string => Boolean(id)).map((id) => byId(id)!);
 
   return (
     <>
-      <SEO
-        title={t("common:seo.projects.title")}
-        description={t("common:seo.projects.description")}
-        url="/projects"
-      />
-      <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
-
-      <div className="min-h-screen w-full bg-canvas text-main pt-14" onMouseLeave={() => setHovered(null)}>
-        {/* Ambient brand glow */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute right-[-160px] top-[-220px] h-[640px] w-[640px] rounded-full opacity-60"
-          style={{
-            background:
-              "radial-gradient(circle, rgba(var(--accent-glow), 0.14) 0%, rgba(var(--accent-glow), 0) 70%)",
-          }}
-        />
-
-        <main className="relative mx-auto w-full max-w-[1180px] px-5 pb-16 pt-12 sm:px-8">
-          {/* ─── Masthead ─────────────────────────── */}
-          {/* Entrance animates transform only — never opacity: a throttled rAF
-              (background tab) would otherwise leave the masthead invisible. */}
-          <motion.p
-            initial={{ y: 12 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.4 }}
-            className="mb-4 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-brand"
-          >
-            {t("index.eyebrow")}
-          </motion.p>
-          <motion.h1
-            initial={{ y: 12 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.4, delay: 0.05 }}
-            className="m-0 text-[clamp(2.5rem,5vw,3.75rem)] font-bold leading-[1.04] tracking-tight"
-          >
-            {t("title")}
-          </motion.h1>
-          <motion.p
-            initial={{ y: 12 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="mb-9 mt-4 max-w-[560px] text-[15px] leading-relaxed text-sub"
-          >
-            {t("index.lead")}
-          </motion.p>
-
-          {/* ─── Stats ────────────────────────────── */}
-          <motion.div
-            initial={{ y: 12 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.4, delay: 0.15 }}
-            className="mb-11 grid grid-cols-3 sm:flex sm:flex-wrap"
-          >
-            {[
-              { value: stats.total, label: t("index.stats.total"), accent: false },
-              { value: stats.live, label: t("index.stats.live"), accent: true },
-              { value: stats.years, label: t("index.stats.years"), accent: false },
-            ].map((stat, index) => (
-              <div
-                key={stat.label}
-                className={`${index === 0 ? "sm:pr-8" : "pl-3 sm:px-8"} ${index < 2 ? "border-r border-base" : ""}`}
-              >
-                <div className={`text-[34px] font-bold leading-none ${stat.accent ? "text-brand" : "text-main"}`}>
-                  {stat.value}
-                </div>
-                <div className="mt-1.5 font-mono text-[11px] uppercase tracking-wide text-faint">{stat.label}</div>
-              </div>
-            ))}
-          </motion.div>
-
-          {/* ─── Filters ──────────────────────────── */}
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-faint">
-              {t("index.filter")}
-            </span>
-            <div className="flex w-full flex-wrap items-center gap-2.5 sm:w-auto">
-              <div className="relative w-full sm:w-auto">
-                <FiSearch size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-dim" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder={t("search.placeholder")}
-                  aria-label={t("search.placeholder")}
-                  className="w-full rounded-[10px] border border-base bg-field py-2.5 pl-9 pr-3 text-[16px] sm:text-[14px] text-main outline-none transition-colors placeholder:text-dim focus:border-brand sm:w-[260px]"
-                />
-              </div>
-              {categoryTags.map((tag) => {
-                const active = activeTag === tag.value;
-                return (
-                  <button
-                    key={tag.value}
-                    onClick={() => setActiveTag(tag.value)}
-                    aria-pressed={active}
-                    className={`cursor-pointer rounded-full border px-4 py-2 text-[12px] font-semibold transition-colors ${
-                      active
-                        ? "border-brand bg-brand text-on-brand"
-                        : "border-base bg-transparent text-sub hover:border-hovered hover:text-main"
-                    }`}
-                  >
-                    {tag.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {isEmpty && (
-            <div className="flex flex-col items-center gap-4 py-20 text-center">
-              <p className="font-mono text-[14px] text-faint">{t("index.empty")}</p>
-              <button
-                onClick={() => {
-                  setQuery("");
-                  setActiveTag("all");
-                }}
-                className="cursor-pointer rounded-lg bg-brand px-4 py-2 text-[12px] font-bold text-on-brand transition-colors hover:bg-brand-hover"
-              >
-                {t("index.clearFilters")}
-              </button>
-            </div>
-          )}
-
-          {/* ─── Featured rows ────────────────────── */}
-          {featured.length > 0 && (
-            <>
-              <div className="mb-2.5 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-faint">
-                {t("index.featured")}
-              </div>
-              <div className="border-t border-base">
-                {featured.map((project) => {
-                  const status = project.status ? statusLabels[project.status] : null;
-                  const gallery = project.images?.length ?? (project.image ? 1 : 0);
-                  return (
-                    <Link
-                      key={project.id}
-                      href={`/projects/${project.id}`}
-                      onMouseMove={(event: React.MouseEvent) => handleHover(project, event)}
-                      onMouseLeave={() => setHovered(null)}
-                      className="group relative flex items-center gap-5 border-b border-ghost px-2 py-5 transition-colors hover:bg-panel-hover"
-                    >
-                      <span
-                        aria-hidden
-                        className="absolute left-[-14px] top-[10%] bottom-[10%] w-[2px] bg-brand opacity-0 transition-opacity group-hover:opacity-100"
-                      />
-                      <div className="w-[38px] flex-none font-mono text-[26px] font-bold text-faint">
-                        {numberOf(project)}
-                      </div>
-
-                      <div className="relative hidden w-[140px] flex-none sm:block">
-                        <div className="aspect-video w-full overflow-hidden rounded-lg border border-base bg-panel shadow-token">
-                          {project.image ? (
-                            <img
-                              src={project.image}
-                              alt=""
-                              loading="lazy"
-                              className="h-full w-full object-cover object-top"
-                            />
-                          ) : (
-                            <div className="flex h-full w-full items-center justify-center font-mono text-[9px] uppercase text-faint">
-                              {project.name}
-                            </div>
-                          )}
-                        </div>
-                        {gallery > 1 && (
-                          <span className="absolute bottom-1.5 right-1.5 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[9px] text-white/80">
-                            ×{gallery}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="w-[150px] flex-none lg:w-[200px]">
-                        <div className="text-[19px] font-bold leading-tight text-main">{project.name}</div>
-                        {status && (
-                          <div
-                            className="mt-1 font-mono text-[10px] font-semibold tracking-wide"
-                            style={{ color: status.color }}
-                          >
-                            {isEn ? status.labelEn : status.labelPt}
-                          </div>
-                        )}
-                      </div>
-
-                      <p className="hidden min-w-0 flex-1 text-[14px] leading-snug text-sub md:line-clamp-2 md:block">
-                        {describe(project)}
-                      </p>
-
-                      <div className="hidden w-[210px] flex-none flex-wrap gap-1.5 xl:flex">
-                        {project.techStack.slice(0, 4).map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded border border-base px-1.5 py-0.5 font-mono text-[11px] text-faint"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
-
-                      <div className="hidden w-[42px] flex-none text-right font-mono text-[13px] text-faint sm:block">
-                        {lastYear(project.year)}
-                      </div>
-                      <div className="w-4 flex-none translate-x-[-4px] font-mono text-brand opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100">
-                        →
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </>
-          )}
-
-          {/* ─── Full archive table ───────────────── */}
-          {rest.length > 0 && (
-            <>
-              <div className="mb-1.5 mt-7 font-mono text-[10px] font-bold uppercase tracking-[0.08em] text-faint">
-                {t("index.fullArchive")} — {rest.length}
-              </div>
-              <div className="hidden items-center gap-5 border-b border-base px-2 pb-2 font-mono text-[10px] font-bold uppercase tracking-wide text-dim sm:flex">
-                <div className="w-[30px] flex-none">{t("index.columns.number")}</div>
-                <div className="w-[190px] flex-none">{t("index.columns.name")}</div>
-                <div className="flex-1">{t("index.columns.description")}</div>
-                <div className="w-[100px] flex-none">{t("index.columns.category")}</div>
-                <div className="w-[44px] flex-none text-right">{t("index.columns.year")}</div>
-              </div>
-              <div>
-                {rest.map((project, index) => (
-                  <Link
-                    key={project.id}
-                    href={`/projects/${project.id}`}
-                    onMouseMove={(event: React.MouseEvent) => handleHover(project, event)}
-                    onMouseLeave={() => setHovered(null)}
-                    className="flex items-center gap-5 border-b border-ghost px-2 py-2.5 transition-colors hover:bg-panel-hover"
-                    style={index % 2 ? { backgroundColor: "var(--elevate-1)" } : undefined}
-                  >
-                    <div className="w-[30px] flex-none font-mono text-[12px] font-semibold text-faint">
-                      {numberOf(project)}
-                    </div>
-                    <div className="w-[150px] flex-none text-[13px] font-semibold uppercase tracking-wide text-main sm:w-[190px]">
-                      {project.name}
-                    </div>
-                    <div className="hidden flex-1 truncate text-[12.5px] leading-snug text-sub sm:block">
-                      {describe(project)}
-                    </div>
-                    <div className="hidden w-[100px] flex-none font-mono text-[11px] text-faint sm:block">
-                      {t(`index.categories.${project.category}`)}
-                    </div>
-                    <div className="w-[44px] flex-none text-right font-mono text-[12px] text-faint">
-                      {lastYear(project.year)}
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </>
-          )}
+      {project ? (
+        <SEO {...projectSeo(project, lang)} />
+      ) : (
+        <SEO title={t("common:seo.projects.title")} description={t("common:seo.projects.description")} url="/projects" />
+      )}
+      <div
+        ref={world}
+        className="beach world"
+        data-at={at ? "project" : "map"}
+        // From the first picture on: a new place of the scene comes in from out of sight (beach.css).
+        data-travels={from !== null && !prefersStill() ? "" : undefined}
+        data-hour={look?.hour}
+        data-weather={look?.rain ? "rain" : undefined}
+        data-place={look?.place}
+        style={{
+          ["--sky-a" as string]: look?.sky ?? MORNING_SKY,
+          ["--day" as string]: day.toFixed(3),
+          ["--sun" as string]: last.current?.sun,
+          ["--one" as string]: last.current?.colors[0],
+          ["--two" as string]: last.current?.colors[1],
+        }}
+      >
+        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onBeach atNight={look?.hour === "night"} />
+        <Scene place={look?.place} />
+        <div className="world-sand" aria-hidden="true" />
+        <main>
+          {hasMap && <BeachMap filter={filter} found={found} lang={lang} onFilter={setFilter} away={at !== "" && from !== ""} />}
+          {views.map((view) => (
+            <ProjectView key={view.id} project={view} isEn={isEn} {...neighbors(view.id, found)} onGo={go} />
+          ))}
         </main>
-
-        {/* ─── Cursor-following preview ──────────── */}
-        {hovered?.project.image && (
-          <div
-            aria-hidden
-            className="pointer-events-none fixed z-50 hidden w-[220px] overflow-hidden rounded-[9px] border border-base shadow-token-xl lg:block"
-            style={{ left: hovered.x, top: hovered.y, transform: "translate(20px, 20px)" }}
-          >
-            <img src={hovered.project.image} alt="" className="aspect-video w-full object-cover object-top" />
-          </div>
-        )}
+        <Shore world={world} at={at} from={from} found={found} filter={filter} onFilter={setFilter} previous={previous} next={next} onGo={go} />
       </div>
     </>
   );
+}
+
+export default function ProjectsPage() {
+  const [, params] = useRoute<{ id?: string }>("/projects/:id?");
+  const id = params?.id ?? "";
+  if (id && !byId(id)) return <NotFound />;
+  return <Beach open={id} />;
 }

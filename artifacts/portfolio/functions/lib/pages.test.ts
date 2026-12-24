@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, "..", "..");
 describe("findPage", () => {
   // Without this, a page added to the site would open for visitors and answer 404 to everyone else.
   it("knows every page of src/routes.ts", () => {
-    expect(Object.keys(PAGES).filter((route) => !findPage(route.replace("/projects/:id", `/projects/${projects[0].id}`), "en"))).toEqual([]);
+    expect(Object.keys(PAGES).filter((route) => !findPage(route.replace(":id?", projects[0].id), "en"))).toEqual([]);
   });
 
   it.each(["/projects/", "/Projects", "/projects/heartopia-guide/", "/projects/heartopia%2Dguide"])("finds the page at %s, as the site's router does", (address) => {
@@ -98,8 +98,9 @@ describe("visitorLang", () => {
   });
 });
 
-it("the default preview image is small enough for link previews", () => {
-  const image = fs.readFileSync(path.join(root, "public/ogImage.png"));
+it.each(["pt", "en"] as const)("the default preview image in %s is small enough for link previews", (lang) => {
+  const { pathname } = new URL(pageHead({}, lang).image);
+  const image = fs.readFileSync(path.join(root, "public", pathname));
 
   expect(image.byteLength).toBeLessThan(300 * 1024);
   expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);

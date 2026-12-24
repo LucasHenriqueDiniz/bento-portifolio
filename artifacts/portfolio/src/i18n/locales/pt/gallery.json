@@ -1,12 +1,34 @@
 {
-  "label": "Galeria",
   "title": "Desenhos & Artes",
-  "subtitle": "Um espaço para compartilhar ilustrações, estudos e experimentos pessoais.",
-  "stats": {
-    "items": "{{count}} itens",
-    "nsfwCount": "{{count}} NSFW"
+  "lead": "Uma exposição na areia. Toque em um desenho para ver de perto.",
+  "count": "{{count}} peças, de {{first}} a {{last}}",
+  "to": "a",
+  "detail": "detalhe",
+  "byYear": "Um de cada ano",
+  "rooms": {
+    "label": "Partes da exposição",
+    "color": "Cor",
+    "blue": "Traço azul",
+    "ink": "Preto e branco",
+    "robots": "Robôs",
+    "marks": "Selos e logo",
+    "cinema": "Cinema na praia",
+    "cabins": "Cabines fechadas",
+    "pingo": "Como nasceu o Pingo"
   },
-  "nsfwOverlay": "NSFW - clique para ver",
+  "lines": {
+    "robots": "A folha de estudos da Talos-chan, e três robôs dela de perto.",
+    "cinema": "Os que se mexem. Escolha o que passa na tela.",
+    "cabins": "Dois desenhos com conteúdo sensível. Tem um aviso antes de abrir.",
+    "pingo": "Um corpo só, em quatro humores."
+  },
+  "cinema": {
+    "open": "Ver de perto"
+  },
+  "pingo": {
+    "icons": "As caras dele viraram os ícones do Pingo Concursos.",
+    "project": "Ver um projeto com o nome dele"
+  },
   "nsfwWarning": {
     "title": "Conteúdo sensível",
     "description": "Esta imagem pode conter nudez ou temas adultos. Deseja continuar?",
@@ -15,10 +37,12 @@
     "confirm": "Ver imagem"
   },
   "viewer": {
+    "label": "Desenho de perto",
+    "previous": "Anterior",
+    "next": "Próximo",
+    "count": "{{at}} de {{count}}",
+    "larger": "Ampliar",
     "close": "Fechar",
     "openOriginal": "Abrir original"
-  },
-  "legend": {
-    "nsfw": "Itens NSFW ficam censurados na grade"
   }
 }

@@ -1,121 +1,77 @@
 import { useEffect, useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import { SiGithub, SiInstagram } from "react-icons/si";
-import { FiMail } from "react-icons/fi";
-import { Linkedin } from "lucide-react";
 import { Card } from "@/components/Card";
-import { useIsOnScreenAlready } from "@/components/FirstPage";
-import { ContactLinks } from "@/constants/contacts";
+import { Crab } from "@/components/crab/Crab";
+import { formatCount } from "@/lib/numberFormat";
+import { Profiles, Role, Story } from "./Introduction";
+import { Sky, useSky } from "./Sky";
 
-const SOCIALS = [
-  { name: "GitHub", href: ContactLinks.github, icon: SiGithub },
-  { name: "LinkedIn", href: ContactLinks.linkedin, icon: Linkedin },
-  { name: "Instagram", href: ContactLinks.instagram, icon: SiInstagram },
-  { name: "Email", href: `mailto:${ContactLinks.email}`, icon: FiMail },
-];
-
-/** Types `text` out one character at a time; shows it whole when `still`. */
-function useTyped(text: string, still: boolean, startDelayMs = 500, stepMs = 34) {
-  const [shown, setShown] = useState(still ? text.length : 0);
-  useEffect(() => {
-    if (still) {
-      setShown(text.length);
-      return;
-    }
-    setShown(0);
-    let step: ReturnType<typeof setInterval> | undefined;
-    const start = setTimeout(() => {
-      step = setInterval(() => setShown((n) => (n >= text.length ? n : n + 1)), stepMs);
-    }, startDelayMs);
-    return () => {
-      clearTimeout(start);
-      if (step) clearInterval(step);
-    };
-  }, [text, still, startDelayMs, stepMs]);
-  return { typed: text.slice(0, shown), done: shown >= text.length };
+interface AboutCardProps {
+  visits: number | undefined;
+  onToggleTheme?: () => void;
 }
 
+const HOP_MS = 1_100;
+/** Without the mouse moving for this long, the crab stops walking. */
+const STOP_MS = 180;
+
 /**
- * The introduction: the avatar inside a slowly turning accent ring, the role typed out,
- * the text rising in line by line, and the social links popping in last.
+ * The introduction, on a stretch of the projects' beach: who this is, under the sky that is over Porto
+ * Alegre right now, with its hour and weather, and the crab on the sand. The mouse is a visit: the crab
+ * jumps, goes along with it, and the tide comes up.
  */
-export function AboutCard() {
-  const { t } = useTranslation("home");
-  const still = useReducedMotion() ?? false;
-  const [typedAlready] = useState(useIsOnScreenAlready());
-  const { typed, done } = useTyped(t("about.role"), still || typedAlready);
-  const rise = (delay: number) => ({
-    initial: { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
-    transition: { delay, duration: 0.45, ease: [0.22, 1, 0.36, 1] as const },
-  });
+export function AboutCard({ visits, onToggleTheme }: AboutCardProps) {
+  const { t, i18n } = useTranslation("home");
+  const { code, description, temperature, time, city } = useSky();
+  const [hops, setHops] = useState(false);
+  const [moves, setMoves] = useState(0);
+
+  useEffect(() => {
+    if (!hops) return;
+    const timer = setTimeout(() => setHops(false), HOP_MS);
+    return () => clearTimeout(timer);
+  }, [hops]);
+  useEffect(() => {
+    if (!moves) return;
+    const timer = setTimeout(() => setMoves(0), STOP_MS);
+    return () => clearTimeout(timer);
+  }, [moves]);
 
   return (
-    <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
-      <div className="h-full p-3 lg:max-xl:p-2 flex flex-col">
-        <div className="flex items-center gap-2.5">
-          <motion.div
-            initial={{ scale: 0, rotate: -30 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: "spring", stiffness: 220, damping: 15 }}
-            className="relative h-11 w-11 shrink-0"
-          >
-            <span
-              aria-hidden
-              className={`absolute inset-0 rounded-full ${still ? "" : "animate-spin [animation-duration:7s]"}`}
-              style={{ background: "conic-gradient(from 0deg, var(--accent), transparent 55%, var(--accent))" }}
-            />
-            <span className="absolute inset-[2px] rounded-full bg-field overflow-hidden flex items-center justify-center">
-              <img src="/favicon-96x96.png" alt="" className="h-7 w-7 object-contain" />
-            </span>
-          </motion.div>
-          <div className="min-w-0">
-            {/* The home page's only h1: without it the page had no top-level heading. */}
-            <motion.h1 {...rise(0.12)} className="text-[15px] font-black leading-tight tracking-tight text-main">
-              {t("about.greeting")} <span className="whitespace-nowrap text-brand">{t("about.name")}</span>
-            </motion.h1>
-            <p className="mt-0.5 h-[14px] text-[10px] text-faint whitespace-nowrap" aria-label={t("about.role")}>
-              <span aria-hidden>{typed}</span>
-              {!done && <span aria-hidden className="ml-px inline-block w-px h-[10px] align-middle bg-brand animate-pulse" />}
-            </p>
-          </div>
+    <Card className="about h-full" glowColor="255, 200, 100" glowIntensity={1.4} onMouseEnter={() => setHops(true)} onMouseMove={({ clientX }) => setMoves(clientX)}>
+      <Sky code={code} onSun={onToggleTheme} sun="right-4 top-3.5 h-9 w-9" clouds={["right-[2%] top-[26%]", "right-[24%] top-[2%]", "left-[38%] top-[44%]"]}>
+        <div aria-hidden className="home-shore">
+          <span className="home-sea" />
+          <span className="home-sea" />
+          <span className="home-sand" />
         </div>
+        <Crab alive mood={hops ? "happy" : "wave"} walking={moves > 0 && !hops} className="about-crab" />
 
-        <motion.p {...rise(0.3)} className="mt-2.5 flex-1 text-[11px] leading-relaxed lg:max-xl:leading-snug text-sub">
-          {t("about.descriptionPrefix")}
-          <a href="/projects" className="font-semibold text-brand underline decoration-(--accent)/30 underline-offset-2 hover:decoration-(--accent)">
-            {t("about.codingLabel")}
-          </a>
-          {t("about.descriptionMiddle")}
-          <a href="/gallery" className="font-semibold text-brand underline decoration-(--accent)/30 underline-offset-2 hover:decoration-(--accent)">
-            {t("about.drawingLabel")}
-          </a>
-          {t("about.descriptionSuffix")}
-        </motion.p>
-
-        <ul className="flex gap-1.5">
-          {SOCIALS.map(({ name, href, icon: Icon }, i) => (
-            <motion.li
-              key={name}
-              initial={{ opacity: 0, scale: 0.4, y: 6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ delay: 0.55 + i * 0.07, type: "spring", stiffness: 300, damping: 18 }}
-              className="flex-1"
-            >
-              <a
-                href={href}
-                target={href.startsWith("mailto:") ? undefined : "_blank"}
-                rel="noreferrer"
-                aria-label={name}
-                className="flex h-7 items-center justify-center rounded-lg border border-base bg-field text-sub transition-all duration-200 hover:-translate-y-0.5 hover:border-brand hover:text-brand focus-visible:ring-2 focus-visible:ring-(--accent) outline-none"
-              >
-                <Icon size={13} />
-              </a>
-            </motion.li>
-          ))}
-        </ul>
-      </div>
+        <div className="relative flex h-full flex-col p-3.5 min-[1200px]:p-3">
+          {/* The home page's only h1: without it the page had no top-level heading. */}
+          <h1 className="beach-title max-w-[190px] text-[31px] leading-none text-(--ink) min-[700px]:max-w-none min-[700px]:text-[24px]">
+            <span className="whitespace-nowrap">{t("about.greeting")}</span> <span className="whitespace-nowrap">{t("about.name")}</span>
+          </h1>
+          <p className="about-now" title={city}>
+            <span className="font-bold tabular-nums text-(--ink)">{time}</span> · {temperature}
+            <span className="block min-[700px]:max-[1339px]:sr-only">{description}</span>
+            {visits !== undefined && (
+              <span className="block">
+                <span className="font-bold tabular-nums text-(--ink)">{formatCount(visits, i18n.language)}</span> {t("views.short")}
+              </span>
+            )}
+          </p>
+          <Role className="mt-1.5 text-[14px] font-semibold text-(--ink-soft) min-[700px]:mt-0.5 min-[700px]:text-[12px]" />
+          <Story
+            className="about-story mt-1 text-[14px] leading-[1.42] text-(--ink) min-[700px]:mt-0 min-[700px]:text-[12px] min-[700px]:leading-[1.36]"
+            linkClassName="font-bold underline underline-offset-2 hover:decoration-2"
+          />
+          <Profiles
+            className="mt-auto w-[min(232px,64cqw)] pt-1 pointer-coarse:w-[244px]"
+            linkClassName="bg-(--ink) text-(--sky-low) outline-none focus-visible:ring-2 focus-visible:ring-(--ink) focus-visible:ring-offset-2"
+          />
+        </div>
+      </Sky>
     </Card>
   );
 }

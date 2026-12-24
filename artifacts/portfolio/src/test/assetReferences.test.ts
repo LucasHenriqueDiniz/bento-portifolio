@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
+import { projects } from "../constants/projects";
 
 const root = path.resolve(__dirname, "..", "..");
 
@@ -27,6 +28,16 @@ describe("asset references", () => {
     }
 
     expect(checked).toBeGreaterThan(50);
+    expect(missing).toEqual([]);
+  });
+
+  // The signs on the projects page show these, by the project's id: the covers are up to 1.6 MB.
+  it("every project with a cover has its two small copies", () => {
+    const missing = projects
+      .filter(({ image }) => image)
+      .flatMap(({ id }) => [`${id}.webp`, `small/${id}.webp`])
+      .filter((file) => !fs.existsSync(path.join(root, "public/projects/thumbs", file)));
+
     expect(missing).toEqual([]);
   });
 

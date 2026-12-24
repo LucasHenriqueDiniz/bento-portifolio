@@ -10,25 +10,12 @@
     "drawingLabel": "desenhar",
     "descriptionSuffix": " e tirar projeto do papel até virar algo que funcione de verdade."
   },
-  "funFacts": {
-    "label": "CURIOSIDADES",
-    "items": [
-      "Desenvolvedor full-stack",
-      "Ratão da academia (4x/semana)",
-      "Scrobbler no Last.fm desde 2018",
-      "Dark mode em tudo",
-      "{{animeCount}} animes completados"
-    ]
-  },
   "projectsCta": {
-    "title": "Projetos",
-    "subtitle": "Ver todos os projetos",
-    "count": "projetos"
+    "all": "ver os {{count}}"
   },
   "galleryCta": {
     "title": "Galeria",
-    "subtitle": "Ver desenhos e artes",
-    "label": "sketchbook"
+    "subtitle": "Ver desenhos e artes"
   },
   "projectsPage": {
     "back": "Voltar",
@@ -46,14 +33,9 @@
     }
   },
   "weather": {
-    "title": "Clima",
     "location": "Porto Alegre",
     "loading": "Carregando clima...",
     "unavailable": "Tempo indisponível",
-    "timezone": "Porto Alegre (BRT, UTC-3)",
-    "timeLabel": "Horário",
-    "localTime": "Horário local",
-    "flipLabel": "clima",
     "codes": {
       "0": "Céu limpo",
       "1": "Predominantemente limpo",
@@ -86,15 +68,6 @@
       "default": "Clima variável"
     }
   },
-  "building": {
-    "label": "Em desenvolvimento",
-    "project": "Pingo Concursos",
-    "description": "Plataforma educacional mobile para preparação de concursos públicos",
-    "focus": "Mobile app com offline-first, real-time sync e UI polida",
-    "focusLabel": "Foco atual:",
-    "stackLabel": "Stack de tecnologias",
-    "status": "Em desenvolvimento ativo"
-  },
   "workout": {
     "title": "Último Treino",
     "error": "Dados de treino indisponíveis",
@@ -126,21 +99,22 @@
     "streakDays_other": "dias",
     "best": "recorde {{count}}",
     "calendar": "Contribuições das últimas {{weeks}} semanas",
-    "onDay_one": "{{count}} contribuição",
-    "onDay_other": "{{count}} contribuições"
+    "onDayShort_one": "contribuição em",
+    "onDayShort_other": "contribuições em"
   },
   "timeline": {
-    "workTitle": "Experiência Profissional",
-    "educationTitle": "Educação",
-    "flipWork": "trabalho",
-    "flipEducation": "educação",
-    "viewFullCV": "Ver CV Completo",
+    "viewFullCV": "Ver currículo completo",
     "present": "Atual",
     "certificates": "Certificações",
     "tabWork": "Trabalho",
     "tabEducation": "Educação",
     "yearsShort": "{{count}}a",
-    "monthsShort": "{{count}}m"
+    "monthsShort": "{{count}}m",
+    "workingNow": "Trabalho agora",
+    "studyingNow": "Estudo agora",
+    "since": "desde {{date}}",
+    "certificateCount_one": "{{count}} certificado",
+    "certificateCount_other": "{{count}} certificados"
   },
   "mal": {
     "anime": "Anime",
@@ -171,25 +145,11 @@
     "tracks": "músicas",
     "flipTracks": "músicas",
     "flipArtists": "artistas",
-    "error": "Nenhum artista disponível",
     "empty": "Nenhum artista disponível",
     "noTracks": "Sem músicas",
     "tabArtists": "Artistas",
     "tabTracks": "Músicas",
     "plays": "plays"
-  },
-  "cv": {
-    "title": "CV Completo",
-    "work": "Trabalho",
-    "education": "Educação",
-    "viewFull": "Ver currículo completo",
-    "studying": "Cursando..."
-  },
-  "tech": {
-    "title": "Tech Stack",
-    "frontend": "Frontend",
-    "backend": "Backend",
-    "devops": "DevOps"
   },
   "project": {
     "featured": "Projeto em Destaque",
@@ -200,38 +160,35 @@
     "scale": "Escala",
     "access": "Acesso",
     "view": "Ver projeto",
-    "wip": "WIP",
     "done": "Pronto",
     "previous": "Anterior",
     "next": "Próximo",
     "pause": "Pausar",
     "play": "Reproduzir",
-    "goTo": "Ir para",
-    "openSite": "Abrir site",
-    "empty": {
-      "title": "Sem projetos ainda",
-      "subtitle": "Adicione projetos em destaque...",
-      "description": "Os destaques do projeto aparecerão aqui"
-    }
+    "openSite": "Abrir site"
   },
   "currentlyWorking": {
     "label": "Em desenvolvimento"
   },
   "views": {
-    "title": "Visitas",
-    "label": "visitas ao site",
-    "live": "tempo real"
+    "short": "visitas"
   },
   "projects": {
     "stars": "stars"
   },
   "photos": {
-    "goTo": "Ir para foto {{index}}"
+    "title": "Fotos",
+    "open": "Abrir as {{count}} fotos",
+    "hint": "Arraste as fotos, ou toque numa para ver de perto",
+    "hintFront": "Toque de novo para devolver à mesa",
+    "close": "Fechar as fotos",
+    "putBack": "Devolver à mesa"
   },
   "album": {
     "listening": "Ouvindo",
     "lastPlayed": "Ouvi por último",
-    "empty": "Nenhuma música tocando"
+    "most": "Mais ouvidas do mês",
+    "back": "Voltar ao disco"
   },
   "wow": {
     "empty": "Personagem indisponível",
@@ -244,7 +201,6 @@
   },
   "commits": {
     "title": "Últimos commits",
-    "empty": "Sem commits para mostrar",
     "open": "Abrir o commit {{sha}} no GitHub"
   }
 }

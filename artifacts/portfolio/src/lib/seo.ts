@@ -23,7 +23,8 @@ export interface PageSeo {
   structuredData?: Record<string, unknown>[];
 }
 
-const DEFAULT_IMAGE = "/ogImage.png";
+// The name and the crab are in the middle: chat apps cut a square out of it.
+const DEFAULT_IMAGE = { pt: "/ogImage-pt.png", en: "/ogImage.png" };
 
 export const seoTexts = { pt: ptCommon.seo, en: enCommon.seo };
 
@@ -36,7 +37,7 @@ export function pageHead({ title, description, image, type = "website", url = ""
     title: title ? `${title} — Lucas Diniz` : defaults.title,
     description: description || defaults.description,
     // Link previews do not resolve a relative image.
-    image: new URL(image || DEFAULT_IMAGE, SITE_URL).href,
+    image: new URL(image || DEFAULT_IMAGE[lang], SITE_URL).href,
     type,
     url: url === null ? null : `${SITE_URL}${url}`,
     structuredData,

@@ -20,9 +20,10 @@ const volumeOf = (ex: { sets: number; reps: number; weight: number }) => ex.sets
 /**
  * Last workout as a small chart: one bar per exercise, as tall as the volume it moved,
  * with its load written under it. One bar is always in focus: left alone, the focus
- * walks along the bars; hovering or focusing a bar takes it. The line under the chart
- * names the exercise in focus, with its sets, reps and the load of the set. Bodyweight exercises carry no load, so they get a short
- * dashed bar instead of none.
+ * walks along the bars, with a weight that jumps from one to the next; hovering or focusing
+ * a bar takes it. The line under the chart names the exercise in focus, with its sets, reps
+ * and the load of the set. Bodyweight exercises carry no load, so they get a short dashed bar
+ * instead of none.
  */
 export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
   const { t, i18n } = useTranslation("home");
@@ -56,7 +57,7 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
   const ago = formatTimeAgo(new Date(`${workout.date}T00:00:00`).getTime(), i18n.language);
 
   return (
-    <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
+    <Card className="workout h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
       <div className="h-full p-3 flex flex-col">
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-wider text-brand">
@@ -86,18 +87,19 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
         </div>
 
         <div
-          className="relative mt-2 flex-1 min-h-[44px] flex items-stretch gap-1"
+          className="relative mt-4 flex-1 min-h-[34px] flex items-stretch gap-1"
           role="list"
           aria-label={t("workout.exercises")}
           onMouseLeave={() => setPicked(null)}
         >
-          {/* A faint midline and baseline, so the bars read as a chart. */}
+          {/* The weight lies over the tallest bar too, in the space above. A faint midline and baseline, so the bars read as a chart. */}
           <span aria-hidden className="absolute inset-x-0 top-[calc(50%-7px)] border-t border-dashed border-base" />
           <span aria-hidden className="absolute inset-x-0 bottom-[13px] border-t border-base" />
           {exercises.map((ex, i) => {
             const share = volumeOf(ex) / peak;
             const bodyweight = ex.weight === 0;
             const isActive = i === active;
+            const height = bodyweight ? "18%" : `${Math.max(share * 100, 12)}%`;
             return (
               <button
                 key={`${ex.name}-${i}`}
@@ -116,16 +118,26 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
                     animate={{ scaleY: 1 }}
                     transition={{ delay: 0.15 + i * 0.07, type: "spring", stiffness: 140, damping: 16 }}
                     style={{
-                      height: bodyweight ? "18%" : `${Math.max(share * 100, 12)}%`,
+                      height,
+                      ["--i" as string]: i,
                       ...(bodyweight
                         ? {}
                         : { background: "linear-gradient(180deg, var(--accent) 0%, rgba(var(--accent-glow), 0.55) 100%)" }),
                       boxShadow: isActive && !bodyweight ? "0 0 14px -2px rgba(var(--accent-glow), 0.75)" : undefined,
                     }}
-                    className={`w-full origin-bottom rounded-t-[5px] transition-[opacity,box-shadow] duration-300 ${
+                    className={`workout-bar w-full rounded-t-[5px] transition-[opacity,box-shadow,scale] duration-300 group-active:scale-y-[0.72] ${
                       bodyweight ? "border border-b-0 border-dashed border-brand bg-brand-subtle" : ""
                     } ${isActive ? "opacity-100" : "opacity-40"} group-focus-visible:ring-2 group-focus-visible:ring-(--accent)`}
                   />
+                  {isActive && (
+                    <motion.span layoutId="workout-weight" aria-hidden className="workout-weight" style={{ bottom: height }} transition={still ? { duration: 0 } : { type: "spring", stiffness: 260, damping: 24 }}>
+                      <svg key={active} viewBox="0 0 44 22" fill="currentColor">
+                        <path d="M8 9.5h28v3H8zM0 7h3v8H0zM41 7h3v8h-3z" />
+                        <rect x="4" y="2" width="6" height="18" rx="2" />
+                        <rect x="34" y="2" width="6" height="18" rx="2" />
+                      </svg>
+                    </motion.span>
+                  )}
                 </span>
                 <span
                   className={`mt-[3px] h-[10px] text-center text-[8px] leading-[10px] tabular-nums transition-colors duration-300 ${
@@ -139,7 +151,7 @@ export function WorkoutCard({ workout, isLoading = false }: WorkoutCardProps) {
           })}
         </div>
 
-        <div className="mt-1.5 h-[24px] border-t border-base pt-1.5 text-[10px] leading-tight overflow-hidden">
+        <div className="mt-1.5 h-[24px] shrink-0 border-t border-base pt-1.5 text-[10px] leading-tight overflow-hidden">
           <AnimatePresence mode="wait" initial={false}>
             <motion.p
               key={active}

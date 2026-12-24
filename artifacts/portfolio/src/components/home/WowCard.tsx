@@ -38,26 +38,29 @@ const MOTES = [
 interface WowCardProps {
   character: WowCharacter | null | undefined;
   sample?: boolean;
+  isLoading?: boolean;
 }
 
 /**
  * A World of Warcraft: Forever character, as the scene Blizzard's armory builds: the
  * backdrop of its race, a shadow on the ground and the render standing on it, under
- * gold trim, with the level, the name, race and class, and the professions.
+ * gold trim, with the level, the name, race and class, and the professions. The scene has some depth under
+ * the mouse, and a touch gives the light of a level up.
  */
-export function WowCard({ character, sample = false }: WowCardProps) {
+export function WowCard({ character, sample = false, isLoading = false }: WowCardProps) {
   const { t } = useTranslation("home");
   const still = useReducedMotion();
   // Not every race has a backdrop on Blizzard's server; without one the card keeps its
   // plain dark ground.
   const [backdropFailed, setBackdropFailed] = useState(false);
+  const [levelUps, setLevelUps] = useState(0);
 
   if (!character) {
     return (
       <Card className="h-full rounded-2xl bg-panel border border-base" glowColor="var(--accent-glow)">
         <div className="h-full flex flex-col items-center justify-center gap-2">
-          <Swords size={22} className="text-faint" />
-          <p className="text-[11px] text-faint">{t("wow.empty")}</p>
+          <Swords size={22} className={isLoading ? "animate-pulse text-brand" : "text-faint"} />
+          {!isLoading && <p className="text-[11px] text-faint">{t("wow.empty")}</p>}
         </div>
       </Card>
     );
@@ -68,7 +71,7 @@ export function WowCard({ character, sample = false }: WowCardProps) {
   const armoryUrl = `https://worldofwarcraft.blizzard.com/forever/${character.region}/armory/character/${character.slug}`;
 
   return (
-    <Card className="h-full" glowColor="232, 197, 106" glowIntensity={1.2}>
+    <Card className="wow h-full" glowColor="232, 197, 106" glowIntensity={1.2} onClick={() => setLevelUps((n) => n + 1)}>
       <div className="h-full" style={{ borderRadius: "inherit" }}>
         <div
           className="relative h-full overflow-hidden text-white"
@@ -85,10 +88,10 @@ export function WowCard({ character, sample = false }: WowCardProps) {
               alt=""
               data-testid="wow-backdrop"
               onError={() => setBackdropFailed(true)}
-              initial={{ opacity: 0, scale: 1.12 }}
-              animate={{ opacity: 1, scale: 1.06 }}
+              initial={{ opacity: 0, scale: 1.22 }}
+              animate={{ opacity: 1, scale: 1.14 }}
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[60%_52%]"
+              className="wow-far pointer-events-none absolute inset-0 h-full w-full object-cover object-[60%_52%]"
             />
           )}
           {/* Darkens the left, where the text sits, and the edges. */}
@@ -119,7 +122,7 @@ export function WowCard({ character, sample = false }: WowCardProps) {
           {/* Blizzard's render is a 1600x1200 canvas with the character small in its
               middle, so it is zoomed in on rather than fitted. */}
           {character.renderUrl && (
-            <div className="pointer-events-none absolute inset-y-0 right-0 w-[50%]">
+            <div className="wow-near pointer-events-none absolute inset-y-0 right-0 w-[50%]">
               <img
                 src={SHADOW_URL}
                 alt=""
@@ -143,9 +146,12 @@ export function WowCard({ character, sample = false }: WowCardProps) {
             </div>
           )}
 
+          <span aria-hidden className="wow-sheen" />
+          {levelUps > 0 && <span key={levelUps} aria-hidden className="wow-level-up" />}
+
           <div className="relative h-full w-[56%] p-4 flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.18em]" style={{ color: GOLD }}>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em]" style={{ color: GOLD }}>
                 <Swords size={11} />
                 WoW Forever
               </span>
@@ -177,7 +183,7 @@ export function WowCard({ character, sample = false }: WowCardProps) {
                   href={armoryUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="block text-[17px] font-black leading-[1.1] tracking-tight bg-clip-text text-transparent outline-none focus-visible:underline hover:brightness-125"
+                  className="block text-[17px] font-black leading-[1.1] tracking-tight bg-clip-text text-transparent rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-[#ffe9a8] focus-visible:ring-offset-4 focus-visible:ring-offset-black/60 hover:brightness-125"
                   style={{ backgroundImage: `linear-gradient(180deg, #fff3c4, ${GOLD} 55%, #b8862e)` }}
                   aria-label={`${character.name} ${character.surname}: ${t("wow.openArmory")}`}
                 >
@@ -201,7 +207,7 @@ export function WowCard({ character, sample = false }: WowCardProps) {
             <ul className="mt-auto flex gap-3" aria-label={t("wow.professions")}>
               {character.professions.slice(0, 3).map((p, i) => (
                 <li key={p.name} className="min-w-0 flex-1">
-                  <p className="flex justify-between gap-1 text-[9px]">
+                  <p className="flex justify-between gap-1 text-[10px]">
                     <span className="truncate text-white/70">{p.name}</span>
                     <span className="shrink-0 tabular-nums text-white/45">{p.value}</span>
                   </p>

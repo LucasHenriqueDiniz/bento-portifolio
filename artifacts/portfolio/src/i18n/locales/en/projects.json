@@ -15,30 +15,48 @@
     "clear": "Clear"
   },
   "index": {
-    "eyebrow": "Projects — full index",
     "lead": "From weekend experiments to what's running in production right now. Click a project to see its showcase.",
     "filter": "Filter",
-    "featured": "Featured",
-    "fullArchive": "Full archive",
     "empty": "No projects found.",
     "clearFilters": "Clear filters",
     "all": "All",
     "stats": {
-      "total": "Projects",
       "live": "Live",
       "years": "Years of code"
-    },
-    "columns": {
-      "number": "No.",
-      "name": "Name",
-      "description": "Description",
-      "category": "Category",
-      "year": "Year"
     },
     "categories": {
       "website": "Website",
       "software": "Software",
       "extension": "Extension"
+    }
+  },
+  "beach": {
+    "nav": "Projects on the beach",
+    "map": "See all",
+    "previous": "Previous project",
+    "next": "Next project",
+    "showAll_one": "See the project on the beach",
+    "showAll_other": "See all {{count}} on the beach",
+    "openSite": "Open the site",
+    "openStore": "Google Play",
+    "openCode": "See the code",
+    "count": {
+      "all_one": "{{count}} project",
+      "all_other": "{{count}} projects",
+      "website_one": "{{count}} website",
+      "website_other": "{{count}} websites",
+      "software_one": "{{count}} software project",
+      "software_other": "{{count}} software projects",
+      "extension_one": "{{count}} extension",
+      "extension_other": "{{count}} extensions",
+      "query_one": "{{count}} with “{{query}}”",
+      "query_other": "{{count}} with “{{query}}”"
+    },
+    "kinds": {
+      "all": "All kinds",
+      "website": "Websites only",
+      "software": "Software only",
+      "extension": "Extensions only"
     }
   }
 }

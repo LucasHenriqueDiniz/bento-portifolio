@@ -1,64 +1,63 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/i18n";
 import { jobExperiences } from "@/constants/jobExperiences";
-import { academicExperiences } from "@/constants/academicExperiences";
-import { ExperienceCard, monthsBetween } from "./ExperienceCard";
+import { academicExperiences, certificates } from "@/constants/academicExperiences";
+import { ExperienceCard } from "./ExperienceCard";
 
 beforeEach(async () => {
   await i18n.changeLanguage("pt");
 });
 
-const shownJobs = jobExperiences.filter((job) => job.showInTimeline);
-const currentCourse = academicExperiences.find((course) => course.id === "unicv")!;
+const jobs = jobExperiences.filter((job) => job.showInTimeline);
+const courses = academicExperiences.filter((course) => course.showInTimeline);
+const panel = () => document.querySelector<HTMLElement>(".timeline-panel")!;
 
 describe("ExperienceCard", () => {
-  it("lists every job marked for the timeline, with the first one open", () => {
+  it("has every job and every course marked for the timeline on the line", () => {
     render(<ExperienceCard />);
 
-    const entries = screen.getAllByRole("button", { expanded: true }).concat(screen.getAllByRole("button", { expanded: false }));
-    expect(entries).toHaveLength(shownJobs.length);
-    expect(screen.getByRole("button", { expanded: true })).toHaveTextContent(shownJobs[0].title);
-    expect(screen.getByText(shownJobs[0].description)).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Trabalho" })).getAllByRole("button")).toHaveLength(jobs.length);
+    expect(within(screen.getByRole("list", { name: "Educação" })).getAllByRole("button")).toHaveLength(courses.length);
   });
 
-  it("opens the entry that is clicked and closes the one that was open", () => {
+  it("says where he works and studies now, until something on the line is reached for", () => {
+    const { container } = render(<ExperienceCard />);
+    const current = [...jobs, ...courses].filter(({ endDate }) => !endDate);
+    current.forEach(({ title }) => expect(panel()).toHaveTextContent(title));
+
+    const past = jobs.find(({ endDate }) => endDate)!;
+    const bar = screen.getByRole("button", { name: new RegExp(`${past.title}, ${past.institution}`.replace(/[()]/g, "\\$&")) });
+    fireEvent.focus(bar);
+    expect(panel()).toHaveTextContent(past.title);
+    current.forEach(({ title }) => expect(panel()).not.toHaveTextContent(title));
+
+    fireEvent.keyDown(bar, { key: "Escape" });
+    expect(panel()).toHaveTextContent(current[0].title);
+    expect(container.querySelector("[data-picked=true]")).toBeNull();
+  });
+
+  it("opens the certificates of a year, all of them with a link", () => {
     render(<ExperienceCard />);
+    const withLink = certificates.filter(({ url }) => url);
 
-    fireEvent.click(screen.getByRole("button", { name: new RegExp(shownJobs[2].institution) }));
+    const links = within(screen.getByRole("list", { name: "Certificações" }))
+      .getAllByRole("button")
+      .flatMap((year) => {
+        fireEvent.click(year);
+        return within(panel()).getAllByRole("link").map((link) => link.getAttribute("href"));
+      });
 
-    expect(screen.getByRole("button", { expanded: true })).toHaveTextContent(shownJobs[2].title);
+    expect(links).toEqual(expect.arrayContaining(withLink.map(({ url }) => url)));
   });
 
-  it("switches to education and its certificates", () => {
-    render(<ExperienceCard />);
-
-    fireEvent.click(screen.getByRole("tab", { name: "Educação" }));
-
-    expect(screen.getByRole("tab", { name: "Educação" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("button", { expanded: true })).toHaveTextContent(currentCourse.title);
-    expect(screen.getByText("Certificações")).toBeInTheDocument();
-    expect(screen.queryByText(shownJobs[0].title)).not.toBeInTheDocument();
-  });
-
-  it("shows courses, certificates and tags in English to who reads the site in English", async () => {
+  it("shows courses and certificates in English to who reads the site in English", async () => {
     await i18n.changeLanguage("en");
     render(<ExperienceCard />);
-    expect(screen.getByText("Data")).toBeInTheDocument();
-    expect(screen.queryByText("Dados")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Education" }));
-
-    expect(screen.getByRole("button", { expanded: true })).toHaveTextContent("Software Engineering");
-    expect(screen.getByText(currentCourse.descriptionEn!)).toBeInTheDocument();
-    expect(screen.getByText("Agile Methodologies")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Computer Engineering/ })).toBeInTheDocument();
-    expect(screen.getByText("Japanese Course (JLPT N5 equivalent)")).toBeInTheDocument();
-  });
-
-  it("counts months with both ends included, in local time", () => {
-    expect(monthsBetween("2026-05", "2026-08")).toBe(4);
-    expect(monthsBetween("2019-01", "2020-12")).toBe(24);
-    expect(monthsBetween("2026-08", null, new Date(2026, 10, 24))).toBe(4);
+    expect(panel()).toHaveTextContent("Software Engineering");
+    expect(screen.getByRole("button", { name: /^Computer Engineering/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "2 certificates, 2026" }));
+    expect(panel()).toHaveTextContent("Japanese Course (JLPT N5 equivalent)");
   });
 });

@@ -1,12 +1,34 @@
 {
-  "label": "Gallery",
   "title": "Drawings & Art",
-  "subtitle": "A place to share personal illustrations, studies, and experiments.",
-  "stats": {
-    "items": "{{count}} items",
-    "nsfwCount": "{{count}} NSFW"
+  "lead": "An exhibition on the sand. Tap a drawing to see it up close.",
+  "count": "{{count}} pieces, from {{first}} to {{last}}",
+  "to": "to",
+  "detail": "detail",
+  "byYear": "One from each year",
+  "rooms": {
+    "label": "Parts of the exhibition",
+    "color": "Color",
+    "blue": "Blue line",
+    "ink": "Black and white",
+    "robots": "Robots",
+    "marks": "Badges and logo",
+    "cinema": "Beach cinema",
+    "cabins": "Closed cabins",
+    "pingo": "How Pingo was born"
   },
-  "nsfwOverlay": "NSFW - click to view",
+  "lines": {
+    "robots": "The sheet of studies for Talos-chan, and three of its robots up close.",
+    "cinema": "The ones that move. Pick what is on the screen.",
+    "cabins": "Two drawings with sensitive content. There is a warning before they open.",
+    "pingo": "One body, in four moods."
+  },
+  "cinema": {
+    "open": "See it up close"
+  },
+  "pingo": {
+    "icons": "His faces became the icons of Pingo Concursos.",
+    "project": "See a project that has his name"
+  },
   "nsfwWarning": {
     "title": "Sensitive content",
     "description": "This image may contain nudity or adult themes. Do you want to continue?",
@@ -15,10 +37,12 @@
     "confirm": "View image"
   },
   "viewer": {
+    "label": "Drawing up close",
+    "previous": "Previous",
+    "next": "Next",
+    "count": "{{at}} of {{count}}",
+    "larger": "Enlarge",
     "close": "Close",
     "openOriginal": "Open original"
-  },
-  "legend": {
-    "nsfw": "NSFW items are blurred in the grid"
   }
 }

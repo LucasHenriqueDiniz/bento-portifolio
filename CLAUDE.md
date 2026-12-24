@@ -11,9 +11,28 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
 
 - `src/constants/`: the site's content (projects, jobs, education, skills), read by the frontend, the
   Markdown pages in `functions/lib/markdown.ts` and the sitemap. To add or update content, use the
-  `site-content` skill. Gallery pieces are in `src/pages/gallery.tsx` instead.
+  `site-content` skill.
 - `src/i18n/locales/{pt,en}/`: interface text. A new key goes in both languages.
 - `src/lib/`: utilities with no UI in them.
+- `src/components/beach/`: the world of the projects and the 404. `/projects` and `/projects/<id>` are one
+  page (`src/pages/projects.tsx`): a map with every project, and each project seen from the sand.
+  `useTravel.ts` moves between the two without loading anything. Into a project and back is one take: `camera.ts`
+  says where everything is in each picture of it, and `entrances.ts` moves it there. For that the sign on the map and
+  the board of the project are one object, `.signpost` in `beach.css`, sized by its own width: what changes in one
+  changes in both. `useSigns.ts` shows what a filter found,
+  and `fit.ts` and `beach.css` share the widths at which a sign says more. `look.ts` says where each project
+  is: the hour, the weather and the place, drawn in `Scene.tsx`. The contact page is a postcard on the same beach
+  (`postcard.css`).
+- `src/components/home/`: the cards of the home. Where each one goes is drawn in `arrangements.ts`, one
+  letter per cell, and a card without data gives its place to a neighbor. On a wide screen the grid is the
+  whole screen, with no scroll. What moves inside each card is in `cards.css`, and `timeline.ts` has the line
+  of time of work and studies, which draws itself from the entries in `src/constants/`.
+- `src/components/gallery/`: the gallery, an exhibition along the same beach. What hangs on each rope, from the
+  oldest to the newest, is in `src/constants/gallery.ts`. A piece has its address, `/gallery#id`, which opens it from
+  close (`useCloseUp.ts`, `CloseUp.tsx`).
+- `src/components/SiteFooter.tsx`: the way to `/donate`, which is not in the menu. The home on a wide screen has no
+  footer, since it does not scroll.
+- `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.
 - `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits, ListenBrainz and WoW
   clients are in `functions/lib/`.
 - `functions/_middleware.ts`: answers pages. It writes each page's title, link preview tags,
@@ -59,7 +78,7 @@ without adding to it. To exercise functions, use the tests beside `[[path]].ts`,
 - Never commit secrets (`.env`, `.dev.vars`, tokens, API keys) or move them into the frontend.
 - External integrations must stay behind backend functions (`artifacts/portfolio/functions`). Two
   keyless calls already run in the browser: Open-Meteo (`useBrasiliaWeather`) and iTunes artwork
-  (`TopArtistsCard`).
+  (`TopLists`).
 - Validate the inputs of a new endpoint. When a response shape changes, update the client in the same
   change and say so in the PR.
 - Do not make unrelated refactors, and no large visual redesign unless it was asked for: keep the
@@ -67,6 +86,8 @@ without adding to it. To exercise functions, use the tests beside `[[path]].ts`,
 - Keep the UI accessible: semantic markup, keyboard support, ARIA where the markup is not enough.
 
 ## Integrations
+
+A preview deploy has no secrets, so a route that needs one repeats there the public answer of lucashdo.com.
 
 ListenBrainz, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached at the
 edge and in KV, through `staleFirst()`: once the cache expires, it answers with the last known copy and asks

@@ -1,100 +1,135 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/i18n";
 import { AboutCard } from "./AboutCard";
-import { FeaturedProjectsCard } from "./FeaturedProjectsCard";
-import { ResumeCard } from "./ResumeCard";
+import { GalleryCard } from "./GalleryCard";
+import { ProjectsCard } from "./ProjectsCard";
+import { skyOf } from "./Sky";
 import { WowCard, raceBackdropUrl } from "./WowCard";
+import { shortName } from "@/components/beach/shelf";
+import { featuredProjects, projects } from "@/constants";
 import { WOW_CHARACTER } from "@/test/fixtures/wowCharacter";
-
-const projects = [
-  { id: "one", name: "Project One", description: "First highlight", techStack: ["Astro", "D1"], highlight: "", url: "https://one.test/", wip: true },
-  { id: "two", name: "Project Two", description: "Second highlight", techStack: ["React"], highlight: "" },
-];
 
 beforeEach(async () => {
   await i18n.changeLanguage("pt");
+  localStorage.clear();
+  vi.stubGlobal("fetch", async () => Response.json({ current: { temperature_2m: 25.6, weather_code: 61 } }));
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 describe("AboutCard", () => {
   it("types the role out, and names it whole for screen readers from the start", () => {
     vi.useFakeTimers();
-    render(<AboutCard />);
-    const role = screen.getByLabelText("Desenvolvedor full-stack");
-    expect(role).toHaveTextContent("");
+    render(<AboutCard visits={1217} />);
+    const whole = screen.getByText("Desenvolvedor full-stack");
+    const typed = whole.nextElementSibling;
+    expect(typed).toHaveAttribute("aria-hidden", "true");
+    expect(typed).toHaveTextContent("");
 
     act(() => vi.advanceTimersByTime(500 + 34 * 5));
-    expect(role).toHaveTextContent("Desen");
+    expect(typed).toHaveTextContent("Desen");
 
     act(() => vi.advanceTimersByTime(34 * 40));
-    expect(role).toHaveTextContent("Desenvolvedor full-stack");
-    vi.useRealTimers();
+    expect(typed).toHaveTextContent("Desenvolvedor full-stack");
   });
 
   it("is the heading the home page is named by", () => {
-    render(<AboutCard />);
+    render(<AboutCard visits={1217} />);
 
     expect(screen.getByRole("heading", { level: 1, name: "Oi, eu sou Lucas Diniz" })).toBeInTheDocument();
   });
 
-  it("links to the projects, the gallery and the four profiles", () => {
-    render(<AboutCard />);
+  it("links to the projects, the gallery and the five profiles", () => {
+    render(<AboutCard visits={1217} />);
 
     expect(screen.getByRole("link", { name: "codar" })).toHaveAttribute("href", "/projects");
     expect(screen.getByRole("link", { name: "desenhar" })).toHaveAttribute("href", "/gallery");
     expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/LucasHenriqueDiniz");
     expect(screen.getByRole("link", { name: "Email" })).toHaveAttribute("href", "mailto:lucashdo@protonmail.com");
+    expect(within(screen.getByRole("list")).getAllByRole("link")).toHaveLength(5);
   });
 });
 
-describe("FeaturedProjectsCard", () => {
-  it("advances by itself, and with the arrow keys while it has focus", () => {
+describe("ProjectsCard", () => {
+  const [first, second, third] = featuredProjects;
+  const open = () => document.querySelector(".towel[data-open=true]")!;
+
+  it("goes on to the next project by itself, and to the one that is reached for", () => {
     vi.useFakeTimers();
-    render(<FeaturedProjectsCard projects={projects} />);
-    const tab = (name: string) => screen.getByRole("tab", { name: `Ir para ${name}` });
-    expect(tab("Project One")).toHaveAttribute("aria-selected", "true");
+    render(<ProjectsCard />);
+    expect(open()).toHaveTextContent(first.highlight);
 
     act(() => vi.advanceTimersByTime(6000));
-    expect(tab("Project Two")).toHaveAttribute("aria-selected", "true");
+    expect(open()).toHaveTextContent(second.highlight);
 
-    fireEvent.keyDown(screen.getByRole("region"), { key: "ArrowLeft" });
-    expect(tab("Project One")).toHaveAttribute("aria-selected", "true");
-    vi.useRealTimers();
+    fireEvent.focus(screen.getByRole("link", { name: new RegExp(`^${shortName(third)}`) }));
+    expect(open()).toHaveTextContent(third.highlight);
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(open()).toHaveTextContent(third.highlight);
   });
 
-  it("opens the project page, links to its site and marks work in progress", () => {
-    render(<FeaturedProjectsCard projects={projects} />);
+  it("goes to each project on it, to all of them and to the one being built", () => {
+    render(<ProjectsCard />);
 
-    expect(screen.getByRole("heading", { name: /Project One\s*WIP/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Abrir site: Project One" })).toHaveAttribute("href", "https://one.test/");
-    expect(screen.getByRole("link", { name: /Ver projeto/ })).toHaveAttribute("href", "/projects/one");
-  });
-
-  // jsdom lays nothing out. On a phone the text gives the card its height, so the card only stays
-  // the same from slide to slide while it holds the text of all of them.
-  it("holds the place of every slide's text on a phone, out of sight and of screen readers", () => {
-    const { container } = render(<FeaturedProjectsCard projects={projects} />);
-
-    const held = [...container.querySelectorAll<HTMLElement>("[aria-hidden].invisible")];
-    expect(held.map((slide) => within(slide).getByRole("heading", { hidden: true }).firstChild!.textContent)).toEqual(
-      projects.map((project) => project.name)
-    );
-    for (const slide of held) expect(slide).toHaveClass("lg:hidden");
-    expect(screen.getAllByRole("heading")).toHaveLength(1);
+    for (const project of featuredProjects.slice(0, 5)) {
+      expect(screen.getByRole("link", { name: new RegExp(`^${shortName(project)}`) })).toHaveAttribute("href", `/projects/${project.id}`);
+    }
+    expect(screen.getByRole("link", { name: `ver os ${projects.length}` })).toHaveAttribute("href", "/projects");
+    expect(screen.getByRole("link", { name: /^Em desenvolvimento: / })).toHaveAttribute("href", "/games/voxel-zombie");
   });
 });
 
-describe("ResumeCard", () => {
-  it("shows the current job on the sheet and opens the resume", () => {
-    render(<ResumeCard />);
+describe("the sky of the introduction", () => {
+  it("tells the hour, the weather and the visits", async () => {
+    const { container } = render(<AboutCard visits={1217} />);
 
-    expect(screen.getByText("Engenheiro de Software III · Appmax")).toBeInTheDocument();
-    // The sheet rests in the card: it moves on hover through CSS only, and no inline
-    // transform follows the pointer.
-    const sheet = screen.getByTestId("resume-sheet");
-    fireEvent.mouseMove(sheet, { clientX: 5, clientY: 5 });
-    expect(sheet.style.transform).toBe("");
-    expect(screen.getByRole("link", { name: "Ver currículo completo" })).toHaveAttribute("href", "/resume");
+    expect(await screen.findByText(/26°C/)).toBeInTheDocument();
+    expect(screen.getByText("Chuva fraca")).toBeInTheDocument();
+    expect(screen.getByText("1.217")).toBeInTheDocument();
+    expect(container.querySelector(".home-sky")).toHaveAttribute("data-weather", "rain");
+  });
+
+  it("changes the theme when the sun is touched", () => {
+    const onToggleTheme = vi.fn();
+    render(<AboutCard visits={1217} onToggleTheme={onToggleTheme} />);
+
+    fireEvent.click(screen.getByRole("button", { name: /dia pela noite/ }));
+
+    expect(onToggleTheme).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    [null, "some"],
+    [0, "clear"],
+    [2, "some"],
+    [3, "clouds"],
+    [48, "fog"],
+    [81, "rain"],
+    [73, "clouds"],
+    [95, "storm"],
+  ])("draws for the weather code %s a sky with %s", (code, sky) => {
+    expect(skyOf(code)).toBe(sky);
+  });
+});
+
+describe("GalleryCard", () => {
+  it("opens one drawing at a time, and the one the mouse reaches at once", () => {
+    vi.useFakeTimers();
+    const { container } = render(<GalleryCard />);
+    const drawings = [...container.querySelectorAll(".drawing")];
+    const open = () => drawings.map((drawing) => drawing.getAttribute("data-open")).indexOf("true");
+
+    expect(screen.getByRole("link", { name: /Galeria/ })).toHaveAttribute("href", "/gallery");
+    act(() => vi.advanceTimersByTime(6000));
+    expect(open()).toBe(1);
+
+    fireEvent.mouseEnter(screen.getByRole("link"));
+    fireEvent.mouseEnter(drawings[4]);
+    act(() => vi.advanceTimersByTime(20_000));
+    expect(open()).toBe(4);
   });
 });
 

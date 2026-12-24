@@ -1,0 +1,114 @@
+/* The home's grid. Where each card goes comes from arrangements.ts, in --phone, --tablet and --wide.
+   On a wide screen the four rows fill it, whatever its size: past a laptop's, everything in the cards
+   grows with it, by --zoom, rather than being small print in large boxes. */
+.home-grid {
+  --zoom: 1;
+  display: grid;
+  gap: 8px;
+  grid-template-areas: var(--phone);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(90px, auto);
+}
+.home-cell { container: card / size; min-width: 0; min-height: 0; }
+/* A card lies on the sand: an edge, the light on top of it and the shadow under it. */
+.home-cell .card-hover { box-shadow: 0 0 0 1px rgb(92 66 24 / 0.2), 0 1px 1px rgb(92 66 24 / 0.2), 0 6px 14px -4px rgb(92 66 24 / 0.34); }
+.dark .home-cell .card-hover { box-shadow: 0 0 0 1px rgb(255 240 255 / 0.1), inset 0 1px 0 rgb(255 240 255 / 0.12), 0 8px 18px -4px rgb(0 0 0 / 0.7); }
+.home-cell[data-card="photos"] { position: relative; z-index: 2; }
+/* Some have a surface of their own, with the text that reads on it. */
+.home-cell[data-card="music"] { --bg-panel: #ffc9ab; --bg-field: #ffdcc8; --border-base: #f0a883; --text-sub: #5b3320; --text-faint: #6b3f2a; --accent-text: #8f2708; }
+.home-cell[data-card="steam"] { --bg-panel: #1b3147; --bg-field: #274560; --border-base: #35566f; --text-main: #ffffff; --text-sub: #c7d9e6; --text-faint: #a9c1d2; --accent-text: #7fd0f7; --accent: #66c0f4; }
+.dark .home-cell[data-card="music"] { --bg-panel: #5c2b1d; --bg-field: #74392a; --border-base: #834634; --text-sub: #f0cdbd; --text-faint: #e0b5a2; --accent-text: #ffb296; }
+.dark .home-cell[data-card="steam"] { --bg-panel: #1f3a55; --border-base: #37597a; }
+@media (min-width: 700px) {
+  .home-grid { grid-template-areas: var(--tablet); grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(188px, auto); }
+}
+@media (min-width: 1200px) {
+  .home-grid {
+    grid-template-areas: var(--wide);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    height: calc(max(100svh - 72px, 640px) / var(--zoom));
+    zoom: var(--zoom);
+  }
+}
+@media (min-width: 1480px) and (min-height: 800px) { .home-grid { --zoom: 1.08; } }
+@media (min-width: 1600px) and (min-height: 870px) { .home-grid { --zoom: 1.17; } }
+@media (min-width: 1750px) and (min-height: 930px) { .home-grid { --zoom: 1.27; } }
+@media (min-width: 1880px) and (min-height: 1000px) { .home-grid { --zoom: 1.36; } }
+@media (min-width: 2100px) and (min-height: 1110px) { .home-grid { --zoom: 1.52; } }
+@media (min-width: 2350px) and (min-height: 1230px) { .home-grid { --zoom: 1.7; } }
+@media (min-width: 2500px) and (min-height: 1310px) { .home-grid { --zoom: 1.82; } }
+@media (min-width: 3000px) and (min-height: 1580px) { .home-grid { --zoom: 2.2; } }
+@media (min-width: 3700px) and (min-height: 1950px) { .home-grid { --zoom: 2.75; } }
+
+/* What a card shows only when it has the height for it. */
+.home-tall, .home-second-row { display: none; }
+@container card (min-height: 260px) {
+  .home-tall { display: revert; }
+  .home-second-row { display: flex; }
+}
+
+/* With the height of two cards the calendar gets the whole width, under the numbers. */
+@container card (min-height: 320px) {
+  .github-body { flex-direction: column; gap: 12px; }
+  .github-words { width: auto; display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 6px 8px; }
+  .github-words > * { margin: 0; }
+  .github-words > :first-child { grid-column: 1 / 3; }
+  .github-words > :nth-child(4) { grid-area: 1 / 3; justify-self: end; }
+  .github-totals { display: flex; gap: 12px; }
+  .github-totals > * { margin: 0; }
+  .github-calendar { flex: none; }
+}
+
+/* ── The sky over Porto Alegre: by day in the light theme, at night in the dark one ── */
+.home-sky {
+  --ink: #1c1633;
+  --ink-soft: #35304f;
+  --sky-top: #7cc7ec;
+  --sky-low: #c9ecf2;
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  color: var(--ink);
+  background: linear-gradient(var(--sky-top), var(--sky-low));
+}
+.home-sky[data-weather="clouds"] { --sky-top: #a9c6d6; --sky-low: #dbe8ec; }
+.home-sky:is([data-weather="fog"], [data-weather="rain"], [data-weather="storm"]) { --sky-top: #a3b6c6; --sky-low: #d3dee4; }
+.dark .home-sky { --ink: #fff3e0; --ink-soft: #d9d0da; --sky-top: #0f1537; --sky-low: #2b335f; }
+.dark .home-sky:is([data-weather="clouds"], [data-weather="fog"], [data-weather="rain"], [data-weather="storm"]) { --sky-top: #161a30; --sky-low: #333951; }
+.home-sun { position: absolute; border-radius: 50%; background: #fff3b8; box-shadow: 0 0 0 10px #fff3b855, 0 0 46px 18px #fff3b866; }
+.dark .home-sun { background: radial-gradient(circle at 34% 36%, #dccfae 0 14%, transparent 15%), radial-gradient(circle at 64% 64%, #dccfae 0 18%, transparent 19%), #f7edd3; box-shadow: 0 0 40px 6px #f7edd333; }
+.home-stars { position: absolute; inset: 0 0 35%; display: none; background: radial-gradient(circle, #fff 1px, transparent 1.5px) 20px 30px / 93px 71px, radial-gradient(circle, #ffe7b8 1.2px, transparent 1.8px) 60px 12px / 131px 97px; opacity: 0.7; }
+.dark .home-sky:is([data-weather="clear"], [data-weather="some"]) .home-stars { display: block; }
+.home-cloud { position: absolute; width: 34%; max-width: 150px; fill: #fff; opacity: 0.75; animation: home-drift 26s ease-in-out infinite alternate; }
+.home-cloud:nth-of-type(2) { animation-duration: 34s; animation-direction: alternate-reverse; }
+.home-cloud:nth-of-type(3) { animation-duration: 41s; }
+.dark .home-cloud { opacity: 0.12; }
+.home-sky[data-weather="clear"] .home-cloud { display: none; }
+.home-sky[data-weather="some"] .home-cloud:nth-of-type(n + 2) { display: none; }
+@keyframes home-drift { from { transform: translateX(-14%); } to { transform: translateX(22%); } }
+.home-rain { position: absolute; inset: -40px 0 0; display: none; opacity: 0.5; background: linear-gradient(105deg, transparent 48%, var(--ink-soft) 48% 52%, transparent 52%) 0 0 / 26px 40px; mask: repeating-linear-gradient(#000 0 9px, transparent 9px 40px); animation: home-rain 0.7s linear infinite; }
+.home-sky:is([data-weather="rain"], [data-weather="storm"]) .home-rain { display: block; }
+@keyframes home-rain { from { transform: translateY(0); } to { transform: translateY(40px); } }
+
+/* ── The introduction on the beach ── */
+.home-shore { position: absolute; inset: auto 0 0; height: 40%; }
+.home-sea { position: absolute; inset: 0 -60px 0 0; background: #2ba6bd; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='13' viewBox='0 0 120 13'%3E%3Cpath d='M0 6C20-1 40-1 60 6s40 7 60 0v7H0z'/%3E%3C/svg%3E") 0 0 / 120px 13px repeat-x, linear-gradient(#000 0 0) 0 12px / 100% 100% no-repeat; animation: home-sea 7s ease-in-out infinite alternate; }
+.home-sea + .home-sea { top: 11px; background: #1593ab; animation-duration: 5s; animation-direction: alternate-reverse; }
+.dark .home-sea { background: #1b3a5c; }
+.dark .home-sea + .home-sea { background: #12294a; }
+@keyframes home-sea { from { transform: translateX(-40px); } to { transform: translateX(0); } }
+.home-sand { position: absolute; inset: auto 0 0; height: 64%; background: #f0c988; border-radius: 50% 50% 0 0 / 14px 14px 0 0; scale: 1.12 1; }
+.dark .home-sand { background: #54465f; }
+.about-crab { position: absolute; right: 4%; bottom: 4%; width: 31%; max-width: 170px; translate: calc((var(--glow-x, 50%) - 50%) * 0.3) 0; transition: translate 0.45s ease-out; cursor: pointer; }
+.about .home-sea { transition: translate 0.8s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.about:hover .home-sea { translate: 0 -9px; }
+.about:hover .home-sea + .home-sea { translate: 0 -5px; }
+@media (min-width: 700px) {
+  .about-crab { width: 26%; }
+  .about-story { max-width: min(296px, 69cqw); }
+}
+.about-now { position: absolute; right: 60px; top: 14px; font-size: 11px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--ink-soft); }
+
+@media (prefers-reduced-motion: reduce) { .home-cloud, .home-rain, .home-sea { animation: none; } .about-crab, .about .home-sea { translate: none !important; transition: none; } }

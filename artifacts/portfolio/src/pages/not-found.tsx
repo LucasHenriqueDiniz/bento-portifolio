@@ -1,11 +1,13 @@
-import { AlertCircle } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import SEO from "@/components/SEO";
 import SiteHeader from "@/components/SiteHeader";
+import { Decor } from "@/components/beach/Decor";
+import { Scene } from "@/components/beach/Scene";
+import { Crab } from "@/components/crab/Crab";
 import { useTheme } from "@/hooks/useTheme";
 
-/** Any address without a page, and also a project that does not exist (project-detail.tsx). */
+/** Any address without a page, and also a project that does not exist (projects.tsx). */
 export default function NotFound() {
   const { t } = useTranslation("common");
   const { isDark, toggleTheme } = useTheme();
@@ -13,29 +15,28 @@ export default function NotFound() {
   return (
     <>
       <SEO title={t("seo.notFound.title")} url={null} noindex />
-      <div className="min-h-screen bg-canvas text-main transition-colors duration-300">
-        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} />
+      <div className="beach beach-lost">
+        <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onBeach />
 
-        <main className="flex min-h-screen items-center justify-center px-4 pt-14">
-          <div className="w-full max-w-md rounded-2xl border border-base bg-panel p-6">
-            <div className="flex items-start gap-2">
-              <AlertCircle className="h-8 w-8 shrink-0 text-brand" aria-hidden />
-              <h1 className="text-2xl font-bold">{t("notFound.title")}</h1>
-            </div>
-            <p className="mt-4 text-sm text-sub">{t("notFound.message")}</p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              <Link
-                href="/"
-                className="rounded-lg border border-transparent bg-brand px-4 py-2 text-[13px] font-bold text-on-brand transition-colors hover:bg-brand-hover"
-              >
+        <main>
+          <Scene />
+          <div className="beach-lost-text">
+            <h1 className="beach-title">{t("notFound.title")}</h1>
+            <p className="beach-line">{t("notFound.message")}</p>
+            <div className="beach-actions">
+              <Link href="/" className="beach-button">
                 {t("notFound.home")}
               </Link>
-              <Link
-                href="/projects"
-                className="rounded-lg border border-base px-4 py-2 text-[13px] font-bold transition-colors hover:bg-panel-hover"
-              >
+              <Link href="/projects" className="beach-button beach-button-quiet">
                 {t("notFound.projects")}
               </Link>
+            </div>
+          </div>
+          <div className="beach-sand" aria-hidden="true">
+            <Decor kind="palm" className="beach-lost-palm" />
+            <div className="beach-dune" />
+            <div className="beach-lost-crab">
+              <Crab alive mood="lost" />
             </div>
           </div>
         </main>

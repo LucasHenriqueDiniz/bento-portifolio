@@ -4,88 +4,75 @@ import { HelmetProvider } from "react-helmet-async";
 import "@/i18n";
 import Home from "./home";
 
-const music = vi.hoisted(() => ({ track: false, artists: false, tracks: false, isLoading: false }));
+type Answer = { data: unknown; isLoading: boolean };
+const answers = vi.hoisted(() => ({ current: {} as Record<string, { data: unknown; isLoading: boolean }> }));
 
-// Only the grid is under test: the cards are empty, named after what they are, and nothing is fetched.
+// Only the grid is under test: the cards are empty and nothing is fetched.
 vi.mock("@/components/home", async (importOriginal) =>
-  Object.fromEntries(Object.keys(await importOriginal<object>()).map((name) => [name, () => <i data-card={name} />]))
+  Object.fromEntries(Object.keys(await importOriginal<object>()).map((name) => [name, () => null]))
 );
-vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) => ({
-  ...Object.fromEntries(
-    Object.keys(await importOriginal<object>()).map((name) => [name, () => (name === "useVisitorCount" ? 0 : {})])
-  ),
-  useGetNowPlaying: () => ({ isLoading: music.isLoading, data: music.track ? { track: "Tourniquet" } : null }),
-  useGetTopArtists: () => ({ isLoading: music.isLoading, data: music.artists ? [{ name: "Evanescence" }] : undefined }),
-  useGetTopTracks: () => ({ isLoading: music.isLoading, data: music.tracks ? [{ name: "Tourniquet" }] : undefined }),
-}));
+vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) =>
+  Object.fromEntries(
+    Object.keys(await importOriginal<object>()).map((name) => [
+      name,
+      () => (name === "useVisitorCount" ? 0 : (answers.current[name] ?? { data: undefined, isLoading: false })),
+    ])
+  )
+);
 
-const GAP = 8; // gap-2
-const ROWS = 8; // lg:grid-rows-8
-const COLS = 6; // lg:grid-cols-6
+const ALL: Record<string, Answer> = {
+  useGetNowPlaying: { data: { track: "Tourniquet" }, isLoading: false },
+  useGetTopArtists: { data: [{ name: "Evanescence" }], isLoading: false },
+  useGetTopTracks: { data: [{ name: "Tourniquet" }], isLoading: false },
+  useGetSteamDataCached: { data: { recentGames: [{ name: "Hades" }] }, isLoading: false },
+  useGetLastWorkoutCached: { data: { exercises: [{ name: "Squat" }] }, isLoading: false },
+  useGetWowCharacterCached: { data: { name: "Pequeno" }, isLoading: false },
+};
+const NOTHING: Answer = { data: null, isLoading: false };
+const WAITING: Answer = { data: undefined, isLoading: true };
 
-const BOTH = { track: true, artists: true, tracks: true, isLoading: false };
-const NONE = { track: false, artists: false, tracks: false, isLoading: false };
-
-function renderGrid(answers: typeof music) {
-  Object.assign(music, answers);
+/** The cards on the page, with the sources in `changed` answering that instead. */
+function cardsWith(changed: Record<string, Answer> = {}) {
+  answers.current = { ...ALL, ...changed };
   const { container } = render(
     <HelmetProvider>
       <Home />
     </HelmetProvider>
   );
-  const grid = container.querySelector(".lg\\:grid-rows-8")!;
-  return { container, grid, cells: [...grid.children] };
+  return {
+    grid: container.querySelector<HTMLElement>(".home-grid")!,
+    names: [...container.querySelectorAll("[data-card]")].map((card) => card.getAttribute("data-card")!),
+  };
 }
 
-const numberIn = (className: string, pattern: RegExp) => Number(pattern.exec(className)?.[1] ?? 1);
+it("has no tech stack card, not even in the place of a card without data", () => {
+  const { names } = cardsWith({ useGetWowCharacterCached: NOTHING });
 
-// jsdom lays nothing out, so this reads the numbers from the classes: a cell taller than the
-// rows it spans covers the card below it, which hid links on notebook screens.
-it("keeps every card inside its rows on the shortest desktop screen", () => {
-  const { container, grid, cells } = renderGrid(BOTH);
-  const shortest = Number(/lg:h-\[max\([^\]]*,(\d+)px\)\]/.exec(grid.className)?.[1]);
-  const row = (shortest - GAP * (ROWS - 1)) / ROWS;
-
-  const heights = cells.map(({ className }) => {
-    const span = Number(/lg:row-span-(\d)/.exec(className)?.[1]);
-    return {
-      className,
-      minHeight: Number(/lg:min-h-(\d+)/.exec(className)?.[1] ?? /min-h-\[(\d+)px\]/.exec(className)?.[1]),
-      room: span * row + GAP * (span - 1),
-    };
-  });
-
-  expect(heights.length).toBeGreaterThan(0);
-  // A height of exactly one screen would leave the last row out of reach.
-  expect(container.querySelector(".min-h-screen")?.className).not.toMatch(/(^|[\s:])h-screen/);
-  expect(heights.filter(({ minHeight, room }) => !(minHeight <= room))).toEqual([]);
+  expect(names).not.toContain("wow");
+  expect(names).toHaveLength(10);
 });
 
 it.each([
-  ["both", BOTH, ["AlbumArtCard", "TopArtistsCard"]],
-  ["both, still waiting for the first answer,", { ...NONE, isLoading: true }, ["AlbumArtCard", "TopArtistsCard"]],
-  ["the track alone", { ...NONE, track: true }, ["AlbumArtCard"]],
-  ["the top lists alone", { ...BOTH, track: false }, ["TopArtistsCard"]],
-  ["none, with half of the top lists", { ...NONE, artists: true }, []],
-  ["none", NONE, []],
-])("leaves no hole in the grid with %s of the music cards", (_, answers, shown) => {
-  const { container, cells } = renderGrid(answers);
+  ["wow", { useGetWowCharacterCached: NOTHING }],
+  ["steam", { useGetSteamDataCached: { data: { recentGames: [] }, isLoading: false } }],
+  ["workout", { useGetLastWorkoutCached: NOTHING }],
+  ["music", { useGetNowPlaying: NOTHING, useGetTopArtists: NOTHING, useGetTopTracks: NOTHING }],
+])("gives the place of the %s card to another when it has nothing to show", (card, changed) => {
+  const { grid, names } = cardsWith(changed);
 
-  const desktop = Array.from({ length: ROWS * COLS }, () => 0);
-  let tablet = 0;
-  for (const { className } of cells) {
-    const col = numberIn(className, /lg:col-start-(\d)/);
-    const row = numberIn(className, /lg:row-start-(\d)/);
-    for (let r = row; r < row + numberIn(className, /lg:row-span-(\d)/); r++) {
-      for (let c = col; c < col + numberIn(className, /lg:col-span-(\d)/); c++) desktop[(r - 1) * COLS + c - 1]++;
-    }
-    // Two columns, filled in order: a wide card that does not start a row leaves a hole before it.
-    const wide = numberIn(className, /md:col-span-(\d)/);
-    if (wide === 2) expect(tablet % 2).toBe(0);
-    tablet += wide;
-  }
+  expect(names).not.toContain(card);
+  expect(grid.style.getPropertyValue("--wide")).not.toContain(card);
+});
 
-  expect([...container.querySelectorAll("[data-card]")].map((card) => card.getAttribute("data-card")).filter((name) => /AlbumArt|TopArtists/.test(name!))).toEqual(shown);
-  expect(desktop).toEqual(Array.from({ length: ROWS * COLS }, () => 1));
-  expect(tablet % 2).toBe(0);
+it("keeps the place of a card that is still waiting for its first answer", () => {
+  const { names } = cardsWith(Object.fromEntries(Object.keys(ALL).map((source) => [source, WAITING])));
+
+  expect(names).toEqual(expect.arrayContaining(["wow", "steam", "workout", "music"]));
+});
+
+it.each([
+  ["the track alone", { useGetTopArtists: NOTHING, useGetTopTracks: NOTHING }],
+  ["the top lists alone", { useGetNowPlaying: NOTHING }],
+])("has a music card with %s", (_, changed) => {
+  expect(cardsWith(changed).names).toContain("music");
 });

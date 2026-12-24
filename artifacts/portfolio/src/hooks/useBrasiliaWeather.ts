@@ -5,6 +5,8 @@ import { getCache, setCache } from "@/lib/queryCache";
 type WeatherState = {
   temperature: number | null;
   description: string;
+  /** The World Meteorological Organization's code for the weather, or null while it is not known. */
+  code: number | null;
   isLoading: boolean;
 };
 
@@ -23,11 +25,12 @@ function mapWeatherCodeToDescription(code: number, t: (key: string) => string): 
 
 export function useBrasiliaWeather() {
   const { t } = useTranslation("home");
-  const cached = getCache<{ temperature: number | null; description: string }>(CACHE_KEY);
+  const cached = getCache<Pick<WeatherState, "temperature" | "description"> & { code?: number | null }>(CACHE_KEY);
 
   const [state, setState] = useState<WeatherState>({
     temperature: cached?.temperature ?? null,
     description: cached?.description ?? t("weather.loading"),
+    code: cached?.code ?? null,
     isLoading: !cached,
   });
 
@@ -57,15 +60,15 @@ export function useBrasiliaWeather() {
         const weatherCode = data.current?.weather_code ?? -1;
         const description = mapWeatherCodeToDescription(weatherCode, t);
 
-        const next = { temperature, description, isLoading: false };
+        const next = { temperature, description, code: weatherCode, isLoading: false };
         setState(next);
-        setCache(CACHE_KEY, { temperature, description });
+        setCache(CACHE_KEY, { temperature, description, code: weatherCode });
       } catch {
         if (!isMounted) return;
 
         // Keep cached data if available, otherwise show unavailable
         setState((prev) => ({
-          temperature: prev.temperature,
+          ...prev,
           description: prev.description === t("weather.loading") ? t("weather.unavailable") : prev.description,
           isLoading: false,
         }));

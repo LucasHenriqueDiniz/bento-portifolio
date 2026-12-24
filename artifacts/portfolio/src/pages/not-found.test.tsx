@@ -6,7 +6,7 @@ import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
 import i18n from "@/i18n";
 import NotFound from "./not-found";
-import ProjectDetail from "./project-detail";
+import Projects from "./projects";
 
 const openPage = (Page: ComponentType, path: string) =>
   render(
@@ -23,7 +23,7 @@ beforeEach(async () => {
 
 describe.each([
   { address: "an address without a page", Page: NotFound, path: "/nao-existe" },
-  { address: "a project that does not exist", Page: ProjectDetail, path: "/projects/nao-existe" },
+  { address: "a project that does not exist", Page: Projects, path: "/projects/nao-existe" },
 ])("not-found page, for $address", ({ Page, path }) => {
   it.each([
     { lang: "pt", home: "Ir para o início", projects: "Ver os projetos" },

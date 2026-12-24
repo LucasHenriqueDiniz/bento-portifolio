@@ -15,30 +15,48 @@
     "clear": "Limpar"
   },
   "index": {
-    "eyebrow": "Projetos — índice completo",
     "lead": "Do experimento de fim de semana ao que está em produção agora. Clique num projeto para ver o showcase.",
     "filter": "Filtrar",
-    "featured": "Em destaque",
-    "fullArchive": "Arquivo completo",
     "empty": "Nenhum projeto encontrado.",
     "clearFilters": "Limpar filtros",
     "all": "Todos",
     "stats": {
-      "total": "Projetos",
       "live": "No ar",
       "years": "Anos de código"
-    },
-    "columns": {
-      "number": "Nº",
-      "name": "Nome",
-      "description": "Descrição",
-      "category": "Categoria",
-      "year": "Ano"
     },
     "categories": {
       "website": "Site",
       "software": "Software",
       "extension": "Extensão"
+    }
+  },
+  "beach": {
+    "nav": "Projetos na praia",
+    "map": "Ver todos",
+    "previous": "Projeto anterior",
+    "next": "Próximo projeto",
+    "showAll_one": "Ver o projeto na praia",
+    "showAll_other": "Ver os {{count}} na praia",
+    "openSite": "Abrir o site",
+    "openStore": "Google Play",
+    "openCode": "Ver o código",
+    "count": {
+      "all_one": "{{count}} projeto",
+      "all_other": "{{count}} projetos",
+      "website_one": "{{count}} site",
+      "website_other": "{{count}} sites",
+      "software_one": "{{count}} de software",
+      "software_other": "{{count}} de software",
+      "extension_one": "{{count}} extensão",
+      "extension_other": "{{count}} extensões",
+      "query_one": "{{count}} com “{{query}}”",
+      "query_other": "{{count}} com “{{query}}”"
+    },
+    "kinds": {
+      "all": "Todos os tipos",
+      "website": "Só sites",
+      "software": "Só software",
+      "extension": "Só extensões"
     }
   }
 }

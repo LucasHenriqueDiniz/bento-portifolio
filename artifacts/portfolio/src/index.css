@@ -1,5 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./components/crab/crab.css";
+@import "./components/beach/beach.css";
+@import "./components/beach/postcard.css";
+@import "./components/home/home.css";
+@import "./components/home/cards.css";
 @plugin "@tailwindcss/typography";
 
 /* Arial with the measures of Inter: the text shows before Inter arrives, and must not move when it
@@ -114,38 +119,38 @@
   --accent-hover: #C96A50;
   --accent-subtle: rgba(224, 122, 95, 0.10);
   --accent-glow: 224, 122, 95;
-  /* The accent is 2.7:1 on the canvas, too faint for text: this is the same hue, darker */
-  --accent-text: #B83C14;
+  /* The accent is too faint for text on the canvas: this is the same hue, darker */
+  --accent-text: #A33510;
   --text-on-accent: #111111;
 
-  /* Backgrounds */
-  --bg-canvas: #f5f5f5;
+  /* Backgrounds: cards on the sand of the beach */
+  --bg-canvas: #e5d8c1;
   --bg-panel: #ffffff;
-  --bg-panel-hover: #fafafa;
+  --bg-panel-hover: #fbf7f0;
   --bg-elevated: #ffffff;
-  --bg-field: #fafafa;
-  --bg-header: rgba(255, 255, 255, 0.85);
+  --bg-field: #f7f2e9;
+  --bg-header: rgba(255, 253, 249, 0.88);
   --bg-overlay: rgba(0, 0, 0, 0.5);
   --bg-inverse: #0d0d0d;
 
   /* Borders */
-  --border-base: #ebebeb;
+  --border-base: #e4d9c7;
   --border-ghost: rgba(0, 0, 0, 0.06);
-  --border-hover: #ddd;
+  --border-hover: #cfc1a9;
   --border-inverse: #282828;
 
   /* Text, from strongest to weakest. The weakest still has 4.5:1 on the canvas (WCAG AA) */
   --text-main: #111111;
-  --text-sub: #555555;
-  --text-faint: #666666;
-  --text-placeholder: #707070;
+  --text-sub: #4f4a43;
+  --text-faint: #5f584e;
+  --text-placeholder: #635c51;
   --text-inverse: #eeeeee;
 
   /* Status, used as text */
-  --status-completed: #15803d;
-  --status-progress: #a16207;
-  --status-experimental: #7c3aed;
-  --status-discontinued: #c81e1e;
+  --status-completed: #166534;
+  --status-progress: #804a0b;
+  --status-experimental: #6d28d9;
+  --status-discontinued: #b01a1a;
 
   /* Legacy shadcn tokens (kept for compatibility) */
   --button-outline: rgba(0,0,0, .08);
@@ -154,7 +159,7 @@
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .06);
 
-  --background: 0 0% 96%;
+  --background: 38 41% 83%;
   --foreground: 0 0% 7%;
   --border: 0 0% 92%;
   --card: 0 0% 100%;
@@ -221,27 +226,27 @@
   --accent-glow: 255, 122, 92;
   --accent-text: #FF7A5C;
 
-  /* Backgrounds */
-  --bg-canvas: #0d0d0d;
-  --bg-panel: #181818;
-  --bg-panel-hover: #1f1f1f;
-  --bg-elevated: #222222;
-  --bg-field: #1a1a1a;
-  --bg-header: rgba(13, 13, 13, 0.85);
+  /* Backgrounds: the same beach at night */
+  --bg-canvas: #0d0a14;
+  --bg-panel: #221e2b;
+  --bg-panel-hover: #2a2534;
+  --bg-elevated: #2d2838;
+  --bg-field: #1a1622;
+  --bg-header: rgba(17, 13, 26, 0.88);
   --bg-overlay: rgba(0, 0, 0, 0.7);
   --bg-inverse: #ffffff;
 
   /* Borders */
-  --border-base: #282828;
+  --border-base: #3a3447;
   --border-ghost: rgba(255, 255, 255, 0.06);
-  --border-hover: #333333;
+  --border-hover: #4c455b;
   --border-inverse: #ebebeb;
 
   /* Text */
   --text-main: #eeeeee;
-  --text-sub: #aaaaaa;
-  --text-faint: #8c8c8c;
-  --text-placeholder: #828282;
+  --text-sub: #b5afbd;
+  --text-faint: #9892a2;
+  --text-placeholder: #928c9c;
   --text-inverse: #111111;
 
   /* Status, used as text */
@@ -256,7 +261,7 @@
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  --background: 0 0% 4%;
+  --background: 258 33% 6%;
   --foreground: 0 0% 98%;
   --border: 0 0% 12%;
   --card: 0 0% 6%;
@@ -386,13 +391,6 @@
   animation: status-pulse 2s ease infinite;
 }
 
-/* ── Equalizer bars ── */
-@keyframes eq-bar {
-  0%, 100% { transform: scaleY(0.3); }
-  50%       { transform: scaleY(1); }
-}
-.eq-bar { transform-origin: bottom; animation: eq-bar var(--dur, 0.8s) ease-in-out infinite; }
-
 /* ── Slide up ── */
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(16px); }
@@ -407,12 +405,12 @@
 }
 .sk {
   border-radius: 6px;
-  background: linear-gradient(90deg, #e8e8e8 25%, #f2f2f2 50%, #e8e8e8 75%);
+  background: linear-gradient(90deg, #ece4d8 25%, #f6f1e9 50%, #ece4d8 75%);
   background-size: 800px 100%;
   animation: sk-shimmer 1.5s infinite linear;
 }
 .dark .sk {
-  background: linear-gradient(90deg, #252525 25%, #2d2d2d 50%, #252525 75%);
+  background: linear-gradient(90deg, #2b2635 25%, #352f41 50%, #2b2635 75%);
   background-size: 800px 100%;
   animation: sk-shimmer 1.5s infinite linear;
 }
@@ -489,19 +487,6 @@
 }
 
 /* ── CTA shimmer overlay ── */
-/* Visits board (VisitsCard): a tile's digit drops in like a flap; backdrop dots blink. */
-@keyframes flap-digit {
-  from { transform: perspective(60px) rotateX(-80deg); opacity: 0.4; }
-  to { transform: perspective(60px) rotateX(0); opacity: 1; }
-}
-.flap-digit { display: inline-block; transform-origin: 50% 0; animation: flap-digit 0.07s ease-out both; }
-@keyframes visit-blip {
-  0%, 70%, 100% { opacity: 0; transform: scale(0.6); }
-  78% { opacity: 1; transform: scale(1.5); box-shadow: 0 0 10px rgba(var(--accent-glow), 0.9); }
-  90% { opacity: 0.5; transform: scale(1); }
-}
-.visit-blip { opacity: 0; animation: visit-blip 5s ease-in-out infinite; }
-
 /* GitHub calendar (GitHubCard): cells pop in column by column; today's breathes. */
 @keyframes gh-cell-in {
   from { opacity: 0; transform: scale(0.3); }
@@ -515,12 +500,6 @@
 .gh-cell-today { animation: gh-cell-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both, gh-cell-today 2.4s ease-in-out 1s infinite; }
 @media (prefers-reduced-motion: reduce) {
   .gh-cell, .gh-cell-today { animation: none; }
-}
-
-/* Featured-project progress bar: one animation per slide (see FeaturedProjectsCard). */
-@keyframes project-progress {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
 }
 
 @keyframes cta-shimmer-move {
@@ -608,15 +587,20 @@
     box-shadow: none !important;
     background: white !important;
     color: black !important;
+    zoom: 0.85; /* On the screen the letters are larger than paper needs. */
   }
 
-  section,
   article,
   .resume-header,
   .experience-item,
   .project-item {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  h2 {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 
   a {
@@ -634,52 +618,4 @@
     background: white !important;
     color: black !important;
   }
-}
-
-/* Album art drifting while the track plays. */
-@keyframes album-drift {
-  from { transform: scale(1.04); }
-  to { transform: scale(1.14) translate(-1.5%, -1.5%); }
-}
-.album-drift { animation: album-drift 18s ease-in-out infinite alternate; }
-
-/* A row of names sliding left, twice over so the loop has no seam. */
-@keyframes marquee-x {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-x { animation: marquee-x var(--marquee-dur, 40s) linear infinite; }
-
-@media (prefers-reduced-motion: reduce) {
-  .album-drift, .marquee-x { animation: none; }
-}
-
-/* The gallery's tiles where src/components/Masonry.tsx puts them, for before it can measure the
-   page. The number of columns and the gap are the ones it uses. */
-.masonry-still { --cols: 1; height: var(--h1); }
-.masonry-still > * {
-  --col: var(--c1);
-  --top: var(--y1);
-  top: 0;
-  left: 0;
-  width: calc((100% - 16px * (var(--cols) - 1)) / var(--cols));
-  /* A percentage here is of the tile's own width. gsap moves the tiles with transform too, so the
-     layout does not shift when it takes over. */
-  transform: translate(calc(var(--col) * (100% + 16px)), var(--top));
-}
-@media (min-width: 400px) {
-  .masonry-still { --cols: 2; height: var(--h2); }
-  .masonry-still > * { --col: var(--c2); --top: var(--y2); }
-}
-@media (min-width: 600px) {
-  .masonry-still { --cols: 3; height: var(--h3); }
-  .masonry-still > * { --col: var(--c3); --top: var(--y3); }
-}
-@media (min-width: 1000px) {
-  .masonry-still { --cols: 4; height: var(--h4); }
-  .masonry-still > * { --col: var(--c4); --top: var(--y4); }
-}
-@media (min-width: 1500px) {
-  .masonry-still { --cols: 5; height: var(--h5); }
-  .masonry-still > * { --col: var(--c5); --top: var(--y5); }
 }
