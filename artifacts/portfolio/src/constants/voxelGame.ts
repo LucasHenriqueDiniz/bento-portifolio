@@ -11,6 +11,16 @@ export interface Localized {
 /** The folder of the pictures, under public/. */
 export const GAME_PICTURES = "/games/voxel-zombie";
 
+/**
+ * Something to show of the game, by the names of its files in that folder: `<still>.webp` and, if it moves,
+ * `<film>.mp4`, which begins at the still. `tall` is for one that also has both cut for a phone, ending in `-pe`.
+ */
+export interface Take {
+  still: string;
+  film?: string;
+  tall?: boolean;
+}
+
 export const voxelGame = {
   /** The page's path. It does not carry the name, so it survives the naming. */
   path: "/games/voxel-zombie",
@@ -19,8 +29,12 @@ export const voxelGame = {
   hasFinalName: false,
   /** Rough share of the way to a playable demo, shown as the bar on the home card. */
   progress: 10,
-  /** What a link preview shows. */
+  /** What a link preview shows. With no gore, as the top and the home card. */
   cover: `${GAME_PICTURES}/capa.jpg`,
+  /** Behind the name, at the top of the page. */
+  top: { still: "topo", film: "topo", tall: true } as Take,
+  /** On the home card. */
+  card: { still: "cartao", film: "cartao" } as Take,
   tagline: {
     pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço.",
     en: "First-person survival against zombies made of voxels, where every blow tears a piece off.",
@@ -39,6 +53,10 @@ export const voxelGame = {
     { id: "night", picture: "rua-noite", name: { pt: "Noite", en: "Night" } },
     { id: "snow", picture: "neve", name: { pt: "Neve", en: "Snow" } },
   ] as Array<{ id: string; picture: string; name: Localized }>,
+  /** One or two of each, side by side. */
+  gore: [{ still: "zumbis" }] as Take[],
+  cars: [{ still: "taxi" }, { still: "picape" }] as Take[],
+  houses: [{ still: "sala" }, { still: "predio" }] as Take[],
   /** What a person holds in it. */
   weapons: {
     pt: ["machado", "facão", "faca", "taco com pregos", "martelo", "marreta", "lança", "frigideira"],

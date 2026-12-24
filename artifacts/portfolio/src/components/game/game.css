@@ -1,35 +1,36 @@
-/* The page of the zombie game: cards side by side, as in the home, with a street to play on at the top. */
+/* The page of the zombie game: cards side by side, as in the home, with a street of it at the top. */
 .game { min-height: 100svh; padding-top: 56px; }
 .game main { display: grid; gap: clamp(30px, 5vw, 56px); padding: 8px 8px 24px; }
 .game section > h2, .game-end h2 { font-size: clamp(28px, 3.6vw, 46px); }
 .game section > h2 { padding: 0 clamp(8px, 1.4vw, 20px); }
 .game-lead { margin-top: 8px; padding: 0 clamp(8px, 1.4vw, 20px); font-size: 17px; color: var(--text-sub); }
 
-/* Something of the game to play with. The words leave the clicks to the street behind them. */
-.play { position: relative; display: flex; height: clamp(500px, 100svh - 130px, 960px); flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 24px; color: #fff4e4; background: #14100f; }
-.play::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(12 8 9 / 0.82), rgb(12 8 9 / 0.68) 30%, rgb(12 8 9 / 0.4) 46%, transparent 60%), linear-gradient(0deg, rgb(12 8 9 / 0.72), transparent 26%); }
-.play-words, .play-tools, .play-hits { position: relative; z-index: 1; pointer-events: none; }
-.play-words { width: min(46%, 820px); padding: clamp(22px, 3.4vw, 56px) 0 0 clamp(20px, 3.2vw, 56px); }
-.play-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
-.play-stage::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: #ff5b3d; }
-.play-stage span { font-weight: 500; color: #ddd0c0; }
-.play h1 { margin-top: 0.22em; font-size: clamp(38px, min(5.6vw, 10.5svh), 92px); }
-.play-line { margin-top: 0.8em; max-width: 34ch; font-size: clamp(16px, 1.35vw, 21px); font-weight: 500; line-height: 1.38; text-wrap: pretty; }
-.play-how { margin-top: 0.9em; max-width: 44ch; font-size: 14px; line-height: 1.45; color: #ddd0c0; text-wrap: pretty; }
-.play-tools { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 0 clamp(16px, 2vw, 28px) clamp(16px, 3.2vw, 56px); }
-.play-picks { display: flex; gap: 4px; padding: 4px; border-radius: 18px; background: rgb(16 11 12 / 0.82); pointer-events: auto; }
-.play-picks button { display: flex; min-width: 84px; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 14px; border-radius: 14px; font-size: 14px; font-weight: 700; outline: none; transition: background-color 0.2s, color 0.2s; }
-.play-picks button:hover { background: #ffffff1c; }
-.play-picks button[aria-pressed="true"] { color: #1f0d0a; background: #ffb14a; }
-.play-picks button:focus-visible { box-shadow: 0 0 0 3px #fff4e4; }
-.play-picks img { height: 34px; width: auto; image-rendering: pixelated; rotate: 32deg; transition: rotate 0.35s cubic-bezier(0.3, 1.8, 0.5, 1); }
-.play-picks button:is(:hover, [aria-pressed="true"]) img { rotate: -14deg; }
-.play-picks i { width: 20px; height: 20px; border-radius: 6px; background: linear-gradient(#2a2c4e 55%, #4a3a35 55%); }
-.play-picks i[data-place="day"] { background: linear-gradient(#a9c4d8 55%, #59616b 55%); }
-.play-picks i[data-place="inside"] { background: linear-gradient(#f3a75c 55%, #4a2140 55%); }
-.play-hits { position: absolute; right: clamp(16px, 2vw, 28px); bottom: clamp(16px, 2vw, 28px); display: flex; align-items: baseline; gap: 7px; padding: 8px 16px; border-radius: 16px; font-size: 14px; font-weight: 600; background: rgb(16 11 12 / 0.82); }
-.play-hits b { display: inline-block; font-size: 24px; font-weight: 800; font-variant-numeric: tabular-nums; animation: play-hit 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
-@keyframes play-hit { from { scale: 1.7; rotate: -10deg; color: #ff5b3d; } }
+/* A piece of the game: the still picture, and over it the film that begins at it. */
+.film { position: absolute; inset: 0; overflow: hidden; }
+.film :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film video { opacity: 0; transition: opacity 0.4s; }
+.film[data-ready] video { opacity: 1; }
+.film-stop { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; width: 44px; height: 44px; place-items: center; border-radius: 14px; color: #fff4e4; background: rgb(16 11 12 / 0.72); outline: none; transition: background-color 0.2s; }
+.film-stop:hover { background: rgb(16 11 12 / 0.92); }
+.film-stop:focus-visible { box-shadow: 0 0 0 3px #fff4e4; }
+
+/* The top: a street of the game all over it, and the name on its left. */
+.game-top { position: relative; display: flex; height: clamp(500px, 100svh - 130px, 960px); align-items: center; overflow: hidden; border-radius: 24px; color: #fff4e4; background: #14100f; }
+.game-top::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(12 8 9 / 0.84), rgb(12 8 9 / 0.68) 30%, rgb(12 8 9 / 0.34) 48%, transparent 64%); }
+.game-top .film-stop { top: auto; bottom: clamp(12px, 1.6vw, 24px); right: clamp(12px, 1.6vw, 24px); }
+.game-top-words { position: relative; z-index: 1; width: min(50%, 860px); padding: 24px 0 24px clamp(20px, 3.2vw, 56px); }
+.game-top-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }
+.game-top-stage::before { content: ""; width: 10px; height: 10px; border-radius: 2px; background: #ff5b3d; }
+.game-top-stage span { font-weight: 500; color: #ddd0c0; }
+.game-top h1 { margin-top: 0.22em; font-size: clamp(38px, min(5.6vw, 10.5svh), 92px); }
+.game-top-line { margin-top: 0.8em; max-width: 34ch; font-size: clamp(16px, 1.35vw, 21px); font-weight: 500; line-height: 1.38; text-wrap: pretty; }
+.game-top-ways { display: flex; flex-wrap: wrap; gap: 8px; margin-top: clamp(18px, 2vw, 32px); }
+.game-top-ways a { display: inline-flex; min-height: 50px; align-items: center; gap: 9px; padding: 0 20px; border-radius: 16px; font-size: 16px; font-weight: 750; color: #1f0d0a; background: #ffb14a; outline: none; transition: background-color 0.2s; }
+.game-top-ways a:hover { background: #ffc672; }
+.game-top-ways a:nth-child(2) { color: #fff4e4; background: rgb(255 244 228 / 0.2); }
+.game-top-ways a:nth-child(2):hover { background: rgb(255 244 228 / 0.32); }
+.game-top-ways a:focus-visible { box-shadow: 0 0 0 3px #fff4e4; }
+#today, #devlog { scroll-margin-top: 76px; }
 
 /* What it does today, each thing in its own card, with a picture of the game all over it. */
 .shots { display: grid; gap: 8px; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: clamp(270px, 25vw, 460px); margin-top: 18px; }
@@ -49,26 +50,55 @@
 .shot-picks button[aria-pressed="true"] { color: #1f0d0a; background: #ffb14a; }
 .shot-picks button:focus-visible { box-shadow: 0 0 0 3px #fff4e4; }
 @media (pointer: coarse) { .shot-picks button { min-height: 44px; } }
-.shot-zombies { grid-column: span 5; }
-/* They are six, and the card walks past them. */
-.shot-zombies > img { object-position: 0 0; animation: shot-past 16s ease-in-out infinite alternate; }
-@keyframes shot-past { to { object-position: 100% 0; } }
-.shot-weapons > img { object-position: 100% 0; filter: brightness(1.55); transform-origin: 80% 100%; transition: scale 0.6s, rotate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.shot-weapons:hover > img { scale: 1.08; rotate: -1.5deg; }
+.shot-cars, .shot-weapons, .shot-houses { grid-column: span 5; }
+/* The one to look at from close: two rows of the others. */
+.shot-gore { grid-column: span 7; grid-row: span 2; }
+.shot-weapons img { object-position: 100% 0; filter: brightness(1.55); transform-origin: 80% 100%; transition: scale 0.6s, rotate 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.shot-weapons:hover img { scale: 1.08; rotate: -1.5deg; }
 /* Two pictures cut along a line, which moves to the side of the mouse. */
-.shot-two > img { transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.shot-two > img:nth-child(1) { translate: -14% 0; clip-path: polygon(0 0, 74% 0, 62% 100%, 0 100%); }
-.shot-two > img:nth-child(2) { translate: 20% 0; clip-path: polygon(40.6% 0, 100% 0, 100% 100%, 28.6% 100%); }
-.shot-two:hover > img:nth-child(1) { translate: -4% 0; clip-path: polygon(0 0, 82% 0, 70% 100%, 0 100%); }
-.shot-two:hover > img:nth-child(2) { translate: 26% 0; clip-path: polygon(52.6% 0, 100% 0, 100% 100%, 40.6% 100%); }
+.shot[data-two] > .film { transition: clip-path 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.shot[data-two] > .film:nth-child(1) { translate: -14% 0; clip-path: polygon(0 0, 74% 0, 62% 100%, 0 100%); }
+.shot[data-two] > .film:nth-child(2) { translate: 20% 0; clip-path: polygon(40.6% 0, 100% 0, 100% 100%, 28.6% 100%); }
+.shot[data-two]:hover > .film:nth-child(1) { translate: -4% 0; clip-path: polygon(0 0, 82% 0, 70% 100%, 0 100%); }
+.shot[data-two]:hover > .film:nth-child(2) { translate: 26% 0; clip-path: polygon(52.6% 0, 100% 0, 100% 100%, 40.6% 100%); }
 /* The screens of the game lie on their card, whole, to be read. */
 .shot-body, .shot-map { display: grid; align-items: center; gap: 20px; padding: clamp(18px, 1.8vw, 30px); }
 .shot-body { grid-column: span 7; grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); background: #6b1f1c; }
 .shot-map { grid-column: span 5; grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); color: #2b1c10; background: #e9c98f; }
 .shot-body > .shot-words, .shot-map > .shot-words { position: static; padding: 0; background: none; }
-.shot-body > img, .shot-map > img { position: static; height: auto; border-radius: 12px; box-shadow: 0 14px 30px -8px rgb(0 0 0 / 0.55); rotate: 1.6deg; transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.shot-map > img { rotate: -2.4deg; }
-.shot:hover > :is(img[alt]:not([alt=""])) { rotate: 0deg; scale: 1.04; }
+.shot-screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; box-shadow: 0 14px 30px -8px rgb(0 0 0 / 0.55); rotate: 1.6deg; transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.shot-map .shot-screen { rotate: -2.4deg; }
+.shot:hover > .shot-screen { rotate: 0deg; scale: 1.04; }
+
+/* The diary: photos taped on a sheet of cardboard. The first entry takes a whole row, and so does what is left alone at the end. */
+.devlog { --ink: #2b1a0c; padding: clamp(20px, 2.6vw, 44px) clamp(14px, 2.6vw, 44px) clamp(26px, 3vw, 52px); border-radius: 24px; color: var(--ink); background: #dcae72; }
+.dark .devlog { background: #c4935a; }
+.game .devlog > h2 { padding: 0; }
+.devlog-lead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; font-size: 17px; font-weight: 500; }
+.devlog-entries { display: grid; gap: clamp(30px, 3vw, 52px) clamp(20px, 2.2vw, 40px); grid-template-columns: repeat(6, minmax(0, 1fr)); margin-top: clamp(26px, 2.6vw, 44px); }
+.devlog-entries > li { grid-column: span 2; }
+.devlog-entries > :is(li:first-child, li:last-child:nth-child(3n + 2)) { grid-column: 1 / -1; }
+.devlog-entries > :is(li:last-child:nth-child(3n), li:nth-last-child(2):nth-child(3n + 2)) { grid-column: span 3; }
+.entry-photo { position: relative; aspect-ratio: 16 / 9; border: solid #fff6e6; border-width: 9px 9px 14px; border-radius: 5px; background: #17120f; box-shadow: 0 10px 22px -8px rgb(54 28 6 / 0.6); rotate: -1.1deg; transition: rotate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1), translate 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.devlog-entries > li:nth-child(even) .entry-photo { rotate: 1.3deg; }
+.devlog-entries > li:nth-child(3n) .entry-photo { rotate: -0.5deg; }
+.entry:hover .entry-photo { rotate: 0deg; translate: 0 -4px; }
+/* The tape. */
+.entry-photo::after { content: ""; position: absolute; top: -24px; left: 50%; width: 104px; height: 28px; margin-left: -52px; border-radius: 2px; background: #fff3c4b8; box-shadow: 0 1px 2px rgb(54 28 6 / 0.25); rotate: -3deg; }
+.entry-words { padding: 16px 4px 0; }
+/* A stamp of the day. */
+.entry time { display: inline-flex; align-items: baseline; gap: 5px; padding: 1px 10px 2px; border: 2px solid #7c170c; border-radius: 7px; font-size: 14px; font-weight: 700; color: #671006; rotate: -2deg; }
+.entry time b { font-size: 21px; font-weight: 850; line-height: 1.2; letter-spacing: -0.02em; }
+.entry h3 { margin-top: 9px; font-size: clamp(20px, 1.55vw, 27px); font-weight: 800; line-height: 1.14; letter-spacing: -0.02em; text-wrap: balance; }
+.entry p { margin-top: 7px; max-width: 58ch; font-size: clamp(15px, 1.08vw, 17.5px); font-weight: 500; line-height: 1.46; text-wrap: pretty; }
+@media (min-width: 700px) {
+  .devlog-entries > :is(li:first-child, li:last-child:nth-child(3n + 2)) .entry { display: grid; align-items: center; gap: clamp(22px, 3vw, 56px); grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .devlog-entries > li:last-child:nth-child(3n + 2) .entry { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .devlog-entries > li:last-child:nth-child(3n + 2) .entry-photo { order: 1; }
+  .devlog-entries > :is(li:first-child, li:last-child:nth-child(3n + 2)) .entry-words { padding: 0; }
+  .devlog-entries > li:first-child h3 { font-size: clamp(26px, 2.7vw, 46px); }
+  .devlog-entries > li:first-child p { font-size: clamp(16px, 1.3vw, 21px); }
+}
 
 /* The way there: a street, with a sign for each step. */
 .road { position: relative; height: clamp(300px, 26vw, 560px); margin-top: 16px; overflow: hidden; border-radius: 22px; color: #fff; background: #4a5059; }
@@ -126,17 +156,14 @@
 .to-check { display: inline-block; padding: 1px 8px; white-space: nowrap; border: 2px dashed #5e4300; border-radius: 7px; font-size: 13px; font-weight: 700; color: #2b1f00; background: #ffe14d; }
 
 @media (max-width: 899px) {
-  .play { height: clamp(560px, 100svh - 84px, 820px); }
-  .play::after { background: linear-gradient(180deg, rgb(12 8 9 / 0.84), rgb(12 8 9 / 0.7) 38%, transparent 58%), linear-gradient(0deg, rgb(12 8 9 / 0.7), transparent 34%); }
-  .play-words { width: auto; padding: 20px 18px 0; }
-  .play h1 { font-size: clamp(33px, 9.6vw, 60px); }
-  .play-line { max-width: 40ch; }
-  .play-tools { gap: 6px; padding: 0 8px 8px; }
-  .play-picks { flex: 1 1 340px; border-radius: 16px; }
-  .play-picks button { flex: 1; min-width: 0; padding: 0 6px; gap: 6px; }
-  .play-hits { top: 50%; right: 8px; bottom: auto; padding: 5px 12px; }
+  .game-top { height: clamp(560px, 100svh - 84px, 820px); align-items: flex-start; }
+  .game-top::after { background: linear-gradient(180deg, rgb(12 8 9 / 0.86), rgb(12 8 9 / 0.72) 44%, transparent 72%); }
+  .game-top-words { width: auto; padding: 22px 18px 0; }
+  .game-top h1 { font-size: clamp(33px, 9.6vw, 60px); }
+  .game-top-line { max-width: 40ch; }
   .shots { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; }
   .shot { grid-column: auto; min-height: 320px; }
+  .shot-gore { grid-row: auto; min-height: 420px; }
   .shot-body, .shot-map { grid-template-columns: minmax(0, 1fr); min-height: 0; }
   .road { height: 330px; }
   .road ol { grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, auto); align-content: start; gap: 8px; padding: 14px; }
@@ -146,9 +173,13 @@
   .road-note { margin: 0; }
   .road-walkers { --much: 1.45; bottom: 5%; left: auto; right: 34px; }
   .state { grid-template-columns: minmax(0, 1fr); }
+  .devlog-entries { grid-template-columns: minmax(0, 1fr); }
+  .devlog-entries > li:nth-child(n) { grid-column: auto; }
 }
 @media (min-width: 700px) and (max-width: 899px) {
   .shots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .shot-skies, .shot-body, .shot-map { grid-column: 1 / -1; }
+  .shot-skies, .shot-gore, .shot-body, .shot-map { grid-column: 1 / -1; }
   .shot-body, .shot-map { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr); }
+  .devlog-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .devlog-entries > :is(li:first-child, li:last-child:nth-child(even)) { grid-column: 1 / -1; }
 }

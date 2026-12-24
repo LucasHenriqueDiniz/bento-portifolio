@@ -1,7 +1,0 @@
-/* A street of the game, to hit: the still picture first, and the one that moves over it. */
-.zombie-stage { position: absolute; inset: 0; overflow: hidden; background: #14100f; }
-.zombie-stage img, .zombie-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.zombie-stage canvas { opacity: 0; transition: opacity 0.35s; }
-.zombie-stage[data-ready] canvas { opacity: 1; }
-.zombie-stage button { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: pan-y; outline: none; -webkit-tap-highlight-color: transparent; }
-.zombie-stage button:focus-visible { box-shadow: inset 0 0 0 3px #ffd45e; border-radius: inherit; }

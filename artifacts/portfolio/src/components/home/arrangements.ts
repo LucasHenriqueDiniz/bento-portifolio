@@ -10,7 +10,7 @@ export const CARDS = {
   N: "anime",
   E: "experience",
   M: "music",
-  W: "wow",
+  Z: "game",
   G: "github",
   T: "workout",
   S: "steam",
@@ -24,14 +24,14 @@ export const MAPS = {
   wide: `
     A A P P D D
     N N P P D D
-    E E E M W W
+    E E E M Z Z
     G G T S Y Y`,
   tablet: `
     A A D D
     P P D D
     P P N N
     E E E M
-    W W G G
+    Z Z G G
     T S Y Y`,
   phone: `
     A A
@@ -47,8 +47,8 @@ export const MAPS = {
     E E
     E E
     E E
-    W W
-    W W
+    Z Z
+    Z Z
     N N
     N N
     M S
@@ -61,7 +61,7 @@ export const MAPS = {
 type Width = keyof typeof MAPS;
 
 /** Who takes the place of a card with nothing to show, by preference. Without one here, any neighbor. */
-const HEIRS: Partial<Record<Letter, string>> = { W: "D", M: "ES", S: "YM", T: "GY" };
+const HEIRS: Partial<Record<Letter, string>> = { M: "ES", S: "YM", T: "GY" };
 
 /**
  * The map without the cards in `missing`, and with no hole where they were: a row that was only theirs

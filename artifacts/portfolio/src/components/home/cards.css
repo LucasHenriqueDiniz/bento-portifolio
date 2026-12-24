@@ -342,6 +342,23 @@
 /* The days rise under the mouse, like a swell. */
 .gh-cell { position: relative; box-shadow: 0 0 0 1px var(--bg-panel); transition: scale 0.18s ease-out; }
 
+/* ── The game ── Sizes follow the card, by its own units (cqw and cqh of .home-cell). */
+.game-card { position: relative; display: block; height: 100%; overflow: hidden; border-radius: inherit; color: #fff4e4; background: #14100f; }
+.game-card:focus-visible { outline: 3px solid #fff4e4; outline-offset: -5px; }
+/* The street moves a little against the mouse, and comes closer under it. */
+.game-card .film { inset: -5%; translate: calc((50% - var(--glow-x, 50%)) * 0.07) calc((50% - var(--glow-y, 50%)) * 0.07); transition: scale 1.1s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.35s ease-out; }
+.game-card:is(:hover, :focus-visible) .film { scale: 1.07; }
+.game-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(12 8 9 / 0.86), rgb(12 8 9 / 0.66) 34%, rgb(12 8 9 / 0.3) 52%, transparent 70%); }
+.game-card-words { position: absolute; z-index: 1; inset: 0 auto 0 0; display: flex; width: 52%; flex-direction: column; justify-content: center; align-items: flex-start; padding-left: clamp(14px, 3.4cqw, 26px); }
+.game-card-status { display: flex; align-items: center; gap: 7px; font-size: clamp(11px, 6.6cqh, 13px); font-weight: 650; }
+.game-card-status::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: #ff5b3d; }
+.game-card h2 { margin-top: 0.2em; font-size: clamp(21px, min(16cqh, 6.6cqw), 42px); }
+.game-card-line { margin-top: 0.55em; font-size: clamp(12px, 7.2cqh, 15px); font-weight: 500; line-height: 1.28; text-wrap: pretty; }
+.game-card-open { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; margin-top: min(6cqh, 14px); padding: 0 14px; border-radius: 11px; font-size: 13px; font-weight: 750; color: #1f0d0a; background: #ffb14a; transition: background-color 0.2s; }
+.game-card:hover .game-card-open { background: #ffc672; }
+/* The cell does not grow with what is in it (home.css), so on a phone it is the one that says how tall. */
+@media (max-width: 699px) { .home-cell[data-card="game"] { min-height: 236px; } }
+
 /* ── The weights ── */
 .workout-bar { transform-origin: 50% 100%; }
 .workout:hover .workout-bar { animation: workout-lift 0.62s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--i) * 55ms) backwards; }
@@ -355,7 +372,7 @@
   .cover:hover { transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flip-body, .towel, .towel *, .games-pile li, .photos .polaroid, .drawing, .home-cloud, .home-sun, .wow-far, .wow-near, .record { transition-duration: 0.01ms; }
+  .flip-body, .towel, .towel *, .games-pile li, .photos .polaroid, .drawing, .home-cloud, .home-sun, .wow-far, .wow-near, .game-card .film, .record { transition-duration: 0.01ms; }
   .record-disc, .record-note, .timeline-pulse, .wow-level-up, .timeline-story, .workout-bar, .workout-weight svg { animation: none !important; }
   .wow-sheen { display: none; }
   .gh-cell { scale: none !important; }

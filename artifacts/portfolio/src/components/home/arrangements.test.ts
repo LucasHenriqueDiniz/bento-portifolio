@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CARDS, CARDS_IN_ORDER, MAPS, gridAreas, type CardName } from "./arrangements";
 
 const COLUMNS = { "--phone": 2, "--tablet": 4, "--wide": 6 };
-const CAN_BE_MISSING: CardName[] = ["music", "wow", "steam", "workout"];
+const CAN_BE_MISSING: CardName[] = ["music", "steam", "workout"];
 /** Every way the sources of the cards may fail together. */
 const FAILURES = Array.from({ length: 2 ** CAN_BE_MISSING.length }, (_, n) => CAN_BE_MISSING.filter((_, i) => n & (1 << i)));
 

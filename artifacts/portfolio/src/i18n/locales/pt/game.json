@@ -1,19 +1,13 @@
 {
   "check": "a confirmar",
   "workingTitle": "nome provisório",
-  "play": {
-    "hit": "Bater no zumbi",
-    "weapon": "Arma",
-    "place": "Lugar",
-    "axe": "Machado",
-    "machete": "Facão",
-    "sledge": "Marreta",
-    "night": "Noite",
-    "day": "Rua",
-    "inside": "De perto",
-    "how": "Clique ou toque num zumbi. Isto é uma amostra feita para o site, com as ruas do jogo de verdade.",
-    "oneHit": "golpe",
-    "hits": "golpes"
+  "film": {
+    "stop": "Parar o vídeo",
+    "play": "Continuar o vídeo"
+  },
+  "top": {
+    "devlog": "Ler o diário",
+    "today": "O que já dá para fazer"
   },
   "today": {
     "title": "O que já dá para fazer",
@@ -44,8 +38,13 @@
     "map": {
       "title": "Se achar no mapa",
       "text": "Um mapa de papel do bairro, rua por rua.",
-      "alt": "Mapa do bairro no jogo, com seis quarteirões, os nomes das ruas e os pontos de ônibus."
+      "alt": "Mapa impresso do bairro no jogo: seis quarteirões, com as lojas em cores e a linha do trem ao lado."
     }
+  },
+  "devlog": {
+    "title": "Diário de desenvolvimento",
+    "text": "O que mudou no jogo, do mais novo para o mais velho.",
+    "draft": "rascunho, falta o Lucas ler"
   },
   "status": {
     "title": "Em que pé está",

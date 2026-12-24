@@ -203,19 +203,9 @@
     "title": "Últimos commits",
     "open": "Abrir o commit {{sha}} no GitHub"
   },
-  "zombie": {
+  "game": {
     "title": "Meu jogo de zumbi",
-    "open": "Ver o jogo",
-    "hit": "Bater no zumbi",
-    "night": "Zumbis de voxel, com carne e osso por dentro. Bata nele.",
-    "day": "A cidade inteira quer você. Cada golpe arranca um pedaço.",
-    "inside": "Aponte e veja o que ele tem por dentro. Clique e bata.",
-    "chooser": {
-      "label": "Prévia: qual cartão do jogo fica no lugar do Warcraft",
-      "now": "Hoje",
-      "one": "1 Noite",
-      "two": "2 Rua",
-      "three": "3 Por dentro"
-    }
+    "line": "Sobreviver numa cidade de voxel, na chuva, na neve e no escuro.",
+    "open": "Ver o jogo"
   }
 }

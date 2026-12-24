@@ -26,7 +26,6 @@ const ALL: Record<string, Answer> = {
   useGetTopTracks: { data: [{ name: "Tourniquet" }], isLoading: false },
   useGetSteamDataCached: { data: { recentGames: [{ name: "Hades" }] }, isLoading: false },
   useGetLastWorkoutCached: { data: { exercises: [{ name: "Squat" }] }, isLoading: false },
-  useGetWowCharacterCached: { data: { name: "Pequeno" }, isLoading: false },
 };
 const NOTHING: Answer = { data: null, isLoading: false };
 const WAITING: Answer = { data: undefined, isLoading: true };
@@ -63,17 +62,10 @@ it.each([
   expect(grid.style.getPropertyValue("--wide")).not.toContain(card);
 });
 
-it("has the game in the place of Warcraft, with no need of data", () => {
-  const { grid, names } = cardsWith({ useGetWowCharacterCached: NOTHING });
-
-  expect(names).toContain("wow");
-  expect(grid.querySelector("[data-card='wow'] a")).toHaveAttribute("href", "/games/voxel-zombie");
-});
-
 it("keeps the place of a card that is still waiting for its first answer", () => {
   const { names } = cardsWith(Object.fromEntries(Object.keys(ALL).map((source) => [source, WAITING])));
 
-  expect(names).toEqual(expect.arrayContaining(["wow", "steam", "workout", "music"]));
+  expect(names).toEqual(expect.arrayContaining(["steam", "workout", "music"]));
 });
 
 it.each([

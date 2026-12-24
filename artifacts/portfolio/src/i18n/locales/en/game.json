@@ -1,19 +1,13 @@
 {
   "check": "to confirm",
   "workingTitle": "working title",
-  "play": {
-    "hit": "Hit the zombie",
-    "weapon": "Weapon",
-    "place": "Place",
-    "axe": "Axe",
-    "machete": "Machete",
-    "sledge": "Sledge",
-    "night": "Night",
-    "day": "Street",
-    "inside": "Up close",
-    "how": "Click or tap a zombie. This is a sample made for the site, with the streets of the real game.",
-    "oneHit": "blow",
-    "hits": "blows"
+  "film": {
+    "stop": "Stop the video",
+    "play": "Play the video"
+  },
+  "top": {
+    "devlog": "Read the devlog",
+    "today": "What you can do already"
   },
   "today": {
     "title": "What you can do already",
@@ -44,8 +38,13 @@
     "map": {
       "title": "Find your way on the map",
       "text": "A paper map of the neighborhood, street by street.",
-      "alt": "Map of the neighborhood in the game, with six blocks, the names of the streets and the bus stops."
+      "alt": "Printed map of the neighborhood in the game: six blocks, with the shops in color and the train line beside them."
     }
+  },
+  "devlog": {
+    "title": "Devlog",
+    "text": "What changed in the game, from the newest to the oldest.",
+    "draft": "draft, not read by Lucas yet"
   },
   "status": {
     "title": "Where it stands",

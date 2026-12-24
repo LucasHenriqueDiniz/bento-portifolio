@@ -4,7 +4,8 @@ import { HelmetProvider } from "react-helmet-async";
 import fs from "node:fs";
 import path from "node:path";
 import i18n from "@/i18n";
-import { voxelGame } from "@/constants/voxelGame";
+import { DEVLOG } from "@/constants/devlog";
+import { GAME_PICTURES, voxelGame } from "@/constants/voxelGame";
 import VoxelGamePage from "./voxel-game";
 
 beforeEach(async () => {
@@ -39,14 +40,20 @@ describe("voxel game page", () => {
     expect(files.filter((file) => !fs.existsSync(path.resolve(__dirname, "../../public", `.${file}`)))).toEqual([]);
   });
 
-  it("changes the weapon and the place", () => {
-    const { container } = renderPage();
-    const weapons = screen.getByRole("group", { name: "Arma" });
-    fireEvent.click(within(weapons).getByRole("button", { name: "Marreta" }));
-    expect(within(weapons).getByRole("button", { pressed: true })).toHaveTextContent("Marreta");
+  it("shows only films that exist", () => {
+    const films = [voxelGame.top, voxelGame.card, ...voxelGame.gore, ...voxelGame.cars, ...voxelGame.houses, ...DEVLOG.map(({ picture }) => picture)]
+      .flatMap(({ film, tall }) => (film ? (tall ? [film, `${film}-pe`] : [film]) : []));
 
-    fireEvent.click(screen.getByRole("button", { name: "De perto" }));
-    expect(container.querySelector(".zombie-stage")).toHaveAttribute("data-stage", "inside");
+    expect(films.filter((film) => !fs.existsSync(path.resolve(__dirname, "../../public", `.${GAME_PICTURES}/${film}.mp4`)))).toEqual([]);
+  });
+
+  it("tells what changed from the newest to the oldest, with the day of each", () => {
+    renderPage();
+    const diary = screen.getByRole("region", { name: "Diário de desenvolvimento" });
+
+    expect(within(diary).getAllByRole("heading", { level: 3 }).map((title) => title.textContent)).toEqual(DEVLOG.map(({ title }) => title.pt));
+    expect(within(diary).getAllByRole("article")[0]).toHaveTextContent("24 dez 2026");
+    expect(DEVLOG.map(({ date }) => date)).toEqual(DEVLOG.map(({ date }) => date).sort().reverse());
   });
 
   it("keeps the sky that was picked", () => {

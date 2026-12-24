@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/i18n";
 import { AboutCard } from "./AboutCard";
 import { GalleryCard } from "./GalleryCard";
+import { GameCard } from "./GameCard";
 import { ProjectsCard } from "./ProjectsCard";
 import { skyOf } from "./Sky";
 import { WowCard, raceBackdropUrl } from "./WowCard";
@@ -129,6 +130,16 @@ describe("GalleryCard", () => {
     fireEvent.mouseEnter(drawings[4]);
     act(() => vi.advanceTimersByTime(20_000));
     expect(open()).toBe(4);
+  });
+});
+
+describe("GameCard", () => {
+  it("leads to the page of the game, with a picture that asks for nothing until the mouse comes", () => {
+    const { container } = render(<GameCard />);
+
+    expect(screen.getByRole("link", { name: /Meu jogo de zumbi/ })).toHaveAttribute("href", "/games/voxel-zombie");
+    expect(container.querySelector("img")).toHaveAttribute("src", "/games/voxel-zombie/cartao.webp");
+    expect(container.querySelector("video")).toBeNull();
   });
 });
 

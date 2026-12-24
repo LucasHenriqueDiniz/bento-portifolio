@@ -6,6 +6,7 @@ export { ExperienceCard } from "./ExperienceCard";
 export { MyAnimeListCard } from "./MyAnimeListCard";
 export { PolaroidStack } from "./PolaroidStack";
 export { GalleryCard } from "./GalleryCard";
+export { GameCard } from "./GameCard";
 export { MusicCard } from "./MusicCard";
 export { SteamCard } from "./SteamCard";
 export { WorkoutCard } from "./WorkoutCard";

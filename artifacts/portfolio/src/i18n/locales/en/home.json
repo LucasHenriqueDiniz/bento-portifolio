@@ -203,19 +203,9 @@
     "title": "Latest commits",
     "open": "Open commit {{sha}} on GitHub"
   },
-  "zombie": {
+  "game": {
     "title": "My zombie game",
-    "open": "See the game",
-    "hit": "Hit the zombie",
-    "night": "Zombies made of voxels, with flesh and bone inside. Hit it.",
-    "day": "The whole city wants you. Every blow tears a piece off.",
-    "inside": "Point at it and see what is inside. Click to hit.",
-    "chooser": {
-      "label": "Preview: which card of the game takes the place of Warcraft",
-      "now": "Today",
-      "one": "1 Night",
-      "two": "2 Street",
-      "three": "3 Inside"
-    }
+    "line": "Survive in a city made of voxels, in the rain, the snow and the dark.",
+    "open": "See the game"
   }
 }

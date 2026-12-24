@@ -12,7 +12,6 @@ import {
   useGetLastWorkoutCached,
   useGetStatsCached,
   useGetMalDataCached,
-  useGetWowCharacterCached,
   useGetRecentCommitsCached,
   useVisitorCount,
 } from "@/hooks/usePortfolioQueries";
@@ -20,6 +19,7 @@ import {
   AboutCard,
   ExperienceCard,
   GalleryCard,
+  GameCard,
   GitHubCard,
   MusicCard,
   MyAnimeListCard,
@@ -28,7 +28,6 @@ import {
   SteamCard,
   WorkoutCard,
 } from "@/components/home";
-import { WowPlace } from "@/components/home/place/WowPlace";
 import { CARDS_IN_ORDER, gridAreas, type CardName } from "@/components/home/arrangements";
 import { BentoSection } from "@/components/BentoSection";
 import { CardGlowProvider } from "@/components/CardGlowContext";
@@ -52,7 +51,6 @@ export default function Home() {
   const { data: workout, isLoading: loadingWorkout } = useGetLastWorkoutCached();
   const { data: stats, isLoading: loadingStats } = useGetStatsCached();
   const { data: mal, isLoading: loadingMal } = useGetMalDataCached();
-  const { data: wowCharacter, isLoading: loadingWow } = useGetWowCharacterCached();
   const { data: commits } = useGetRecentCommitsCached();
   const visits = useVisitorCount();
 
@@ -69,7 +67,7 @@ export default function Home() {
     about: <AboutCard visits={visits} onToggleTheme={toggleTheme} />,
     projects: <ProjectsCard />,
     github: <GitHubCard stats={stats} commits={commits} isLoading={loadingStats} />,
-    wow: <WowPlace character={wowCharacter} isLoading={loadingWow} />,
+    game: <GameCard />,
     experience: <ExperienceCard />,
     anime: <MyAnimeListCard data={mal as any} isLoading={loadingMal} />,
     photos: <PolaroidStack />,
