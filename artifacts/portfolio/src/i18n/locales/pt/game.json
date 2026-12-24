@@ -35,6 +35,7 @@
     "vehicles": {
       "title": "Veículos",
       "text": "São 13, de táxi a caminhão. Bateu, amassa daquele lado. Choveu, ligue o limpador.",
+      "car": "Sedan vermelho parado na frente de um prédio, no sol.",
       "before": "Inteiro",
       "after": "Amassado",
       "drag": "Arrastar entre o carro inteiro e o amassado",

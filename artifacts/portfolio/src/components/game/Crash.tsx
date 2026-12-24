@@ -1,12 +1,10 @@
 import { useInView } from "framer-motion";
 import { useRef, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { GAME_PICTURES, voxelGame } from "@/constants/voxelGame";
-
-const { before, after } = voxelGame.crash;
+import { GAME_PICTURES } from "@/constants/voxelGame";
 
 /** The same car whole and after a crash, one over the other, with a line to drag from one to the other. */
-export function Crash() {
+export function Crash({ before, after }: { before: string; after: string }) {
   const { t } = useTranslation("game");
   const box = useRef<HTMLDivElement>(null);
   const isSeen = useInView(box, { once: true, amount: 0.5 });

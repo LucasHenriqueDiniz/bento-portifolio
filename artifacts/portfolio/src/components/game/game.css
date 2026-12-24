@@ -89,7 +89,7 @@
 
 /* The car: whole and dented on the left, and from its seat on the right. */
 .shot-vehicles { display: grid; grid-column: 1 / -1; grid-row: span 1; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 4px; background: #0c0809; }
-.shot-driving { position: relative; overflow: hidden; }
+.shot-car, .shot-driving { position: relative; overflow: hidden; }
 @property --cut { syntax: "<number>"; inherits: true; initial-value: 0.5; }
 .crash { --line: calc(22px + (100% - 44px) * var(--cut)); position: relative; overflow: hidden; }
 .crash img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

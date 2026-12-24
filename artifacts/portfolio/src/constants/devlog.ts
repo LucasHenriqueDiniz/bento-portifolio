@@ -26,8 +26,8 @@ export const DEVLOG: DevlogEntry[] = [
       pt: "O carro anda, amassa do lado que bateu e se conserta na mão, peça por peça. A neve junta no chão e guarda a pegada. E a mochila virou uma grade, em que cada coisa ocupa o espaço dela.",
       en: "Cars drive, dent on the side that hit and get fixed by hand, part by part. Snow piles up on the ground and keeps your footprints. And the backpack became a grid, where each thing takes its own room.",
     },
-    picture: { still: "diario-para-brisa" },
-    alt: { pt: "Carro parado na rua, com o para-brisa trincado em dois lugares.", en: "A car parked on the street, its windshield cracked in two places." },
+    picture: { still: "diario-neve" },
+    alt: { pt: "Rua de Nova York à noite, coberta de neve, com a luz amarela dos postes.", en: "A New York street at night, covered in snow, under the yellow street lights." },
   },
   {
     from: "2026-12-15",

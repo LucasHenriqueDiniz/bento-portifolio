@@ -35,6 +35,7 @@
     "vehicles": {
       "title": "Vehicles",
       "text": "There are 13, from a taxi to a truck. Crash one and it dents on that side. In the rain, turn the wipers on.",
+      "car": "A red sedan parked in front of a building, in the sun.",
       "before": "Whole",
       "after": "Dented",
       "drag": "Drag between the whole car and the dented one",

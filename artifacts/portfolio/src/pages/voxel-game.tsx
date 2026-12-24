@@ -76,7 +76,7 @@ export default function VoxelGamePage() {
                 </article>
               ))}
               <article className="shot shot-vehicles">
-                <Crash />
+                {voxelGame.crash ? <Crash {...voxelGame.crash} /> : <div className="shot-car"><Film take={voxelGame.car} alt={t("today.vehicles.car")} /></div>}
                 <div className="shot-driving">
                   <Film take={voxelGame.driving} />
                   <div className="shot-words">

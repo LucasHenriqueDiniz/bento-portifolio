@@ -34,8 +34,7 @@ export const voxelGame = {
   /** Behind the name, at the top of the page: streets of the game, one after the other. */
   top: [
     { still: "rua-tarde", tall: true },
-    { still: "rua-noite", tall: true },
-    { still: "rua-hidrante", tall: true },
+    { still: "rua-neve", tall: true },
   ] as Take[],
   /** On the home card. */
   card: { still: "cartao" } as Take,
@@ -56,13 +55,14 @@ export const voxelGame = {
     { id: "night", picture: "tempo-noite", name: { pt: "Noite", en: "Night" } },
     { id: "snow", picture: "tempo-neve", name: { pt: "Neve", en: "Snow" } },
   ] as Array<{ id: string; picture: string; name: Localized }>,
-  gore: { still: "zumbis" } as Take,
+  gore: { still: "pancada" } as Take,
   combat: { still: "combate" } as Take,
-  /** The same car from the same place, whole and after a crash. */
-  crash: { before: "sedan-inteiro", after: "sedan-amassado" },
+  car: { still: "sedan-novo" } as Take,
+  /** The same car from the same place, whole and after a crash. Without them, the picture of the car takes their place. */
+  crash: undefined as { before: string; after: string } | undefined,
   driving: { still: "dirigindo" } as Take,
   /** The city from outside and from inside. */
-  city: [{ still: "calcada" }, { still: "sala" }] as Take[],
+  city: [{ still: "calcada" }, { still: "cozinha" }] as Take[],
   /** What a person holds in it. */
   weapons: {
     pt: ["machado", "facão", "faca", "taco com pregos", "martelo", "marreta", "lança", "frigideira"],

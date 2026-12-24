@@ -4,6 +4,7 @@ import { HelmetProvider } from "react-helmet-async";
 import fs from "node:fs";
 import path from "node:path";
 import i18n from "@/i18n";
+import { Crash } from "@/components/game/Crash";
 import { DEVLOG } from "@/constants/devlog";
 import { GAME_PICTURES, voxelGame } from "@/constants/voxelGame";
 import VoxelGamePage from "./voxel-game";
@@ -67,7 +68,7 @@ describe("voxel game page", () => {
   });
 
   it("shows only films that exist", () => {
-    const films = [...voxelGame.top, voxelGame.card, voxelGame.gore, voxelGame.combat, voxelGame.driving, ...voxelGame.city, ...DEVLOG.flatMap(({ picture }) => picture ?? [])]
+    const films = [...voxelGame.top, voxelGame.card, voxelGame.car, voxelGame.gore, voxelGame.combat, voxelGame.driving, ...voxelGame.city, ...DEVLOG.flatMap(({ picture }) => picture ?? [])]
       .flatMap(({ film, tall }) => (film ? (tall ? [film, `${film}-pe`] : [film]) : []));
 
     expect(films.filter((film) => !fs.existsSync(path.resolve(__dirname, "../../public", `.${GAME_PICTURES}/${film}.mp4`)))).toEqual([]);
@@ -85,7 +86,7 @@ describe("voxel game page", () => {
   });
 
   it("shows the car whole and dented, as much of each as one drags", () => {
-    const { container } = renderPage();
+    const { container } = render(<Crash before="inteiro" after="amassado" />);
 
     fireEvent.change(screen.getByRole("slider", { name: "Arrastar entre o carro inteiro e o amassado" }), { target: { value: "80" } });
     expect(container.querySelector<HTMLElement>(".crash")!.style.getPropertyValue("--cut")).toBe("0.8");
