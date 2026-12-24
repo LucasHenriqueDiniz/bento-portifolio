@@ -76,7 +76,7 @@ const NOT_A_TOOL = /Extension|Integration|Processing|Design|Scraping/;
 function projectSummary(project: Project, lang: SiteLang): string {
   const [first] = projectDescriptionLines(project, lang);
   if (first.length >= DESCRIPTION.enough) return first;
-  const list = new Intl.ListFormat(lang);
+  const list = new Intl.ListFormat(lang === "en" ? "en-GB" : "pt-BR");
   const made = lang === "en" ? "Made with" : "Feito com";
   const unsaid = project.techStack.filter((tech) => !first.includes(tech) && !NOT_A_TOOL.test(tech));
   const summaries = unsaid.map((_, i) => `${first}. ${made} ${list.format(unsaid.slice(0, i + 1))}.`).filter(({ length }) => length <= DESCRIPTION.most);
