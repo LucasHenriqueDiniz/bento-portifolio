@@ -15,6 +15,14 @@ interface Trip {
 }
 
 /**
+ * For the map to call as it opens a project. On Back the browser would put its scroll where it was, over the one that
+ * brings the last project seen into sight: from here on it leaves the scroll alone, until the map or another page.
+ */
+export function leaveMap() {
+  window.history.scrollRestoration = "manual";
+}
+
+/**
  * Moves the visitor between the map and the projects without changing pages: into a project and back as
  * entrances.ts has it, and from one project to the next walking along the beach. What leaves stays in the
  * page, fixed where it was, until the other is in place.
@@ -23,6 +31,14 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
   const scrolled = useRef({ now: 0, map: 0 });
   const arrive = useRef(onArrive);
   arrive.current = onArrive;
+
+  useEffect(() => {
+    // A project that was opened from the map, come back to from another page.
+    if (window.history.scrollRestoration === "manual") window.scrollTo({ top: 0, behavior: "instant" });
+    return () => {
+      window.history.scrollRestoration = "auto";
+    };
+  }, []);
 
   useEffect(() => {
     const root = world.current;
@@ -62,6 +78,7 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
       Object.assign(leaving.style, { position: "", insetInline: "", top: "", pointerEvents: "" });
       root.querySelectorAll<HTMLElement>(".sign[data-open]").forEach(({ dataset }) => delete dataset.open);
       root.querySelectorAll("[data-was]").forEach((copy) => copy.remove());
+      if (at === "") requestAnimationFrame(() => (window.history.scrollRestoration = "auto"));
     };
     if (still) {
       arrive.current();
@@ -86,7 +103,6 @@ export function useTravel(world: RefObject<HTMLElement | null>, { at, from }: Tr
       running.forEach((animation) => animation.cancel());
       tidy();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a trip goes on the way it began
   }, [world, at, from]);
 }
 

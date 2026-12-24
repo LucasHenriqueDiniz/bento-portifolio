@@ -96,9 +96,22 @@ describe("the exhibition", () => {
     openPage();
     fireEvent.click(screen.getByRole("link", { name: "2019: Twitch Badges" }));
 
-    expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Anterior" })).toHaveAttribute("aria-disabled", "true");
     fireEvent.click(screen.getByRole("button", { name: "Próximo" }));
     expect(closeUp()).toHaveTextContent(PIECES_BY_YEAR[1].title);
+  });
+
+  it("enlarges by the button also after a finger went from one drawing to the next", () => {
+    openPage("/gallery#neko");
+    const picture = within(closeUp()!).getByRole("img", { name: "Neko" });
+    fireEvent.pointerDown(picture, { pointerType: "touch", clientX: 300, buttons: 1 });
+    fireEvent.pointerMove(picture, { pointerType: "touch", clientX: 200, buttons: 1 });
+    fireEvent.pointerUp(picture, { pointerType: "touch", clientX: 200 });
+    expect(window.location.hash).toBe("#one-punch-man");
+
+    const enlarge = screen.getByRole("button", { name: "Ampliar" });
+    fireEvent.click(enlarge);
+    expect(enlarge).toHaveAttribute("aria-pressed", "true");
   });
 
   it("opens the drawing of the address it was given, and closes to the page without it", () => {

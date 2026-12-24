@@ -3,7 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { SiSteam } from "react-icons/si";
 import { WidgetCard } from "@/components/WidgetCard";
-import { useCarousel } from "@/components/CarouselProgress";
+import { useCarousel } from "@/hooks/useCarousel";
 import { formatTimeAgo } from "@/lib/dateFormatter";
 import { formatCount } from "@/lib/numberFormat";
 

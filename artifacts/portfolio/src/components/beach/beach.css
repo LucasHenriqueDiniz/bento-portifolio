@@ -1,5 +1,6 @@
 /* From one project to another, the sky, the sand and what is written on them take their time to change color. */
 @property --sky { syntax: "<color>"; inherits: true; initial-value: #a3dcef; }
+@property --shore-map { syntax: "<length>"; inherits: true; initial-value: 0px; } /* For entrances.ts to read it in pixels. */
 @property --beach-dune { syntax: "<color>"; inherits: true; initial-value: #fbe7c3; }
 @property --beach-sand { syntax: "<color>"; inherits: true; initial-value: #f0c988; }
 @property --beach-ink { syntax: "<color>"; inherits: true; initial-value: #1c1633; }
@@ -428,6 +429,7 @@ html:has(.world) { scrollbar-gutter: stable; }
 .sign-facts { flex-wrap: wrap; gap: 6px 11px; height: 1.5em; color: var(--beach-soft); font-size: 13px; font-weight: 550; line-height: 1.5; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
 .sign-outside { position: absolute; right: 9px; top: 9px; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; border-radius: 10px; background: #1c1633d9; color: #fff; font-size: 13px; font-weight: 600; opacity: 0; transition: opacity 0.15s; }
 .sign:hover .sign-outside, .sign-outside:focus-visible { opacity: 1; }
+@media (hover: none) { .sign-outside { opacity: 1; } }
 @media (min-width: 640px) { .world-ground { --cols: 5; --gap: 12px; } .world-signs { } .world-ground { --row: 26px; } .world-signs:not([data-filtered]) { .world-dune[data-columns="3"] { display: none; } .world-dune[data-columns="5"] { display: block; } } }
 @media (min-width: 900px) {
   .world { --top: 104px; --sand: 66px; --sea: 64px; --gutter: max(26px, calc(50vw - 1100px)); }

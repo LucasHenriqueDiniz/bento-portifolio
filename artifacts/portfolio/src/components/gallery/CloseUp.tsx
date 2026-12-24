@@ -129,7 +129,8 @@ export function CloseUp({ order, id, from, onMove, onClose, onClosed }: CloseUpP
 
   const canGrow = !now.kind;
   const grow = (event?: MouseEvent) => {
-    if (!canGrow || (drag.current?.moved ?? 0) > 6) return;
+    // Of the picture, and not of its button: a click that ends a drag is not one.
+    if (!canGrow || (event && (drag.current?.moved ?? 0) > 6)) return;
     const box = view.current!.getBoundingClientRect();
     point.current = event?.detail ? { x: (event.clientX - box.left) / box.width, y: (event.clientY - box.top) / box.height } : { x: 0.5, y: 0.5 };
     setIsLarge(!isLarge);
@@ -211,8 +212,9 @@ export function CloseUp({ order, id, from, onMove, onClose, onClosed }: CloseUpP
         {show(now, false)}
       </div>
 
+      {/* At the ends an arrow stays where it was, for whoever is on it by keyboard not to lose their place. */}
       <div className="closeup-plank">
-        <button type="button" onClick={() => go(-1)} disabled={at === 0} aria-label={t("viewer.previous")}>
+        <button type="button" onClick={() => go(-1)} aria-disabled={at === 0} aria-label={t("viewer.previous")}>
           <ArrowLeft size={20} aria-hidden />
         </button>
         <p aria-live="polite">
@@ -225,7 +227,7 @@ export function CloseUp({ order, id, from, onMove, onClose, onClosed }: CloseUpP
             {order.length > 1 && <> · {t("viewer.count", { at: at + 1, count: order.length })}</>}
           </span>
         </p>
-        <button type="button" onClick={() => go(1)} disabled={at === order.length - 1} aria-label={t("viewer.next")}>
+        <button type="button" onClick={() => go(1)} aria-disabled={at === order.length - 1} aria-label={t("viewer.next")}>
           <ArrowRight size={20} aria-hidden />
         </button>
         {canGrow && (

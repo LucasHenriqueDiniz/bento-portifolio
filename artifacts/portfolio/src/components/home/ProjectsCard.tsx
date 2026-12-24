@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "wouter";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/Card";
-import { useCarousel } from "@/components/CarouselProgress";
+import { useCarousel } from "@/hooks/useCarousel";
 import { lookOf } from "@/components/beach/look";
 import { shortName } from "@/components/beach/shelf";
 import { thumbOf } from "@/components/beach/Sign";

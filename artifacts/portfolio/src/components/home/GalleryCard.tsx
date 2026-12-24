@@ -3,7 +3,7 @@ import { useReducedMotion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { ArrowUpRight } from "lucide-react";
 import { Card } from "@/components/Card";
-import { useCarousel } from "@/components/CarouselProgress";
+import { useCarousel } from "@/hooks/useCarousel";
 
 /** The drawings on the card, and the part of each that shows while it is only a strip. */
 const DRAWINGS = [

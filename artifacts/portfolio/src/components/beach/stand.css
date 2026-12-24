@@ -5,8 +5,9 @@
 .donate main { position: relative; z-index: 1; display: grid; gap: 34px; flex: 1; align-content: center; width: 100%; max-width: 1160px; margin-inline: auto; padding: calc(var(--head) + 22px) 18px 40px; }
 .donate-text { container-type: inline-size; }
 /* The name has a line of its own, and the longest one fits in it: the page stays still as they change. */
-.donate-text h1 { font-size: min(66px, 100cqw / 9.6); line-height: 1.06; }
-.donate-text h1 .donate-name { display: flex; width: fit-content; margin-block: 0.1em 0.06em; padding: 0.04em 0.28em 0.06em; border-radius: 0.24em; background: var(--coral); color: #1c1633; vertical-align: baseline; }
+.donate-text h1 { font-size: min(66px, 100cqw / 10.1); line-height: 1.06; }
+.donate-text h1 .donate-name { display: flex; width: fit-content; margin-block: 0.1em 0.06em; padding: 0.04em 0.28em 0.06em; border-radius: 0.24em; background: var(--coral); color: #1c1633; }
+.donate-text h1 .donate-name, .donate-text h1 .donate-name > span { flex-wrap: nowrap; }
 .donate-text p { max-width: 44ch; margin-top: 14px; font-size: 17px; line-height: 1.5; }
 
 .stand { position: relative; width: 100%; max-width: 500px; justify-self: center; padding-inline: 9px; }

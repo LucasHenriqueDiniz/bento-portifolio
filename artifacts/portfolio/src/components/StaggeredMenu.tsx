@@ -108,6 +108,7 @@ export default function StaggeredMenu({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        e.preventDefault(); // Spent on the menu, and not on the page under it.
         setOpen(false);
         animate(false);
       }

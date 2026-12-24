@@ -15,8 +15,7 @@
   },
   "galleryCta": {
     "title": "Galeria",
-    "subtitle": "Ver desenhos e artes",
-    "label": "sketchbook"
+    "subtitle": "Ver desenhos e artes"
   },
   "projectsPage": {
     "back": "Voltar",
@@ -37,7 +36,6 @@
     "location": "Porto Alegre",
     "loading": "Carregando clima...",
     "unavailable": "Tempo indisponível",
-    "localTime": "Horário local",
     "codes": {
       "0": "Céu limpo",
       "1": "Predominantemente limpo",
@@ -173,7 +171,6 @@
     "label": "Em desenvolvimento"
   },
   "views": {
-    "label": "visitas ao site",
     "short": "visitas"
   },
   "projects": {

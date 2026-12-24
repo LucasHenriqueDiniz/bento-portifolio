@@ -217,7 +217,7 @@ html:has(.expo) { scrollbar-gutter: stable; }
 .closeup-plank b { font-size: 16px; font-weight: 650; }
 .closeup-plank :is(button, a), .closeup-close { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 13px; cursor: pointer; }
 .closeup-plank :is(button, a):hover { background: var(--beach-board-2); }
-.closeup-plank button:disabled { opacity: 0.3; cursor: default; background: none; }
+.closeup-plank button[aria-disabled="true"] { opacity: 0.3; cursor: default; background: none; }
 .closeup-close { position: absolute; right: 12px; top: 10px; border-radius: 15px; background: var(--beach-button); color: var(--beach-on-button); }
 .closeup[data-leaving] :is(.closeup-plank, .closeup-close) { opacity: 0; transition: opacity 0.15s; animation: none; }
 

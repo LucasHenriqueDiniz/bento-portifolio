@@ -1,4 +1,4 @@
-import { useRef, useState, type MouseEvent } from "react";
+import { useState, type MouseEvent, type TouchEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiArrowLeft, FiChevronLeft, FiChevronRight, FiDownload, FiExternalLink, FiGithub } from "react-icons/fi";
 import type { Project } from "@/constants";
@@ -8,6 +8,7 @@ import { Decor } from "./Decor";
 import { lookOf } from "./look";
 import { leanOf } from "./shelf";
 import { STATUS, thumbOf } from "./Sign";
+import { useSwipe } from "./useSwipe";
 
 /** Button text for a project's download link: the store's name when it is a store, "Download" otherwise. */
 function storeLabel(storeUrl: string, isEn: boolean): string {
@@ -30,11 +31,11 @@ const SWIPE_PX = 48;
 function Pictures({ project, isEn }: { project: Project; isEn: boolean }) {
   const [index, setIndex] = useState(0);
   const onScreen = useIsOnScreenAlready();
-  const from = useRef<number | null>(null);
   const pictures = project.images?.length ? project.images : project.image ? [project.image] : [];
   const picture = pictures[index];
   const many = pictures.length > 1;
   const turn = (by: number) => setIndex((i) => (i + by + pictures.length) % pictures.length);
+  const swipe = useSwipe(turn, SWIPE_PX);
 
   return (
     <div className="beach-gallery signpost" style={{ ["--lean" as string]: leanOf(project) }}>
@@ -44,12 +45,18 @@ function Pictures({ project, isEn }: { project: Project; isEn: boolean }) {
             className="signpost-picture beach-screen"
             // The sign's small copy, for the board not to be blank until the picture arrives.
             style={project.image ? { backgroundImage: `url(${thumbOf(project)})` } : undefined}
-            onTouchStart={many ? (event) => { event.stopPropagation(); from.current = event.touches[0].clientX; } : undefined}
-            onTouchEnd={many ? (event) => {
-              event.stopPropagation();
-              const moved = event.changedTouches[0].clientX - (from.current ?? 0);
-              if (Math.abs(moved) > SWIPE_PX) turn(moved < 0 ? 1 : -1);
-            } : undefined}
+            {...(many && {
+              ...swipe,
+              // One finger here turns the pictures, and not the projects.
+              onTouchStart: (event: TouchEvent) => {
+                if (event.touches.length === 1) event.stopPropagation();
+                swipe.onTouchStart(event);
+              },
+              onTouchEnd: (event: TouchEvent) => {
+                event.stopPropagation();
+                swipe.onTouchEnd(event);
+              },
+            })}
           >
             <AnimatePresence initial={false}>
               {picture ? (
@@ -120,7 +127,10 @@ interface ProjectViewProps {
 export function ProjectView({ project, isEn, previous, next, onGo }: ProjectViewProps) {
   const look = lookOf(project);
   const status = project.status && STATUS[project.status];
-  const start = useRef<{ x: number; y: number } | null>(null);
+  const swipe = useSwipe((way) => {
+    const beside = way > 0 ? next : previous;
+    if (beside) onGo(beside.id);
+  }, SWIPE_PX * 1.4);
 
   // Still links, for a new tab and for whoever has no JavaScript.
   const go = (id: string) => (event: MouseEvent) => {
@@ -130,18 +140,7 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
   };
 
   return (
-    <article
-      className="world-project"
-      data-part={project.id}
-      onTouchStart={(event) => (start.current = { x: event.touches[0].clientX, y: event.touches[0].clientY })}
-      onTouchEnd={(event) => {
-        if (!start.current) return;
-        const x = event.changedTouches[0].clientX - start.current.x;
-        const y = event.changedTouches[0].clientY - start.current.y;
-        const beside = x < 0 ? next : previous;
-        if (beside && Math.abs(x) > SWIPE_PX * 1.4 && Math.abs(x) > Math.abs(y) * 2) onGo(beside.id);
-      }}
-    >
+    <article className="world-project" data-part={project.id} {...swipe}>
       {/* ─── What it is, where it lives, and what it looks like ─── */}
       <div className="beach-show">
         <div className="beach-text">

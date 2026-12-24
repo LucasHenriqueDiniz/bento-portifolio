@@ -15,8 +15,7 @@
   },
   "galleryCta": {
     "title": "Gallery",
-    "subtitle": "View drawings and art",
-    "label": "sketchbook"
+    "subtitle": "View drawings and art"
   },
   "projectsPage": {
     "back": "Back",
@@ -37,7 +36,6 @@
     "location": "Porto Alegre",
     "loading": "Loading weather...",
     "unavailable": "Weather unavailable",
-    "localTime": "Local time",
     "codes": {
       "0": "Clear sky",
       "1": "Mostly clear",
@@ -173,7 +171,6 @@
     "label": "In development"
   },
   "views": {
-    "label": "site visits",
     "short": "visits"
   },
   "projects": {

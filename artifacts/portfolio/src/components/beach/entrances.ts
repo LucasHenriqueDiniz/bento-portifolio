@@ -32,21 +32,31 @@ const middle = ({ left, top, width, height }: DOMRect) => ({ x: left + width / 2
 const nearScreen = ({ bottom, top }: DOMRect) => bottom > -window.innerHeight / 2 && top < window.innerHeight * 1.5;
 const partOf = (sign: Element, part: string) => sign.querySelector<HTMLElement>(`.signpost-${part}`)!;
 
-/** Where the sand begins on the screen, on the map and in a project (`--shore-open` in beach.css). */
-const shoreOf = ({ root, map, read }: Places) => ({
-  from: map.querySelector(".world-ground")!.getBoundingClientRect().top,
-  to: window.innerHeight - parseFloat(getComputedStyle(root).getPropertyValue("--sand")) + 6 - Math.min(read, window.innerHeight),
-});
+/**
+ * Where the sand begins on the screen, on the map and in a project (`--shore-open` in beach.css). On a phone the ground
+ * of the map has its own sand, and the one behind it, `asleep` where the CSS leaves it, may begin before or after.
+ */
+function shoreOf({ root, map, read }: Places) {
+  const lengthOf = (name: string) => parseFloat(getComputedStyle(root).getPropertyValue(name));
+  const ground = map.querySelector(".world-ground")!.getBoundingClientRect().top;
+  return {
+    from: ground,
+    asleep: lengthOf("--shore-map") || ground,
+    to: window.innerHeight - lengthOf("--sand") + 6 - Math.min(read, window.innerHeight),
+  };
+}
 
 /** The sand and the sea with it, and the light over the horizon. Seen from above and read halfway, the map is sand up to the top of the screen. */
-function moveShore({ root, map, move }: Places, from: number, tops: number[], options: KeyframeAnimationOptions) {
-  move(root.querySelector(".world-sand"), tops.map((top) => ({ transform: `translateY(${Math.max(0, top)}px)` })), options);
-  move(root.querySelector(".beach-sea"), tops.map((top) => ({ transform: `translateY(calc(${Math.max(0, top)}px - var(--sea)))` })), options);
-  move(root.querySelector(".beach-glow"), tops.map((top) => ({ transform: `translateY(calc(${Math.max(0, top)}px - var(--sea) + 10px - 100svh))` })), options);
+function moveShore({ root, map, move }: Places, { from, asleep }: { from: number; asleep: number }, steps: { way: number; shore: number }[], options: KeyframeAnimationOptions) {
+  // From where it sleeps to the ground of the map, and along with it from there on.
+  const tops = steps.map(({ way, shore }) => Math.max(0, shore) + (asleep - Math.max(0, from)) * (1 - ramp(way, 0, 0.15)));
+  move(root.querySelector(".world-sand"), tops.map((top) => ({ transform: `translateY(${top}px)` })), options);
+  move(root.querySelector(".beach-sea"), tops.map((top) => ({ transform: `translateY(calc(${top}px - var(--sea)))` })), options);
+  move(root.querySelector(".beach-glow"), tops.map((top) => ({ transform: `translateY(calc(${top}px - var(--sea) + 10px - 100svh))` })), options);
   // On a phone the map has its own sand, which goes along with the page.
   const ground = map.querySelector(".world-ground");
   if (ground && getComputedStyle(ground, "::before").content !== "none") {
-    move(ground, tops.map((top) => ({ transform: `translateY(${top - from}px)` })), { ...options, pseudoElement: "::before" });
+    move(ground, steps.map(({ shore }) => ({ transform: `translateY(${shore - from}px)` })), { ...options, pseudoElement: "::before" });
   }
 }
 
@@ -80,8 +90,9 @@ function fade(places: Places, opening: boolean) {
   [map.querySelector(".world-signs"), map.querySelector(".world-things"), ...topOf(map)].forEach((part) => move(part, opening ? [there, gone] : [gone, there], options));
   words(places, opening, 120);
   beside(places, opening, options);
-  const { from, to } = shoreOf(places);
-  moveShore(places, from, opening ? [from, to] : [to, from], { duration: 520 });
+  const shore = shoreOf(places);
+  const ends = [{ way: 0, shore: shore.from }, { way: 1, shore: shore.to }];
+  moveShore(places, shore, opening ? ends : ends.reverse(), { duration: 520 });
 }
 
 /**
@@ -163,7 +174,7 @@ function takeTo(places: Places, opening: boolean) {
     );
   }
   move(map.querySelector(".world-gull"), play(moments.map(({ way }) => ({ visibility: way > 0 ? "hidden" : "visible" }))), options);
-  moveShore(places, shore.from, play(moments.map(({ shore }) => shore)), options);
+  moveShore(places, shore, play(moments), options);
 
   // The title and the search leave by the top.
   const top = topOf(map);

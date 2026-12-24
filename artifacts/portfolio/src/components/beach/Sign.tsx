@@ -6,6 +6,7 @@ import type { Project } from "@/constants";
 import { Decor } from "./Decor";
 import { lookOf } from "./look";
 import { lastYear, leanOf, shortName } from "./shelf";
+import { leaveMap } from "./useTravel";
 
 export const STATUS: Record<NonNullable<Project["status"]>, { color: string; pt: string; en: string }> = {
   completed: { color: "#16935b", pt: "Concluído", en: "Completed" },
@@ -58,6 +59,7 @@ export const Sign = memo(function Sign({ project, lang, out, sizes, i, across }:
         <Link
           href={`/projects/${id}`}
           state={{ fromMap: true }}
+          onClick={leaveMap}
           draggable={false}
           className="sign-link"
           onPointerEnter={() => bring(project)}

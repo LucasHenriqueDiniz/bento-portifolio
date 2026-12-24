@@ -80,7 +80,8 @@ export function filterToSearch({ kind, query }: Filter): string {
   const params = new URLSearchParams();
   if (kind !== "all") params.set("type", kind);
   if (query.trim()) params.set("q", query.trim());
-  return params.size ? `?${params}` : "";
+  const search = params.toString();
+  return search && `?${search}`;
 }
 
 export function filterFromSearch(search: string): Filter {

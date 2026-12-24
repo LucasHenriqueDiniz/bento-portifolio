@@ -141,4 +141,50 @@ describe("going in and out of a project", () => {
     await waitFor(() => expect(window.location.pathname).toBe("/projects"));
     expect(standing()).toHaveLength(projects.length);
   });
+
+  it("gives Escape to the menu while it is open", () => {
+    openPage(`/projects/${SHELF[3].id}`);
+    const menu = screen.getByRole("button", { name: "Abrir menu" });
+    fireEvent.click(menu);
+    expect(menu).toHaveAccessibleName("Fechar menu");
+    fireEvent.keyDown(menu, { key: "Escape" });
+
+    expect(menu).toHaveAccessibleName("Abrir menu");
+    expect(window.location.pathname).toBe(`/projects/${SHELF[3].id}`);
+  });
+});
+
+describe("by touch", () => {
+  /** Fingers from one place to another. */
+  const touch = (element: Element, from: [number, number][], to: [number, number][]) => {
+    const all = (points: [number, number][]) => points.map(([clientX, clientY], identifier) => ({ identifier, clientX, clientY, target: element }));
+    from.forEach((_, i) => fireEvent.touchStart(element, { touches: all(from.slice(0, i + 1)) }));
+    to.forEach((_, i) => fireEvent.touchEnd(element, { touches: all(to.slice(i + 1)), changedTouches: all(to).slice(i, i + 1) }));
+  };
+  const withPictures = SHELF.findIndex(({ images }) => (images?.length ?? 0) > 1);
+  const project = SHELF[withPictures];
+  const words = () => opened().querySelector("h1")!;
+  const picture = () => opened().querySelector(".beach-screen")!;
+  const shown = () => picture().querySelector("img:last-of-type")!.getAttribute("alt");
+
+  it("one finger to the side goes to the next project, and over the picture to the next picture", () => {
+    openPage(`/projects/${project.id}`);
+    touch(picture(), [[300, 200]], [[180, 210]]);
+    expect(shown()).toBe(`${project.name} — 2`);
+    expect(window.location.pathname).toBe(`/projects/${project.id}`);
+
+    touch(words(), [[300, 200]], [[180, 210]]);
+    expect(window.location.pathname).toBe(`/projects/${SHELF[withPictures + 1].id}`);
+  });
+
+  it("neither two fingers, which enlarge the page, nor one that scrolls it changes anything", () => {
+    openPage(`/projects/${project.id}`);
+    [picture(), words()].forEach((element) => {
+      touch(element, [[180, 300], [220, 300]], [[60, 300], [340, 300]]);
+      touch(element, [[300, 500]], [[230, 200]]);
+    });
+
+    expect(shown()).toBe(`${project.name} — 1`);
+    expect(window.location.pathname).toBe(`/projects/${project.id}`);
+  });
 });

@@ -78,7 +78,7 @@ without adding to it. To exercise functions, use the tests beside `[[path]].ts`,
 - Never commit secrets (`.env`, `.dev.vars`, tokens, API keys) or move them into the frontend.
 - External integrations must stay behind backend functions (`artifacts/portfolio/functions`). Two
   keyless calls already run in the browser: Open-Meteo (`useBrasiliaWeather`) and iTunes artwork
-  (`TopArtistsCard`).
+  (`TopLists`).
 - Validate the inputs of a new endpoint. When a response shape changes, update the client in the same
   change and say so in the PR.
 - Do not make unrelated refactors, and no large visual redesign unless it was asked for: keep the

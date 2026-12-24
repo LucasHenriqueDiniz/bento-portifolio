@@ -8,6 +8,7 @@ import { KINDS, NO_FILTER, SHELF, find, parseYears, widen, type Filter } from ".
 import { Sign } from "./Sign";
 import { rowsOf } from "./fit";
 import { useSigns } from "./useSigns";
+import { leaveMap } from "./useTravel";
 
 const years = projects.flatMap(({ year }) => parseYears(year));
 const STATS = {
@@ -46,8 +47,9 @@ export const BeachMap = memo(function BeachMap({ filter, found, lang, onFilter, 
   // Enter opens the only one there is, or goes on to the first of them.
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (found.length === 1) navigate(`/projects/${found[0].id}`, { state: { fromMap: true } });
-    else signs.current?.querySelector<HTMLElement>(".sign:not([data-out]) a")?.focus();
+    if (found.length !== 1) return signs.current?.querySelector<HTMLElement>(".sign:not([data-out]) a")?.focus();
+    leaveMap();
+    navigate(`/projects/${found[0].id}`, { state: { fromMap: true } });
   };
 
   const query = filter.query.trim();

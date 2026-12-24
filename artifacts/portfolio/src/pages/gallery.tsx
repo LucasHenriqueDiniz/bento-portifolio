@@ -16,7 +16,6 @@ import { pictureOf, yearsOf } from "@/components/gallery/pictures";
 import { useCloseUp } from "@/components/gallery/useCloseUp";
 import { FILMS, ONE_A_YEAR, PIECES, PIECES_BY_YEAR, PINGOS, PINGO_ICONS, ROOMS, SENSITIVE, type Room } from "@/constants/gallery";
 import { useTheme } from "@/hooks/useTheme";
-import "@/components/beach/beach.css";
 import "@/components/gallery/expo.css";
 
 const PARTS = [...ROOMS.map(({ id }) => id), "cinema", "cabins", "pingo"] as const;

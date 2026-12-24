@@ -7,7 +7,7 @@ import { Scene } from "@/components/beach/Scene";
 import { Crab } from "@/components/crab/Crab";
 import { useTheme } from "@/hooks/useTheme";
 
-/** Any address without a page, and also a project that does not exist (project-detail.tsx). */
+/** Any address without a page, and also a project that does not exist (projects.tsx). */
 export default function NotFound() {
   const { t } = useTranslation("common");
   const { isDark, toggleTheme } = useTheme();
