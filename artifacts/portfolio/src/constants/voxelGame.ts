@@ -34,8 +34,8 @@ export const voxelGame = {
   /** Behind the name, at the top of the page: streets of the game, one after the other. */
   top: [
     { still: "rua-manha", film: "rua-manha", tall: true },
+    { still: "rua-noite", film: "rua-noite", tall: true },
     { still: "rua-contraluz", film: "rua-contraluz", tall: true },
-    { still: "rua-neve", tall: true },
   ] as Take[],
   /** On the home card. */
   card: { still: "cartao" } as Take,
