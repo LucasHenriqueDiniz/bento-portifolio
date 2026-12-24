@@ -241,12 +241,10 @@
 .beach-beside-bottle { width: 150px; left: 33%; margin-bottom: 34px; rotate: 6deg; }
 .fire { transform-origin: 120px 186px; animation: fire 0.9s ease-in-out infinite alternate; }
 .fire-in { animation-duration: 0.62s; animation-direction: alternate-reverse; }
-.fire-light { animation: fire-light 1.7s ease-in-out infinite alternate; }
 .fire-spark { opacity: 0; animation: fire-spark 2.6s linear infinite; }
 .fire-spark:nth-last-child(2) { animation-delay: -0.9s; }
 .fire-spark:last-child { animation-delay: -1.7s; }
 @keyframes fire { from { transform: scale(1, 0.95) skewX(-2deg); } to { transform: scale(0.95, 1.05) skewX(3deg); } }
-@keyframes fire-light { from { opacity: 0.75; } to { opacity: 1; } }
 @keyframes fire-spark { 0% { opacity: 1; transform: translateY(30px); } 100% { opacity: 0; transform: translate(9px, -92px); } }
 
 /* ── The header over it ── */

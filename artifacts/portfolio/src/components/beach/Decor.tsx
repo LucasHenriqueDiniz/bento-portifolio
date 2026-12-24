@@ -125,7 +125,7 @@ const DRAWINGS: Record<DecorKind, { viewBox: string; art: ReactNode }> = {
     viewBox: "0 0 240 210",
     art: (
       <>
-        <circle cx="120" cy="140" r="250" className="fire-light" fill="url(#fire-light)" />
+        <circle cx="120" cy="140" r="250" fill="url(#fire-light)" />
         <defs>
           <radialGradient id="fire-light">
             <stop offset="0" stopColor="#ffb347" stopOpacity="0.55" />
