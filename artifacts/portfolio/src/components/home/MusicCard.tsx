@@ -1,9 +1,10 @@
-import { memo, useState } from "react";
+import { memo, useState, type PointerEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Headphones, ListMusic, Undo2 } from "lucide-react";
+import { Headphones, ListMusic, Music, Music2, Undo2 } from "lucide-react";
 import { Card } from "@/components/Card";
 import { Flip } from "@/components/Flip";
 import { formatTimeAgo } from "@/lib/dateFormatter";
+import { prefersStill } from "@/lib/motion";
 import type { NowPlaying, TopArtist, TopTrack } from "@/lib/apiClient";
 import { TopLists } from "./TopLists";
 
@@ -19,6 +20,20 @@ interface MusicCardProps {
 
 const FRAME = "h-full border border-base bg-panel";
 const ROUND = "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-field text-sub transition-colors hover:bg-brand hover:text-on-brand pointer-coarse:h-11 pointer-coarse:w-11";
+
+const DEGREES = 180 / Math.PI;
+/** Closer to the middle than this, in pixels, the mouse does not turn the record any faster. */
+const NEAR_MIDDLE = 24;
+
+/** The mouse turns the record by hand, as a DJ would, on top of what it turns by itself. */
+function scratch(e: PointerEvent<HTMLElement>) {
+  const disc = e.currentTarget.querySelector<HTMLElement>(".record-disc");
+  if (!disc?.parentElement || e.pointerType !== "mouse" || prefersStill()) return;
+  const { left, top, width, height } = disc.parentElement.getBoundingClientRect();
+  const [x, y] = [e.clientX - left - width / 2, e.clientY - top - height / 2];
+  const turned = (x * e.movementY - y * e.movementX) / Math.max(x * x + y * y, NEAR_MIDDLE ** 2);
+  disc.style.rotate = `${parseFloat(disc.style.rotate || "0") + turned * DEGREES}deg`;
+}
 
 /** A record of the cover: it turns while the track plays, and for whoever puts the mouse on it. */
 function Record({ art, playing, onFail }: { art: string | null; playing: boolean; onFail: () => void }) {
@@ -40,6 +55,9 @@ function Record({ art, playing, onFail }: { art: string | null; playing: boolean
         <path d="M11.6 54 17 66" className="record-head" />
         <circle cx="-3" cy="12" r="6" />
       </svg>
+      {[Music2, Music, Music2].map((Note, i) => (
+        <Note key={i} className="record-note" style={{ ["--i" as string]: i }} />
+      ))}
     </div>
   );
 }
@@ -85,7 +103,7 @@ export const MusicCard = memo(function MusicCard({ nowPlaying, topArtists, topTr
 
   const player = (
     <Card className={FRAME} glowColor="var(--accent-glow)">
-      <div className="player">
+      <div className="player" onPointerMove={scratch}>
         <Record art={art} playing={playing} onFail={() => setFailedArt(art)} />
         {nowPlaying.trackUrl && (
           <a

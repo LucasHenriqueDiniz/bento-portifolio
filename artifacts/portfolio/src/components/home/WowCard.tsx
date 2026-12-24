@@ -88,8 +88,8 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
               alt=""
               data-testid="wow-backdrop"
               onError={() => setBackdropFailed(true)}
-              initial={{ opacity: 0, scale: 1.12 }}
-              animate={{ opacity: 1, scale: 1.06 }}
+              initial={{ opacity: 0, scale: 1.22 }}
+              animate={{ opacity: 1, scale: 1.14 }}
               transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
               className="wow-far pointer-events-none absolute inset-0 h-full w-full object-cover object-[60%_52%]"
             />
@@ -146,6 +146,7 @@ export function WowCard({ character, sample = false, isLoading = false }: WowCar
             </div>
           )}
 
+          <span aria-hidden className="wow-sheen" />
           {levelUps > 0 && <span key={levelUps} aria-hidden className="wow-level-up" />}
 
           <div className="relative h-full w-[56%] p-4 flex flex-col">

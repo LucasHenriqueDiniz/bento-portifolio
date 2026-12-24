@@ -6,6 +6,7 @@ import { Card } from "@/components/Card";
 import CountUp from "@/components/CountUp";
 import type { RecentCommit } from "@/lib/apiClient";
 import { formatTimeAgo } from "@/lib/dateFormatter";
+import { prefersStill } from "@/lib/motion";
 import { formatCount } from "@/lib/numberFormat";
 
 const WEEKS_SHOWN = 24;
@@ -75,10 +76,31 @@ function Commits({ commits }: { commits: RecentCommit[] }) {
   );
 }
 
+/** The days near the one under the pointer rise with it, less and less the farther they are. */
+function swell(calendar: HTMLElement, at: number[] | null) {
+  [...calendar.children].forEach((week, w) =>
+    ([...week.children] as HTMLElement[]).forEach((cell, d) => {
+      const far = at ? Math.hypot(w - at[0], d - at[1]) : Infinity;
+      cell.style.scale = far < 3 ? (1 + 0.55 * Math.exp((-far * far) / 1.7)).toFixed(2) : "";
+      cell.style.zIndex = far < 3 ? `${9 - Math.round(far * 3)}` : "";
+    })
+  );
+}
+
+/** From the day that was touched a ring goes out over the others. */
+function ripple(calendar: HTMLElement, at: number[]) {
+  if (prefersStill()) return;
+  [...calendar.children].forEach((week, w) =>
+    [...week.children].forEach((cell, d) =>
+      cell.animate?.([{ scale: 1 }, { scale: 1.45, offset: 0.35 }, { scale: 0.8, offset: 0.7 }, { scale: 1 }], { duration: 460, delay: Math.hypot(w - at[0], d - at[1]) * 34, easing: "ease-out" })
+    )
+  );
+}
+
 /**
  * The work day by day: the contributions of the year, a calendar of the last weeks in the site's accent
  * color that fills in as a wave, and the last commits under it. The number tells of the day under the
- * pointer, and another wave leaves from a day that is touched.
+ * pointer, and a ring goes out from a day that is touched.
  */
 export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelProps) {
   const { t, i18n } = useTranslation("home");
@@ -89,7 +111,6 @@ export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelPr
   const dateLabel = useMemo(() => new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short" }), [i18n.language]);
 
   const [reading, setReading] = useState<number[] | null>(null);
-  const [wave, setWave] = useState({ from: [0, 3], turn: 0 });
 
   if (!stats || (!days.length && !stats.githubRepos)) {
     return (
@@ -151,15 +172,21 @@ export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelPr
             })}
           </div>
           <div
-            key={wave.turn}
             className="mt-1 flex items-start gap-[2px]"
             role="img"
             aria-label={t("github.calendar", { weeks: columns.length })}
-            onPointerOver={(e) => setReading(dayAt(e.target))}
-            onPointerLeave={() => setReading(null)}
+            onPointerOver={(e) => {
+              const at = dayAt(e.target);
+              setReading(at);
+              if (at) swell(e.currentTarget, at);
+            }}
+            onPointerLeave={(e) => {
+              setReading(null);
+              swell(e.currentTarget, null);
+            }}
             onClick={(e) => {
               const from = dayAt(e.target);
-              if (from) setWave(({ turn }) => ({ from, turn: turn + 1 }));
+              if (from) ripple(e.currentTarget, from);
             }}
           >
             {columns.map((week, w) => (
@@ -172,7 +199,7 @@ export function GitHubPanel({ stats, commits, isLoading = false }: GitHubPanelPr
                       data-at={`${w},${d}`}
                       className={`gh-cell aspect-square rounded-[3px] ${day.date === today ? "gh-cell-today" : ""}`}
                       style={{
-                        animationDelay: `${Math.hypot(w - wave.from[0], d - wave.from[1]) * 22}ms`,
+                        animationDelay: `${Math.hypot(w, d - 3) * 22}ms`,
                         backgroundColor: level ? `rgba(var(--accent-glow), ${LEVEL_OPACITY[level]})` : "var(--bg-field)",
                       }}
                     />

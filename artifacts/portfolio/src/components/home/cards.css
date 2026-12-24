@@ -141,6 +141,13 @@
 .record-arm .record-head { stroke: var(--accent); stroke-width: 6; stroke-linecap: butt; }
 .record[data-playing="true"] .record-arm, .player:hover .record-arm, .player:focus-within .record-arm { transform: none; }
 @keyframes record-turn { to { transform: rotate(1turn); } }
+/* With the mouse there it comes into the card, and the music out of it. */
+.record { transition: translate 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), scale 0.45s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.player:hover .record { translate: -7% 6%; scale: 1.08; }
+.record-disc { transition: rotate 0.25s ease-out; }
+.record-note { position: absolute; left: calc(-4% - var(--i) * 13%); top: calc(52% - var(--i) * 17%); width: 17%; height: auto; opacity: 0; color: var(--text-main); stroke-width: 2.4; }
+.player:hover .record-note { animation: record-note 1.7s ease-out calc(var(--i) * 0.45s) infinite; }
+@keyframes record-note { 0% { opacity: 0; translate: 60% 40%; rotate: -14deg; scale: 0.6; } 25% { opacity: 1; } 60% { rotate: 12deg; } 100% { opacity: 0; translate: -50% -190%; rotate: -6deg; scale: 1.15; } }
 
 /* ── The pile of games ── */
 .games { display: flex; height: 100%; flex-direction: column; padding: 11px 12px; }
@@ -193,7 +200,9 @@
 }
 .photos .polaroid img { aspect-ratio: 1; }
 .photos .polaroid-caption { font-size: 11px; }
-.photos:is(:hover, :focus-visible) .polaroid { --out: 1.09; transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) rotate(calc(var(--turn) * -0.6deg)); }
+.photos:is(:hover, :focus-visible) .polaroid { --out: 1.15; transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) rotate(calc(var(--turn) * -0.6deg)); }
+/* The one under the mouse comes to the front, straight and nearer. */
+.photos .polaroid:hover { z-index: 8 !important; transform: translate(calc(var(--x) * var(--out) * 1cqw), calc(var(--y) * var(--out) * 1cqh)) scale(1.13); }
 .photos-open { position: absolute; bottom: 12px; left: 50%; z-index: 10; transform: translateX(-50%); border-radius: 999px; background: #1c1633; color: #fff6e6; padding: 6px 13px; font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 12px rgb(0 0 0 / 0.3); }
 
 /* The photos thrown over the page. */
@@ -304,24 +313,40 @@
 }
 
 /* ── Depth and light, for the mouse ── */
-.home-cloud, .home-sun, .wow-far, .wow-near { transition: translate 0.35s ease-out; }
+.home-cloud, .home-sun, .wow-far { transition: translate 0.35s ease-out; }
 .home-cloud { translate: calc((50% - var(--glow-x, 50%)) * 0.16) calc((50% - var(--glow-y, 50%)) * 0.1); }
 .home-cloud:nth-of-type(2) { translate: calc((50% - var(--glow-x, 50%)) * 0.32) calc((50% - var(--glow-y, 50%)) * 0.18); }
-.wow-far { translate: calc((var(--glow-x, 50%) - 50%) * 0.04) calc((var(--glow-y, 50%) - 50%) * 0.04); }
-.wow-near { translate: calc((50% - var(--glow-x, 50%)) * 0.09) calc((50% - var(--glow-y, 50%)) * 0.04); }
+.wow-far { translate: calc((var(--glow-x, 50%) - 50%) * 0.12) calc((var(--glow-y, 50%) - 50%) * 0.08); }
+.wow-near { transform-origin: 50% 100%; translate: calc((50% - var(--glow-x, 50%)) * 0.22) calc((50% - var(--glow-y, 50%)) * 0.05); transition: translate 0.35s ease-out, scale 0.5s cubic-bezier(0.3, 1.4, 0.5, 1); }
+/* The hero takes a step to whoever comes, and a light goes over the gold. */
+.wow:hover .wow-near { scale: 1.09; }
+.wow-sheen { position: absolute; inset: -30% auto -30% -34%; width: 24%; rotate: 16deg; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, #ffe9a03d 40%, #fff3cf7a 50%, #ffe9a03d 60%, transparent); }
+.wow:hover .wow-sheen { animation: wow-sheen 1s ease-out; }
+@keyframes wow-sheen { 0% { opacity: 1; transform: none; } 100% { opacity: 1; transform: translateX(640%); } }
 .home-sun { z-index: 1; cursor: pointer; } /* Over the words, whose box takes the whole card. */
 .home-sun:hover { scale: 1.08; }
 .home-sun:active { scale: 0.94; }
 .home-sun:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 .wow-level-up { position: absolute; inset: -20% 6% 0 auto; width: 38%; pointer-events: none; background: linear-gradient(0deg, #ffe9a0cc, #e8c56a66 45%, transparent 90%); mask: linear-gradient(90deg, transparent, #000 30% 70%, transparent); transform-origin: 50% 100%; opacity: 0; animation: wow-level-up 1.3s ease-out; }
 @keyframes wow-level-up { 0% { opacity: 0; transform: scale(0.5, 0.1); } 22% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scale(1.5, 1); } }
-.gh-cell { transition: transform 0.15s; }
-.gh-cell:hover { transform: scale(1.35); }
+/* The days rise under the mouse, like a swell. */
+.gh-cell { position: relative; box-shadow: 0 0 0 1px var(--bg-panel); transition: scale 0.18s ease-out; }
+
+/* ── The weights ── */
+.workout-bar { transform-origin: 50% 100%; }
+.workout:hover .workout-bar { animation: workout-lift 0.62s cubic-bezier(0.3, 0.7, 0.3, 1) calc(var(--i) * 55ms) backwards; }
+@keyframes workout-lift { 0% { scale: 1 0.45; } 60% { scale: 1 1.1; } 100% { scale: 1 1; } }
+/* It lies on the bar being read, and jumps to the next one. */
+.workout-weight { position: absolute; left: 50%; width: 22px; margin-left: -11px; pointer-events: none; }
+.workout-weight svg { display: block; width: 100%; color: var(--text-main); animation: workout-hop 0.42s ease-out; }
+@keyframes workout-hop { 0% { translate: 0 0; } 45% { translate: 0 -11px; } 100% { translate: 0 0; } }
 
 @media (hover: hover) {
   .cover:hover { transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .flip-body, .towel, .towel *, .games-pile li, .photos .polaroid, .drawing, .home-cloud, .home-sun, .wow-far, .wow-near { transition-duration: 0.01ms; }
-  .record-disc, .timeline-pulse, .wow-level-up, .timeline-story { animation: none; }
+  .flip-body, .towel, .towel *, .games-pile li, .photos .polaroid, .drawing, .home-cloud, .home-sun, .wow-far, .wow-near, .record { transition-duration: 0.01ms; }
+  .record-disc, .record-note, .timeline-pulse, .wow-level-up, .timeline-story, .workout-bar, .workout-weight svg { animation: none !important; }
+  .wow-sheen { display: none; }
+  .gh-cell { scale: none !important; }
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Card } from "@/components/Card";
 import { Crab } from "@/components/crab/Crab";
@@ -10,23 +11,41 @@ interface AboutCardProps {
   onToggleTheme?: () => void;
 }
 
+const HOP_MS = 1_100;
+/** Without the mouse moving for this long, the crab stops walking. */
+const STOP_MS = 180;
+
 /**
  * The introduction, on a stretch of the projects' beach: who this is, under the sky that is over Porto
- * Alegre right now, with its hour and weather, and the crab on the sand.
+ * Alegre right now, with its hour and weather, and the crab on the sand. The mouse is a visit: the crab
+ * jumps, goes along with it, and the tide comes up.
  */
 export function AboutCard({ visits, onToggleTheme }: AboutCardProps) {
   const { t, i18n } = useTranslation("home");
   const { code, description, temperature, time, city } = useSky();
+  const [hops, setHops] = useState(false);
+  const [moves, setMoves] = useState(0);
+
+  useEffect(() => {
+    if (!hops) return;
+    const timer = setTimeout(() => setHops(false), HOP_MS);
+    return () => clearTimeout(timer);
+  }, [hops]);
+  useEffect(() => {
+    if (!moves) return;
+    const timer = setTimeout(() => setMoves(0), STOP_MS);
+    return () => clearTimeout(timer);
+  }, [moves]);
 
   return (
-    <Card className="h-full" glowColor="255, 200, 100" glowIntensity={1.4}>
+    <Card className="about h-full" glowColor="255, 200, 100" glowIntensity={1.4} onMouseEnter={() => setHops(true)} onMouseMove={({ clientX }) => setMoves(clientX)}>
       <Sky code={code} onSun={onToggleTheme} sun="right-4 top-3.5 h-9 w-9" clouds={["right-[2%] top-[26%]", "right-[24%] top-[2%]", "left-[38%] top-[44%]"]}>
         <div aria-hidden className="home-shore">
           <span className="home-sea" />
           <span className="home-sea" />
           <span className="home-sand" />
         </div>
-        <Crab alive mood="wave" className="about-crab" />
+        <Crab alive mood={hops ? "happy" : "wave"} walking={moves > 0 && !hops} className="about-crab" />
 
         <div className="relative flex h-full flex-col p-3.5 min-[1200px]:p-3">
           {/* The home page's only h1: without it the page had no top-level heading. */}
