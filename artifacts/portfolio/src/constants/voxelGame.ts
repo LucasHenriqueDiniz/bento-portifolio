@@ -20,6 +20,11 @@ export const voxelGame = {
     pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço.",
     en: "First-person survival against zombies made of voxels, where every blow tears a piece off.",
   } satisfies Localized,
+  /** What a search and a link preview say of it: longer than the tagline, which alone looks empty there. */
+  summary: {
+    pt: "Sobrevivência em primeira pessoa contra zumbis feitos de voxel, onde cada golpe arranca um pedaço. Protótipo em Godot.",
+    en: "First-person survival against zombies made of voxels, where every blow tears a piece off. A prototype made with Godot.",
+  } satisfies Localized,
   stage: { pt: "Protótipo", en: "Prototype" } satisfies Localized,
   stack: ["Godot 4.7", "C#", "GDScript", "Jolt Physics"],
   /**
