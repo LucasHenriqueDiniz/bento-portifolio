@@ -30,7 +30,7 @@ const LOOKS: Record<string, Look> = {
   clearcut: { sky: "#93dfd9", place: "seafloor", decor: "coral", colors: ["#ff7a68", "#ffe9a8"] },
   "small-web-apps": { sky: "#ffdc9c", hour: "dawn", sun: "#ff9b3d", decor: "bucket", colors: ["#2f6fe4", "#ffb02e"] },
   calculebrasil: { sky: "#a8e6c0", decor: "castle", colors: ["#16935b", "#e0b46c"] },
-  "lucas-ui-vault": { sky: "#9fc8f7", place: "seafloor", decor: "chest", colors: ["#c97a2b", "#ffd45e"] },
+  "lucas-ui-vault": { sky: "#9fc8f7", decor: "chest", colors: ["#c97a2b", "#ffd45e"] },
   "gold-reckon": { sky: "#efcf96", hour: "sunset", sun: "#c98a1b", decor: "chest", colors: ["#8a4b1f", "#ffd45e"] },
   "instagram-enhancer": { sky: "#f3b6ec", place: "pier", decor: "ring", colors: ["#c13aa0", "#ffd45e"] },
   "koto-by-pingo": { sky: "#ffe0d6", hour: "dawn", sun: "#e0343c", decor: "kite", colors: ["#e0343c", "#fffaf0"] },

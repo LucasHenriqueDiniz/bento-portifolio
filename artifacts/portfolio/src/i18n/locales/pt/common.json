@@ -92,5 +92,11 @@
     "to": "Para o Lucas",
     "copy": "Copiar o email",
     "copied": "Email copiado"
+  },
+  "cause": {
+    "help": "Ajude",
+    "alive": "a continuar vivo",
+    "project": "Ver o projeto",
+    "others": "Pix, PayPal e outros jeitos"
   }
 }

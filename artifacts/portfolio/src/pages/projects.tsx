@@ -7,7 +7,7 @@ import { BeachMap } from "@/components/beach/BeachMap";
 import { MORNING_SKY, lookOf } from "@/components/beach/look";
 import { ProjectView } from "@/components/beach/ProjectView";
 import { Scene } from "@/components/beach/Scene";
-import { NO_FILTER, SHELF, filterFromSearch, filterToSearch, find, neighbors, type Filter } from "@/components/beach/shelf";
+import { NO_FILTER, SHELF, SHOWN, filterFromSearch, filterToSearch, find, neighbors, type Filter } from "@/components/beach/shelf";
 import { Shore } from "@/components/beach/Shore";
 import { useTravel } from "@/components/beach/useTravel";
 import { projects } from "@/constants";
@@ -93,7 +93,7 @@ function Beach({ open }: { open: string }) {
   // What is still leaving the scene keeps the colors of the project it was in.
   const last = useRef(look);
   if (look) last.current = look;
-  const day = project ? SHELF.indexOf(project) / (SHELF.length - 1) : 0;
+  const day = project ? Math.min(1, SHELF.indexOf(project) / (SHOWN.length - 1)) : 0;
   const views = [from, at].filter((id): id is string => Boolean(id)).map((id) => byId(id)!);
 
   return (

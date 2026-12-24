@@ -147,7 +147,8 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   if (isRefused(pathname)) return notFoundResponse();
 
-  const moved = MOVED[pagePath(pathname)];
+  // The donate page in Portuguese, easier to say to who speaks it: /doar and /doar/jikan.
+  const moved = MOVED[pagePath(pathname)] ?? (/^\/doar(\/|$)/i.test(pathname) && pathname.toLowerCase().replace("/doar", "/donate"));
   if (moved) return Response.redirect(new URL(moved, request.url).href, 301);
 
   if (pathname.startsWith("/assets/")) {
