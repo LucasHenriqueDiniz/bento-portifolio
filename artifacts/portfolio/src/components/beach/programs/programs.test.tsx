@@ -40,9 +40,17 @@ describe.each(Object.keys(PROGRAMS))("the page of %s", (id) => {
     const downloads = screen.getAllByRole("link", { name: /Baixar para Windows/ });
     expect(downloads.map((link) => link.getAttribute("href"))).toEqual([project.storeUrl, project.storeUrl]);
     expect(downloads[0]).toHaveTextContent(`Versão ${project.release!.version}`);
-    expect(screen.getByRole("link", { name: "O que fazer" })).toHaveAttribute("href", "#install");
-    expect(document.getElementById("install")).toHaveTextContent("Executar assim mesmo");
+    expect(screen.getByRole("region", { name: "Instalar" })).toHaveTextContent("Executar assim mesmo");
     expect(screen.getByRole("link", { name: "Código no GitHub" })).toHaveAttribute("href", project.repoUrl);
+  });
+
+  it("goes down to the steps and leaves the address alone, for Back to go to where the visitor came from", () => {
+    Element.prototype.scrollIntoView = vi.fn();
+    openPage(id);
+    fireEvent.click(screen.getByRole("link", { name: "O que fazer" }));
+
+    expect(screen.getByRole("heading", { name: "Instalar" })).toHaveFocus();
+    expect(window.location.hash).toBe("");
   });
 
   it("brings to the top of the pile the picture that is picked, or the next one", () => {
@@ -115,6 +123,17 @@ describe("the film of DropCut", () => {
     await waitFor(() => expect(film()).toHaveAttribute("src", "blob:film"));
     expect(fetch).toHaveBeenCalledWith("/projects/dropcut/pt-film.mp4");
     expect(film().currentTime).toBe(7);
+  });
+
+  it("asks for the film again after it failed to arrive", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
+    openPage("dropcut");
+    const button = screen.getByRole("button", { name: "Tocar a gravação" });
+    fireEvent.click(button);
+    await act(async () => {});
+    fireEvent.click(button);
+    await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
+    expect(film()).not.toHaveAttribute("src");
   });
 
   it("is a picture of each part for who asked for less movement", () => {

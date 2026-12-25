@@ -28,6 +28,10 @@ export function useFilm(url: string) {
         return URL.createObjectURL(await answer.blob());
       });
       whole.current = { url, arriving };
+      // What failed once can be asked for again.
+      arriving.catch(() => {
+        if (whole.current?.arriving === arriving) whole.current = null;
+      });
     }
     return whole.current.arriving;
   };

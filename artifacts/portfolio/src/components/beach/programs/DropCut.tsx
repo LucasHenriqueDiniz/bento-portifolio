@@ -61,6 +61,8 @@ export function DropCutShow({ project, lang }: { project: Project; lang: Lang })
     if (!isStill || isPlaying) return playFrom(FILM_PARTS[to].from);
     setPart(to);
     draw(to === FILM_PARTS.length - 1 ? INSIDE : FULL);
+    // Once it was played, the film itself is what shows, and no longer the picture of the part.
+    if (film.current?.currentSrc) film.current.currentTime = partEnd(to) - 0.2;
   };
 
   return (
@@ -137,9 +139,9 @@ export function DropCutStory({ lang }: { lang: Lang }) {
   }, []);
 
   return (
-    <section className="compare" aria-labelledby="compare">
+    <section className="compare" aria-labelledby="compare-dropcut">
       <div className="compare-text">
-        <h2 id="compare" className="beach-title">{isEn ? "Spot the difference" : "Ache a diferença"}</h2>
+        <h2 id="compare-dropcut" className="beach-title">{isEn ? "Spot the difference" : "Ache a diferença"}</h2>
         <p>
           {isEn
             ? "On one side the original video, on the other what DropCut saved. Drag the line."

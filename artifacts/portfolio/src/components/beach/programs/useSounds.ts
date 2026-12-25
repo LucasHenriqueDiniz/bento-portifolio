@@ -45,11 +45,11 @@ export function useSounds() {
     sound.currentTime = 0;
     sound.volume = VOLUME;
     setPlaying({ url, time: ++touches.current });
-    sound.play().catch((error: DOMException) => {
-      // Another touch came before this one began.
-      if (error.name === "AbortError") return;
+    sound.play().catch(() => {
+      // Stopped by the touch on another shell before it began.
+      if (now.current !== sound) return;
       ready.current.delete(url);
-      isOver();
+      stop();
       setHasFailed(true);
     });
   };

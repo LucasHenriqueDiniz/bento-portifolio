@@ -159,7 +159,7 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
                 transition={{ duration: 0.25 }}
               />
             </AnimatePresence>
-            {hasFailed && <p className="chimer-failed" role="status">{isEn ? "The sound did not arrive. Try again." : "O som não chegou. Tente de novo."}</p>}
+            <p className="chimer-failed" role="status">{hasFailed && (isEn ? "The sound did not arrive. Try again." : "O som não chegou. Tente de novo.")}</p>
           </>
         }
         plank={

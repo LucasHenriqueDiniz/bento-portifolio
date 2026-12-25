@@ -1,9 +1,20 @@
+import type { MouseEvent } from "react";
 import { FiDownload, FiExternalLink, FiGithub } from "react-icons/fi";
 import type { Project } from "@/constants";
 import type { Lang } from "@/constants/programs";
+import { prefersStill } from "@/lib/motion";
 import { STATUS } from "../Sign";
 
-export const INSTALL_ID = "install";
+const titleOf = ({ id }: Project) => `install-${id}`;
+
+/** Down to the steps, without an address in between: Back still goes to where the visitor came from. */
+function goToSteps(event: MouseEvent, project: Project) {
+  const title = document.getElementById(titleOf(project));
+  if (!title || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  title.scrollIntoView({ behavior: prefersStill() ? "instant" : "smooth" });
+  title.focus({ preventScroll: true });
+}
 
 function Download({ project, lang }: { project: Project; lang: Lang }) {
   const { storeUrl, release } = project;
@@ -37,7 +48,7 @@ export function ProgramActions({ project, lang }: { project: Project; lang: Lang
       {project.release?.isUnsigned && (
         <p className="beach-warning">
           {isEn ? "Windows may show a warning. " : "O Windows pode mostrar um aviso. "}
-          <a href={`#${INSTALL_ID}`}>{isEn ? "What to do" : "O que fazer"}</a>
+          <a href={`#${titleOf(project)}`} onClick={(event) => goToSteps(event, project)}>{isEn ? "What to do" : "O que fazer"}</a>
         </p>
       )}
     </>
@@ -54,9 +65,9 @@ export function Install({ project, lang }: { project: Project; lang: Lang }) {
     : ["Baixe o instalador e abra.", "Se o Windows mostrar um aviso, clique em Mais informações.", "Clique em Executar assim mesmo."];
 
   return (
-    <section id={INSTALL_ID} className="install" aria-labelledby="install-title">
+    <section className="install" aria-labelledby={titleOf(project)}>
       <div>
-        <h2 id="install-title" className="beach-title">{isEn ? "Installing" : "Instalar"}</h2>
+        <h2 id={titleOf(project)} tabIndex={-1} className="beach-title">{isEn ? "Installing" : "Instalar"}</h2>
         <ol className="install-steps">
           {steps.map((step) => (
             <li key={step}>{step}</li>

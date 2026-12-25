@@ -113,6 +113,7 @@
 .shell-body i::after { content: ""; inset: -4px; animation-delay: 0.5s; }
 @keyframes shell-ring { from { opacity: 0.95; scale: 0.7; } to { opacity: 0; scale: 1.9; } }
 .chimer-failed { position: absolute; inset: 12px auto auto 50%; translate: -50% 0; width: max-content; max-width: 92%; padding: 8px 14px; border-radius: 12px; background: #1c1633; color: #fff; font-size: 15px; font-weight: 600; }
+.chimer-failed:empty { padding: 0; }
 
 /* In the sea of the page, behind its waves. */
 .swell { position: absolute; left: 0; bottom: calc(100% - 24px); z-index: -1; width: 100%; height: min(17svh, 170px); fill: color-mix(in oklab, var(--sky), var(--beach-water) 30%); transform-origin: 50% 100%; scale: 1 0.42; animation: swell-rise 1s; transition: scale 0.9s cubic-bezier(0.4, 0, 0.4, 1); }
@@ -153,12 +154,13 @@
 .pile li button:hover { background: color-mix(in srgb, var(--beach-board) 55%, transparent); }
 .pile li button[aria-pressed="true"] { background: var(--beach-board); }
 
-.install { scroll-margin-top: calc(var(--head) + 20px); }
+.install h2 { scroll-margin-top: calc(var(--head) + 24px); }
 .install-steps { display: grid; gap: 12px; margin-top: 20px; counter-reset: step; }
 .install-steps li { position: relative; display: flex; align-items: center; min-height: 44px; padding-left: 58px; font-size: 18px; line-height: 1.4; counter-increment: step; }
 .install-steps li::before { content: counter(step); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 15px; background: #ff6542; color: #1c1633; font-size: 20px; font-weight: 800; }
 .install-side { display: grid; align-content: center; justify-items: start; gap: 18px; padding: 22px; border-radius: 26px; background: var(--beach-board); font-size: 16px; line-height: 1.5; }
 .install-side .beach-facts { margin: 0; }
+.install h2:focus { outline: none; }
 @media (min-width: 900px) {
   .compare, .pile, .install { margin-bottom: 104px; }
   .compare { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 56px; }
