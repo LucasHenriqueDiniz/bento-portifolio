@@ -45,11 +45,15 @@ describe("_middleware", () => {
     expect(res.headers.get("content-type")).toContain("text/plain");
   });
 
-  it.each(["/projects/tubetrace", "/projects/tubetrace/"])("sends %s on to the project it became part of", async (address) => {
+  it.each([
+    ["/projects/tubetrace", "/projects/small-web-apps"],
+    ["/projects/tubetrace/", "/projects/small-web-apps"],
+    ["/projects/sounddeck", "/projects/chimer"],
+  ])("sends %s on to %s, where the project is now", async (address, to) => {
     const res = await onRequest(makeContext(address, spaShell, "text/html"));
 
     expect(res.status).toBe(301);
-    expect(res.headers.get("location")).toBe("https://lucashdo.com/projects/small-web-apps");
+    expect(res.headers.get("location")).toBe(`https://lucashdo.com${to}`);
   });
 
   it.each([

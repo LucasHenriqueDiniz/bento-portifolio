@@ -10,7 +10,7 @@ export const SHOWCASE = [
   "jikan-edge",
   "weeb-profile",
   "small-web-apps",
-  "sounddeck",
+  "chimer",
   "koto-by-pingo",
   "gold-reckon",
   "tglinks",

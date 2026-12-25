@@ -15,11 +15,8 @@ describe("content links", () => {
     expect(links.filter((link) => !/^(https:\/\/|mailto:)/.test(link))).toEqual([]);
   });
 
-  // The page of a project is /projects/<id>. These two were renamed after their pages were shared.
-  it.each([
-    ["koto-by-pingo", "Pingo Japonês"],
-    ["sounddeck", "Chimer"],
-  ])("/projects/%s still opens, now as %s", (id, name) => {
-    expect(projects.find((project) => project.id === id)?.name).toBe(name);
+  // The page of a project is /projects/<id>. This one was renamed after its page was shared.
+  it("/projects/koto-by-pingo still opens, now as Pingo Japonês", () => {
+    expect(projects.find((project) => project.id === "koto-by-pingo")?.name).toBe("Pingo Japonês");
   });
 });
