@@ -163,21 +163,9 @@ export type Sound = [file: string, ms: number, shape: string];
 /**
  * The Windows to pick on the shelf, from the oldest, each with its picture in the program (public/projects/chimer/). They
  * are the ones whose pack has the five sounds: those of 8 and 10 do not, and of 95 there are only the themes of Plus!.
+ * The one of 98 waits for the catalog, where a sound of it is wrong.
  */
 export const WINDOWS: { id: string; label: string; name: string; pack: string; sounds: Record<SoundEvent, Sound> }[] = [
-  {
-    id: "98",
-    label: "98",
-    name: "Windows 98",
-    pack: "win98",
-    sounds: {
-      start: ["start", 7858, "112457888899988876544332211100"],
-      bin: ["recycle", 1319, "121222121211211199446532111210"],
-      notice: ["notify", 1352, "589855566654322222112111111000"],
-      warning: ["exclamation", 517, "368998897787999787767777654322"],
-      error: ["chord", 2763, "112233554579878968864442221100"],
-    },
-  },
   {
     id: "xp",
     label: "XP",

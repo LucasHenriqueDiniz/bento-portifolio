@@ -94,12 +94,12 @@ describe("the shells of Chimer", () => {
 
   it("play the same sound of another Windows, for the two to be compared", () => {
     openPage("chimer");
-    fireEvent.click(screen.getByRole("radio", { name: "Windows 98" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Windows Vista" }));
     expect(played).toEqual([]);
 
     fireEvent.click(shell("Erro"));
     fireEvent.click(screen.getByRole("radio", { name: "Windows 7" }));
-    expect(played).toEqual(["win98/chord.wav", "win7/Windows Critical Stop.wav"]);
+    expect(played).toEqual(["vista/Windows Critical Stop.wav", "win7/Windows Critical Stop.wav"]);
     expect(shell("Erro")).toHaveAttribute("aria-pressed", "true");
   });
 
