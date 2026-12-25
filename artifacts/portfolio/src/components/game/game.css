@@ -35,6 +35,8 @@
 /* The top: a street of the game all over it, and the name on its left. */
 .game-top { position: relative; display: flex; height: clamp(500px, 100svh - 130px, 960px); align-items: center; overflow: hidden; border-radius: 24px; color: #fff4e4; background: #14100f; }
 .game-top::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgb(12 8 9 / 0.84), rgb(12 8 9 / 0.68) 30%, rgb(12 8 9 / 0.34) 48%, transparent 64%); }
+/* A wide screen cuts the sky, not the street, where things happen. */
+.game-top .film :is(img, video) { object-position: 50% 92%; }
 .game-top .film-stop { top: auto; bottom: clamp(12px, 1.6vw, 24px); right: clamp(12px, 1.6vw, 24px); }
 .game-top-words { position: relative; z-index: 1; width: min(50%, 860px); padding: 24px 0 24px clamp(20px, 3.2vw, 56px); }
 .game-top-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; font-weight: 700; }

@@ -34,8 +34,9 @@ export const voxelGame = {
   /** Behind the name, at the top of the page: streets of the game, one after the other. */
   top: [
     { still: "rua-manha", film: "rua-manha", tall: true },
-    { still: "rua-carro", film: "rua-carro", tall: true },
+    { still: "rua-queda", film: "rua-queda", tall: true },
     { still: "rua-noite", film: "rua-noite", tall: true },
+    { still: "rua-carro", film: "rua-carro", tall: true },
     { still: "rua-dia", film: "rua-dia", tall: true },
     { still: "rua-tiro", film: "rua-tiro", tall: true },
     { still: "rua-tempestade", film: "rua-tempestade", tall: true },
