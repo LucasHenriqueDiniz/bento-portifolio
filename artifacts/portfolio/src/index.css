@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "./components/crab/crab.css";
 @import "./components/beach/beach.css";
+@import "./components/beach/programs/programs.css";
 @import "./components/beach/postcard.css";
 @import "./components/beach/stand.css";
 @import "./components/gallery/expo.css";

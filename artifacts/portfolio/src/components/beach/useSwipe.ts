@@ -23,3 +23,19 @@ export function useSwipe(onSwipe: (way: 1 | -1) => void, far: number) {
     },
   };
 }
+
+/** The same for something on a project's page, where a finger to the side would go to the next project. */
+export function useOwnSwipe(onSwipe: (way: 1 | -1) => void, far: number) {
+  const swipe = useSwipe(onSwipe, far);
+  return {
+    ...swipe,
+    onTouchStart: (event: TouchEvent) => {
+      if (event.touches.length === 1) event.stopPropagation();
+      swipe.onTouchStart(event);
+    },
+    onTouchEnd: (event: TouchEvent) => {
+      event.stopPropagation();
+      swipe.onTouchEnd(event);
+    },
+  };
+}

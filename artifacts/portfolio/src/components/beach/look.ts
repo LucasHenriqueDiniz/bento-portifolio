@@ -42,7 +42,7 @@ const LOOKS: Record<string, Look> = {
   "mannco-enhancer": { sky: "#ffcf9e", place: "pier", decor: "ball", colors: ["#b8552f", "#ffe9a8"] },
   "gocronometer-mcp": { sky: "#b4e8c4", decor: "ball", colors: ["#e8622f", "#fffaf0"] },
   "bento-portfolio": { sky: "#ffc3b0", hour: "sunset", sun: "#ff6542", decor: "parasol", colors: ["#ff6542", "#fffaf0"] },
-  chimer: { sky: "#b2d8ea", rain: true, decor: "shell", colors: ["#f2a65a", "#b8552f"] },
+  chimer: { sky: "#9fe3dc", decor: "shell", colors: ["#f2a65a", "#b8552f"] },
   "hypixel-daily-skip": { sky: "#ffd08a", hour: "night", decor: "campfire", colors: ["#ff8a3d", "#ffe08a"] },
   "context-tools": { sky: "#a9d4ff", place: "lighthouse", decor: "surfboard", colors: ["#2f6fe4", "#fffaf0"] },
   "simple-overlay-timer": { sky: "#ffd9a0", hour: "sunset", sun: "#ffb02e", decor: "castle", colors: ["#d8602b", "#e8bd74"] },

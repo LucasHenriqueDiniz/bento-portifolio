@@ -1,0 +1,210 @@
+/** What the pages of the programs to install have to show, besides what every project has (projects.ts). */
+export type Lang = "pt" | "en";
+type Both = Record<Lang, string>;
+
+/** A picture of the program: `file` is in public/projects/<id>/, once per language, with "pt-" or "en-" before it. */
+export interface ProgramPhoto {
+  file: string;
+  width: number;
+  height: number;
+  title: Both;
+  text: Both;
+}
+
+export interface Program {
+  /** What there is to do on the board, said after the highlight. */
+  hint?: Both;
+  photos: ProgramPhoto[];
+}
+
+export const PROGRAMS: Record<string, Program> = {
+  dropcut: {
+    photos: [
+      {
+        file: "menu.webp",
+        width: 780,
+        height: 500,
+        title: { pt: "Direto pelo botão direito", en: "Straight from the right-click menu" },
+        text: {
+          pt: "Escolha o tamanho na própria pasta, sem abrir o programa. No Windows 11, fica em Mostrar mais opções.",
+          en: "Pick the size in the folder itself, without opening the program. On Windows 11 it is under Show more options.",
+        },
+      },
+      {
+        file: "window.webp",
+        width: 1000,
+        height: 626,
+        title: { pt: "Um de cada vez", en: "One at a time" },
+        text: {
+          pt: "Uma janela pequena mostra quanto falta. Dois vídeos pedidos juntos saem em fila, sem misturar os arquivos.",
+          en: "A small window shows how much is left. Two videos sent together wait in line, and their files never mix.",
+        },
+      },
+      {
+        file: "sizes.webp",
+        width: 1360,
+        height: 914,
+        title: { pt: "O tamanho que você quiser", en: "Any size you want" },
+        text: {
+          pt: "10, 20, 50 e 500 MB já vêm prontos, e dá para criar outros. A qualidade ele calcula sozinho.",
+          en: "10, 20, 50 and 500 MB are ready, and you can add your own. It works out the quality by itself.",
+        },
+      },
+      {
+        file: "cancel.webp",
+        width: 1360,
+        height: 914,
+        title: { pt: "Cancelar não estraga nada", en: "Cancelling breaks nothing" },
+        text: {
+          pt: "Parou no meio ou deu erro? O vídeo original continua como estava, e não sobra arquivo quebrado.",
+          en: "Stopped halfway, or something failed? The original video stays as it was, and no broken file is left.",
+        },
+      },
+    ],
+  },
+  chimer: {
+    hint: { pt: "Toque numa concha e ouça.", en: "Touch a shell and listen." },
+    photos: [
+      {
+        file: "apply.webp",
+        width: 1400,
+        height: 875,
+        title: { pt: "Tudo de uma vez", en: "All at once" },
+        text: {
+          pt: "Escolha um dos 30 pacotes e aplique. Antes, ele mostra o que vai mudar e quais sons o Windows de hoje não toca mais.",
+          en: "Pick one of the 30 packs and apply it. Before that, it shows what will change and which sounds the Windows of today no longer plays.",
+        },
+      },
+      {
+        file: "editor.webp",
+        width: 1400,
+        height: 875,
+        title: { pt: "Ou um som só", en: "Or a single sound" },
+        text: {
+          pt: "Troque só o da lixeira, use um arquivo seu ou deixe um evento em silêncio.",
+          en: "Change only the recycle bin, use a file of yours or keep an event silent.",
+        },
+      },
+      {
+        file: "backups.webp",
+        width: 1400,
+        height: 875,
+        title: { pt: "Dá para voltar atrás", en: "There is a way back" },
+        text: {
+          pt: "Ele guarda os seus sons antes de cada troca. Para ter todos de novo, clique em Trazer de volta.",
+          en: "It keeps your sounds before every swap. To have them all again, click Bring them back.",
+        },
+      },
+      {
+        file: "create.webp",
+        width: 1400,
+        height: 875,
+        title: { pt: "Um pacote só seu", en: "A pack of your own" },
+        text: {
+          pt: "Junte os seus arquivos de som e dê um nome ao pacote. Nada disso sai do seu PC.",
+          en: "Gather your sound files and give the pack a name. None of it leaves your PC.",
+        },
+      },
+    ],
+  },
+};
+
+export const programFile = (id: string, lang: Lang, file: string) => `/projects/${id}/${lang}-${file}`;
+
+/** The addresses of a picture of a program `width` wide, for its <img>: a phone takes the one with 720. */
+export const programPicture = (id: string, lang: Lang, file: string, width: number) => {
+  const src = programFile(id, lang, file);
+  return { src, srcSet: `${src.replace(".webp", "-720.webp")} 720w, ${src} ${width}w` };
+};
+
+/* ── DropCut ── */
+
+/**
+ * The film of DropCut at work, the same in both languages: where each part begins, in seconds, and what it does to the
+ * video. The numbers are the ones on the screen of the program.
+ */
+export const FILM_PARTS: { from: number; name: Both; what: Both; said: Both; still: string }[] = [
+  { from: 0, name: { pt: "Corta", en: "Trims" }, what: { pt: "1:09 → 0:12", en: "1:09 → 0:12" }, said: { pt: "de 1min09 para 12 segundos", en: "from 1 min 9 s to 12 seconds" }, still: "cut.webp" },
+  { from: 4.45, name: { pt: "Comprime", en: "Compresses" }, what: { pt: "409 → 19,4 MB", en: "409 → 19.4 MB" }, said: { pt: "de 409 para 19,4 megabytes", en: "from 409 to 19.4 megabytes" }, still: "cancel.webp" },
+  { from: 7, name: { pt: "Pronto", en: "Done" }, what: { pt: "cabe no Discord", en: "fits Discord" }, said: { pt: "cabe no Discord", en: "it fits Discord" }, still: "done.webp" },
+];
+export const FILM_SECONDS = 12;
+/** How much of the export is done at each second of the film. */
+export const EXPORTED: [second: number, share: number][] = [[4.6, 0], [5, 0.14], [5.5, 0.34], [6, 0.52], [6.5, 0.66], [7, 1]];
+export const MEGABYTES = { before: 409.04, after: 19.43 };
+
+/** The same moment of the same video, in files DropCut made with 20 MB and with more and more video in them. */
+export const FRAMES = {
+  original: "/projects/dropcut/frame-original.webp",
+  saved: [
+    { file: "/projects/dropcut/frame-90s.webp", length: { pt: "1 min e meio", en: "A minute and a half" }, verdict: { pt: "Um minuto e meio em 20 MB: quase não se nota.", en: "A minute and a half in 20 MB: you can hardly tell." } },
+    { file: "/projects/dropcut/frame-7min.webp", length: { pt: "7 minutos", en: "7 minutes" }, verdict: { pt: "Sete minutos nos mesmos 20 MB: aí o detalhe some.", en: "Seven minutes in the same 20 MB: now the detail is gone." } },
+  ],
+} satisfies { original: string; saved: { file: string; length: Both; verdict: Both }[] };
+
+/* ── Chimer ── */
+
+/** Where Chimer itself gets its packs from. The sounds are Microsoft's: they play from there, and are not kept here. */
+const PACKS = "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs";
+
+export const EVENTS = ["start", "bin", "notice", "warning", "error"] as const;
+export type SoundEvent = (typeof EVENTS)[number];
+export const EVENT_NAMES: Record<SoundEvent, Both> = {
+  start: { pt: "Início", en: "Start" },
+  bin: { pt: "Lixeira", en: "Bin" },
+  notice: { pt: "Aviso", en: "Notice" },
+  warning: { pt: "Alerta", en: "Warning" },
+  error: { pt: "Erro", en: "Error" },
+};
+
+/** One sound: its file, how long it is, and how loud it is along the way, from 0 to 9 in thirty steps. */
+export type Sound = [file: string, ms: number, shape: string];
+
+/**
+ * The Windows to pick on the shelf, from the oldest, each with its picture in the program (public/projects/chimer/). They
+ * are the ones whose pack has the five sounds: those of 8 and 10 do not, and of 95 there are only the themes of Plus!.
+ * The one of 98 waits for the catalog, where a sound of it is wrong.
+ */
+export const WINDOWS: { id: string; label: string; name: string; pack: string; sounds: Record<SoundEvent, Sound> }[] = [
+  {
+    id: "xp",
+    label: "XP",
+    name: "Windows XP",
+    pack: "xp-real",
+    sounds: {
+      start: ["Windows XP Logon Sound", 2156, "468999654432222111110000000000"],
+      bin: ["Windows XP Recycle", 516, "478679755447654348335422115521"],
+      notice: ["Windows XP Notify", 1110, "855589643322333222111111000000"],
+      warning: ["Windows XP Exclamation", 964, "977897643211121111111100000000"],
+      error: ["Windows XP Critical Stop", 892, "179889888765654333222221111000"],
+    },
+  },
+  {
+    id: "vista",
+    label: "Vista",
+    name: "Windows Vista",
+    pack: "vista",
+    sounds: {
+      start: ["Windows Logon Sound", 1174, "654443699975455422111110000000"],
+      bin: ["Windows Recycle", 541, "176798654344321111111100000000"],
+      notice: ["Windows Notify", 1289, "027948966764444322111110000000"],
+      warning: ["Windows Exclamation", 2020, "495796243222111110000000000000"],
+      error: ["Windows Critical Stop", 903, "487888998766543322211110000000"],
+    },
+  },
+  {
+    id: "7",
+    label: "7",
+    name: "Windows 7",
+    pack: "win7",
+    sounds: {
+      start: ["Windows Logon Sound", 892, "654444346989975445553222111110"],
+      bin: ["Windows Recycle", 541, "176798654344321111111100000000"],
+      notice: ["Windows Notify", 1289, "027948966764444322111110000000"],
+      warning: ["Windows Exclamation", 1362, "289657985234322222111111100000"],
+      error: ["Windows Critical Stop", 903, "487888998766543322211110000000"],
+    },
+  },
+];
+
+export const soundUrl = (pack: string, [file]: Sound) => `${PACKS}/${pack}/${encodeURIComponent(file)}.wav`;

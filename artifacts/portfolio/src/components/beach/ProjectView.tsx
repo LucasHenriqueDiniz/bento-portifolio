@@ -1,19 +1,22 @@
-import { useState, type MouseEvent, type TouchEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiArrowLeft, FiChevronLeft, FiChevronRight, FiDownload, FiExternalLink, FiGithub } from "react-icons/fi";
 import type { Project } from "@/constants";
+import { PROGRAMS } from "@/constants/programs";
 import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { projectDescriptionLines } from "@/lib/seo";
+import { Board } from "./Board";
 import { Decor } from "./Decor";
 import { lookOf } from "./look";
-import { leanOf } from "./shelf";
-import { STATUS, thumbOf } from "./Sign";
-import { useSwipe } from "./useSwipe";
+import { PROGRAM_PARTS } from "./programs";
+import { Install, ProgramActions } from "./programs/Install";
+import { PhotoPile } from "./programs/PhotoPile";
+import { STATUS } from "./Sign";
+import { useOwnSwipe, useSwipe } from "./useSwipe";
 
 /** Button text for a project's download link: the store's name when it is a store, "Download" otherwise. */
 function storeLabel(storeUrl: string, isEn: boolean): string {
   if (new URL(storeUrl).hostname === "play.google.com") return isEn ? "Get it on Google Play" : "Baixar na Google Play";
-  if (storeUrl.endsWith(".exe")) return isEn ? "Download for Windows" : "Baixar para Windows";
   return isEn ? "Download" : "Baixar";
 }
 
@@ -36,82 +39,65 @@ function Pictures({ project, isEn }: { project: Project; isEn: boolean }) {
   const picture = pictures[index];
   const many = pictures.length > 1;
   const turn = (by: number) => setIndex((i) => (i + by + pictures.length) % pictures.length);
-  const swipe = useSwipe(turn, SWIPE_PX);
+  const swipe = useOwnSwipe(turn, SWIPE_PX);
 
   return (
-    <div className="beach-gallery signpost" style={{ ["--lean" as string]: leanOf(project) }}>
-      <div className="signpost-body">
-        <div className="signpost-frame">
-          <div
-            className="signpost-picture beach-screen"
-            // The sign's small copy, for the board not to be blank until the picture arrives.
-            style={project.image ? { backgroundImage: `url(${thumbOf(project)})` } : undefined}
-            {...(many && {
-              ...swipe,
-              // One finger here turns the pictures, and not the projects.
-              onTouchStart: (event: TouchEvent) => {
-                if (event.touches.length === 1) event.stopPropagation();
-                swipe.onTouchStart(event);
-              },
-              onTouchEnd: (event: TouchEvent) => {
-                event.stopPropagation();
-                swipe.onTouchEnd(event);
-              },
-            })}
-          >
-            <AnimatePresence initial={false}>
-              {picture ? (
-                <motion.img
-                  key={picture}
-                  src={picture}
-                  alt={`${project.name} — ${index + 1}`}
-                  draggable={false}
-                  initial={onScreen ? false : { opacity: 0, x: 24 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
-                />
-              ) : (
-                <div className="beach-noimage beach-title" aria-hidden="true" style={{ background: lookOf(project).colors[0] }}>{project.name}</div>
-              )}
-            </AnimatePresence>
-            {many && (
-              <>
-                <button type="button" onClick={() => turn(-1)} aria-label={isEn ? "Previous image" : "Imagem anterior"}>
-                  <FiChevronLeft size={22} aria-hidden />
-                </button>
-                <button type="button" onClick={() => turn(1)} aria-label={isEn ? "Next image" : "Próxima imagem"}>
-                  <FiChevronRight size={22} aria-hidden />
-                </button>
-                <span className="beach-many">
-                  {String(index + 1).padStart(2, "0")} / {String(pictures.length).padStart(2, "0")}
-                </span>
-              </>
+    <Board
+      project={project}
+      screenProps={many ? swipe : undefined}
+      screen={
+        <>
+          <AnimatePresence initial={false}>
+            {picture ? (
+              <motion.img
+                key={picture}
+                src={picture}
+                alt={`${project.name} — ${index + 1}`}
+                draggable={false}
+                initial={onScreen ? false : { opacity: 0, x: 24 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
+              />
+            ) : (
+              <div className="beach-noimage beach-title" aria-hidden="true" style={{ background: lookOf(project).colors[0] }}>{project.name}</div>
             )}
-          </div>
-        </div>
-        <div className="signpost-plank beach-plank">
-          {many ? (
-            <div className="beach-thumbs">
-              {pictures.map((img, i) => (
-                <button
-                  key={img}
-                  type="button"
-                  onClick={() => setIndex(i)}
-                  aria-label={`${isEn ? "Show image" : "Mostrar imagem"} ${i + 1}`}
-                  aria-current={i === index ? "true" : undefined}
-                >
-                  <img src={img} alt="" loading="lazy" />
-                </button>
-              ))}
-            </div>
-          ) : (
-            <p>{[isEn ? project.typeEn : project.type, project.year].filter(Boolean).join(" · ")}</p>
+          </AnimatePresence>
+          {many && (
+            <>
+              <button type="button" onClick={() => turn(-1)} aria-label={isEn ? "Previous image" : "Imagem anterior"}>
+                <FiChevronLeft size={22} aria-hidden />
+              </button>
+              <button type="button" onClick={() => turn(1)} aria-label={isEn ? "Next image" : "Próxima imagem"}>
+                <FiChevronRight size={22} aria-hidden />
+              </button>
+              <span className="beach-many">
+                {String(index + 1).padStart(2, "0")} / {String(pictures.length).padStart(2, "0")}
+              </span>
+            </>
           )}
-        </div>
-        {project.featured && <Decor kind="starfish" colors={["#ff6542", "#ffd9c2"]} className="signpost-star" />}
-      </div>
-    </div>
+        </>
+      }
+      plank={
+        many ? (
+          <div className="beach-thumbs">
+            {pictures.map((img, i) => (
+              <button
+                key={img}
+                type="button"
+                onClick={() => setIndex(i)}
+                aria-label={`${isEn ? "Show image" : "Mostrar imagem"} ${i + 1}`}
+                aria-current={i === index ? "true" : undefined}
+              >
+                <img src={img} alt="" loading="lazy" />
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p>{[isEn ? project.typeEn : project.type, project.year].filter(Boolean).join(" · ")}</p>
+        )
+      }
+    />
   );
 }
 
@@ -128,7 +114,10 @@ interface ProjectViewProps {
 export function ProjectView({ project, isEn, previous, next, onGo }: ProjectViewProps) {
   const look = lookOf(project);
   const status = project.status && STATUS[project.status];
-  const { release } = project;
+  const lang = isEn ? "en" : "pt";
+  /** A program to install has a page of its own kind: it opens with the program at work. */
+  const program = PROGRAMS[project.id];
+  const { Show, Story } = PROGRAM_PARTS[project.id] ?? {};
   const swipe = useSwipe((way) => {
     const beside = way > 0 ? next : previous;
     if (beside) onGo(beside.id);
@@ -144,59 +133,54 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
   return (
     <article className="world-project" data-part={project.id} {...swipe}>
       {/* ─── What it is, where it lives, and what it looks like ─── */}
-      <div className="beach-show">
+      <div className="beach-show" data-program={program ? project.id : undefined}>
         <div className="beach-text">
           <a href="/projects" className="beach-back" onClick={go("")}>
             <FiArrowLeft size={17} aria-hidden />
             {isEn ? "Back to projects" : "Voltar aos projetos"}
           </a>
           <h1 tabIndex={-1} className="beach-title" style={{ ["--word" as string]: longestWord(project.name) }}>{project.name}</h1>
-          <p className="beach-line">{isEn ? project.highlightEn : project.highlight}</p>
-          {status && (
+          <p className="beach-line">
+            {isEn ? project.highlightEn : project.highlight}
+            {program?.hint && `. ${program.hint[lang]}`}
+          </p>
+          {!program && status && (
             <p className="beach-facts mt-3">
               <span className="beach-status" style={{ ["--status" as string]: status.color }}>
                 {isEn ? status.en : status.pt}
               </span>
-              {release && (
-                <span>
-                  {isEn ? `Version ${release.version}, ${release.license} license, ${release.systemEn}` : `Versão ${release.version}, licença ${release.license}, ${release.system}`}
-                </span>
-              )}
             </p>
           )}
 
-          <div className="beach-actions">
-            {project.storeUrl && (
-              <a href={project.storeUrl} target="_blank" rel="noreferrer" className="beach-button">
-                <FiDownload size={17} aria-hidden />
-                {storeLabel(project.storeUrl, isEn)}
-              </a>
-            )}
-            {project.url && (
-              <a href={project.url} target="_blank" rel="noopener" className={`beach-button ${project.storeUrl ? "beach-button-quiet" : ""}`}>
-                <FiExternalLink size={17} aria-hidden />
-                {siteLabel(project.url, isEn)}
-              </a>
-            )}
-            {project.repoUrl && (
-              <a href={project.repoUrl} target="_blank" rel="noreferrer" className={`beach-button ${project.url || project.storeUrl ? "beach-button-quiet" : ""}`}>
-                <FiGithub size={17} aria-hidden />
-                {isEn ? "View Code" : "Ver Código"}
-              </a>
-            )}
-            {project.orgUrl && (
-              <a href={project.orgUrl} target="_blank" rel="noreferrer" className={`beach-button ${project.url || project.storeUrl ? "beach-button-quiet" : ""}`}>
-                <FiGithub size={17} aria-hidden />
-                {isEn ? "GitHub organization" : "Organização no GitHub"}
-              </a>
-            )}
-          </div>
-          {release?.isUnsigned && (
-            <p className="beach-warning">
-              {isEn
-                ? "The installer is not signed. If Windows shows a warning, click More info and then Run anyway."
-                : "O instalador não é assinado. Se o Windows mostrar um aviso, clique em Mais informações e em Executar assim mesmo."}
-            </p>
+          {program ? (
+            <ProgramActions project={project} lang={lang} />
+          ) : (
+            <div className="beach-actions">
+              {project.storeUrl && (
+                <a href={project.storeUrl} target="_blank" rel="noreferrer" className="beach-button">
+                  <FiDownload size={17} aria-hidden />
+                  {storeLabel(project.storeUrl, isEn)}
+                </a>
+              )}
+              {project.url && (
+                <a href={project.url} target="_blank" rel="noopener" className={`beach-button ${project.storeUrl ? "beach-button-quiet" : ""}`}>
+                  <FiExternalLink size={17} aria-hidden />
+                  {siteLabel(project.url, isEn)}
+                </a>
+              )}
+              {project.repoUrl && (
+                <a href={project.repoUrl} target="_blank" rel="noreferrer" className={`beach-button ${project.url || project.storeUrl ? "beach-button-quiet" : ""}`}>
+                  <FiGithub size={17} aria-hidden />
+                  {isEn ? "View Code" : "Ver Código"}
+                </a>
+              )}
+              {project.orgUrl && (
+                <a href={project.orgUrl} target="_blank" rel="noreferrer" className={`beach-button ${project.url || project.storeUrl ? "beach-button-quiet" : ""}`}>
+                  <FiGithub size={17} aria-hidden />
+                  {isEn ? "GitHub organization" : "Organização no GitHub"}
+                </a>
+              )}
+            </div>
           )}
           {project.extraLinks && project.extraLinks.length > 0 && (
             <p className="beach-extra">
@@ -209,12 +193,15 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
           )}
         </div>
 
-        <Pictures project={project} isEn={isEn} />
-        <Decor kind={look.decor} colors={look.colors} className={`beach-beside-${look.decor}`} />
+        {Show ? <Show project={project} lang={lang} /> : <Pictures project={project} isEn={isEn} />}
+        {!Show && <Decor kind={look.decor} colors={look.colors} className={`beach-beside-${look.decor}`} />}
       </div>
 
       {/* ─── In the sand: what was done, and with what ─── */}
       <div className="beach-ground">
+        {Story && <Story lang={lang} />}
+        {program && <PhotoPile id={project.id} photos={program.photos} lang={lang} title={isEn ? "What else it does" : "O que mais ele faz"} />}
+        {program && <Install project={project} lang={lang} />}
         <div className="beach-about">
           <section aria-labelledby={`about-${project.id}`}>
             <h2 id={`about-${project.id}`} className="beach-title">{isEn ? "About" : "Sobre"}</h2>

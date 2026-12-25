@@ -14,8 +14,8 @@ export interface Project {
   /** The organization on GitHub, for a project whose code is not open: it is no repository. */
   orgUrl?: string;
   storeUrl?: string;
-  /** Of a program to install: its last version, and whether Windows warns that its installer is not signed. */
-  release?: { version: string; system: string; systemEn: string; license: string; isUnsigned?: boolean };
+  /** Of a program to install: its last version, how large its installer is, and whether Windows warns that its installer is not signed. */
+  release?: { version: string; size: string; system: string; systemEn: string; license: string; isUnsigned?: boolean };
   /** Secondary links (privacy policy, terms, a project of the same team…) shown under the main buttons. */
   extraLinks?: { label: string; labelEn: string; url: string }[];
   featured?: boolean;
@@ -152,7 +152,7 @@ export const projects: Project[] = [
     url: "https://dropcut.pages.dev",
     storeUrl: "https://github.com/LucasHenriqueDiniz/dropcut/releases/latest/download/DropCut-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
-    release: { version: "0.2.2", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.2.2", size: "56 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     featured: true,
     status: "completed",
     category: "software",
@@ -162,12 +162,13 @@ export const projects: Project[] = [
     typeEn: "Desktop video compression app",
     year: "2026",
     priority: 4,
-    image: "/projects/dropcut-video.webp",
+    image: "/projects/dropcut/pt-cut.webp",
     images: [
-      "/projects/dropcut-video.webp",
-      "/projects/dropcut-novideo.webp",
-      "/projects/dropcut-landing.png",
-      "/projects/dropcut-banner.png",
+      "/projects/dropcut/pt-cut.webp",
+      "/projects/dropcut/pt-done.webp",
+      "/projects/dropcut/pt-menu.webp",
+      "/projects/dropcut/pt-window.webp",
+      "/projects/dropcut/pt-sizes.webp",
     ],
     showInDonate: true,
   },
@@ -980,23 +981,23 @@ export const projects: Project[] = [
     name: "Chimer",
     description:
       "• Fiz um programa grátis que troca os sons do Windows 10 e 11 de uma vez: escolha um pacote, ouça antes e aplique\n" +
-      "• São 30 pacotes, do Windows 98 ao 10, mais os temas do 7 e do Vista e os do Microsoft Plus!\n" +
+      "• São 30 pacotes: os do Windows 98, XP, Vista, 7, 8 e 10, os temas do Vista e do 7, e os do Microsoft Plus! para o 95 e o XP\n" +
       "• Dá para trocar um som só, ou montar o seu pacote com os seus arquivos\n" +
       "• Antes de cada troca ele guarda os seus sons, e devolve todos quando você quiser ou ao desinstalar\n" +
       "• Escrevi em Rust, com Tauri, a parte que mexe no registro do Windows, e o site em cinco idiomas",
     descriptionEn:
       "• Made a free program that swaps the sounds of Windows 10 and 11 at once: choose a pack, hear it first, apply it\n" +
-      "• It has 30 packs, from Windows 98 to 10, plus the themes of 7 and Vista and the ones of Microsoft Plus!\n" +
+      "• It has 30 packs: the ones of Windows 98, XP, Vista, 7, 8 and 10, the themes of Vista and 7, and the ones of Microsoft Plus! for 95 and XP\n" +
       "• You can swap a single sound, or build a pack of your own with your files\n" +
       "• It keeps your sounds before each swap, and gives them all back when you want or when you uninstall it\n" +
       "• Wrote in Rust, with Tauri, the part that works on the Windows registry, and the site in five languages",
     techStack: ["Tauri", "Rust", "React", "TypeScript", "Windows Registry"],
-    highlight: "Troca os sons do Windows pelos do 98, XP, Vista e 7: ouça antes, e volte quando quiser",
-    highlightEn: "Swaps the sounds of Windows for the ones of 98, XP, Vista and 7: hear them first, go back anytime",
+    highlight: "Troca os sons do Windows pelos do XP, Vista e 7",
+    highlightEn: "Brings back the sounds of Windows XP, Vista and 7",
     url: "https://chimer.lucashdo.com/",
     storeUrl: "https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/chimer",
-    release: { version: "0.6.1", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.6.1", size: "3 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     status: "workInProgress",
     category: "software",
     role: "Desenvolvedor solo",
@@ -1005,10 +1006,13 @@ export const projects: Project[] = [
     typeEn: "Windows sound scheme changer",
     year: "2026",
     priority: 16,
-    image: "/projects/chimer-home.webp",
+    image: "/projects/chimer/pt-xp.webp",
     images: [
-      "/projects/chimer-home.webp",
-      "/projects/chimer-packs.webp",
+      "/projects/chimer/pt-xp.webp",
+      "/projects/chimer/pt-apply.webp",
+      "/projects/chimer/pt-editor.webp",
+      "/projects/chimer/pt-backups.webp",
+      "/projects/chimer/pt-create.webp",
     ],
   },
   {
