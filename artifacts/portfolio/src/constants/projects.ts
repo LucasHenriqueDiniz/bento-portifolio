@@ -14,8 +14,8 @@ export interface Project {
   /** The organization on GitHub, for a project whose code is not open: it is no repository. */
   orgUrl?: string;
   storeUrl?: string;
-  /** Of a program to install: its last version, and whether Windows warns that its installer is not signed. */
-  release?: { version: string; system: string; systemEn: string; license: string; isUnsigned?: boolean };
+  /** Of a program to install: its last version, how large its installer is, and whether Windows warns that its installer is not signed. */
+  release?: { version: string; size: string; system: string; systemEn: string; license: string; isUnsigned?: boolean };
   /** Secondary links (privacy policy, terms, a project of the same team…) shown under the main buttons. */
   extraLinks?: { label: string; labelEn: string; url: string }[];
   featured?: boolean;
@@ -152,7 +152,7 @@ export const projects: Project[] = [
     url: "https://dropcut.pages.dev",
     storeUrl: "https://github.com/LucasHenriqueDiniz/dropcut/releases/latest/download/DropCut-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
-    release: { version: "0.2.2", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.2.2", size: "56 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     featured: true,
     status: "completed",
     category: "software",
@@ -162,12 +162,13 @@ export const projects: Project[] = [
     typeEn: "Desktop video compression app",
     year: "2026",
     priority: 4,
-    image: "/projects/dropcut-video.webp",
+    image: "/projects/dropcut/pt-cut.webp",
     images: [
-      "/projects/dropcut-video.webp",
-      "/projects/dropcut-novideo.webp",
-      "/projects/dropcut-landing.png",
-      "/projects/dropcut-banner.png",
+      "/projects/dropcut/pt-cut.webp",
+      "/projects/dropcut/pt-done.webp",
+      "/projects/dropcut/pt-menu.webp",
+      "/projects/dropcut/pt-window.webp",
+      "/projects/dropcut/pt-sizes.webp",
     ],
     showInDonate: true,
   },
@@ -996,7 +997,7 @@ export const projects: Project[] = [
     url: "https://chimer.lucashdo.com/",
     storeUrl: "https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/chimer",
-    release: { version: "0.6.1", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.6.1", size: "3 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     status: "workInProgress",
     category: "software",
     role: "Desenvolvedor solo",
@@ -1005,10 +1006,13 @@ export const projects: Project[] = [
     typeEn: "Windows sound scheme changer",
     year: "2026",
     priority: 16,
-    image: "/projects/chimer-home.webp",
+    image: "/projects/chimer/pt-xp.webp",
     images: [
-      "/projects/chimer-home.webp",
-      "/projects/chimer-packs.webp",
+      "/projects/chimer/pt-xp.webp",
+      "/projects/chimer/pt-apply.webp",
+      "/projects/chimer/pt-editor.webp",
+      "/projects/chimer/pt-backups.webp",
+      "/projects/chimer/pt-create.webp",
     ],
   },
   {

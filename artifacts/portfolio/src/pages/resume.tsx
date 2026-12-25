@@ -28,7 +28,7 @@ const projectImageMap: Record<string, string> = {
   "mannco-enhancer": "/projects/mannco-enhancer.webp",
   "hypixel-daily-skip": "/projects/hypixel-auto-join.webp",
   "clearcut": "/projects/clearcut.webp",
-  "dropcut": "/projects/dropcut-video.webp",
+  "dropcut": "/projects/dropcut/pt-cut.webp",
   "instagram-enhancer": "/projects/instagram-enhancer.webp",
 };
 
