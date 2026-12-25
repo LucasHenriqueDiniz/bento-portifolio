@@ -69,7 +69,7 @@ export function DropCutShow({ project, lang }: { project: Project; lang: Lang })
     <>
       <Board
         project={project}
-        screenProps={{ className: "film" }}
+        screenProps={{ className: "recording" }}
         isScreenLight
         screen={
           <>
@@ -86,13 +86,13 @@ export function DropCutShow({ project, lang }: { project: Project; lang: Lang })
               aria-label={isEn ? "Recording of DropCut: a video is trimmed, compressed and saved" : "Gravação do DropCut: um vídeo é cortado, comprimido e salvo"}
               {...events}
             />
-            <button type="button" className="film-toggle" onClick={toggle} aria-label={isPlaying ? (isEn ? "Pause the recording" : "Pausar a gravação") : isEn ? "Play the recording" : "Tocar a gravação"}>
+            <button type="button" className="recording-toggle" onClick={toggle} aria-label={isPlaying ? (isEn ? "Pause the recording" : "Pausar a gravação") : isEn ? "Play the recording" : "Tocar a gravação"}>
               {isPlaying ? <FiPause size={19} aria-hidden /> : <FiPlay size={19} aria-hidden />}
             </button>
           </>
         }
         plank={
-          <div ref={parts} className="film-parts">
+          <div ref={parts} className="recording-parts">
             {FILM_PARTS.map(({ from, name, what, said }, i) => (
               <button key={from} type="button" onClick={() => goTo(i)} aria-current={i === part ? "step" : undefined} data-past={i < part || undefined} aria-label={`${name[lang]}: ${said[lang]}`}>
                 <span>{name[lang]}</span>

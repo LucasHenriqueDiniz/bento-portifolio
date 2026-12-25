@@ -57,20 +57,20 @@
 .pills-even span { padding: 0 2px; border-radius: 11px; }
 
 /* ── DropCut: the film, and the ball with the size of the file ── */
-.beach-screen.film { background-color: #05080a; }
-.film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: scale 0.8s cubic-bezier(0.3, 0.8, 0.3, 1); }
+.beach-screen.recording { background-color: #05080a; }
+.recording video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: scale 0.8s cubic-bezier(0.3, 0.8, 0.3, 1); }
 /* While it exports, what there is to read is a small box in the middle of the window. */
-.film video[data-near] { scale: 1.95; }
-@media (min-width: 900px) { .film video[data-near] { scale: 1.5; } }
-.beach-screen.film button.film-toggle { inset: 10px 10px auto auto; translate: none; width: 44px; height: 44px; border-radius: 14px; }
-.film-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; }
-.film-parts button { position: relative; display: grid; align-content: center; min-height: 50px; padding: 4px 8px 9px; border-radius: 11px; text-align: left; line-height: 1.2; cursor: pointer; transition: background-color 0.18s; }
-.film-parts button:hover, .film-parts button[aria-current] { background: var(--beach-board-2); }
-.film-parts span { font-size: 13px; font-weight: 500; }
-.film-parts b { font-size: clamp(13px, 2.7cqw, 17px); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.film-parts button::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 4px; height: 3px; border-radius: 3px; background: #ff6542; transform-origin: 0 50%; transform: scaleX(0); }
-.film-parts button[data-past]::after { transform: none; }
-.film-parts button[aria-current]::after { transform: scaleX(var(--done, 0)); }
+.recording video[data-near] { scale: 1.95; }
+@media (min-width: 900px) { .recording video[data-near] { scale: 1.5; } }
+.beach-screen.recording button.recording-toggle { inset: 10px 10px auto auto; translate: none; width: 44px; height: 44px; border-radius: 14px; }
+.recording-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; }
+.recording-parts button { position: relative; display: grid; align-content: center; min-height: 50px; padding: 4px 8px 9px; border-radius: 11px; text-align: left; line-height: 1.2; cursor: pointer; transition: background-color 0.18s; }
+.recording-parts button:hover, .recording-parts button[aria-current] { background: var(--beach-board-2); }
+.recording-parts span { font-size: 13px; font-weight: 500; }
+.recording-parts b { font-size: clamp(13px, 2.7cqw, 17px); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.recording-parts button::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 4px; height: 3px; border-radius: 3px; background: #ff6542; transform-origin: 0 50%; transform: scaleX(0); }
+.recording-parts button[data-past]::after { transform: none; }
+.recording-parts button[aria-current]::after { transform: scaleX(var(--done, 0)); }
 
 /* Everything in it is a share of --d, how wide the full ball is. --air and --hop come from weight.ts. */
 .beach-show .weight { --air: 1; --hop: 0; --d: min(25vw, 100px); display: block; left: calc(var(--gutter) + 15vw); bottom: calc(var(--sand) - 16px); width: calc(var(--d) * 1.767); height: var(--d); z-index: 0; font-size: 14px; }
@@ -172,9 +172,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .film video, .shell-body, .swell { transition: none; }
+  .recording video, .shell-body, .swell { transition: none; }
   .swell { animation: none !important; }
   .weight .weight-ball, .weight .weight-ring, .shell[data-on] svg, .shell-body i, .shell-body i::after, .compare-picture[data-hint] { animation: none; }
   .shell-body i::after { content: none; }
 }
-@media (scripting: none) { .film-toggle, .film-parts button::after, .shells, .compare-picture i { display: none; } }
+@media (scripting: none) { .recording-toggle, .recording-parts button::after, .shells, .compare-picture i { display: none; } }

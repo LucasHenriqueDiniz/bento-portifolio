@@ -14,3 +14,17 @@ it("has the styles of every page in index.css", () => {
   // Not in the server HTML: the cinema of the gallery loads it on its own.
   expect(late).toEqual(["components/gallery/AboutCharacterCard.tsx"]);
 });
+
+// They all arrive together, so a class that two of them write goes to both: the last one in index.css wins, on the other's page.
+it("has each class written by one part of the site only", () => {
+  const files = (fs.readdirSync(path.join(src, "components"), { recursive: true }) as string[]).filter((file) => file.endsWith(".css"));
+  const owners: Record<string, Set<string>> = {};
+  for (const file of files) {
+    const rules = read(path.join("components", file)).replace(/\/\*.*?\*\//gs, "");
+    for (const [, name] of rules.matchAll(/(?:^|[};,{])\s*\.([a-z][\w-]*)/gi)) (owners[name] ??= new Set()).add(file.split(path.sep)[0]);
+  }
+  delete owners.dark;
+
+  expect(Object.keys(owners).length).toBeGreaterThan(100);
+  expect(Object.keys(owners).filter((name) => owners[name].size > 1)).toEqual([]);
+});
