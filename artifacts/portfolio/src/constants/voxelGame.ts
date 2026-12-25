@@ -38,6 +38,7 @@ export const voxelGame = {
     { still: "rua-noite", film: "rua-noite", tall: true },
     { still: "rua-dia", film: "rua-dia", tall: true },
     { still: "rua-tiro", film: "rua-tiro", tall: true },
+    { still: "rua-tempestade", film: "rua-tempestade", tall: true },
     { still: "rua-contraluz", film: "rua-contraluz", tall: true },
   ] as Take[],
   /** On the home card. */
