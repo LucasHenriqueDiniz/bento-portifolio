@@ -6,7 +6,7 @@
 .beach-actions .beach-download { text-align: left; }
 .beach-download span { display: block; font-size: 17px; line-height: 1.2; }
 .beach-download small { display: block; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.beach-warning a { font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.beach-warning a { font-weight: 650; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 899px) {
   /* The name, the download and the program at work, all of it over the fold. */
   .beach-show[data-program] { gap: 18px; padding-top: calc(var(--head) + 2px); padding-bottom: calc(var(--sand) + 134px); }
@@ -19,8 +19,24 @@
   .beach-actions .beach-button-short { padding: 0; width: 54px; }
   .beach-button-short span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Beside the name, and not behind the words. */
-  .world[data-program] :is(.beach-sun, .beach-moon) { left: 72%; top: 72px; transform: none; }
+  .world[data-program] .beach-sun { left: 72%; top: 72px; transform: none; }
+  .world[data-program] .beach-moon { left: 70%; top: 50px; transform: none; scale: 0.46; }
   .world[data-program] .beach-cloud-one { top: 40px; }
+}
+/* In its three buttons only the icon of the first one has to go. */
+@media (max-width: 389px) {
+  .beach-show[data-program] .beach-actions { gap: 6px; }
+  .beach-actions .beach-download svg { display: none; }
+  .beach-actions .beach-download > span { font-size: 15px; }
+  .beach-actions .beach-button-short { width: 52px; }
+}
+/* A low screen has the plank right over the strip: the crab only looks over it, for what is on the plank to be seen and touched. */
+@media (max-width: 899px) and (max-height: 779px) { .world[data-program][data-at="project"] .shore-crab { translate: 0 58%; } }
+/* A large screen is there to be used. */
+@media (min-width: 1700px) {
+  .world-project:has([data-program]) { --gutter: max(60px, calc(50vw - 1000px)); }
+  .beach-show[data-program] h1 { font-size: clamp(88px, 5.4vw, 132px); }
+  .beach-show[data-program] .beach-line { font-size: 24px; }
 }
 @media (min-width: 900px) {
   /* The ball and the ring stand under the words. */
@@ -75,7 +91,8 @@
 .weight-before { right: calc(var(--d) * 0.5); bottom: calc(var(--d) * 0.5); translate: 50% 50%; }
 .weight-most, .weight-after { left: calc(var(--d) * 0.2935); translate: -50% 0; }
 .weight-most { bottom: calc(var(--d) * 0.587 + 7px); }
-.weight .weight-after { bottom: -7px; background: #0f7a4a; color: #fff; opacity: calc(var(--hop) * 6 - 5); }
+/* Over the limit, as in "19.4 out of 20". */
+.weight .weight-after { bottom: calc(var(--d) * 0.587 + 7px + 2em); background: #0f7a4a; color: #fff; opacity: calc(var(--hop) * 6 - 5); }
 @media (min-width: 900px) {
   .beach-show .weight { --d: min(20svh, 12vw, 250px); left: calc(var(--gutter) + 34px); bottom: 36px; font-size: clamp(15px, 2svh, 20px); }
 }
