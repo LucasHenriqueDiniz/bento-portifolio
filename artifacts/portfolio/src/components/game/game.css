@@ -139,6 +139,12 @@
 .city-map text { font-family: "Covered By Your Grace", "Comic Sans MS", cursive; font-size: 6.4px; text-anchor: middle; fill: #2b2823; stroke: #faf5e8; stroke-width: 1.4; paint-order: stroke; stroke-linejoin: round; }
 .city-map text[data-shop] { font-size: 4.9px; stroke-width: 1.7; }
 .city-map > svg .walker { fill: #f2b705; stroke: #2b2823; stroke-width: 0.6; }
+/* The paper map, over the drawing once it is done. */
+.city-map > svg .sheet { opacity: 0; filter: drop-shadow(0 1px 1.6px rgb(60 40 10 / 0.4)); transform: translateY(-5px) scale(1.04) rotate(-1.6deg); transform-box: fill-box; transform-origin: center; }
+.city-map[data-phase="done"] > svg .sheet { opacity: 1; transform: rotate(-0.5deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .city-map[data-phase="done"] > svg .sheet { transition: opacity 0.5s 0.7s, transform 0.8s 0.7s cubic-bezier(0.2, 0.9, 0.3, 1); }
+}
 .city-map[data-phase="blank"] > svg > * { opacity: 0; }
 .city-map[data-phase="drawing"] > svg path[pathLength] { stroke-dasharray: 1 2; animation: pencil 1.1s var(--at) ease-in-out both; }
 .city-map[data-phase="drawing"] > svg .shade { animation-duration: 1.5s; }

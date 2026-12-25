@@ -34,6 +34,7 @@ export const voxelGame = {
   /** Behind the name, at the top of the page: streets of the game, one after the other. */
   top: [
     { still: "rua-manha", film: "rua-manha", tall: true },
+    { still: "rua-carro", film: "rua-carro", tall: true },
     { still: "rua-noite", film: "rua-noite", tall: true },
     { still: "rua-dia", film: "rua-dia", tall: true },
     { still: "rua-tiro", film: "rua-tiro", tall: true },
@@ -72,7 +73,7 @@ export const voxelGame = {
   ] as Take[],
   /** The same car from the same place, whole and after a crash. */
   crash: { before: "sedan-inteiro", after: "sedan-amassado" },
-  driving: { still: "dirigindo" } as Take,
+  driving: { still: "dirigindo", film: "dirigindo" } as Take,
   /** Places one gets into: the streets are already at the top. */
   city: [{ still: "cozinha" }, { still: "sala" }] as Take[],
   /** Where the zombies come from. Its license, Creative Commons Attribution, asks for the author, the link and a word on the changes. */

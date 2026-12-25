@@ -62,7 +62,7 @@ export const DEVLOG: DevlogEntry[] = [
       en: "This is where I settled the story: it all happens around the year 2000. Tube TVs, VCRs, phones with a cord. Since then, before I model anything, I go look at how it was back then.",
     },
     picture: { still: "diario-tv" },
-    alt: { pt: "Sala com uma TV de tubo no rack, um aparelho de som e um pôster na parede.", en: "A living room with a tube TV on its stand, a stereo and a poster on the wall." },
+    alt: { pt: "Sala com uma TV de tubo no rack, o videocassete embaixo e um aparelho de som na estante.", en: "A living room with a tube TV on its stand, the VCR under it and a stereo on the shelf." },
   },
   {
     month: "2026-08",

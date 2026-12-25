@@ -99,6 +99,7 @@ describe("voxel game page", () => {
     expect(map).toHaveAttribute("data-phase", "blank");
     fireEvent.click(within(map as HTMLElement).getByRole("button", { name: "Ver pronto" }));
     expect(map).toHaveAttribute("data-phase", "done");
+    expect(fs.existsSync(path.resolve(__dirname, "../../public", `.${map.querySelector("image")!.getAttribute("href")}`))).toBe(true);
     fireEvent.click(within(map as HTMLElement).getByRole("button", { name: "Desenhar de novo" }));
     expect(map).not.toHaveAttribute("data-phase", "done");
   });

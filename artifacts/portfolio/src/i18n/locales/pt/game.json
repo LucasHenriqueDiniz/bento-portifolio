@@ -46,10 +46,10 @@
     },
     "map": {
       "title": "Mapa",
-      "text": "Começa em branco. Você anda, e o personagem desenha a lápis o que viu.",
+      "text": "Começa em branco. Você anda, e o personagem desenha a lápis o que viu. Achou o mapa de papel, o bairro inteiro aparece.",
       "again": "Desenhar de novo",
       "skip": "Ver pronto",
-      "alt": "Mapa a lápis do bairro do jogo: seis quarteirões entre quatro avenidas e três ruas, com as lojas pintadas pela cor do que vendem.",
+      "alt": "Mapa do bairro do jogo: seis quarteirões entre quatro avenidas e três ruas, com as lojas pintadas pela cor do que vendem.",
       "trades": {
         "food": "Comida",
         "health": "Saúde",

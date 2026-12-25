@@ -3,7 +3,7 @@ import { Pencil, SkipForward } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AVENUES, DEPTH, LANE, ROWS, SHOPS, STREETS, WALK, type Trade } from "@/constants/gameMap";
-import type { Localized } from "@/constants/voxelGame";
+import { GAME_PICTURES, type Localized } from "@/constants/voxelGame";
 
 /** How long the walk takes, in seconds, and how far from it one sees, in meters. */
 const LASTS = 15;
@@ -143,7 +143,10 @@ const TRADES: Trade[] = ["food", "health", "tools", "police", "service"];
 const PATH = `M${WALK.map((corner) => corner.join(" ")).join("L")}`;
 const when = (at: number) => ({ "--at": `${at.toFixed(2)}s` }) as CSSProperties;
 
-/** The map of the game, drawn in pencil as someone walks through the neighborhood, the way the game does it. */
+/**
+ * The map of the game, drawn in pencil as someone walks through the neighborhood, the way the game does it. Then the paper
+ * map one finds in the game, a picture of it, lands on the drawing: both show the same meters.
+ */
 export function CityMap({ lang, children }: { lang: "pt" | "en"; children: ReactNode }) {
   const { t } = useTranslation("game");
   const box = useRef<HTMLDivElement>(null);
@@ -190,6 +193,7 @@ export function CityMap({ lang, children }: { lang: "pt" | "en"; children: React
             <animateMotion ref={walk} dur={`${LASTS}s`} begin="indefinite" fill="freeze" rotate="auto" path={PATH} />
           </path>
         )}
+        {(isSeen || isDone) && <image className="sheet" href={`${GAME_PICTURES}/mapa.webp`} x="-133" y="-68" width="274" height="136" />}
       </svg>
     </article>
   );

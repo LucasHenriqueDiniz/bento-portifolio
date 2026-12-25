@@ -46,10 +46,10 @@
     },
     "map": {
       "title": "Map",
-      "text": "It starts blank. You walk, and the character draws in pencil what they saw.",
+      "text": "It starts blank. You walk, and the character draws in pencil what they saw. Find the paper map, and the whole neighborhood shows up.",
       "again": "Draw it again",
       "skip": "Show it finished",
-      "alt": "Pencil map of the neighborhood in the game: six blocks between four avenues and three streets, with the shops in the color of what they sell.",
+      "alt": "Map of the neighborhood in the game: six blocks between four avenues and three streets, with the shops in the color of what they sell.",
       "trades": {
         "food": "Food",
         "health": "Health",
