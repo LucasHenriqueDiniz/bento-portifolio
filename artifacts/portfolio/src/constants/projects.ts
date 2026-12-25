@@ -137,18 +137,20 @@ export const projects: Project[] = [
     id: "dropcut",
     name: "DropCut",
     description:
-      "• Fiz um programa grátis para Windows que corta o vídeo e o deixa no tamanho que você escolher, como os 20 MB do Discord\n" +
-      "• Tudo acontece no PC, com Rust e FFmpeg: sem conta, sem telemetria, e o vídeo não vai para a internet\n" +
-      "• Dá para comprimir pelo botão direito do Explorador e cancelar no meio, sem risco para o original\n" +
-      "• O código é aberto, e o GitHub Actions monta o instalador de cada versão",
+      "• Fiz um programa grátis para Windows: botão direito no vídeo, 20 MB, e ele cabe no Discord, sem abrir editor\n" +
+      "• O arquivo novo aparece ao lado do original, que fica como estava. Vários vídeos entram na fila\n" +
+      "• Também corta, tira o som e faz outros tamanhos, se você quiser mexer antes de mandar\n" +
+      "• Tudo acontece no PC, com Rust e FFmpeg: sem conta, e o vídeo não vai para a internet. O código é aberto\n" +
+      "• Não é um produto do Discord",
     descriptionEn:
-      "• Made a free Windows program that trims a video and brings it down to the size you choose, like Discord's 20 MB\n" +
-      "• Everything happens on the PC, with Rust and FFmpeg: no account, no telemetry, and the video never goes online\n" +
-      "• You can compress from the right-click menu of Explorer and cancel halfway, with no risk to the original\n" +
-      "• The code is open, and GitHub Actions builds the installer of each version",
+      "• Made a free Windows program: right-click the video, pick 20 MB, and it fits Discord, with no editor to open\n" +
+      "• The new file shows up beside the original, which stays as it was. Several videos wait in line\n" +
+      "• It also trims, drops the sound and makes other sizes, if you want to change something before sending\n" +
+      "• Everything happens on the PC, with Rust and FFmpeg: no account, and the video never goes online. The code is open\n" +
+      "• Not a product of Discord",
     techStack: ["Tauri", "Rust", "TypeScript", "React", "FFmpeg"],
-    highlight: "Corta e comprime vídeos no próprio PC, no tamanho que o Discord aceita",
-    highlightEn: "Trims and compresses videos on your own PC, to a size Discord accepts",
+    highlight: "Deixa o vídeo no tamanho que o Discord aceita, com o botão direito do Windows",
+    highlightEn: "Makes a video fit Discord's limit, with a right-click on Windows",
     url: "https://dropcut.pages.dev",
     storeUrl: "https://github.com/LucasHenriqueDiniz/dropcut/releases/latest/download/DropCut-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
@@ -162,13 +164,13 @@ export const projects: Project[] = [
     typeEn: "Desktop video compression app",
     year: "2026",
     priority: 4,
-    image: "/projects/dropcut/pt-cut.webp",
+    image: "/projects/dropcut/pt-start.webp",
     images: [
-      "/projects/dropcut/pt-cut.webp",
-      "/projects/dropcut/pt-done.webp",
+      "/projects/dropcut/pt-start.webp",
+      "/projects/dropcut/pt-click.webp",
+      "/projects/dropcut/pt-wait.webp",
+      "/projects/dropcut/pt-send.webp",
       "/projects/dropcut/pt-menu.webp",
-      "/projects/dropcut/pt-window.webp",
-      "/projects/dropcut/pt-sizes.webp",
     ],
     showInDonate: true,
   },

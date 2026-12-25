@@ -58,11 +58,9 @@
 .pills-even span { padding: 0 2px; border-radius: 11px; }
 
 /* ── DropCut: the film, and the ball with the size of the file ── */
-.beach-screen.recording { background-color: #05080a; }
-.recording video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: scale 0.8s cubic-bezier(0.3, 0.8, 0.3, 1); }
-/* While it exports, what there is to read is a small box in the middle of the window. */
-.recording video[data-near] { scale: 1.95; }
-@media (min-width: 900px) { .recording video[data-near] { scale: 1.5; } }
+/* The yellow of the scene, for when its picture has not arrived. */
+.beach-screen.recording { background-color: #ffc928; }
+.recording video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .beach-screen.recording button.recording-toggle { inset: 10px 10px auto auto; translate: none; width: 44px; height: 44px; border-radius: 14px; }
 .recording-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; }
 .recording-parts button { position: relative; display: grid; align-content: center; min-height: 50px; padding: 4px 8px 9px; border-radius: 11px; text-align: left; line-height: 1.2; cursor: pointer; transition: background-color 0.18s; }
@@ -173,7 +171,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .recording video, .shell-body, .swell { transition: none; }
+  .shell-body, .swell { transition: none; }
   .swell { animation: none !important; }
   .weight .weight-ball, .weight .weight-ring, .shell[data-on] svg, .shell-body i, .shell-body i::after, .compare-picture[data-hint] { animation: none; }
   .shell-body i::after { content: none; }

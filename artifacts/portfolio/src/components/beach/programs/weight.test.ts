@@ -9,20 +9,20 @@ const after = (ball: Ball, second: number, seconds: number) => {
 
 describe("the ball of DropCut", () => {
   it("has the area of the file: a twentieth of the size is not a twentieth of the width", () => {
-    expect(airOf(409.04)).toBe(1);
-    expect(EMPTY).toBeCloseTo(0.218, 3);
+    expect(airOf(409)).toBe(1);
+    expect(EMPTY).toBeCloseTo(0.216, 3);
   });
 
-  it("is full until the export begins, and goes down with it", () => {
-    expect(megabytesAt(0)).toBe(409.04);
-    expect(megabytesAt(4.4)).toBe(409.04);
-    expect(megabytesAt(6)).toBeLessThan(megabytesAt(5.5));
-    expect(megabytesAt(7)).toBeCloseTo(19.43);
-    expect(megabytesAt(12)).toBeCloseTo(19.43);
+  it("is full until the press comes down, and goes down with it", () => {
+    expect(megabytesAt(0)).toBe(409);
+    expect(megabytesAt(5.9)).toBe(409);
+    expect(megabytesAt(6.6)).toBeLessThan(megabytesAt(6.3));
+    expect(megabytesAt(7)).toBe(19);
+    expect(megabytesAt(12)).toBe(19);
   });
 
   it("gets into the ring only once it is small", () => {
-    expect(after(FULL, 5.5, 3).hop).toBe(0);
+    expect(after(FULL, 6.5, 3).hop).toBe(0);
     expect(after(FULL, 8, 3)).toEqual(INSIDE);
   });
 
@@ -34,6 +34,6 @@ describe("the ball of DropCut", () => {
   });
 
   it("names the part of the film at each second", () => {
-    expect([0, 4.4, 4.45, 6.9, 7, 12].map(partAt)).toEqual([0, 0, 1, 1, 2, 2]);
+    expect([0, 4.1, 4.15, 7.5, 7.6, 11.7].map(partAt)).toEqual([0, 0, 1, 1, 2, 2]);
   });
 });
