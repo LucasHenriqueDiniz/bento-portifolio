@@ -533,12 +533,12 @@ export const projects: Project[] = [
       "• Cofundei uma plataforma para montar chatbots sem programar, e fui o CTO dela de janeiro a dezembro de 2024\n" +
       "• O mesmo fluxo, montado em blocos em um editor com React Flow, respondia no WhatsApp, no Telegram e no Instagram\n" +
       "• Cada mensagem acordava funções na AWS Lambda, e o PostgreSQL guardava em que ponto a conversa parou\n" +
-      "• A empresa encerrou em dezembro de 2024. O site no ar é uma demonstração, com dados fictícios",
+      "• A empresa encerrou em dezembro de 2024. No site dá para testar uma demonstração da plataforma, com dados fictícios",
     descriptionEn:
       "• Co-founded a platform to build chatbots without code, and was its CTO from January to December 2024\n" +
       "• The same flow, put together in blocks in an editor made with React Flow, answered on WhatsApp, Telegram and Instagram\n" +
       "• Each message woke up functions on AWS Lambda, and PostgreSQL kept the point where the conversation stopped\n" +
-      "• The company closed in December 2024. The site online is a demo, with made-up data",
+      "• The company closed in December 2024. On its site you can try a demo of the platform, with made-up data",
     techStack: ["TypeScript", "React", "React Flow", "Node.js", "AWS Lambda", "PostgreSQL"],
     highlight: "Plataforma para montar chatbots em blocos, sem programar, que funcionou até dezembro de 2024",
     highlightEn: "No-code platform to build chatbots in blocks, which ran until December 2024",
