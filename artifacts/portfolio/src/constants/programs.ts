@@ -24,10 +24,10 @@ export const PROGRAMS: Record<string, Program> = {
         file: "menu.webp",
         width: 780,
         height: 500,
-        title: { pt: "Direto pelo botão direito", en: "Straight from the right-click menu" },
+        title: { pt: "O menu de verdade", en: "The real menu" },
         text: {
-          pt: "Escolha 20 MB na própria pasta, sem abrir o programa. No Windows 11, fica em Mostrar mais opções.",
-          en: "Pick 20 MB in the folder itself, without opening the program. On Windows 11 it is under Show more options.",
+          pt: "Fica na própria pasta, sem abrir o programa. No Windows 11, clique antes em Mostrar mais opções.",
+          en: "It is in the folder itself, without opening the program. On Windows 11, click Show more options first.",
         },
       },
       {
@@ -126,7 +126,7 @@ export const programPicture = (id: string, lang: Lang, file: string, width: numb
 export const FILM_PARTS: { from: number; name: Both; what: Both; still: string }[] = [
   { from: 0, name: { pt: "Clique", en: "Click" }, what: { pt: "botão direito", en: "right button" }, still: "click.webp" },
   { from: 4.15, name: { pt: "Espere", en: "Wait" }, what: { pt: "409 → 19 MB", en: "409 → 19 MB" }, still: "wait.webp" },
-  { from: 7.6, name: { pt: "Mande", en: "Send" }, what: { pt: "cabe no Discord", en: "fits Discord" }, still: "send.webp" },
+  { from: 7.6, name: { pt: "Mande", en: "Send" }, what: { pt: "no Discord", en: "on Discord" }, still: "send.webp" },
 ];
 export const FILM_SECONDS = 11.7;
 /** How much of the video is already pressed at each second of the film. */

@@ -131,7 +131,7 @@ describe("the film of DropCut", () => {
     openPage("dropcut");
     expect(film()).not.toHaveAttribute("src");
 
-    fireEvent.click(screen.getByRole("button", { name: "Mande: cabe no Discord" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mande: no Discord" }));
     await waitFor(() => expect(film()).toHaveAttribute("src", "blob:film"));
     expect(fetch).toHaveBeenCalledWith("/projects/dropcut/pt-film.mp4");
     expect(film().currentTime).toBe(7.6);

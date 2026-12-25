@@ -150,7 +150,7 @@ export const projects: Project[] = [
       "• Not a product of Discord",
     techStack: ["Tauri", "Rust", "TypeScript", "React", "FFmpeg"],
     highlight: "Deixa o vídeo no tamanho que o Discord aceita, com o botão direito do Windows",
-    highlightEn: "Makes a video fit Discord's limit, with a right-click on Windows",
+    highlightEn: "Right-click a video on Windows and make it fit Discord",
     url: "https://dropcut.pages.dev",
     storeUrl: "https://github.com/LucasHenriqueDiniz/dropcut/releases/latest/download/DropCut-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
