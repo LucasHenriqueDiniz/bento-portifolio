@@ -530,33 +530,35 @@ export const projects: Project[] = [
     id: "botschannel",
     name: "BotsChannel",
     description:
-      "• Construí uma base SaaS serverless para automação de chatbots multi-canal\n" +
-      "• Modelei arquitetura com AWS Lambda, processamento assíncrono e webhooks customizados\n" +
-      "• Integrei APIs de mensageria para fluxos em WhatsApp, Telegram e Instagram",
+      "• Cofundei uma plataforma para montar chatbots sem programar, e fui o CTO dela de janeiro a dezembro de 2024\n" +
+      "• O mesmo fluxo, montado em blocos em um editor com React Flow, respondia no WhatsApp, no Telegram e no Instagram\n" +
+      "• Cada mensagem acordava funções na AWS Lambda, e o PostgreSQL guardava em que ponto a conversa parou\n" +
+      "• A empresa encerrou em dezembro de 2024. No site dá para testar uma demonstração da plataforma, com dados fictícios",
     descriptionEn:
-      "• Built a serverless SaaS base for multi-channel chatbot automation\n" +
-      "• Designed architecture with AWS Lambda, async processing and custom webhooks\n" +
-      "• Integrated messaging APIs for WhatsApp, Telegram and Instagram workflows",
-    techStack: ["Node.js", "TypeScript", "AWS Lambda", "PostgreSQL", "API Integration"],
-    highlight: "SaaS serverless para automação de chatbots multi-canal",
-    highlightEn: "Serverless SaaS for multi-channel chatbot automation",
+      "• Co-founded a platform to build chatbots without code, and was its CTO from January to December 2024\n" +
+      "• The same flow, put together in blocks in an editor made with React Flow, answered on WhatsApp, Telegram and Instagram\n" +
+      "• Each message woke up functions on AWS Lambda, and PostgreSQL kept the point where the conversation stopped\n" +
+      "• The company closed in December 2024. On its site you can try a demo of the platform, with made-up data",
+    techStack: ["TypeScript", "React", "React Flow", "Node.js", "AWS Lambda", "PostgreSQL"],
+    highlight: "Plataforma para montar chatbots em blocos, sem programar, que funcionou até dezembro de 2024",
+    highlightEn: "No-code platform to build chatbots in blocks, which ran until December 2024",
     url: "https://botschannel-showcase.pages.dev/",
     orgUrl: "https://github.com/BotsChannel",
     extraLinks: [{ label: "Da mesma equipe: Resgate RS", labelEn: "By the same team: Resgate RS", url: "/projects/resgate-rs" }],
     status: "discontinued",
     category: "software",
-    role: "Desenvolvedor fullstack",
-    roleEn: "Fullstack developer",
+    role: "Cofundador e CTO",
+    roleEn: "Co-founder and CTO",
     type: "SaaS de automação de chatbots",
     typeEn: "Chatbot automation SaaS",
     year: "2024",
     priority: 16,
-    image: "/projects/botschannel-home.webp",
+    image: "/projects/bots-channel-home.webp",
     images: [
-      "/projects/botschannel-home.webp",
-      "/projects/botschannel-platform.webp",
-      "/projects/bots-channel.webp",
-      "/projects/bots-channel-2.webp",
+      "/projects/bots-channel-home.webp",
+      "/projects/bots-channel-editor.webp",
+      "/projects/bots-channel-chat.webp",
+      "/projects/bots-channel-bots.webp",
     ],
   },
   {
