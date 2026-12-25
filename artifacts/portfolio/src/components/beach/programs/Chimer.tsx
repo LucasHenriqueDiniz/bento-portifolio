@@ -22,7 +22,7 @@ const SHELLS: Record<SoundEvent, { colors: [string, string]; art: ReactNode }> =
     ),
   },
   // An auger
-  bin: {
+  exit: {
     colors: ["#3fbf8f", "#0f6e4d"],
     art: (
       <g transform="rotate(-20 60 54)">
@@ -32,6 +32,17 @@ const SHELLS: Record<SoundEvent, { colors: [string, string]; art: ReactNode }> =
       </g>
     ),
   },
+  // A turban
+  bin: {
+    colors: ["#ff9a4d", "#a03c0e"],
+    art: (
+      <>
+        <path d="M58 2C67 12 74 20 79 29 95 34 109 49 107 68 104 88 84 97 60 97 32 97 11 85 12 63 13 47 25 36 39 31 43 20 49 10 58 2Z" fill="var(--one)" />
+        <path d="M46 17Q58 25 70 16M39 31Q60 43 79 29M14 57Q52 78 104 50" fill="none" stroke="var(--two)" strokeWidth="5" strokeLinecap="round" />
+        <ellipse cx="78" cy="75" rx="20" ry="13" transform="rotate(-24 78 75)" fill="var(--two)" />
+      </>
+    ),
+  },
   // A moon snail
   notice: {
     colors: ["#7fa2ff", "#2743a6"],
@@ -39,17 +50,6 @@ const SHELLS: Record<SoundEvent, { colors: [string, string]; art: ReactNode }> =
       <>
         <path d="M58 6C30 6 10 25 10 50s21 44 50 44h50c5-15 2-28-9-37V48C101 24 83 6 58 6Z" fill="var(--one)" />
         <path d="M100 54c0 17-15 28-33 28-17 0-31-10-31-26 0-13 10-22 23-22 11 0 19 6 19 16 0 8-6 13-14 13" fill="none" stroke="var(--two)" strokeWidth="6" strokeLinecap="round" />
-      </>
-    ),
-  },
-  // A turban
-  warning: {
-    colors: ["#ff9a4d", "#a03c0e"],
-    art: (
-      <>
-        <path d="M58 2C67 12 74 20 79 29 95 34 109 49 107 68 104 88 84 97 60 97 32 97 11 85 12 63 13 47 25 36 39 31 43 20 49 10 58 2Z" fill="var(--one)" />
-        <path d="M46 17Q58 25 70 16M39 31Q60 43 79 29M14 57Q52 78 104 50" fill="none" stroke="var(--two)" strokeWidth="5" strokeLinecap="round" />
-        <ellipse cx="78" cy="75" rx="20" ry="13" transform="rotate(-24 78 75)" fill="var(--two)" />
       </>
     ),
   },

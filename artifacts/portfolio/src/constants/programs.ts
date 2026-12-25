@@ -63,7 +63,7 @@ export const PROGRAMS: Record<string, Program> = {
     ],
   },
   chimer: {
-    hint: { pt: "Toque numa concha e ouça.", en: "Touch a shell and listen." },
+    hint: { pt: "Toque as conchas.", en: "Play the shells." },
     photos: [
       {
         file: "apply.webp",
@@ -71,8 +71,8 @@ export const PROGRAMS: Record<string, Program> = {
         height: 875,
         title: { pt: "Tudo de uma vez", en: "All at once" },
         text: {
-          pt: "Escolha um dos 30 pacotes e aplique. Antes, ele mostra o que vai mudar e quais sons o Windows de hoje não toca mais.",
-          en: "Pick one of the 30 packs and apply it. Before that, it shows what will change and which sounds the Windows of today no longer plays.",
+          pt: "Escolha um dos 32 pacotes e aplique. Antes, ele mostra o que vai mudar e quais sons o Windows de hoje não toca mais.",
+          en: "Pick one of the 32 packs and apply it. Before that, it shows what will change and which sounds the Windows of today no longer plays.",
         },
       },
       {
@@ -147,13 +147,13 @@ export const FRAMES = {
 /** Where Chimer itself gets its packs from. The sounds are Microsoft's: they play from there, and are not kept here. */
 const PACKS = "https://pub-a7bb18fa003c4b529e764f1c308a7146.r2.dev/packs";
 
-export const EVENTS = ["start", "bin", "notice", "warning", "error"] as const;
+export const EVENTS = ["start", "exit", "bin", "notice", "error"] as const;
 export type SoundEvent = (typeof EVENTS)[number];
 export const EVENT_NAMES: Record<SoundEvent, Both> = {
   start: { pt: "Início", en: "Start" },
+  exit: { pt: "Saída", en: "Exit" },
   bin: { pt: "Lixeira", en: "Bin" },
   notice: { pt: "Aviso", en: "Notice" },
-  warning: { pt: "Alerta", en: "Warning" },
   error: { pt: "Erro", en: "Error" },
 };
 
@@ -162,10 +162,36 @@ export type Sound = [file: string, ms: number, shape: string];
 
 /**
  * The Windows to pick on the shelf, from the oldest, each with its picture in the program (public/projects/chimer/). They
- * are the ones whose pack has the five sounds: those of 8 and 10 do not, and of 95 there are only the themes of Plus!.
- * The one of 98 waits for the catalog, where a sound of it is wrong.
+ * are the ones whose pack in the catalog has the five sounds: 8 and 10 had none for the bin. On 95 the bin and a notice
+ * were the same sound.
  */
 export const WINDOWS: { id: string; label: string; name: string; pack: string; sounds: Record<SoundEvent, Sound> }[] = [
+  {
+    id: "95",
+    label: "95",
+    name: "Windows 95",
+    pack: "win95",
+    sounds: {
+      start: ["The Microsoft Sound", 6123, "886779987765655444543344221111"],
+      exit: ["Tada", 1245, "387379999877776776777666665552"],
+      bin: ["Ding", 523, "069876654333333322222211111110"],
+      notice: ["Ding", 523, "069876654333333322222211111110"],
+      error: ["Chord", 1131, "398765433222211111111111111110"],
+    },
+  },
+  {
+    id: "98",
+    label: "98",
+    name: "Windows 98",
+    pack: "win98",
+    sounds: {
+      start: ["start", 7858, "112457888899988876544332211100"],
+      exit: ["Windows 98 Logoff", 3549, "355765566455689998766443322111"],
+      bin: ["Windows 98 Recycle", 575, "564343345334364534944552215622"],
+      notice: ["notify", 1352, "589855566654322222112111111000"],
+      error: ["Windows 98 Chord", 1099, "996432211111111111110110100000"],
+    },
+  },
   {
     id: "xp",
     label: "XP",
@@ -173,9 +199,9 @@ export const WINDOWS: { id: string; label: string; name: string; pack: string; s
     pack: "xp-real",
     sounds: {
       start: ["Windows XP Logon Sound", 2156, "468999654432222111110000000000"],
+      exit: ["Windows XP Logoff Sound", 2037, "567898764333332211111100000000"],
       bin: ["Windows XP Recycle", 516, "478679755447654348335422115521"],
       notice: ["Windows XP Notify", 1110, "855589643322333222111111000000"],
-      warning: ["Windows XP Exclamation", 964, "977897643211121111111100000000"],
       error: ["Windows XP Critical Stop", 892, "179889888765654333222221111000"],
     },
   },
@@ -186,9 +212,9 @@ export const WINDOWS: { id: string; label: string; name: string; pack: string; s
     pack: "vista",
     sounds: {
       start: ["Windows Logon Sound", 1174, "654443699975455422111110000000"],
+      exit: ["Windows Logoff Sound", 1360, "112223579999864211111111000000"],
       bin: ["Windows Recycle", 541, "176798654344321111111100000000"],
       notice: ["Windows Notify", 1289, "027948966764444322111110000000"],
-      warning: ["Windows Exclamation", 2020, "495796243222111110000000000000"],
       error: ["Windows Critical Stop", 903, "487888998766543322211110000000"],
     },
   },
@@ -199,9 +225,9 @@ export const WINDOWS: { id: string; label: string; name: string; pack: string; s
     pack: "win7",
     sounds: {
       start: ["Windows Logon Sound", 892, "654444346989975445553222111110"],
+      exit: ["Windows Logoff Sound", 1079, "122222347899899864311111111110"],
       bin: ["Windows Recycle", 541, "176798654344321111111100000000"],
       notice: ["Windows Notify", 1289, "027948966764444322111110000000"],
-      warning: ["Windows Exclamation", 1362, "289657985234322222111111100000"],
       error: ["Windows Critical Stop", 903, "487888998766543322211110000000"],
     },
   },
