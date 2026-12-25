@@ -154,7 +154,7 @@ export const projects: Project[] = [
     url: "https://dropcut.pages.dev",
     storeUrl: "https://github.com/LucasHenriqueDiniz/dropcut/releases/latest/download/DropCut-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
-    release: { version: "0.2.2", size: "56 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.2.3", size: "32 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     featured: true,
     status: "completed",
     category: "software",
