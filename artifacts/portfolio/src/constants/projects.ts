@@ -830,33 +830,33 @@ export const projects: Project[] = [
     id: "argo-studios",
     name: "Argo Studios",
     description:
-      "• Cuidei do design e do frontend de um estúdio indie de games que fundei com o Gabriel em 2024\n" +
-      "• Assinei a camada de interface dos três projetos: Date! (visual novel de romance mobile), Tidehollow (dungeon crawler roguelite) e Sora Engine (editor de visual novel desktop)\n" +
-      "• Construí o site do estúdio com estética pixel art, animações de scroll e páginas de cada projeto\n" +
-      "• O estúdio encerrou em 2025 e o site segue no ar como arquivo do que construímos",
+      "• Cofundei com o Gabriel, em 2024, um estúdio de jogos de duas pessoas, e cuidei do design e da interface\n" +
+      "• Date!, um jogo de namoro para celular, chegou a protótipo. Tidehollow, um roguelite em ruínas alagadas, ficou no conceito\n" +
+      "• O Sora Engine, nosso editor de visual novels para computador, tem o código aberto\n" +
+      "• O estúdio fechou em 2025. O site conta essa história como uma viagem de navio em pixel art, com um porto para cada projeto",
     descriptionEn:
-      "• Led design and frontend for an indie game studio I co-founded with Gabriel in 2024\n" +
-      "• Owned the interface layer across all three projects: Date! (mobile romance visual novel), Tidehollow (roguelite dungeon crawler) and Sora Engine (desktop visual novel editor)\n" +
-      "• Built the studio site with a pixel-art aesthetic, scroll animations and per-project pages\n" +
-      "• The studio wrapped up in 2025 and the site remains online as an archive of what we built",
+      "• Co-founded a two-person game studio with Gabriel in 2024, and did its design and interface\n" +
+      "• Date!, a dating sim for phones, got to a prototype. Tidehollow, a roguelite in flooded ruins, stayed a concept\n" +
+      "• Sora Engine, our visual novel editor for the desktop, is open source\n" +
+      "• The studio closed in 2025. The site tells its story as a voyage by ship in pixel art, with a harbor for each project",
     techStack: ["React", "TypeScript", "Cloudflare Pages", "UI Design", "Pixel Art"],
-    highlight: "Estúdio indie de games que co-fundei — site-arquivo dos três projetos que enviamos",
-    highlightEn: "Indie game studio I co-founded — archive site of the three projects we shipped",
+    highlight: "Estúdio de jogos que cofundei: um protótipo, um conceito e um editor de código aberto",
+    highlightEn: "Game studio I co-founded: a prototype, a concept and an open-source editor",
     url: "https://argo-studios.pages.dev",
     status: "discontinued",
     category: "website",
-    role: "Co-fundador · design e frontend",
+    role: "Cofundador · design e frontend",
     roleEn: "Co-founder · design and frontend",
     type: "Site de estúdio de jogos indie",
     typeEn: "Indie game studio website",
     year: "2024-2025",
     priority: 9,
-    image: "/projects/argo-studios-hero.png",
+    image: "/projects/argo-studios-harbor.webp",
     images: [
-      "/projects/argo-studios-hero.png",
-      "/projects/argo-studios.png",
-      "/projects/argo-studios-2.png",
-      "/projects/argo-studios-3.png",
+      "/projects/argo-studios-harbor.webp",
+      "/projects/argo-studios-date.webp",
+      "/projects/argo-studios-tidehollow.webp",
+      "/projects/argo-studios-sora.webp",
     ],
   },
   {
