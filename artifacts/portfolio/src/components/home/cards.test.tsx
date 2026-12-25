@@ -3,11 +3,10 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "@/i18n";
 import { AboutCard } from "./AboutCard";
 import { GalleryCard } from "./GalleryCard";
+import { GameCard } from "./GameCard";
 import { ProjectsCard } from "./ProjectsCard";
 import { skyOf } from "./Sky";
-import { WowCard, raceBackdropUrl } from "./WowCard";
 import { SHELF, shortName } from "@/components/beach/shelf";
-import { WOW_CHARACTER } from "@/test/fixtures/wowCharacter";
 
 beforeEach(async () => {
   await i18n.changeLanguage("pt");
@@ -132,37 +131,12 @@ describe("GalleryCard", () => {
   });
 });
 
-describe("WowCard", () => {
-  it("keeps to the character: no gear list", () => {
-    render(<WowCard character={WOW_CHARACTER} />);
+describe("GameCard", () => {
+  it("leads to the page of the game, with a picture that asks for nothing until the mouse comes", () => {
+    const { container } = render(<GameCard />);
 
-    expect(screen.getByLabelText("Nível 31")).toHaveTextContent("31");
-    expect(screen.getByText("Gnome Priest · Alliance")).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Profissões" }).children).toHaveLength(3);
-    expect(screen.queryByText("Enchanter's Cowl")).not.toBeInTheDocument();
-  });
-
-  it("builds the armory's scene: the race's backdrop, the ground shadow and the render", () => {
-    const { container } = render(<WowCard character={WOW_CHARACTER} />);
-
-    const sources = [...container.querySelectorAll("img")].map((img) => img.getAttribute("src"));
-    expect(sources).toEqual([
-      "/wow/backdrops/gnome.webp",
-      "https://render.worldofwarcraft.com/profile-foreground/foreground-shadow.png",
-      WOW_CHARACTER.renderUrl,
-    ]);
-    expect(raceBackdropUrl("Night Elf")).toBe("/wow/backdrops/night_elf.webp");
-    // A race without a local copy still asks Blizzard, and the card drops it on a 403.
-    expect(raceBackdropUrl("Blood Elf")).toBe("https://render.worldofwarcraft.com/profile-backgrounds/v2/armory_bg_race_blood_elf.jpg");
-    expect(raceBackdropUrl(null)).toBeNull();
-  });
-
-  it("drops the backdrop when Blizzard has none for the race", () => {
-    render(<WowCard character={{ ...WOW_CHARACTER, race: "Blood Elf" }} />);
-
-    fireEvent.error(screen.getByTestId("wow-backdrop"));
-
-    expect(screen.queryByTestId("wow-backdrop")).not.toBeInTheDocument();
-    expect(screen.getByText("Blood Elf Priest · Alliance")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Meu jogo de zumbi/ })).toHaveAttribute("href", "/games/voxel-zombie");
+    expect(container.querySelector("img")).toHaveAttribute("src", "/games/voxel-zombie/cartao.webp");
+    expect(container.querySelector("video")).toBeNull();
   });
 });

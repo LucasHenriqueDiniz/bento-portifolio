@@ -41,10 +41,6 @@ const ANSWERS: Array<[string, unknown]> = [
   ["GetOwnedGames", { response: { game_count: 806, games: [{ appid: 620, name: "Portal 2", playtime_forever: 60, rtime_last_played: 1 }] } }],
   ["store.steampowered.com", {}],
   ["my.lyfta.app", [{ title: "New workout", workout_perform_date: "2026-12-22 10:00:00", exercises: [] }]],
-  ["oauth.battle.net", { access_token: "tok", expires_in: 86400 }],
-  ["/character-media", { assets: [{ key: "main-raw", value: "https://render.test/new.png" }] }],
-  ["/equipment", { equipped_items: [{ name: "Hat", slot: { type: "HEAD", name: "Head" }, quality: { type: "RARE" } }] }],
-  ["api.blizzard.com", { name: "New", level: 31 }],
   ["/statistics", { data: { anime: { completed: 273 } } }],
   ["/favorites", { data: { anime: [{ malId: 1, title: "Cowboy Bebop" }], manga: [] } }],
   ["/playing-now", { payload: { listens: [{ playing_now: true, track_metadata: newTrack }] } }],
@@ -75,8 +71,6 @@ const ENV = {
   STEAM_API_KEY: "test-key",
   STEAM_ID: "123",
   LYFTA_API_KEY: "test-key",
-  BATTLENET_CLIENT_ID: "id",
-  BATTLENET_CLIENT_SECRET: "secret",
   MAL_USERNAME: "someone",
 };
 
@@ -86,7 +80,6 @@ const ROUTES = [
   // Steam is refreshed too often to keep a second copy in KV.
   { route: "steam", kvKey: "steam:last-good", last: { totalGames: 805, currentGame: null }, fresh: { totalGames: 806, currentGame: "Hades" }, writes: ["steam:last-good"] },
   { route: "workout", kvKey: "lyfta:last-workout", last: { date: "2999-01-01", type: "Old workout" }, fresh: { type: "New workout" }, writes: ["lyfta:last-workout", "portfolio/workout"] },
-  { route: "wow", kvKey: "wow:last-character", last: { character: { name: "Old" } }, fresh: { character: { name: "New" } }, writes: ["wow:last-character", "portfolio/wow"] },
   { route: "mal", kvKey: "mal", last: { animeStats: { completed: 270 }, animeFavorites: [{ malId: 1 }] }, fresh: { animeStats: { completed: 273 } }, writes: ["mal", "portfolio/mal"] },
   // Refreshed twice a minute, so it has no second copy in KV either.
   { route: "now-playing", kvKey: "listenbrainz:last-track", last: { track: "Old", isPlaying: false }, fresh: { track: "New", isPlaying: true }, writes: ["listenbrainz:last-track"] },
@@ -94,7 +87,7 @@ const ROUTES = [
   { route: "top-tracks", kvKey: "listenbrainz:last-top-tracks", last: [{ name: "Old" }], fresh: [{ name: "New" }], writes: ["listenbrainz:last-top-tracks", "portfolio/top-tracks"] },
 ];
 
-// The mal and wow routes keep state in the module, so each test loads it afresh.
+// The mal route keeps state in the module, so each test loads it afresh.
 let onRequest: (typeof import("./[[path]]"))["onRequest"];
 
 async function visit(route: string, kv: ReturnType<typeof makeKv>) {
@@ -191,20 +184,6 @@ describe.each(ROUTES)("portfolio/$route with a copy that is not JSON", ({ route,
     expect(await res.json()).toMatchObject(fresh);
     expect(JSON.parse(kv.store.get(kvKey)!)).toMatchObject(fresh);
   });
-});
-
-it("keeps the complete WoW character when the next one comes without gear", async () => {
-  const sources = stubSources("up");
-  const answer = sources.getMockImplementation()!;
-  sources.mockImplementation((input, init) =>
-    input.includes("/equipment") ? Promise.resolve(jsonResponse({}, 503)) : answer(input, init)
-  );
-  const complete = JSON.stringify({ character: { name: "Old" } });
-  const kv = makeKv({ "wow:last-character": complete });
-
-  await (await visit("wow", kv)).refreshed();
-
-  expect(kv.store.get("wow:last-character")).toBe(complete);
 });
 
 describe.each(ROUTES)("portfolio/$route when KV cannot be read", ({ route, fresh }) => {

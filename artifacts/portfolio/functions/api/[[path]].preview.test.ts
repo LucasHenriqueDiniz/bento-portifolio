@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe("a preview without the site's secrets", () => {
-  it.each(["steam", "workout", "wow", "stats"])("answers %s with what the site answers", async (path) => {
+  it.each(["steam", "workout", "stats"])("answers %s with what the site answers", async (path) => {
     const fetched = vi.fn(async () => Response.json({ from: "the site" }));
     vi.stubGlobal("fetch", fetched);
     vi.stubGlobal("caches", { default: makeEdgeCache() });
@@ -30,7 +30,7 @@ describe("a preview without the site's secrets", () => {
   it("says so when the site does not answer", async () => {
     vi.stubGlobal("fetch", async () => new Response("", { status: 503 }));
 
-    expect((await ask(PREVIEW, "wow")).status).toBe(502);
+    expect((await ask(PREVIEW, "steam")).status).toBe(502);
   });
 
   it.each(["lucashdo.com", "lucashdo-portfolio.pages.dev", "x.lucashdo-portfolio.pages.dev.evil.test"])(

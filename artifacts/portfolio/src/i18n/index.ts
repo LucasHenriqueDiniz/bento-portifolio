@@ -8,6 +8,7 @@ import ptResume from './locales/pt/resume.json';
 import ptProjects from './locales/pt/projects.json';
 import ptGallery from './locales/pt/gallery.json';
 import ptApps from './locales/pt/apps.json';
+import ptGame from './locales/pt/game.json';
 
 import enCommon from './locales/en/common.json';
 import enHome from './locales/en/home.json';
@@ -15,6 +16,7 @@ import enResume from './locales/en/resume.json';
 import enProjects from './locales/en/projects.json';
 import enGallery from './locales/en/gallery.json';
 import enApps from './locales/en/apps.json';
+import enGame from './locales/en/game.json';
 
 const resources = {
   pt: {
@@ -24,6 +26,7 @@ const resources = {
     projects: ptProjects,
     gallery: ptGallery,
     apps: ptApps,
+    game: ptGame,
   },
   en: {
     common: enCommon,
@@ -32,6 +35,7 @@ const resources = {
     projects: enProjects,
     gallery: enGallery,
     apps: enApps,
+    game: enGame,
   },
 };
 
@@ -54,7 +58,7 @@ i18n
       // a browser set to pt-BR, then en, would open in English.
       convertDetectedLanguage: (lng) => lng.split('-')[0],
     },
-    ns: ['common', 'home', 'resume', 'projects', 'gallery', 'apps'],
+    ns: ['common', 'home', 'resume', 'projects', 'gallery', 'apps', 'game'],
     defaultNS: 'common',
     react: {
       useSuspense: false,

@@ -26,7 +26,6 @@ const ALL: Record<string, Answer> = {
   useGetTopTracks: { data: [{ name: "Tourniquet" }], isLoading: false },
   useGetSteamDataCached: { data: { recentGames: [{ name: "Hades" }] }, isLoading: false },
   useGetLastWorkoutCached: { data: { exercises: [{ name: "Squat" }] }, isLoading: false },
-  useGetWowCharacterCached: { data: { name: "Pequeno" }, isLoading: false },
 };
 const NOTHING: Answer = { data: null, isLoading: false };
 const WAITING: Answer = { data: undefined, isLoading: true };
@@ -46,14 +45,13 @@ function cardsWith(changed: Record<string, Answer> = {}) {
 }
 
 it("has no tech stack card, not even in the place of a card without data", () => {
-  const { names } = cardsWith({ useGetWowCharacterCached: NOTHING });
+  const { names } = cardsWith({ useGetLastWorkoutCached: NOTHING });
 
-  expect(names).not.toContain("wow");
+  expect(names).not.toContain("workout");
   expect(names).toHaveLength(10);
 });
 
 it.each([
-  ["wow", { useGetWowCharacterCached: NOTHING }],
   ["steam", { useGetSteamDataCached: { data: { recentGames: [] }, isLoading: false } }],
   ["workout", { useGetLastWorkoutCached: NOTHING }],
   ["music", { useGetNowPlaying: NOTHING, useGetTopArtists: NOTHING, useGetTopTracks: NOTHING }],
@@ -67,7 +65,7 @@ it.each([
 it("keeps the place of a card that is still waiting for its first answer", () => {
   const { names } = cardsWith(Object.fromEntries(Object.keys(ALL).map((source) => [source, WAITING])));
 
-  expect(names).toEqual(expect.arrayContaining(["wow", "steam", "workout", "music"]));
+  expect(names).toEqual(expect.arrayContaining(["steam", "workout", "music"]));
 });
 
 it.each([

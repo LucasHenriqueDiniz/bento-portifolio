@@ -1,11 +1,11 @@
 export { AboutCard } from "./AboutCard";
 export { ProjectsCard } from "./ProjectsCard";
 export { GitHubCard } from "./GitHubCard";
-export { WowCard } from "./WowCard";
 export { ExperienceCard } from "./ExperienceCard";
 export { MyAnimeListCard } from "./MyAnimeListCard";
 export { PolaroidStack } from "./PolaroidStack";
 export { GalleryCard } from "./GalleryCard";
+export { GameCard } from "./GameCard";
 export { MusicCard } from "./MusicCard";
 export { SteamCard } from "./SteamCard";
 export { WorkoutCard } from "./WorkoutCard";

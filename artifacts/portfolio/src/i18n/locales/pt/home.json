@@ -190,17 +190,13 @@
     "most": "Mais ouvidas do mês",
     "back": "Voltar ao disco"
   },
-  "wow": {
-    "empty": "Personagem indisponível",
-    "sample": "amostra",
-    "level": "Nível {{level}}",
-    "gear": "Equipamento",
-    "openArmory": "abrir no arsenal",
-    "itemLevel": "Nível de item {{level}}",
-    "professions": "Profissões"
-  },
   "commits": {
     "title": "Últimos commits",
     "open": "Abrir o commit {{sha}} no GitHub"
+  },
+  "game": {
+    "title": "Meu jogo de zumbi",
+    "line": "Sobreviver em primeira pessoa numa Nova York de voxel.",
+    "open": "Ver o jogo"
   }
 }
