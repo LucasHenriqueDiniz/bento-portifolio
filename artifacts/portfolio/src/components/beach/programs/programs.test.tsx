@@ -2,15 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { HelmetProvider } from "react-helmet-async";
 import i18n from "@/i18n";
+import { FirstPage } from "@/components/FirstPage";
 import { projects } from "@/constants";
 import { PROGRAMS } from "@/constants/programs";
 import Projects from "@/pages/projects";
 
-const openPage = (id: string) => {
+const openPage = (id: string, fromServer = false) => {
   window.history.replaceState(null, "", `/projects/${id}`);
   return render(
     <HelmetProvider>
-      <Projects />
+      <FirstPage fromServer={fromServer}>
+        <Projects />
+      </FirstPage>
     </HelmetProvider>
   );
 };
@@ -42,6 +45,15 @@ describe.each(Object.keys(PROGRAMS))("the page of %s", (id) => {
     expect(downloads[0]).toHaveTextContent(`Versão ${project.release!.version}`);
     expect(screen.getByRole("region", { name: "Instalar" })).toHaveTextContent("Executar assim mesmo");
     expect(screen.getByRole("link", { name: "Código no GitHub" })).toHaveAttribute("href", project.repoUrl);
+  });
+
+  it("shows the sign's copy until the picture of the program arrives, except to who opens the site here", () => {
+    const thumb = `/projects/thumbs/${id}.webp`;
+    const shown = ({ container }: ReturnType<typeof openPage>) => container.querySelector<HTMLElement>(".beach-screen")!.style.backgroundImage;
+    const inside = openPage(id);
+    expect(shown(inside)).toContain(thumb);
+    inside.unmount();
+    expect(shown(openPage(id, true))).toBe("");
   });
 
   it("goes down to the steps and leaves the address alone, for Back to go to where the visitor came from", () => {

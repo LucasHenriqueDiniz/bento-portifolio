@@ -143,6 +143,7 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
       <Board
         project={project}
         screenProps={{ className: "chimer-screen" }}
+        isScreenLight
         screen={
           <>
             <AnimatePresence initial={false}>

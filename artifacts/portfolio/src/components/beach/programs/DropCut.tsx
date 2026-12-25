@@ -70,6 +70,7 @@ export function DropCutShow({ project, lang }: { project: Project; lang: Lang })
       <Board
         project={project}
         screenProps={{ className: "film" }}
+        isScreenLight
         screen={
           <>
             <video
