@@ -138,12 +138,12 @@ export const projects: Project[] = [
     name: "DropCut",
     description:
       "• Fiz um programa grátis para Windows que corta o vídeo e o deixa no tamanho que você escolher, como os 20 MB do Discord\n" +
-      "• Tudo acontece no PC, com Rust e FFmpeg: sem conta, sem rastreio, e o vídeo não vai para a internet\n" +
+      "• Tudo acontece no PC, com Rust e FFmpeg: sem conta, sem telemetria, e o vídeo não vai para a internet\n" +
       "• Dá para comprimir pelo botão direito do Explorador e cancelar no meio, sem risco para o original\n" +
       "• O código é aberto, e o GitHub Actions monta o instalador de cada versão",
     descriptionEn:
       "• Made a free Windows program that trims a video and brings it down to the size you choose, like Discord's 20 MB\n" +
-      "• Everything happens on the PC, with Rust and FFmpeg: no account, no tracking, and the video never goes online\n" +
+      "• Everything happens on the PC, with Rust and FFmpeg: no account, no telemetry, and the video never goes online\n" +
       "• You can compress from the right-click menu of Explorer and cancel halfway, with no risk to the original\n" +
       "• The code is open, and GitHub Actions builds the installer of each version",
     techStack: ["Tauri", "Rust", "TypeScript", "React", "FFmpeg"],
