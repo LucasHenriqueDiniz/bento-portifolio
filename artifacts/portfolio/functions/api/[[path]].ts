@@ -1,6 +1,5 @@
 import { fetchRecentCommits, GITHUB_TIMEOUT_MS } from "../lib/github";
 import { fetchLatestTrack, fetchTopArtists, fetchTopTracks, type ListenedTrack } from "../lib/listenbrainz";
-import { fetchWowCharacter } from "../lib/wow";
 
 type Env = {
   LISTENBRAINZ_USERNAME?: string;
@@ -12,10 +11,6 @@ type Env = {
   MAL_USERNAME?: string;
   PORTFOLIO_CACHE?: KVNamespace;
   PORTFOLIO_DB?: D1Database;
-  BATTLENET_CLIENT_ID?: string;
-  BATTLENET_CLIENT_SECRET?: string;
-  WOW_CHARACTER?: string;
-  WOW_REGION?: string;
 };
 
 const JIKAN_BASE = "https://jikan.lucashdo.com/v1";
@@ -336,7 +331,6 @@ const startOfWeek = (now: Date) => {
 
 const isoDate = (date: Date) => date.toISOString().split("T")[0];
 
-const KV_LAST_WOW_KEY = "wow:last-character";
 const KV_LAST_COMMITS_KEY = "github:last-commits";
 const KV_LAST_STATS_KEY = "github:last-stats";
 const KV_LAST_STEAM_KEY = "steam:last-good";
@@ -550,7 +544,6 @@ const PREVIEW_HOST = /^[a-z0-9-]+\.lucashdo-portfolio\.pages\.dev$/;
 const NEEDS: Record<string, (keyof Env)[]> = {
   "portfolio/steam": ["STEAM_API_KEY", "STEAM_ID"],
   "portfolio/workout": ["LYFTA_API_KEY"],
-  "portfolio/wow": ["BATTLENET_CLIENT_ID", "BATTLENET_CLIENT_SECRET"],
   "portfolio/stats": ["GITHUB_PAT"],
 };
 const asksTheSite = (hostname: string, path: string, env: Env) =>
@@ -951,23 +944,6 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
       // With a title missing, only for as long as it takes to be asked about again.
       return json(results, requestedIds.every((id) => results[id]) ? 300 : RETRY_AFTER_SEC);
-    }
-
-    if (path === "portfolio/wow") {
-      const clientId = env.BATTLENET_CLIENT_ID ?? "";
-      const clientSecret = env.BATTLENET_CLIENT_SECRET ?? "";
-      // No application credentials: no character to show, and the card says so.
-      if (!clientId || !clientSecret) return json({ character: null }, 300);
-      const region = (env.WOW_REGION ?? "us").toLowerCase();
-      const slug = (env.WOW_CHARACTER ?? "pequeno-ibuprofeno").trim().toLowerCase().replace(/\s+/g, "-");
-      return await staleFirst(context, path, {
-        ttlSec: 900,
-        kvKey: KV_LAST_WOW_KEY,
-        // Gear and picture are optional calls: a character that came without them does not
-        // replace a complete one.
-        isWorthKeeping: ({ character }) => character.equipment.length > 0 && character.renderUrl !== null,
-        produce: async () => ({ character: await fetchWowCharacter({ clientId, clientSecret }, region, slug) }),
-      });
     }
 
     if (path === "portfolio/commits") {

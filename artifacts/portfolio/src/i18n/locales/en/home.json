@@ -190,15 +190,6 @@
     "most": "Most played this month",
     "back": "Back to the record"
   },
-  "wow": {
-    "empty": "Character unavailable",
-    "sample": "sample",
-    "level": "Level {{level}}",
-    "gear": "Gear",
-    "openArmory": "open in the armory",
-    "itemLevel": "Item Level {{level}}",
-    "professions": "Professions"
-  },
   "commits": {
     "title": "Latest commits",
     "open": "Open commit {{sha}} on GitHub"
