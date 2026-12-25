@@ -36,7 +36,7 @@
 @media (min-width: 1700px) {
   .world-project:has([data-program]) { --gutter: max(60px, calc(50vw - 1000px)); }
   .beach-show[data-program] h1 { font-size: clamp(88px, 5.4vw, 132px); }
-  .beach-show[data-program] .beach-line { font-size: 24px; }
+  .beach-show[data-program] .beach-line { margin-top: 26px; font-size: 24px; }
 }
 @media (min-width: 900px) {
   /* The ball and the ring stand under the words. */
