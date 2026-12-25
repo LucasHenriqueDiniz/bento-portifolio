@@ -987,13 +987,13 @@ export const projects: Project[] = [
       "• Fiz um programa grátis que troca os sons do Windows 10 e 11 de uma vez: escolha um pacote, ouça antes e aplique\n" +
       "• São 32 pacotes, do Windows 95 ao 10, com os temas do Vista e do 7 e os do Microsoft Plus!. Cada um é um cartucho, com um quadrado para cada um dos 28 momentos do Windows\n" +
       "• Dá para trocar um som só, ou montar o seu pacote: misture sons de qualquer Windows com arquivos seus\n" +
-      "• Antes de cada troca ele guarda os seus sons, e devolve todos quando você quiser ou ao desinstalar\n" +
+      "• Antes de cada troca ele guarda os seus sons, devolve todos quando você quiser e pergunta se quer voltar a eles ao desinstalar\n" +
       "• Escrevi em Rust, com Tauri, a parte que mexe no registro do Windows. O programa e o site estão em cinco idiomas",
     descriptionEn:
       "• Made a free program that swaps the sounds of Windows 10 and 11 at once: choose a pack, hear it first, apply it\n" +
       "• It has 32 packs, from Windows 95 to 10, with the themes of Vista and 7 and the ones of Microsoft Plus!. Each one is a cartridge, with a square for each of the 28 moments of Windows\n" +
-      "• You can swap a single sound, or build a pack of your own: mix sounds of any Windows with your files\n" +
-      "• It keeps your sounds before each swap, and gives them all back when you want or when you uninstall it\n" +
+      "• You can swap a single sound, or build a pack of your own: mix sounds from any Windows with your own files\n" +
+      "• It keeps your sounds before each swap, gives them all back when you want, and offers to when you uninstall it\n" +
       "• Wrote in Rust, with Tauri, the part that works on the Windows registry. The program and the site are in five languages",
     techStack: ["Tauri", "Rust", "React", "TypeScript", "Windows Registry"],
     highlight: "Troca os sons do Windows pelos do 95, 98, XP, Vista e 7",

@@ -82,7 +82,7 @@ export const PROGRAMS: Record<string, Program> = {
         title: { pt: "Ou um som só", en: "Or a single sound" },
         text: {
           pt: "Troque só o da lixeira: pegue o de outro Windows, use um arquivo seu ou deixe mudo.",
-          en: "Change only the recycle bin: take the one of another Windows, use a file of yours or keep it silent.",
+          en: "Change only the recycle bin: take the one from another Windows, use your own file or keep it silent.",
         },
       },
       {
@@ -102,7 +102,7 @@ export const PROGRAMS: Record<string, Program> = {
         title: { pt: "Um pacote só seu", en: "A pack of your own" },
         text: {
           pt: "Misture sons de qualquer Windows com arquivos seus, e escolha a cor e o adesivo. Nada disso sai do seu PC.",
-          en: "Mix sounds of any Windows with files of yours, and pick the color and the sticker. None of it leaves your PC.",
+          en: "Mix sounds from any Windows with your own files, and pick the color and the sticker. None of it leaves your PC.",
         },
       },
       {
