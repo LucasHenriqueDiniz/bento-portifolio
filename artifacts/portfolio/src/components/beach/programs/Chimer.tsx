@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Project } from "@/constants";
-import { EVENTS, EVENT_NAMES, WINDOWS, programFile, soundUrl, type Lang, type SoundEvent } from "@/constants/programs";
+import { EVENTS, EVENT_NAMES, WINDOWS, programFile, programPicture, soundUrl, type Lang, type SoundEvent } from "@/constants/programs";
 import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { Board } from "../Board";
 import { swellPath } from "./swell";
@@ -148,7 +148,8 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
             <AnimatePresence initial={false}>
               <motion.img
                 key={id}
-                src={programFile("chimer", lang, `${id}.webp`)}
+                {...programPicture("chimer", lang, `${id}.webp`, 1440)}
+                sizes="(min-width: 900px) 52vw, 92vw"
                 width={1440}
                 height={900}
                 alt={isEn ? `Chimer with the ${system.name} pack picked` : `Chimer com o pacote do ${system.name} escolhido`}

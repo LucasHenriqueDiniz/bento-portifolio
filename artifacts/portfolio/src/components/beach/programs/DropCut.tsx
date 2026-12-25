@@ -170,9 +170,9 @@ export function DropCutStory({ lang }: { lang: Lang }) {
         onTouchStart={(event) => event.stopPropagation()}
         onTouchEnd={(event) => event.stopPropagation()}
       >
-        <img src={FRAMES.original} width={1280} height={720} loading="lazy" alt="" draggable={false} />
+        <img src={FRAMES.original} width={1280} height={720} loading="lazy" fetchPriority="low" alt="" draggable={false} />
         {FRAMES.saved.map(({ file: each }) => (
-          <img key={each} src={each} width={1280} height={720} loading="lazy" alt="" draggable={false} className="compare-saved" data-on={each === file || undefined} />
+          <img key={each} src={each} width={1280} height={720} loading="lazy" fetchPriority="low" alt="" draggable={false} className="compare-saved" data-on={each === file || undefined} />
         ))}
         <span className="compare-name">Original</span>
         <span className="compare-name compare-name-saved">DropCut</span>

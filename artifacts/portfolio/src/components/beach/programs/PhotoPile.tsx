@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { programFile, type Lang, type ProgramPhoto } from "@/constants/programs";
+import { programPicture, type Lang, type ProgramPhoto } from "@/constants/programs";
 import { prefersStill } from "@/lib/motion";
 import { useOwnSwipe } from "../useSwipe";
 
@@ -67,7 +67,16 @@ export function PhotoPile({ id, photos, lang, title }: PhotoPileProps) {
               className="pile-print"
               style={{ zIndex: photos.length - order.indexOf(i), rotate: `${turned}deg`, ["--x" as string]: `${x}%`, ["--y" as string]: `${y}%` }}
             >
-              <img src={programFile(id, lang, file)} width={width} height={height} alt={i === top ? name[lang] : ""} loading="lazy" draggable={false} />
+              <img
+                {...programPicture(id, lang, file, width)}
+                sizes="(min-width: 900px) 48vw, 88vw"
+                width={width}
+                height={height}
+                alt={i === top ? name[lang] : ""}
+                loading="lazy"
+                fetchPriority="low"
+                draggable={false}
+              />
             </figure>
           );
         })}

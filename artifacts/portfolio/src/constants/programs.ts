@@ -111,6 +111,12 @@ export const PROGRAMS: Record<string, Program> = {
 
 export const programFile = (id: string, lang: Lang, file: string) => `/projects/${id}/${lang}-${file}`;
 
+/** The addresses of a picture of a program `width` wide, for its <img>: a phone takes the one with 720. */
+export const programPicture = (id: string, lang: Lang, file: string, width: number) => {
+  const src = programFile(id, lang, file);
+  return { src, srcSet: `${src.replace(".webp", "-720.webp")} 720w, ${src} ${width}w` };
+};
+
 /* ── DropCut ── */
 
 /**

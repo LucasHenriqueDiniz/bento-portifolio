@@ -20,10 +20,13 @@ describe("the programs to install", () => {
 
   // Their addresses are put together while the page runs, where the test of written addresses does not see them.
   it("have every picture and film in both languages", () => {
-    const files = [
+    const inTwoSizes = [
       ...Object.entries(PROGRAMS).flatMap(([id, { photos }]) => photos.map(({ file }) => [id, file])),
-      ...[...FILM_PARTS.map(({ still }) => still), "film.mp4", "start.webp"].map((file) => ["dropcut", file]),
       ...WINDOWS.map(({ id }) => ["chimer", `${id}.webp`]),
+    ];
+    const files = [
+      ...inTwoSizes.flatMap(([id, file]) => [[id, file], [id, file.replace(".webp", "-720.webp")]]),
+      ...[...FILM_PARTS.map(({ still }) => still), "film.mp4", "start.webp"].map((file) => ["dropcut", file]),
     ].flatMap(([id, file]) => [programFile(id, "pt", file), programFile(id, "en", file)]);
 
     expect(files.length).toBeGreaterThan(30);
