@@ -123,10 +123,10 @@ export const programPicture = (id: string, lang: Lang, file: string, width: numb
  * The film of DropCut, once per language: the scene of its own site, with a camera that follows the video from the folder
  * to the chat. Here is where each part begins, in seconds, and what it does to the video.
  */
-export const FILM_PARTS: { from: number; name: Both; what: Both; said: Both; still: string }[] = [
-  { from: 0, name: { pt: "Clique", en: "Click" }, what: { pt: "botão direito", en: "right button" }, said: { pt: "com o botão direito, no vídeo", en: "on the video, with the right button" }, still: "click.webp" },
-  { from: 4.15, name: { pt: "Espere", en: "Wait" }, what: { pt: "409 → 19 MB", en: "409 → 19 MB" }, said: { pt: "ele vai de 409 para 19 megabytes", en: "it goes from 409 to 19 megabytes" }, still: "wait.webp" },
-  { from: 7.6, name: { pt: "Mande", en: "Send" }, what: { pt: "cabe no Discord", en: "fits Discord" }, said: { pt: "ele cabe no Discord", en: "it fits Discord" }, still: "send.webp" },
+export const FILM_PARTS: { from: number; name: Both; what: Both; still: string }[] = [
+  { from: 0, name: { pt: "Clique", en: "Click" }, what: { pt: "botão direito", en: "right button" }, still: "click.webp" },
+  { from: 4.15, name: { pt: "Espere", en: "Wait" }, what: { pt: "409 → 19 MB", en: "409 → 19 MB" }, still: "wait.webp" },
+  { from: 7.6, name: { pt: "Mande", en: "Send" }, what: { pt: "cabe no Discord", en: "fits Discord" }, still: "send.webp" },
 ];
 export const FILM_SECONDS = 11.7;
 /** How much of the video is already pressed at each second of the film. */

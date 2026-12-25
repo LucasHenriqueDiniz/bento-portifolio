@@ -91,8 +91,8 @@ export function DropCutShow({ project, lang }: { project: Project; lang: Lang })
         }
         plank={
           <div ref={parts} className="recording-parts">
-            {FILM_PARTS.map(({ from, name, what, said }, i) => (
-              <button key={from} type="button" onClick={() => goTo(i)} aria-current={i === part ? "step" : undefined} data-past={i < part || undefined} aria-label={`${name[lang]}: ${said[lang]}`}>
+            {FILM_PARTS.map(({ from, name, what }, i) => (
+              <button key={from} type="button" onClick={() => goTo(i)} aria-current={i === part ? "step" : undefined} data-past={i < part || undefined} aria-label={`${name[lang]}: ${what[lang]}`}>
                 <span>{name[lang]}</span>
                 <b>{what[lang]}</b>
               </button>
