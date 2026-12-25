@@ -1,0 +1,83 @@
+{
+  "workingTitle": "nome provisório",
+  "film": {
+    "stop": "Parar o vídeo",
+    "play": "Continuar o vídeo"
+  },
+  "top": {
+    "devlog": "Ler o diário",
+    "today": "O que já funciona"
+  },
+  "today": {
+    "title": "O que já funciona",
+    "skies": {
+      "title": "Clima e tempo",
+      "text": "Sol, chuva, neve, vento e noite mudam a rua e a temperatura do seu corpo. A roupa certa protege."
+    },
+    "combat": {
+      "title": "Combate",
+      "text": "Você escolhe o lado do golpe. Segure para bater mais forte, estoque ou empurre."
+    },
+    "gore": {
+      "title": "Gore reativo",
+      "text": "A pancada abre o zumbi onde acertou: pele, carne, osso. A lâmina na junta arranca o membro, e sem cabeça ele cai."
+    },
+    "wounds": {
+      "title": "Ferimentos",
+      "text": "Mordida, sangue e dor ficam na parte do corpo em que aconteceram. Enfaixe antes de desmaiar.",
+      "alt": "Tela de saúde do jogo: um corpo com uma mordida no braço esquerdo e um arranhão na perna direita, e os curativos ao lado."
+    },
+    "inventory": {
+      "title": "Inventário",
+      "text": "Cada coisa ocupa o espaço dela na mochila. Gire para caber e empilhe o que é igual.",
+      "alt": "Inventário do jogo: o personagem de um lado e a mochila em grade do outro."
+    },
+    "vehicles": {
+      "title": "Veículos",
+      "text": "São 13, de táxi a caminhão. Bateu, amassa daquele lado. Choveu, ligue o limpador.",
+      "before": "Inteiro",
+      "after": "Amassado",
+      "drag": "Arrastar entre o carro inteiro e o amassado",
+      "alt": "Um sedan vermelho depois da batida, com o capô dobrado, um farol quebrado e o para-brisa trincado."
+    },
+    "city": {
+      "title": "Nova York",
+      "text": "A cidade é Nova York, por volta do ano 2000. Dá para entrar em apartamento, loja, delegacia, clínica e academia, e subir até o trem elevado."
+    },
+    "map": {
+      "title": "Mapa",
+      "text": "Começa em branco. Você anda, e o personagem desenha a lápis o que viu. Achou o mapa de papel, o bairro inteiro aparece.",
+      "again": "Desenhar de novo",
+      "skip": "Ver pronto",
+      "alt": "Mapa do bairro do jogo: seis quarteirões entre quatro avenidas e três ruas, com as lojas pintadas pela cor do que vendem.",
+      "trades": {
+        "food": "Comida",
+        "health": "Saúde",
+        "tools": "Ferramenta",
+        "police": "Polícia",
+        "service": "Serviço"
+      }
+    }
+  },
+  "devlog": {
+    "title": "Diário de desenvolvimento"
+  },
+  "sprint": {
+    "now": "Esta sprint",
+    "last": "Última sprint",
+    "count": "{{done}} de {{all}} prontos",
+    "done": "pronto",
+    "doing": "em andamento"
+  },
+  "forecast": {
+    "title": "O que vem",
+    "text": "Sem data: a ordem pode mudar."
+  },
+  "end": {
+    "title": "Quer falar do jogo?",
+    "text": "Ideia, crítica ou vontade de testar: me escreva.",
+    "contact": "Me escrever",
+    "projects": "Ver os outros projetos"
+  },
+  "credit": "As imagens são do protótipo. Os zumbis partem de um modelo de Hotstrike Studio, com licença Creative Commons Atribuição, que mudei para o jogo:"
+}

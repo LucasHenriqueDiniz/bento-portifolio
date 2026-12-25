@@ -10,7 +10,6 @@ import {
   getLastWorkout,
   getStats,
   getMalData,
-  getWowCharacter,
   getVisitorCount,
   incrementVisitorCount,
   type NowPlaying,
@@ -226,28 +225,6 @@ export function useVisitorCount() {
   }, []);
 
   return count;
-}
-
-/**
- * The WoW character, or null when the API has none (no Battle.net credentials). The
- * last character seen is kept, so the card does not blink back to its fallback while a
- * visit loads.
- */
-export function useGetWowCharacterCached() {
-  const key = "/api/portfolio/wow";
-  const cached = getCache<Awaited<ReturnType<typeof getWowCharacter>>>(key);
-  const query = useQuery({
-    queryKey: [key],
-    queryFn: ({ signal }) => getWowCharacter({ signal }),
-    placeholderData: cached,
-    ...QUERY_STABILITY_OPTIONS,
-  });
-
-  const fresh = query.data?.character ? query.data : undefined;
-  usePersistOnSuccess(key, fresh);
-  // An answer without a character is an answer: it clears what was remembered.
-  const character = query.data ? query.data.character : (cached?.character ?? null);
-  return { ...query, data: character };
 }
 
 /** The last public commits, with the ones seen before shown while the request runs or fails. */

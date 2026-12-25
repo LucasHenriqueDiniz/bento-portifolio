@@ -12,7 +12,6 @@ import {
   useGetLastWorkoutCached,
   useGetStatsCached,
   useGetMalDataCached,
-  useGetWowCharacterCached,
   useGetRecentCommitsCached,
   useVisitorCount,
 } from "@/hooks/usePortfolioQueries";
@@ -20,6 +19,7 @@ import {
   AboutCard,
   ExperienceCard,
   GalleryCard,
+  GameCard,
   GitHubCard,
   MusicCard,
   MyAnimeListCard,
@@ -27,7 +27,6 @@ import {
   ProjectsCard,
   SteamCard,
   WorkoutCard,
-  WowCard,
 } from "@/components/home";
 import { CARDS_IN_ORDER, gridAreas, type CardName } from "@/components/home/arrangements";
 import { BentoSection } from "@/components/BentoSection";
@@ -52,7 +51,6 @@ export default function Home() {
   const { data: workout, isLoading: loadingWorkout } = useGetLastWorkoutCached();
   const { data: stats, isLoading: loadingStats } = useGetStatsCached();
   const { data: mal, isLoading: loadingMal } = useGetMalDataCached();
-  const { data: wowCharacter, isLoading: loadingWow } = useGetWowCharacterCached();
   const { data: commits } = useGetRecentCommitsCached();
   const visits = useVisitorCount();
 
@@ -62,7 +60,6 @@ export default function Home() {
   const loadingMusic = loadingTrack || loadingArtists || loadingTracks;
   const missing: CardName[] = [];
   if (!loadingMusic && !nowPlaying && !hasLists) missing.push("music");
-  if (!loadingWow && !wowCharacter) missing.push("wow");
   if (!loadingSteam && !steam?.recentGames?.length) missing.push("steam");
   if (!loadingWorkout && !workout?.exercises?.length) missing.push("workout");
 
@@ -70,7 +67,7 @@ export default function Home() {
     about: <AboutCard visits={visits} onToggleTheme={toggleTheme} />,
     projects: <ProjectsCard />,
     github: <GitHubCard stats={stats} commits={commits} isLoading={loadingStats} />,
-    wow: <WowCard character={wowCharacter} isLoading={loadingWow} />,
+    game: <GameCard />,
     experience: <ExperienceCard />,
     anime: <MyAnimeListCard data={mal as any} isLoading={loadingMal} />,
     photos: <PolaroidStack />,

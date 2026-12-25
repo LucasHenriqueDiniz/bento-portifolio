@@ -8,6 +8,7 @@
 @import "./components/home/home.css";
 @import "./components/home/cards.css";
 @import "./components/apps/app.css";
+@import "./components/game/game.css";
 @plugin "@tailwindcss/typography";
 
 /* Arial with the measures of Inter: the text shows before Inter arrives, and must not move when it

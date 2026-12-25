@@ -34,10 +34,15 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   in the "all" of that page, in the search and at their addresses. `causes.ts` has the projects with a donate page of
   their own, `/donate/<slug>` (the sites link to `/doar/<slug>`, which goes there), and `apps.ts` the page of each app
   in a store, `/apps/<slug>`.
+- `src/components/game/`: the page of the zombie game, `/games/voxel-zombie`. Its texts by language are in `game.json`, and
+  what changes with the game is in `src/constants/`: `voxelGame.ts` (pictures, the week's sprint, what comes next),
+  `devlog.ts` (the diary, by months: a new entry goes at the end, with its picture in `public/games/voxel-zombie`) and
+  `gameMap.ts` (the neighborhood that `CityMap.tsx` draws, copied from the game). `Film.tsx` shows a picture and the film
+  that begins at it, which only loads in sight.
 - `src/components/SiteFooter.tsx`: the way to `/donate`, which is not in the menu. The home on a wide screen has no
   footer, since it does not scroll.
 - `src/components/crab/`: the crab of the logo, one drawing with all its moods, for any size.
-- `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits, ListenBrainz and WoW
+- `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits and ListenBrainz
   clients are in `functions/lib/`.
 - `functions/_middleware.ts`: answers pages. It writes each page's title, link preview tags,
   structured data and content in the HTML, and 404 for an address with no page.
@@ -93,7 +98,7 @@ without adding to it. To exercise functions, use the tests beside `[[path]].ts`,
 
 A preview deploy has no secrets, so a route that needs one repeats there the public answer of lucashdo.com.
 
-ListenBrainz, Steam, Lyfta, GitHub, Battle.net and MyAnimeList are fetched server-side and cached at the
+ListenBrainz, Steam, Lyfta, GitHub and MyAnimeList are fetched server-side and cached at the
 edge and in KV, through `staleFirst()`: once the cache expires, it answers with the last known copy and asks
 the source behind the response.
 

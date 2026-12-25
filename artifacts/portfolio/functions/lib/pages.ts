@@ -15,7 +15,7 @@ const PAGES: Record<string, (lang: SiteLang) => PageSeo> = {
   [voxelGame.path]: (lang) => ({
     title: voxelGame.name,
     description: voxelGame.summary[lang],
-    image: voxelGame.screenshots[0]?.src,
+    image: voxelGame.cover,
     url: voxelGame.path,
   }),
 };
