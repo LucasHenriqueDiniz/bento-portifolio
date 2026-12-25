@@ -14,11 +14,17 @@
   .beach-show[data-program] .beach-actions { margin-top: 12px; }
   .beach-show[data-program] .beach-warning { margin-top: 8px; font-size: 14px; }
   .beach-show[data-program] .beach-gallery { margin: 0; }
-  .beach-actions .beach-button-short { padding: 0; width: 56px; }
+  .beach-actions .beach-download { flex: 1 1 auto; gap: 10px; padding: 8px 12px; }
+  .beach-actions .beach-download > span { font-size: 16px; }
+  .beach-actions .beach-button-short { padding: 0; width: 54px; }
   .beach-button-short span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* Beside the name, and not behind the words. */
+  .world[data-program] :is(.beach-sun, .beach-moon) { left: 72%; top: 72px; transform: none; }
+  .world[data-program] .beach-cloud-one { top: 40px; }
 }
 @media (min-width: 900px) {
-  .beach-show[data-program] .beach-text { padding-bottom: 13svh; }
+  /* The ball and the ring stand under the words. */
+  .beach-show[data-program="dropcut"] .beach-text { padding-bottom: 13svh; }
   .beach-show[data-program="chimer"] .beach-gallery { width: min(100%, calc((100svh - var(--head) - var(--sand) - 226px) * 1.49)); }
 }
 
@@ -40,7 +46,7 @@
 /* While it exports, what there is to read is a small box in the middle of the window. */
 .film video[data-near] { scale: 1.95; }
 @media (min-width: 900px) { .film video[data-near] { scale: 1.5; } }
-.beach-screen.film button.film-toggle { inset: auto 10px 10px auto; translate: none; width: 44px; height: 44px; border-radius: 14px; }
+.beach-screen.film button.film-toggle { inset: 10px 10px auto auto; translate: none; width: 44px; height: 44px; border-radius: 14px; }
 .film-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 5px; }
 .film-parts button { position: relative; display: grid; align-content: center; min-height: 50px; padding: 4px 8px 9px; border-radius: 11px; text-align: left; line-height: 1.2; cursor: pointer; transition: background-color 0.18s; }
 .film-parts button:hover, .film-parts button[aria-current] { background: var(--beach-board-2); }
@@ -92,9 +98,11 @@
 .chimer-failed { position: absolute; inset: 12px auto auto 50%; translate: -50% 0; width: max-content; max-width: 92%; padding: 8px 14px; border-radius: 12px; background: #1c1633; color: #fff; font-size: 15px; font-weight: 600; }
 
 /* In the sea of the page, behind its waves. */
-.swell { position: absolute; left: 0; bottom: calc(100% - 24px); z-index: -1; width: 100%; height: min(16svh, 150px); fill: color-mix(in oklab, var(--sky), var(--beach-water) 30%); transform-origin: 50% 100%; clip-path: inset(0 100% 0 0); animation: swell-come max(var(--ms), 700ms) linear forwards; transition: scale 0.8s cubic-bezier(0.4, 0, 0.5, 1); }
-.swell[data-over] { scale: 1 0; }
-@keyframes swell-come { to { clip-path: inset(0); } }
+.swell { position: absolute; left: 0; bottom: calc(100% - 24px); z-index: -1; width: 100%; height: min(17svh, 170px); fill: color-mix(in oklab, var(--sky), var(--beach-water) 30%); transform-origin: 50% 100%; scale: 1 0.42; animation: swell-rise 1s; transition: scale 0.9s cubic-bezier(0.4, 0, 0.4, 1); }
+.swell[data-is="playing"] { scale: 1; }
+.swell[data-is="gone"], .world:not([data-program="chimer"]) .swell { scale: 1 0; }
+@keyframes swell-come { from { transform: translateX(100%); } }
+@keyframes swell-rise { from { scale: 1 0; } }
 
 /* ── On the sand ── */
 .compare, .pile, .install { display: grid; gap: 22px; max-width: 1280px; margin: 0 auto 64px; }
@@ -120,7 +128,6 @@
 .pile h2 { order: -1; }
 .pile-prints { position: relative; aspect-ratio: 1.42; margin-inline: 4px; }
 .pile-print { position: absolute; left: calc(50% + var(--x)); top: calc(50% + var(--y)); width: 94%; margin: 0; padding: 8px; border-radius: 18px; background: var(--beach-board); box-shadow: 0 1px 3px #3a240c40, 0 10px 22px #3a240c2b; transform: translate(-50%, -50%); }
-.pile-print[data-shape="square"] { width: 66%; }
 .pile-print img { display: block; width: 100%; height: auto; border-radius: 11px; }
 .pile-next { position: absolute; inset: 0; z-index: 9; cursor: pointer; }
 .pile ul { display: grid; gap: 4px; }
@@ -147,8 +154,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .film video, .shell-body, .swell { transition: none; }
+  .swell { animation: none !important; }
   .weight .weight-ball, .weight .weight-ring, .shell[data-on] svg, .shell-body i, .shell-body i::after, .compare-picture[data-hint] { animation: none; }
   .shell-body i::after { content: none; }
-  .swell { display: none; }
 }
 @media (scripting: none) { .film-toggle, .film-parts button::after, .shells, .compare-picture i { display: none; } }

@@ -65,7 +65,6 @@ export function PhotoPile({ id, photos, lang, title }: PhotoPileProps) {
                 prints.current[i] = element;
               }}
               className="pile-print"
-              data-shape={width / height < 1.2 ? "square" : undefined}
               style={{ zIndex: photos.length - order.indexOf(i), rotate: `${turned}deg`, ["--x" as string]: `${x}%`, ["--y" as string]: `${y}%` }}
             >
               <img src={programFile(id, lang, file)} width={width} height={height} alt={i === top ? name[lang] : ""} loading="lazy" draggable={false} />

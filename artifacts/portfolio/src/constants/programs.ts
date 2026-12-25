@@ -27,7 +27,7 @@ export const PROGRAMS: Record<string, Program> = {
       {
         file: "menu.webp",
         width: 780,
-        height: 768,
+        height: 500,
         title: { pt: "Direto pelo botão direito", en: "Straight from the right-click menu" },
         text: {
           pt: "Escolha o tamanho na própria pasta, sem abrir o programa. No Windows 11, fica em Mostrar mais opções.",
@@ -138,7 +138,7 @@ export const MEGABYTES = { before: 409.04, after: 19.43 };
 export const FRAMES = {
   original: "/projects/dropcut/frame-original.webp",
   saved: [
-    { file: "/projects/dropcut/frame-90s.webp", length: { pt: "1 min e meio", en: "A minute and a half" }, verdict: { pt: "Um minuto e meio em 20 MB: quase não dá para ver.", en: "A minute and a half in 20 MB: you can hardly tell." } },
+    { file: "/projects/dropcut/frame-90s.webp", length: { pt: "1 min e meio", en: "A minute and a half" }, verdict: { pt: "Um minuto e meio em 20 MB: quase não se nota.", en: "A minute and a half in 20 MB: you can hardly tell." } },
     { file: "/projects/dropcut/frame-7min.webp", length: { pt: "7 minutos", en: "7 minutes" }, verdict: { pt: "Sete minutos nos mesmos 20 MB: aí o detalhe some.", en: "Seven minutes in the same 20 MB: now the detail is gone." } },
   ],
 } satisfies { original: string; saved: { file: string; length: Both; verdict: Both }[] };

@@ -11,6 +11,7 @@ import { NO_FILTER, SHELF, SHOWN, filterFromSearch, filterToSearch, find, neighb
 import { Shore } from "@/components/beach/Shore";
 import { useTravel } from "@/components/beach/useTravel";
 import { projects } from "@/constants";
+import { PROGRAMS } from "@/constants/programs";
 import { useTheme } from "@/hooks/useTheme";
 import { prefersStill } from "@/lib/motion";
 import { projectSeo } from "@/lib/seo";
@@ -112,6 +113,7 @@ function Beach({ open }: { open: string }) {
         data-hour={look?.hour}
         data-weather={look?.rain ? "rain" : undefined}
         data-place={look?.place}
+        data-program={at in PROGRAMS ? at : undefined}
         style={{
           ["--sky-a" as string]: look?.sky ?? MORNING_SKY,
           ["--day" as string]: day.toFixed(3),

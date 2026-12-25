@@ -42,16 +42,15 @@ const SHELLS: Record<SoundEvent, { colors: [string, string]; art: ReactNode }> =
       </>
     ),
   },
-  // A cowrie
+  // A turban
   warning: {
-    colors: ["#ff9a5c", "#a84312"],
+    colors: ["#ff9a4d", "#a03c0e"],
     art: (
-      <g transform="rotate(-9 60 54)">
-        <ellipse cx="60" cy="54" rx="55" ry="38" fill="var(--one)" />
-        <path d="M13 58Q36 44 60 54t47-4" fill="none" stroke="var(--two)" strokeWidth="11" strokeLinecap="round" />
-        <path d="M27 40v11M43 37v11M60 40v11M77 41v11M93 37v11M30 62v11M46 62v11M62 66v11M79 66v11M94 61v11" stroke="var(--two)" strokeWidth="4.5" strokeLinecap="round" />
-        <path d="M28 27Q46 18 66 20" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="6" strokeLinecap="round" />
-      </g>
+      <>
+        <path d="M58 2C67 12 74 20 79 29 95 34 109 49 107 68 104 88 84 97 60 97 32 97 11 85 12 63 13 47 25 36 39 31 43 20 49 10 58 2Z" fill="var(--one)" />
+        <path d="M46 17Q58 25 70 16M39 31Q60 43 79 29M14 57Q52 78 104 50" fill="none" stroke="var(--two)" strokeWidth="5" strokeLinecap="round" />
+        <ellipse cx="78" cy="75" rx="20" ry="13" transform="rotate(-24 78 75)" fill="var(--two)" />
+      </>
     ),
   },
   // A murex, all spikes
@@ -68,17 +67,34 @@ const SHELLS: Record<SoundEvent, { colors: [string, string]; art: ReactNode }> =
 };
 
 const FIRST = "xp";
-const SINK_MS = 900;
+/** A shorter sound still takes this long to cross the sea. */
+const SLOWEST_MS = 900;
 
-/** The sound that is playing, drawn by the sea on the horizon from one side to the other as it goes on. */
-function Swell({ shape, ms, isOver }: { shape: string; ms: number; isOver: boolean }) {
-  // The sea belongs to the scene of the page (Scene.tsx). It is there by now: this only comes with a touch.
-  const [sea] = useState(() => document.querySelector(".beach-sea"));
+interface Wave {
+  /** The touch that made it, or 0 for the one that is there when the visitor arrives. */
+  touch: number;
+  shape: string;
+  ms: number;
+}
+
+/**
+ * The sea with the shape of a sound. Each one comes from behind the board as it plays, and what it leaves on the horizon
+ * is lower, until the next one.
+ */
+function Swell({ waves, isPlaying }: { waves: Wave[]; isPlaying: boolean }) {
+  // The sea belongs to the scene of the page (Scene.tsx).
+  const [sea, setSea] = useState<Element | null>(null);
+  useEffect(() => setSea(document.querySelector(".beach-sea")), []);
   if (!sea) return null;
   return createPortal(
-    <svg className="swell" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-over={isOver || undefined} style={{ ["--ms" as string]: `${ms}ms` }}>
-      <path d={swellPath(shape)} />
-    </svg>,
+    waves.map(({ touch, shape, ms }, i) => {
+      const isLast = i === waves.length - 1;
+      return (
+        <svg key={touch} className="swell" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" data-is={!isLast ? "gone" : isPlaying ? "playing" : undefined} style={ms ? { animation: `swell-come ${Math.max(ms, SLOWEST_MS)}ms linear` } : undefined}>
+          <path d={swellPath(shape)} />
+        </svg>
+      );
+    }),
     sea
   );
 }
@@ -94,19 +110,15 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
   const urlOf = (event: SoundEvent, { pack, sounds } = system) => soundUrl(pack, sounds[event]);
   const on = playing && EVENTS.find((event) => urlOf(event) === playing.url);
 
-  // The swell goes down after the sound is over.
-  const [swell, setSwell] = useState<{ key: number; shape: string; ms: number } | null>(null);
-  const time = playing?.time ?? 0;
+  const [waves, setWaves] = useState<Wave[]>([{ touch: 0, shape: system.sounds.start[2], ms: 0 }]);
+  const touched = playing?.time;
   useEffect(() => {
-    if (on) {
-      const [, ms, shape] = system.sounds[on];
-      setSwell({ key: time, shape, ms });
-    }
-    const sinking = on ? undefined : window.setTimeout(() => setSwell(null), SINK_MS);
-    return () => window.clearTimeout(sinking);
-    // Each touch is one sound, and `time` is the touch.
+    if (!on || !touched) return;
+    const [, ms, shape] = system.sounds[on];
+    setWaves((before) => [...before.slice(-1), { touch: touched, shape, ms }]);
+    // Each touch is one wave.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [time, Boolean(on)]);
+  }, [touched]);
 
   /** Whoever comes near is about to choose: from here on the pictures and the sounds can arrive. */
   const prepare = () => {
@@ -167,7 +179,7 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
                     style={{ ["--one" as string]: colors[0], ["--two" as string]: colors[1] }}
                   >
                     <span className="shell-body">
-                      {isOn && <i key={time} aria-hidden="true" />}
+                      {isOn && <i key={touched} aria-hidden="true" />}
                       <svg viewBox="0 0 120 100" aria-hidden="true">{art}</svg>
                     </span>
                     {EVENT_NAMES[event][lang]}
@@ -187,7 +199,7 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
           </div>
         }
       />
-      {swell && <Swell key={swell.key} shape={swell.shape} ms={swell.ms} isOver={!on} />}
+      <Swell waves={waves} isPlaying={Boolean(on)} />
     </>
   );
 }

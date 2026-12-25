@@ -42,10 +42,7 @@ describe("the sounds of Chimer", () => {
     expect(soundUrl(xp.pack, xp.sounds.bin)).toMatch(/\/packs\/xp-real\/Windows%20XP%20Recycle\.wav$/);
   });
 
-  it("draws a silent moment at the bottom and a loud one at the top", () => {
-    const path = swellPath("090");
-    expect(path).toMatch(/^M0 100L0 100\.0/);
-    expect(path).toContain("Q500.0 4.0");
-    expect(path).toMatch(/L1000 100Z$/);
+  it("draws a loud moment high, and both ends flat on the sea", () => {
+    expect(swellPath("090")).toBe("M0 100Q250.0 100.0 375.0 52.0Q500.0 4.0 625.0 52.0Q750.0 100.0 875.0 100.0L1000 100Z");
   });
 });
