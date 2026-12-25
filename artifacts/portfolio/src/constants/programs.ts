@@ -160,21 +160,11 @@ export const EVENT_NAMES: Record<SoundEvent, Both> = {
 /** One sound: its file, how long it is, and how loud it is along the way, from 0 to 9 in thirty steps. */
 export type Sound = [file: string, ms: number, shape: string];
 
-/** The Windows on the shelf, from the oldest, each with its picture in the program (public/projects/chimer/). */
+/**
+ * The Windows to pick on the shelf, from the oldest, each with its picture in the program (public/projects/chimer/). They
+ * are the ones whose pack has the five sounds: those of 8 and 10 do not, and of 95 there are only the themes of Plus!.
+ */
 export const WINDOWS: { id: string; label: string; name: string; pack: string; sounds: Record<SoundEvent, Sound> }[] = [
-  {
-    id: "95",
-    label: "95",
-    name: "Windows 95 Plus!",
-    pack: "plus95-jungle",
-    sounds: {
-      start: ["Jungle Windows Start", 5353, "245666697754475554453653222100"],
-      bin: ["Jungle Recycle", 1788, "345965666765455543333322211110"],
-      notice: ["Jungle Asterisk", 987, "133446799867656554433322221110"],
-      warning: ["Jungle Exclamation", 1652, "345554433234345447659975443211"],
-      error: ["Jungle Critical Stop", 1962, "136955455666556654543322211100"],
-    },
-  },
   {
     id: "98",
     label: "98",

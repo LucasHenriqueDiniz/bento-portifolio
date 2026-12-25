@@ -981,13 +981,13 @@ export const projects: Project[] = [
     name: "Chimer",
     description:
       "• Fiz um programa grátis que troca os sons do Windows 10 e 11 de uma vez: escolha um pacote, ouça antes e aplique\n" +
-      "• São 30 pacotes, do Windows 98 ao 10, mais os temas do 7 e do Vista e os do Microsoft Plus!\n" +
+      "• São 30 pacotes: os do Windows 98, XP, Vista, 7, 8 e 10, os temas do Vista e do 7, e os do Microsoft Plus! para o 95 e o XP\n" +
       "• Dá para trocar um som só, ou montar o seu pacote com os seus arquivos\n" +
       "• Antes de cada troca ele guarda os seus sons, e devolve todos quando você quiser ou ao desinstalar\n" +
       "• Escrevi em Rust, com Tauri, a parte que mexe no registro do Windows, e o site em cinco idiomas",
     descriptionEn:
       "• Made a free program that swaps the sounds of Windows 10 and 11 at once: choose a pack, hear it first, apply it\n" +
-      "• It has 30 packs, from Windows 98 to 10, plus the themes of 7 and Vista and the ones of Microsoft Plus!\n" +
+      "• It has 30 packs: the ones of Windows 98, XP, Vista, 7, 8 and 10, the themes of Vista and 7, and the ones of Microsoft Plus! for 95 and XP\n" +
       "• You can swap a single sound, or build a pack of your own with your files\n" +
       "• It keeps your sounds before each swap, and gives them all back when you want or when you uninstall it\n" +
       "• Wrote in Rust, with Tauri, the part that works on the Windows registry, and the site in five languages",

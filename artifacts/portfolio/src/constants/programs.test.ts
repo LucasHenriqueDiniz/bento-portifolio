@@ -40,6 +40,14 @@ describe("the sounds of Chimer", () => {
     expect(sounds.every(([, ms, shape]) => ms > 100 && /^\d{30}$/.test(shape))).toBe(true);
   });
 
+  it("are of the Windows its line promises, in both languages", () => {
+    const { highlight, highlightEn } = projects.find(({ id }) => id === "chimer")!;
+    const [last, ...others] = WINDOWS.map(({ label }) => label).reverse();
+    const promised = others.reverse().join(", ");
+    expect(highlight).toContain(`${promised} e ${last}`);
+    expect(highlightEn).toContain(`${promised} and ${last}`);
+  });
+
   it("escapes the spaces in the name of the file", () => {
     const xp = WINDOWS.find(({ id }) => id === "xp")!;
     expect(soundUrl(xp.pack, xp.sounds.bin)).toMatch(/\/packs\/xp-real\/Windows%20XP%20Recycle\.wav$/);
