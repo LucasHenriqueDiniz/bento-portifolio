@@ -120,7 +120,7 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [touched]);
 
-  /** Whoever comes near is about to choose: from here on the pictures and the sounds can arrive. */
+  /** With the mouse or the keys near them, the sounds and the pictures arrive before the touch. A finger only asks for what it touches. */
   const prepare = () => {
     EVENTS.forEach((event) => bring(urlOf(event)));
     WINDOWS.forEach((each) => (new Image().src = programFile("chimer", lang, `${each.id}.webp`)));
@@ -163,7 +163,11 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
           </>
         }
         plank={
-          <div className="shelf" onPointerEnter={prepare} onFocus={prepare}>
+          <div
+            className="shelf"
+            onPointerEnter={({ pointerType }) => pointerType === "mouse" && prepare()}
+            onFocus={({ target }) => target.matches(":focus-visible") && prepare()}
+          >
             <div className="shells" role="group" aria-label={isEn ? `Sounds of ${system.name}` : `Sons do ${system.name}`}>
               {EVENTS.map((event) => {
                 const { colors, art } = SHELLS[event];
