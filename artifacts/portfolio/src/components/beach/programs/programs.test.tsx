@@ -137,6 +137,15 @@ describe("the film of DropCut", () => {
     expect(film().currentTime).toBe(7);
   });
 
+  it("goes by the screen to know if it is in sight, since the video grows past it", () => {
+    const watched: Element[] = [];
+    vi.stubGlobal("IntersectionObserver", class { observe = (element: Element) => void watched.push(element); unobserve() {} disconnect() {} });
+    openPage("dropcut");
+    vi.unstubAllGlobals();
+    expect(watched).toContain(film().parentElement);
+    expect(watched).not.toContain(film());
+  });
+
   it("asks for the film again after it failed to arrive", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
     openPage("dropcut");

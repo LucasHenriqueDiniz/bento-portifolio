@@ -49,7 +49,8 @@ export function useFilm(url: string) {
 
   useEffect(() => {
     const video = film.current;
-    if (!video || !("IntersectionObserver" in window)) return;
+    const screen = video?.parentElement;
+    if (!video || !screen || !("IntersectionObserver" in window)) return;
     const wantsIt = () => (chosen.current ? chosen.current === "play" : !prefersStill() && !savesData());
     // Without the film there is still its picture, so a failure on the way takes nothing from the page.
     const update = () => (isInSight.current && !document.hidden && wantsIt() ? void play().catch(() => {}) : video.pause());
@@ -62,7 +63,8 @@ export function useFilm(url: string) {
       },
       { threshold: 0.4 }
     );
-    observer.observe(video);
+    // Not the video: it grows past the screen when a part is seen from near, and most of it would count as out of sight.
+    observer.observe(screen);
     document.addEventListener("visibilitychange", update);
     return () => {
       observer.disconnect();
