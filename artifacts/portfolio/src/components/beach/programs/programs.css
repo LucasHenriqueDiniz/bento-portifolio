@@ -11,19 +11,20 @@
   /* The name, the download and the program at work, all of it over the fold. */
   .beach-show[data-program] { gap: 18px; padding-top: calc(var(--head) + 2px); padding-bottom: calc(var(--sand) + 134px); }
   .beach-show[data-program] .beach-line { margin-top: 8px; font-size: 17px; line-height: 1.38; }
-  .beach-show[data-program] .beach-actions { margin-top: 12px; }
+  .beach-show[data-program] .beach-actions { flex-wrap: nowrap; margin-top: 12px; }
   .beach-show[data-program] .beach-warning { margin-top: 8px; font-size: 14px; }
   .beach-show[data-program] .beach-gallery { margin: 0; }
   .beach-actions .beach-download { flex: 1 1 auto; gap: 10px; padding: 8px 12px; }
   .beach-actions .beach-download > span { font-size: 16px; }
-  .beach-actions .beach-button-short { padding: 0; width: 54px; }
+  .beach-actions .beach-button-short { flex: none; padding: 0; width: 54px; }
   .beach-button-short span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   /* Beside the name, and not behind the words. */
   .world[data-program] .beach-sun { left: 72%; top: 72px; transform: none; }
   .world[data-program] .beach-moon { left: 70%; top: 50px; transform: none; scale: 0.46; }
   .world[data-program] .beach-cloud-one { top: 40px; }
 }
-/* In its three buttons only the icon of the first one has to go. */
+/* For the three buttons to stay in one row, the icon of the first one goes: in English sooner, since its words are longer. */
+@media (max-width: 409px) { .beach-actions .beach-download:lang(en) svg { display: none; } }
 @media (max-width: 389px) {
   .beach-show[data-program] .beach-actions { gap: 6px; }
   .beach-actions .beach-download svg { display: none; }
