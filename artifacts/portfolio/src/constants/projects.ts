@@ -14,6 +14,8 @@ export interface Project {
   /** The organization on GitHub, for a project whose code is not open: it is no repository. */
   orgUrl?: string;
   storeUrl?: string;
+  /** Of a program to install: its last version, and whether Windows warns that its installer is not signed. */
+  release?: { version: string; system: string; systemEn: string; license: string; isUnsigned?: boolean };
   /** Secondary links (privacy policy, terms, a project of the same team…) shown under the main buttons. */
   extraLinks?: { label: string; labelEn: string; url: string }[];
   featured?: boolean;
@@ -135,18 +137,22 @@ export const projects: Project[] = [
     id: "dropcut",
     name: "DropCut",
     description:
-      "• Desenvolvi um app desktop para compactar e cortar vídeos localmente no Windows com fluxo simples\n" +
-      "• Integrei Tauri, Rust e FFmpeg para processar arquivos offline com presets prontos para Discord\n" +
-      "• Adicionei recursos de exportação, build de instalador e pipeline de release automatizado no GitHub Actions",
+      "• Fiz um programa grátis para Windows que corta o vídeo e o deixa no tamanho que você escolher, como os 20 MB do Discord\n" +
+      "• Tudo acontece no PC, com Rust e FFmpeg: sem conta, sem telemetria, e o vídeo não vai para a internet\n" +
+      "• Dá para comprimir pelo botão direito do Explorador e cancelar no meio, sem risco para o original\n" +
+      "• O código é aberto, e o GitHub Actions monta o instalador de cada versão",
     descriptionEn:
-      "• Built a desktop app to compress and trim videos locally on Windows with a simple workflow\n" +
-      "• Integrated Tauri, Rust and FFmpeg for fully offline processing with Discord-ready presets\n" +
-      "• Added export features, installer builds and an automated GitHub Actions release pipeline",
+      "• Made a free Windows program that trims a video and brings it down to the size you choose, like Discord's 20 MB\n" +
+      "• Everything happens on the PC, with Rust and FFmpeg: no account, no telemetry, and the video never goes online\n" +
+      "• You can compress from the right-click menu of Explorer and cancel halfway, with no risk to the original\n" +
+      "• The code is open, and GitHub Actions builds the installer of each version",
     techStack: ["Tauri", "Rust", "TypeScript", "React", "FFmpeg"],
-    highlight: "App desktop offline para compactação e corte de vídeos com FFmpeg",
-    highlightEn: "Offline desktop app for video compression and trimming with FFmpeg",
+    highlight: "Corta e comprime vídeos no próprio PC, no tamanho que o Discord aceita",
+    highlightEn: "Trims and compresses videos on your own PC, to a size Discord accepts",
     url: "https://dropcut.pages.dev",
+    storeUrl: "https://github.com/LucasHenriqueDiniz/dropcut/releases/latest/download/DropCut-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
+    release: { version: "0.2.2", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     featured: true,
     status: "completed",
     category: "software",
@@ -970,23 +976,27 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "sounddeck", // the old name: the id is the public address
+    id: "chimer",
     name: "Chimer",
     description:
-      "• Construí um seletor de esquemas de som para Windows 10/11: escolha um pack, ouça a prévia e aplique\n" +
-      "• Incluí 30 pacotes, dos clássicos do Windows a originais, com editor evento a evento\n" +
-      "• Implementei backup automático do esquema atual antes de cada aplicação, tornando toda mudança reversível\n" +
-      "• Escrevi a escrita no registro do Windows em Rust via Tauri, com landing page bilíngue PT/EN",
+      "• Fiz um programa grátis que troca os sons do Windows 10 e 11 de uma vez: escolha um pacote, ouça antes e aplique\n" +
+      "• São 30 pacotes, do Windows 98 ao 10, mais os temas do 7 e do Vista e os do Microsoft Plus!\n" +
+      "• Dá para trocar um som só, ou montar o seu pacote com os seus arquivos\n" +
+      "• Antes de cada troca ele guarda os seus sons, e devolve todos quando você quiser ou ao desinstalar\n" +
+      "• Escrevi em Rust, com Tauri, a parte que mexe no registro do Windows, e o site em cinco idiomas",
     descriptionEn:
-      "• Built a sound scheme picker for Windows 10/11: choose a pack, hear the preview, apply it\n" +
-      "• Included 30 packs, from the Windows classics to originals, with a per-event editor\n" +
-      "• Implemented automatic backup of the current scheme before each apply, making every change reversible\n" +
-      "• Wrote the Windows registry layer in Rust through Tauri, with a bilingual PT/EN landing page",
+      "• Made a free program that swaps the sounds of Windows 10 and 11 at once: choose a pack, hear it first, apply it\n" +
+      "• It has 30 packs, from Windows 98 to 10, plus the themes of 7 and Vista and the ones of Microsoft Plus!\n" +
+      "• You can swap a single sound, or build a pack of your own with your files\n" +
+      "• It keeps your sounds before each swap, and gives them all back when you want or when you uninstall it\n" +
+      "• Wrote in Rust, with Tauri, the part that works on the Windows registry, and the site in five languages",
     techStack: ["Tauri", "Rust", "React", "TypeScript", "Windows Registry"],
-    highlight: "Troca os sons do Windows por packs do XP, Vista e 7 — com prévia e backup reversível",
-    highlightEn: "Swaps Windows sounds for XP, Vista and 7 packs — with preview and reversible backup",
+    highlight: "Troca os sons do Windows pelos do 98, XP, Vista e 7: ouça antes, e volte quando quiser",
+    highlightEn: "Swaps the sounds of Windows for the ones of 98, XP, Vista and 7: hear them first, go back anytime",
     url: "https://chimer.lucashdo.com/",
+    storeUrl: "https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/chimer",
+    release: { version: "0.6.1", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     status: "workInProgress",
     category: "software",
     role: "Desenvolvedor solo",

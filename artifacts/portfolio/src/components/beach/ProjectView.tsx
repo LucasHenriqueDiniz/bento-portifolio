@@ -13,6 +13,7 @@ import { useSwipe } from "./useSwipe";
 /** Button text for a project's download link: the store's name when it is a store, "Download" otherwise. */
 function storeLabel(storeUrl: string, isEn: boolean): string {
   if (new URL(storeUrl).hostname === "play.google.com") return isEn ? "Get it on Google Play" : "Baixar na Google Play";
+  if (storeUrl.endsWith(".exe")) return isEn ? "Download for Windows" : "Baixar para Windows";
   return isEn ? "Download" : "Baixar";
 }
 
@@ -127,6 +128,7 @@ interface ProjectViewProps {
 export function ProjectView({ project, isEn, previous, next, onGo }: ProjectViewProps) {
   const look = lookOf(project);
   const status = project.status && STATUS[project.status];
+  const { release } = project;
   const swipe = useSwipe((way) => {
     const beside = way > 0 ? next : previous;
     if (beside) onGo(beside.id);
@@ -155,20 +157,25 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
               <span className="beach-status" style={{ ["--status" as string]: status.color }}>
                 {isEn ? status.en : status.pt}
               </span>
+              {release && (
+                <span>
+                  {isEn ? `Version ${release.version}, ${release.license} license, ${release.systemEn}` : `Versão ${release.version}, licença ${release.license}, ${release.system}`}
+                </span>
+              )}
             </p>
           )}
 
           <div className="beach-actions">
-            {project.url && (
-              <a href={project.url} target="_blank" rel="noopener" className="beach-button">
-                <FiExternalLink size={17} aria-hidden />
-                {siteLabel(project.url, isEn)}
-              </a>
-            )}
             {project.storeUrl && (
               <a href={project.storeUrl} target="_blank" rel="noreferrer" className="beach-button">
                 <FiDownload size={17} aria-hidden />
                 {storeLabel(project.storeUrl, isEn)}
+              </a>
+            )}
+            {project.url && (
+              <a href={project.url} target="_blank" rel="noopener" className={`beach-button ${project.storeUrl ? "beach-button-quiet" : ""}`}>
+                <FiExternalLink size={17} aria-hidden />
+                {siteLabel(project.url, isEn)}
               </a>
             )}
             {project.repoUrl && (
@@ -184,6 +191,13 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
               </a>
             )}
           </div>
+          {release?.isUnsigned && (
+            <p className="beach-warning">
+              {isEn
+                ? "The installer is not signed. If Windows shows a warning, click More info and then Run anyway."
+                : "O instalador não é assinado. Se o Windows mostrar um aviso, clique em Mais informações e em Executar assim mesmo."}
+            </p>
+          )}
           {project.extraLinks && project.extraLinks.length > 0 && (
             <p className="beach-extra">
               {project.extraLinks.map((link) => (
