@@ -88,7 +88,9 @@
 .home-sky[data-weather="clear"] .home-cloud { display: none; }
 .home-sky[data-weather="some"] .home-cloud:nth-of-type(n + 2) { display: none; }
 @keyframes home-drift { from { transform: translateX(-14%); } to { transform: translateX(22%); } }
-.home-rain { position: absolute; inset: -40px 0 0; display: none; opacity: 0.5; background: linear-gradient(105deg, transparent 48%, var(--ink-soft) 48% 52%, transparent 52%) 0 0 / 26px 40px; mask: repeating-linear-gradient(#000 0 9px, transparent 9px 40px); animation: home-rain 0.7s linear infinite; }
+/* It falls at the side of the words, on the crab: behind the letters it made them hard to read. */
+.home-rain { position: absolute; inset: 62% 0 0 auto; z-index: 1; display: none; width: 27cqw; overflow: hidden; pointer-events: none; mask: linear-gradient(90deg, transparent, #000 18%), linear-gradient(transparent, #000 26%); mask-composite: intersect; }
+.home-rain::before { content: ""; position: absolute; inset: -40px 0 0; opacity: 0.6; background: linear-gradient(105deg, transparent 47%, var(--ink-soft) 47% 53%, transparent 53%) 0 0 / 20px 40px; mask: repeating-linear-gradient(#000 0 11px, transparent 11px 40px); animation: home-rain 0.7s linear infinite; }
 .home-sky:is([data-weather="rain"], [data-weather="storm"]) .home-rain { display: block; }
 @keyframes home-rain { from { transform: translateY(0); } to { transform: translateY(40px); } }
 
@@ -109,6 +111,14 @@
   .about-crab { width: 26%; }
   .about-story { max-width: min(296px, 69cqw); }
 }
-.about-now { position: absolute; right: 60px; top: 14px; font-size: 11px; font-weight: 500; line-height: 1.3; text-align: right; color: var(--ink-soft); }
+.about-now { position: absolute; right: 60px; top: 14px; font-size: 11px; font-weight: 500; line-height: 1.3; text-align: right; white-space: nowrap; color: var(--ink-soft); }
+/* The weather has the room between the name and the sun, and takes as many lines as it needs there. */
+.about-weather { display: block; max-width: calc(100cqw - 262px); margin-left: auto; white-space: normal; text-wrap: balance; }
+@media (min-width: 700px) {
+  .about-weather { max-width: calc(100cqw - 318px); }
+  .home-rain { top: 44%; }
+  @container card (max-width: 389px) { .about h1 { font-size: 19px; } }
+}
+@container card (max-width: 339px) { .about-weather { display: none; } }
 
-@media (prefers-reduced-motion: reduce) { .home-cloud, .home-rain, .home-sea { animation: none; } .about-crab, .about .home-sea { translate: none !important; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .home-cloud, .home-rain::before, .home-sea { animation: none; } .about-crab, .about .home-sea { translate: none !important; transition: none; } }
