@@ -50,7 +50,7 @@ export default function VoxelGamePage() {
             <div className="shots">
               <Skies lang={lang} />
               <article className="shot shot-combat">
-                <Film take={voxelGame.combat} />
+                <Reel takes={voxelGame.combat} />
                 <div className="shot-words">
                   <h3>{t("today.combat.title")}</h3>
                   <p>{t("today.combat.text")}</p>

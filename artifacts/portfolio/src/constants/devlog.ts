@@ -61,6 +61,8 @@ export const DEVLOG: DevlogEntry[] = [
       pt: "Foi aqui que decidi a história: tudo acontece por volta do ano 2000. TV de tubo, videocassete, telefone com fio. Desde então, antes de modelar qualquer coisa, eu vou ver como ela era naquela época.",
       en: "This is where I settled the story: it all happens around the year 2000. Tube TVs, VCRs, phones with a cord. Since then, before I model anything, I go look at how it was back then.",
     },
+    picture: { still: "diario-tv" },
+    alt: { pt: "Sala com uma TV de tubo no rack, um aparelho de som e um pôster na parede.", en: "A living room with a tube TV on its stand, a stereo and a poster on the wall." },
   },
   {
     month: "2026-08",
@@ -69,6 +71,8 @@ export const DEVLOG: DevlogEntry[] = [
       pt: "Peguei do Zomboid a ideia dos moodles, aqueles ícones no canto que avisam como você está. Fome, sede, enjoo, pânico. E o pânico não fica só no ícone: a mão treme e o golpe sai pior.",
       en: "I took the idea of moodles from Zomboid, those icons in the corner that tell how you are doing. Hunger, thirst, nausea, panic. And panic is more than an icon: your hands shake and your blows get worse.",
     },
+    picture: { still: "diario-moodles" },
+    alt: { pt: "Rua na chuva, com quatro ícones coloridos no canto da tela que mostram fome, sede e sono.", en: "A street in the rain, with four colored icons in the corner of the screen for hunger, thirst and sleep." },
   },
   {
     month: "2026-09",

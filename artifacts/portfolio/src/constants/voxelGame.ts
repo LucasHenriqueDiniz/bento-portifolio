@@ -35,6 +35,8 @@ export const voxelGame = {
   top: [
     { still: "rua-manha", film: "rua-manha", tall: true },
     { still: "rua-noite", film: "rua-noite", tall: true },
+    { still: "rua-dia", film: "rua-dia", tall: true },
+    { still: "rua-tiro", film: "rua-tiro", tall: true },
     { still: "rua-contraluz", film: "rua-contraluz", tall: true },
   ] as Take[],
   /** On the home card. */
@@ -51,11 +53,11 @@ export const voxelGame = {
   stage: { pt: "Protótipo", en: "Prototype" } satisfies Localized,
 
   skies: [
-    { id: "sun", picture: "tempo-sol", name: { pt: "Sol", en: "Sun" } },
-    { id: "rain", picture: "tempo-chuva", name: { pt: "Chuva", en: "Rain" } },
-    { id: "night", picture: "tempo-noite", name: { pt: "Noite", en: "Night" } },
-    { id: "snow", picture: "tempo-neve", name: { pt: "Neve", en: "Snow" } },
-  ] as Array<{ id: string; picture: string; name: Localized }>,
+    { still: "tempo-sol", film: "tempo-sol", name: { pt: "Sol", en: "Sun" } },
+    { still: "tempo-chuva", film: "tempo-chuva", name: { pt: "Chuva", en: "Rain" } },
+    { still: "tempo-noite", film: "tempo-noite", name: { pt: "Noite", en: "Night" } },
+    { still: "tempo-neve", film: "tempo-neve", name: { pt: "Neve", en: "Snow" } },
+  ] as Array<Take & { name: Localized }>,
   /** One blow after the other. */
   gore: [
     { still: "pancada-1", film: "pancada-1" },
@@ -63,18 +65,22 @@ export const voxelGame = {
     { still: "pancada-4", film: "pancada-4" },
     { still: "pancada-2", film: "pancada-2" },
   ] as Take[],
-  combat: { still: "combate", tall: true } as Take,
+  combat: [
+    { still: "machado", film: "machado", tall: true },
+    { still: "tiro", film: "tiro", tall: true },
+    { still: "combate", tall: true },
+  ] as Take[],
   /** The same car from the same place, whole and after a crash. */
   crash: { before: "sedan-inteiro", after: "sedan-amassado" },
   driving: { still: "dirigindo" } as Take,
   /** Places one gets into: the streets are already at the top. */
-  city: [{ still: "lanchonete" }, { still: "quarto" }] as Take[],
+  city: [{ still: "cozinha" }, { still: "sala" }] as Take[],
   /** Where the zombies come from. Its license, Creative Commons Attribution, asks for the author, the link and a word on the changes. */
   model: { name: "Free Stylized Dark Fantasy Zombie", url: "https://sketchfab.com/3d-models/free-stylized-dark-fantasy-zombie-v1-9e8ec26242d3467ca75314a84c43eb24" },
   /** What a person holds in it. */
   weapons: {
-    pt: ["machado", "facão", "faca", "taco com pregos", "martelo", "marreta", "lança", "frigideira"],
-    en: ["fire axe", "machete", "knife", "nailed bat", "hammer", "sledgehammer", "spear", "frying pan"],
+    pt: ["machado", "facão", "faca", "taco com pregos", "martelo", "marreta", "lança", "frigideira", "calibre 12"],
+    en: ["fire axe", "machete", "knife", "nailed bat", "hammer", "sledgehammer", "spear", "frying pan", "shotgun"],
   },
 
   /** What this week is for. A new week changes the days and the list. */
