@@ -34,8 +34,8 @@ const notFoundResponse = () =>
 // last copy for up to a week, so taking one down also means refusing its name.
 const REMOVED_FILES = ["tokyo-sakura-gaoka.pdf"];
 
-// Projects that became part of another one: their address goes on to it.
-const MOVED: Record<string, string> = { "/projects/tubetrace": "/projects/small-web-apps" };
+// Projects that became part of another one, or changed their name: the address goes on to the one of today.
+const MOVED: Record<string, string> = { "/projects/tubetrace": "/projects/small-web-apps", "/projects/sounddeck": "/projects/chimer" };
 
 // Where scripts/prerender.mjs left what each page shows, as HTML. It goes inside the page, so it has
 // no address of its own.
