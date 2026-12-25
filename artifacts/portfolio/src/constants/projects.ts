@@ -985,23 +985,23 @@ export const projects: Project[] = [
     name: "Chimer",
     description:
       "• Fiz um programa grátis que troca os sons do Windows 10 e 11 de uma vez: escolha um pacote, ouça antes e aplique\n" +
-      "• São 32 pacotes: os do Windows 95, 98, XP, Vista, 7, 8 e 10, os temas do Vista e do 7, e os do Microsoft Plus!\n" +
-      "• Dá para trocar um som só, ou montar o seu pacote com os seus arquivos\n" +
+      "• São 32 pacotes, do Windows 95 ao 10, com os temas do Vista e do 7 e os do Microsoft Plus!. Cada um é um cartucho, com um quadrado para cada um dos 28 momentos do Windows\n" +
+      "• Dá para trocar um som só, ou montar o seu pacote: misture sons de qualquer Windows com arquivos seus\n" +
       "• Antes de cada troca ele guarda os seus sons, e devolve todos quando você quiser ou ao desinstalar\n" +
-      "• Escrevi em Rust, com Tauri, a parte que mexe no registro do Windows, e o site em cinco idiomas",
+      "• Escrevi em Rust, com Tauri, a parte que mexe no registro do Windows. O programa e o site estão em cinco idiomas",
     descriptionEn:
       "• Made a free program that swaps the sounds of Windows 10 and 11 at once: choose a pack, hear it first, apply it\n" +
-      "• It has 32 packs: the ones of Windows 95, 98, XP, Vista, 7, 8 and 10, the themes of Vista and 7, and the ones of Microsoft Plus!\n" +
-      "• You can swap a single sound, or build a pack of your own with your files\n" +
+      "• It has 32 packs, from Windows 95 to 10, with the themes of Vista and 7 and the ones of Microsoft Plus!. Each one is a cartridge, with a square for each of the 28 moments of Windows\n" +
+      "• You can swap a single sound, or build a pack of your own: mix sounds of any Windows with your files\n" +
       "• It keeps your sounds before each swap, and gives them all back when you want or when you uninstall it\n" +
-      "• Wrote in Rust, with Tauri, the part that works on the Windows registry, and the site in five languages",
+      "• Wrote in Rust, with Tauri, the part that works on the Windows registry. The program and the site are in five languages",
     techStack: ["Tauri", "Rust", "React", "TypeScript", "Windows Registry"],
     highlight: "Troca os sons do Windows pelos do 95, 98, XP, Vista e 7",
     highlightEn: "Brings back the sounds of Windows 95, 98, XP, Vista and 7",
     url: "https://chimer.lucashdo.com/",
     storeUrl: "https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/chimer",
-    release: { version: "0.6.1", size: "3 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.7.0", size: "3 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     status: "workInProgress",
     category: "software",
     role: "Desenvolvedor solo",
@@ -1013,6 +1013,7 @@ export const projects: Project[] = [
     image: "/projects/chimer/pt-xp.webp",
     images: [
       "/projects/chimer/pt-xp.webp",
+      "/projects/chimer/pt-site.webp",
       "/projects/chimer/pt-apply.webp",
       "/projects/chimer/pt-editor.webp",
       "/projects/chimer/pt-backups.webp",
