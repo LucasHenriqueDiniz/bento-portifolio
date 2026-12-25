@@ -8,12 +8,11 @@ import { Decor } from "../Decor";
 import { FULL, INSIDE, follow, partAt, type Ball } from "./weight";
 import { useFilm } from "./useFilm";
 
-const megabytes = (mb: number, lang: Lang) => `${mb.toLocaleString(lang === "en" ? "en-US" : "pt-BR", { maximumFractionDigits: 1 })} MB`;
 const partEnd = (part: number) => FILM_PARTS[part + 1]?.from ?? FILM_SECONDS;
 
 /**
- * The program at work, and beside it the size of the video: a beach ball that loses its air as the export goes on, until
- * it fits the ring.
+ * A video on its way from the folder to the chat, and beside it its size: a beach ball that loses its air under the press,
+ * until it fits the ring.
  */
 export function DropCutShow({ project, lang }: { project: Project; lang: Lang }) {
   const isEn = lang === "en";
@@ -75,26 +74,25 @@ export function DropCutShow({ project, lang }: { project: Project; lang: Lang })
           <>
             <video
               ref={film}
-              data-near={part > 0 || undefined}
               poster={programFile("dropcut", lang, isStill ? FILM_PARTS[part].still : "start.webp")}
-              width={1600}
-              height={1076}
+              width={1280}
+              height={800}
               muted
               loop
               playsInline
               preload="none"
-              aria-label={isEn ? "Recording of DropCut: a video is trimmed, compressed and saved" : "Gravação do DropCut: um vídeo é cortado, comprimido e salvo"}
+              aria-label={isEn ? "Animation of DropCut: a right-click on a video of 409 MB, a press that makes it 19 MB, and a chat that takes it" : "Animação do DropCut: um clique com o botão direito em um vídeo de 409 MB, uma prensa que o deixa com 19 MB e uma conversa que o aceita"}
               {...events}
             />
-            <button type="button" className="recording-toggle" onClick={toggle} aria-label={isPlaying ? (isEn ? "Pause the recording" : "Pausar a gravação") : isEn ? "Play the recording" : "Tocar a gravação"}>
+            <button type="button" className="recording-toggle" onClick={toggle} aria-label={isPlaying ? (isEn ? "Pause the animation" : "Pausar a animação") : isEn ? "Play the animation" : "Tocar a animação"}>
               {isPlaying ? <FiPause size={19} aria-hidden /> : <FiPlay size={19} aria-hidden />}
             </button>
           </>
         }
         plank={
           <div ref={parts} className="recording-parts">
-            {FILM_PARTS.map(({ from, name, what, said }, i) => (
-              <button key={from} type="button" onClick={() => goTo(i)} aria-current={i === part ? "step" : undefined} data-past={i < part || undefined} aria-label={`${name[lang]}: ${said[lang]}`}>
+            {FILM_PARTS.map(({ from, name, what }, i) => (
+              <button key={from} type="button" onClick={() => goTo(i)} aria-current={i === part ? "step" : undefined} data-past={i < part || undefined} aria-label={`${name[lang]}: ${what[lang]}`}>
                 <span>{name[lang]}</span>
                 <b>{what[lang]}</b>
               </button>
@@ -108,8 +106,8 @@ export function DropCutShow({ project, lang }: { project: Project; lang: Lang })
         <span className="weight-way">
           <Decor kind="ball" colors={["#2f6fe4", "#fffaf0"]} className="weight-ball" />
         </span>
-        <b className="weight-before">{megabytes(Math.floor(MEGABYTES.before), lang)}</b>
-        <b className="weight-after">{megabytes(MEGABYTES.after, lang)}</b>
+        <b className="weight-before">{MEGABYTES.before} MB</b>
+        <b className="weight-after">{MEGABYTES.after} MB</b>
         <b className="weight-most">{isEn ? "up to 20 MB" : "até 20 MB"}</b>
       </div>
     </>
@@ -160,8 +158,8 @@ export function DropCutStory({ lang }: { lang: Lang }) {
         <p className="compare-verdict" aria-live="polite">{verdict[lang]}</p>
         <p className="compare-note">
           {isEn
-            ? "A drawing is easy to compress: games and filmed scenes lose more detail."
-            : "Desenho é fácil de comprimir: jogo e filmagem perdem mais detalhe."}
+            ? "It is a game recorded in 1080p. The side of DropCut is a frame of the file it saved."
+            : "É um jogo gravado em 1080p. O lado do DropCut é um quadro do arquivo que ele salvou."}
         </p>
       </div>
       <div

@@ -6,7 +6,7 @@ export const EMPTY = airOf(MEGABYTES.after);
 
 export const partAt = (second: number) => FILM_PARTS.findLastIndex(({ from }) => second >= from - 0.02);
 
-/** The size of the video at a second of the film: whole until the export begins, and then along with its bar. */
+/** The size of the video at a second of the film: whole until the press comes down, and then along with it. */
 export function megabytesAt(second: number): number {
   const { before, after } = MEGABYTES;
   const next = EXPORTED.findIndex(([at]) => at > second);

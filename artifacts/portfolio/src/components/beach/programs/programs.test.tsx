@@ -122,7 +122,7 @@ describe("the shells of Chimer", () => {
 });
 
 describe("the film of DropCut", () => {
-  const film = () => screen.getByLabelText<HTMLVideoElement>(/^Gravação do DropCut/);
+  const film = () => screen.getByLabelText<HTMLVideoElement>(/^Animação do DropCut/);
 
   it("brings the whole film before it plays the part that was picked", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(new Blob(["film"]))));
@@ -131,25 +131,16 @@ describe("the film of DropCut", () => {
     openPage("dropcut");
     expect(film()).not.toHaveAttribute("src");
 
-    fireEvent.click(screen.getByRole("button", { name: "Pronto: cabe no Discord" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mande: no Discord" }));
     await waitFor(() => expect(film()).toHaveAttribute("src", "blob:film"));
     expect(fetch).toHaveBeenCalledWith("/projects/dropcut/pt-film.mp4");
-    expect(film().currentTime).toBe(7);
-  });
-
-  it("goes by the screen to know if it is in sight, since the video grows past it", () => {
-    const watched: Element[] = [];
-    vi.stubGlobal("IntersectionObserver", class { observe = (element: Element) => void watched.push(element); unobserve() {} disconnect() {} });
-    openPage("dropcut");
-    vi.unstubAllGlobals();
-    expect(watched).toContain(film().parentElement);
-    expect(watched).not.toContain(film());
+    expect(film().currentTime).toBe(7.6);
   });
 
   it("asks for the film again after it failed to arrive", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 503 })));
     openPage("dropcut");
-    const button = screen.getByRole("button", { name: "Tocar a gravação" });
+    const button = screen.getByRole("button", { name: "Tocar a animação" });
     fireEvent.click(button);
     await act(async () => {});
     fireEvent.click(button);
@@ -160,10 +151,10 @@ describe("the film of DropCut", () => {
   it("is a picture of each part for who asked for less movement", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("reduced-motion"), addEventListener: vi.fn(), removeEventListener: vi.fn(), addListener: vi.fn(), removeListener: vi.fn() }));
     openPage("dropcut");
-    expect(film()).toHaveAttribute("poster", "/projects/dropcut/pt-done.webp");
+    expect(film()).toHaveAttribute("poster", "/projects/dropcut/pt-send.webp");
 
-    fireEvent.click(screen.getByRole("button", { name: /^Corta/ }));
-    expect(film()).toHaveAttribute("poster", "/projects/dropcut/pt-cut.webp");
+    fireEvent.click(screen.getByRole("button", { name: /^Clique/ }));
+    expect(film()).toHaveAttribute("poster", "/projects/dropcut/pt-click.webp");
     expect(played).toEqual([]);
     vi.unstubAllGlobals();
   });

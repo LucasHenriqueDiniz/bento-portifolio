@@ -24,40 +24,40 @@ export const PROGRAMS: Record<string, Program> = {
         file: "menu.webp",
         width: 780,
         height: 500,
-        title: { pt: "Direto pelo botão direito", en: "Straight from the right-click menu" },
+        title: { pt: "O menu de verdade", en: "The real menu" },
         text: {
-          pt: "Escolha o tamanho na própria pasta, sem abrir o programa. No Windows 11, fica em Mostrar mais opções.",
-          en: "Pick the size in the folder itself, without opening the program. On Windows 11 it is under Show more options.",
+          pt: "Fica na própria pasta, sem abrir o programa. No Windows 11, clique antes em Mostrar mais opções.",
+          en: "It is in the folder itself, without opening the program. On Windows 11, click Show more options first.",
         },
       },
       {
-        file: "window.webp",
-        width: 1000,
-        height: 626,
-        title: { pt: "Um de cada vez", en: "One at a time" },
+        file: "many.webp",
+        width: 1280,
+        height: 800,
+        title: { pt: "Vários de uma vez", en: "Several at once" },
         text: {
-          pt: "Uma janela pequena mostra quanto falta. Dois vídeos pedidos juntos saem em fila, sem misturar os arquivos.",
-          en: "A small window shows how much is left. Two videos sent together wait in line, and their files never mix.",
+          pt: "Marque os vídeos e clique uma vez só. Eles entram na fila e saem um por um.",
+          en: "Select the videos and click only once. They get in line and come out one by one.",
         },
       },
       {
-        file: "sizes.webp",
+        file: "kept.webp",
+        width: 1280,
+        height: 800,
+        title: { pt: "O original fica como estava", en: "The original stays as it was" },
+        text: {
+          pt: "O arquivo novo aparece ao lado dele, com 20mb no nome. Dá para cancelar no meio, sem risco.",
+          en: "The new file shows up beside it, with 20mb in its name. You can cancel halfway, at no risk.",
+        },
+      },
+      {
+        file: "cut.webp",
         width: 1360,
         height: 914,
-        title: { pt: "O tamanho que você quiser", en: "Any size you want" },
+        title: { pt: "E dá para cortar antes", en: "And you can trim it first" },
         text: {
-          pt: "10, 20, 50 e 500 MB já vêm prontos, e dá para criar outros. A qualidade ele calcula sozinho.",
-          en: "10, 20, 50 and 500 MB are ready, and you can add your own. It works out the quality by itself.",
-        },
-      },
-      {
-        file: "cancel.webp",
-        width: 1360,
-        height: 914,
-        title: { pt: "Cancelar não estraga nada", en: "Cancelling breaks nothing" },
-        text: {
-          pt: "Parou no meio ou deu erro? O vídeo original continua como estava, e não sobra arquivo quebrado.",
-          en: "Stopped halfway, or something failed? The original video stays as it was, and no broken file is left.",
+          pt: "Abra o vídeo no DropCut para mandar só a melhor parte, tirar o som ou escolher outro tamanho.",
+          en: "Open the video in DropCut to send only the best part, drop the sound or pick another size.",
         },
       },
     ],
@@ -120,20 +120,20 @@ export const programPicture = (id: string, lang: Lang, file: string, width: numb
 /* ── DropCut ── */
 
 /**
- * The film of DropCut at work, the same in both languages: where each part begins, in seconds, and what it does to the
- * video. The numbers are the ones on the screen of the program.
+ * The film of DropCut, once per language: the scene of its own site, with a camera that follows the video from the folder
+ * to the chat. Here is where each part begins, in seconds, and what it does to the video.
  */
-export const FILM_PARTS: { from: number; name: Both; what: Both; said: Both; still: string }[] = [
-  { from: 0, name: { pt: "Corta", en: "Trims" }, what: { pt: "1:09 → 0:12", en: "1:09 → 0:12" }, said: { pt: "de 1min09 para 12 segundos", en: "from 1 min 9 s to 12 seconds" }, still: "cut.webp" },
-  { from: 4.45, name: { pt: "Comprime", en: "Compresses" }, what: { pt: "409 → 19,4 MB", en: "409 → 19.4 MB" }, said: { pt: "de 409 para 19,4 megabytes", en: "from 409 to 19.4 megabytes" }, still: "cancel.webp" },
-  { from: 7, name: { pt: "Pronto", en: "Done" }, what: { pt: "cabe no Discord", en: "fits Discord" }, said: { pt: "cabe no Discord", en: "it fits Discord" }, still: "done.webp" },
+export const FILM_PARTS: { from: number; name: Both; what: Both; still: string }[] = [
+  { from: 0, name: { pt: "Clique", en: "Click" }, what: { pt: "botão direito", en: "right button" }, still: "click.webp" },
+  { from: 4.15, name: { pt: "Espere", en: "Wait" }, what: { pt: "409 → 19 MB", en: "409 → 19 MB" }, still: "wait.webp" },
+  { from: 7.6, name: { pt: "Mande", en: "Send" }, what: { pt: "no Discord", en: "on Discord" }, still: "send.webp" },
 ];
-export const FILM_SECONDS = 12;
-/** How much of the export is done at each second of the film. */
-export const EXPORTED: [second: number, share: number][] = [[4.6, 0], [5, 0.14], [5.5, 0.34], [6, 0.52], [6.5, 0.66], [7, 1]];
-export const MEGABYTES = { before: 409.04, after: 19.43 };
+export const FILM_SECONDS = 11.7;
+/** How much of the video is already pressed at each second of the film. */
+export const EXPORTED: [second: number, share: number][] = [[5.9, 0], [6.1, 0.09], [6.33, 0.34], [6.5, 0.56], [6.67, 0.77], [6.83, 0.93], [7, 1]];
+export const MEGABYTES = { before: 409, after: 19 };
 
-/** The same moment of the same video, in files DropCut made with 20 MB and with more and more video in them. */
+/** The same moment of a game recorded in 1080p, in files DropCut made with 20 MB and with more and more video in them. */
 export const FRAMES = {
   original: "/projects/dropcut/frame-original.webp",
   saved: [
