@@ -140,7 +140,10 @@ export function ProjectView({ project, isEn, previous, next, onGo }: ProjectView
             {isEn ? "Back to projects" : "Voltar aos projetos"}
           </a>
           <h1 tabIndex={-1} className="beach-title" style={{ ["--word" as string]: longestWord(project.name) }}>{project.name}</h1>
-          <p className="beach-line">{program ? program.line[lang] : isEn ? project.highlightEn : project.highlight}</p>
+          <p className="beach-line">
+            {isEn ? project.highlightEn : project.highlight}
+            {program?.hint && `. ${program.hint[lang]}`}
+          </p>
           {!program && status && (
             <p className="beach-facts mt-3">
               <span className="beach-status" style={{ ["--status" as string]: status.color }}>

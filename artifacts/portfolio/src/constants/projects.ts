@@ -992,8 +992,8 @@ export const projects: Project[] = [
       "• It keeps your sounds before each swap, and gives them all back when you want or when you uninstall it\n" +
       "• Wrote in Rust, with Tauri, the part that works on the Windows registry, and the site in five languages",
     techStack: ["Tauri", "Rust", "React", "TypeScript", "Windows Registry"],
-    highlight: "Troca os sons do Windows pelos do 98, XP, Vista e 7: ouça antes, e volte quando quiser",
-    highlightEn: "Swaps the sounds of Windows for the ones of 98, XP, Vista and 7: hear them first, go back anytime",
+    highlight: "Troca os sons do Windows pelos do 98, XP, Vista e 7",
+    highlightEn: "Brings back the sounds of Windows 98, XP, Vista and 7",
     url: "https://chimer.lucashdo.com/",
     storeUrl: "https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/chimer",

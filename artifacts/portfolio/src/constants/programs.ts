@@ -12,17 +12,13 @@ export interface ProgramPhoto {
 }
 
 export interface Program {
-  /** Under the name, in place of the highlight, which is written for the sign on the map. */
-  line: Both;
+  /** What there is to do on the board, said after the highlight. */
+  hint?: Both;
   photos: ProgramPhoto[];
 }
 
 export const PROGRAMS: Record<string, Program> = {
   dropcut: {
-    line: {
-      pt: "Corta o vídeo e deixa no tamanho que o Discord aceita, sem sair do seu PC.",
-      en: "Trims a video and makes it small enough for Discord, without leaving your PC.",
-    },
     photos: [
       {
         file: "menu.webp",
@@ -67,10 +63,7 @@ export const PROGRAMS: Record<string, Program> = {
     ],
   },
   chimer: {
-    line: {
-      pt: "Troca os sons do Windows pelos de antigamente. Toque numa concha e ouça.",
-      en: "Swaps the sounds of Windows for the ones of the old days. Touch a shell and listen.",
-    },
+    hint: { pt: "Toque numa concha e ouça.", en: "Touch a shell and listen." },
     photos: [
       {
         file: "apply.webp",

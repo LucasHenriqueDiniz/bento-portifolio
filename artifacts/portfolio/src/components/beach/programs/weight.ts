@@ -8,14 +8,12 @@ export const partAt = (second: number) => FILM_PARTS.findLastIndex(({ from }) =>
 
 /** The size of the video at a second of the film: whole until the export begins, and then along with its bar. */
 export function megabytesAt(second: number): number {
+  const { before, after } = MEGABYTES;
   const next = EXPORTED.findIndex(([at]) => at > second);
-  const share = (() => {
-    if (next === 0) return 0;
-    if (next === -1) return 1;
-    const [[a, from], [b, to]] = [EXPORTED[next - 1], EXPORTED[next]];
-    return from + ((to - from) * (second - a)) / (b - a);
-  })();
-  return MEGABYTES.before + (MEGABYTES.after - MEGABYTES.before) * share;
+  if (next === 0) return before;
+  if (next === -1) return after;
+  const [[a, from], [b, to]] = [EXPORTED[next - 1], EXPORTED[next]];
+  return before + (after - before) * (from + ((to - from) * (second - a)) / (b - a));
 }
 
 /** The ball: how full it is, and how far on its way into the ring, from 0 to 1. */
