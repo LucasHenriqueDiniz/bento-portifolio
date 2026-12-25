@@ -71,8 +71,8 @@ export const PROGRAMS: Record<string, Program> = {
         height: 875,
         title: { pt: "Tudo de uma vez", en: "All at once" },
         text: {
-          pt: "Escolha um dos 30 pacotes e aplique. Antes, ele mostra quantos sons vão mudar.",
-          en: "Pick one of the 30 packs and apply it. Before that, it shows how many sounds will change.",
+          pt: "Escolha um dos 30 pacotes e aplique. Antes, ele mostra o que vai mudar e quais sons o Windows de hoje não toca mais.",
+          en: "Pick one of the 30 packs and apply it. Before that, it shows what will change and which sounds the Windows of today no longer plays.",
         },
       },
       {
@@ -92,7 +92,7 @@ export const PROGRAMS: Record<string, Program> = {
         title: { pt: "Dá para voltar atrás", en: "There is a way back" },
         text: {
           pt: "Ele guarda os seus sons antes de cada troca. Para ter todos de novo, clique em Trazer de volta.",
-          en: "It keeps your sounds before every swap. To have them all again, click Bring back.",
+          en: "It keeps your sounds before every swap. To have them all again, click Bring them back.",
         },
       },
       {
