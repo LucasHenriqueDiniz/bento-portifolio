@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import type { Project } from "@/constants";
-import { EVENTS, EVENT_NAMES, WINDOWS, programFile, programPicture, soundUrl, type Lang, type SoundEvent } from "@/constants/programs";
+import { EVENTS, EVENT_NAMES, WINDOWS, programPicture, soundUrl, type Lang, type SoundEvent } from "@/constants/programs";
 import { useIsOnScreenAlready } from "@/components/FirstPage";
 import { Board } from "../Board";
 import { swellPath } from "./swell";
@@ -67,6 +67,9 @@ const SHELLS: Record<SoundEvent, { colors: [string, string]; art: ReactNode }> =
 };
 
 const FIRST = "xp";
+/** How wide the program shows, for the browser to choose between the two sizes of its picture. */
+const SIZES = "(min-width: 900px) 52vw, 92vw";
+const pictureOf = (id: string, lang: Lang) => programPicture("chimer", lang, `${id}.webp`, 1440);
 /** A shorter sound still takes this long to cross the sea. */
 const SLOWEST_MS = 900;
 
@@ -123,7 +126,7 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
   /** With the mouse or the keys near them, the sounds and the pictures arrive before the touch. A finger only asks for what it touches. */
   const prepare = () => {
     EVENTS.forEach((event) => bring(urlOf(event)));
-    WINDOWS.forEach((each) => (new Image().src = programFile("chimer", lang, `${each.id}.webp`)));
+    WINDOWS.forEach((each) => Object.assign(new Image(), { sizes: SIZES, srcset: pictureOf(each.id, lang).srcSet }));
   };
 
   const touch = (event: SoundEvent) => {
@@ -149,8 +152,8 @@ export function ChimerShow({ project, lang }: { project: Project; lang: Lang }) 
             <AnimatePresence initial={false}>
               <motion.img
                 key={id}
-                {...programPicture("chimer", lang, `${id}.webp`, 1440)}
-                sizes="(min-width: 900px) 52vw, 92vw"
+                {...pictureOf(id, lang)}
+                sizes={SIZES}
                 width={1440}
                 height={900}
                 alt={isEn ? `Chimer with the ${system.name} pack picked` : `Chimer com o pacote do ${system.name} escolhido`}
