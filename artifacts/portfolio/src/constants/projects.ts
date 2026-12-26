@@ -22,6 +22,8 @@ export interface Project {
   status?: "workInProgress" | "discontinued" | "experimental" | "completed";
   image?: string;
   images?: string[];
+  /** The name of its picture in previews/, when it is not the id. Who shows a link keeps a copy by address, so a new picture gets a new name. */
+  preview?: string;
   showInDonate?: boolean;
   category: "website" | "software" | "extension";
 
@@ -1002,7 +1004,7 @@ export const projects: Project[] = [
     url: "https://chimer.lucashdo.com/",
     storeUrl: "https://github.com/LucasHenriqueDiniz/chimer/releases/latest/download/Chimer-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/chimer",
-    release: { version: "0.7.0", size: "3 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.7.1", size: "3 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     status: "workInProgress",
     category: "software",
     role: "Desenvolvedor solo",
@@ -1012,6 +1014,7 @@ export const projects: Project[] = [
     year: "2026",
     priority: 16,
     image: "/projects/chimer/pt-xp.webp",
+    preview: "chimer-0.7.1",
     images: [
       "/projects/chimer/pt-xp.webp",
       "/projects/chimer/pt-site.webp",

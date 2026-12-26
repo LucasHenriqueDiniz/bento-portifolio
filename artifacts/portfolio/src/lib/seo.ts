@@ -99,7 +99,7 @@ function projectSummary(project: Project, lang: SiteLang): string {
 
 /** The cover in JPEG: LinkedIn is not known to read WebP, which most covers are. */
 const cover = (project: Project, lang: SiteLang) => ({
-  image: `/projects/previews/${project.id}.jpg`,
+  image: `/projects/previews/${project.preview ?? project.id}.jpg`,
   imageAlt: `${project.name}: ${lang === "en" ? project.highlightEn : project.highlight}`,
 });
 
