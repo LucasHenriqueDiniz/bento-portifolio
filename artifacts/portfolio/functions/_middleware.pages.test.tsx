@@ -102,6 +102,16 @@ const sitemapRoutes = (): string[] =>
 const internalLinks = (doc: Document) => new Set([...doc.querySelectorAll("#root a[href^='/']")].map((link) => link.getAttribute("href")));
 
 describe("the HTML of a page", () => {
+  it("comes in the language the address asks for, over the browser's", async () => {
+    const moved = await ask("/en", PORTUGUESE);
+    expect([moved.status, moved.headers.get("location")]).toEqual([302, `${origin}/?lang=en`]);
+
+    const doc = parse(await (await ask("/?lang=en", PORTUGUESE)).text());
+    expect(doc.documentElement.lang).toBe("en");
+    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe("https://lucashdo.com/share/beach-en.png");
+    expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://lucashdo.com");
+  });
+
   it("carries the project's own name, description, image and address", async () => {
     const res = await ask("/projects/heartopia-guide");
     const doc = parse(await res.text());
@@ -113,6 +123,9 @@ describe("the HTML of a page", () => {
       ["description", "Built heartopia.guide, a guide to the game Heartopia with the island map, recipes, creatures, characters and what is left to collect"],
       ["og:description", "Built heartopia.guide, a guide to the game Heartopia with the island map, recipes, creatures, characters and what is left to collect"],
       ["og:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
+      ["og:image:alt", "Heartopia Guide: Island map, recipes, creatures and collection tracker for the game Heartopia"],
+      ["og:image:height", "750"],
+      ["og:image:width", "1200"],
       ["og:locale", "en_US"],
       ["og:site_name", "lucashdo"],
       ["og:title", "Heartopia Guide: Game guide site project — Lucas Diniz"],
@@ -122,6 +135,7 @@ describe("the HTML of a page", () => {
       ["twitter:card", "summary_large_image"],
       ["twitter:description", "Built heartopia.guide, a guide to the game Heartopia with the island map, recipes, creatures, characters and what is left to collect"],
       ["twitter:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
+      ["twitter:image:alt", "Heartopia Guide: Island map, recipes, creatures and collection tracker for the game Heartopia"],
       ["twitter:site", "@lucashdo"],
       ["twitter:title", "Heartopia Guide: Game guide site project — Lucas Diniz"],
     ]);

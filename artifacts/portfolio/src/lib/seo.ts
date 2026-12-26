@@ -4,6 +4,7 @@ import type { AppPage } from "../constants/apps";
 import type { Cause } from "../constants/causes";
 import type { Project } from "../constants/projects";
 import { SITE_URL } from "../constants/site";
+import { sizeOfPreview } from "./previewSizes";
 import { homeStructuredData, projectStructuredData } from "./structuredData";
 
 // What a page's head says about it. `<SEO>` writes it in the browser, and functions/_middleware.ts
@@ -16,8 +17,10 @@ export type SiteLang = "pt" | "en";
 export interface PageSeo {
   title?: string;
   description?: string;
-  /** A path from public/ or a full address. */
+  /** A path from public/. */
   image?: string;
+  /** What is in the picture, for who does not see it. Left out, the title of the page. */
+  imageAlt?: string;
   type?: string;
   /** The page's path. Left out, the home page's; null for a page that is no address's own. */
   url?: string | null;
@@ -25,21 +28,30 @@ export interface PageSeo {
   structuredData?: Record<string, unknown>[];
 }
 
-// The name and the crab are in the middle: chat apps cut a square out of it.
-const DEFAULT_IMAGE = { pt: "/ogImage-pt.png", en: "/ogImage.png" };
+// The name and the crab are in the middle: chat apps cut a square out of it. Who shows it keeps a copy by its address,
+// so a new drawing needs a new name.
+const DEFAULT_IMAGE = {
+  pt: { path: "/share/beach-pt.png", alt: "O caranguejo do site na praia, de pinças para cima, com o nome Lucas Diniz e a frase Desenvolvedor full-stack" },
+  en: { path: "/share/beach-en.png", alt: "The crab of the site on the beach, with its claws up, the name Lucas Diniz and the words Full-stack developer" },
+};
 
 export const seoTexts = { pt: ptCommon.seo, en: enCommon.seo };
 
 /** The values of the head's tags, complete: defaults filled in and addresses in full. */
-export function pageHead({ title, description, image, type = "website", url = "", structuredData = [] }: PageSeo, lang: SiteLang) {
+export function pageHead({ title, description, image, imageAlt = title, type = "website", url = "", structuredData = [] }: PageSeo, lang: SiteLang) {
   const defaults = seoTexts[lang].default;
+  const picture = image ? { path: image, alt: imageAlt } : DEFAULT_IMAGE[lang];
+  const [imageWidth, imageHeight] = sizeOfPreview(picture.path);
   return {
     lang: lang === "en" ? "en" : "pt-BR",
     locale: lang === "en" ? "en_US" : "pt_BR",
     title: title ? `${title} — Lucas Diniz` : defaults.title,
     description: description || defaults.description,
     // Link previews do not resolve a relative image.
-    image: new URL(image || DEFAULT_IMAGE[lang], SITE_URL).href,
+    image: new URL(picture.path, SITE_URL).href,
+    imageWidth: String(imageWidth),
+    imageHeight: String(imageHeight),
+    imageAlt: picture.alt || defaults.title,
     type,
     url: url === null ? null : `${SITE_URL}${url}`,
     structuredData,
@@ -85,12 +97,17 @@ function projectSummary(project: Project, lang: SiteLang): string {
   return summaries.find(({ length }) => length >= DESCRIPTION.enough) ?? summaries.at(-1) ?? first;
 }
 
+/** The cover in JPEG: LinkedIn is not known to read WebP, which most covers are. */
+const cover = (project: Project, lang: SiteLang) => ({
+  image: `/projects/previews/${project.id}.jpg`,
+  imageAlt: `${project.name}: ${lang === "en" ? project.highlightEn : project.highlight}`,
+});
+
 export function projectSeo(project: Project, lang: SiteLang): PageSeo {
   return {
     title: projectTitle(project, lang),
     description: projectSummary(project, lang),
-    // The cover in JPEG: LinkedIn is not known to read WebP, which most covers are.
-    image: project.image || project.images?.length ? `/projects/previews/${project.id}.jpg` : undefined,
+    ...((project.image || project.images?.length) && cover(project, lang)),
     type: "article",
     url: `/projects/${project.id}`,
     structuredData: projectStructuredData(project, lang),
@@ -104,7 +121,7 @@ export function causeSeo(cause: Cause, project: Project, lang: SiteLang): PageSe
   return {
     title: lang === "en" ? `Help ${project.name} stay alive` : `Ajude ${project.name} a continuar vivo`,
     description: cause.pays[lang],
-    image: `/projects/previews/${project.id}.jpg`,
+    ...cover(project, lang),
     url: `/donate/${cause.slug}`,
   };
 }

@@ -51,8 +51,9 @@ i18n
     },
     detection: {
       // No htmlTag: index.html is always "pt-BR", which would win over the fallback.
-      order: ['localStorage', 'navigator'],
+      order: ['querystring', 'localStorage', 'navigator'],
       caches: ['localStorage'],
+      lookupQuerystring: 'lang',
       lookupLocalStorage: 'i18nextLng',
       // "pt-BR" becomes "pt" before the match. i18next takes the first exact match it finds, so
       // a browser set to pt-BR, then en, would open in English.
@@ -65,5 +66,16 @@ i18n
     },
     returnObjects: true,
   });
+
+/**
+ * Takes the language out of the address, `?lang=en`: it is kept in the browser by now, and a reload would go back to it
+ * after the visitor picked the other one.
+ */
+export function clearAskedLanguage() {
+  const address = new URL(window.location.href);
+  if (!address.searchParams.has('lang')) return;
+  address.searchParams.delete('lang');
+  window.history.replaceState(window.history.state, '', address);
+}
 
 export default i18n;

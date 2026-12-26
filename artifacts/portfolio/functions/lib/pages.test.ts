@@ -116,6 +116,15 @@ describe("visitorLang", () => {
   ] as const)("reads %j as %s", (header, lang) => {
     expect(visitorLang(header)).toBe(lang);
   });
+
+  it.each([
+    ["en", "en"],
+    ["en-US", "en"],
+    ["fr", "pt"],
+    ["", "pt"],
+  ] as const)("asked for %j in the address by who reads Portuguese, opens in %s", (asked, lang) => {
+    expect(visitorLang("pt-BR", asked)).toBe(lang);
+  });
 });
 
 it.each(["pt", "en"] as const)("the default preview image in %s is small enough for link previews", (lang) => {
