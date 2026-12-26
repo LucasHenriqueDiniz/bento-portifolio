@@ -57,8 +57,12 @@ export const notFoundPage = (lang: SiteLang): PageSeo => ({ title: seoTexts[lang
  * The language the site opens in for this visitor, by the rule of src/i18n: the first of theirs
  * that the site has, or English. Robots that build link previews rarely name one, so they get
  * English. A language picked on the site is only in the browser, and React applies it there.
+ * One asked for in the address (`?lang=en`) comes before all.
  */
-export function visitorLang(acceptLanguage: string | null): SiteLang {
+export function visitorLang(acceptLanguage: string | null, asked: string | null = null): SiteLang {
+  const fromAddress = asked?.split("-")[0];
+  if (fromAddress === "pt" || fromAddress === "en") return fromAddress;
+
   const preferred = (acceptLanguage ?? "")
     .split(",")
     .map((entry) => {

@@ -36,6 +36,9 @@ export default function SEO({ lang, noindex = false, ...page }: SEOProps) {
       <meta property="og:title" content={head.title} />
       <meta property="og:description" content={head.description} />
       <meta property="og:image" content={head.image} />
+      <meta property="og:image:width" content={head.imageWidth} />
+      <meta property="og:image:height" content={head.imageHeight} />
+      <meta property="og:image:alt" content={head.imageAlt} />
       <meta property="og:type" content={head.type} />
       {head.url && <meta property="og:url" content={head.url} />}
       <meta property="og:site_name" content="lucashdo" />
@@ -47,6 +50,7 @@ export default function SEO({ lang, noindex = false, ...page }: SEOProps) {
       <meta name="twitter:title" content={head.title} />
       <meta name="twitter:description" content={head.description} />
       <meta name="twitter:image" content={head.image} />
+      <meta name="twitter:image:alt" content={head.imageAlt} />
 
       {/* Canonical */}
       {head.url && <link rel="canonical" href={head.url} />}

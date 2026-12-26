@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import i18n from "@/i18n";
+import i18n, { clearAskedLanguage } from "@/i18n";
 import { setBaseUrl } from "@/lib/apiClient";
 import { removeDefaultSeoTags } from "@/lib/defaultSeoTags";
 import { registerWebMcpTools } from "@/lib/webmcp";
@@ -25,6 +25,7 @@ setBaseUrl(isProdHost && isLocalApi ? "" : envApiUrl);
 async function start() {
   const root = document.getElementById("root")!;
   const { documentElement: html } = document;
+  clearAskedLanguage();
 
   // The visitor picked the other language here, so index.html kept the server's text out of sight.
   if (!html.lang.startsWith(i18n.language)) root.replaceChildren();

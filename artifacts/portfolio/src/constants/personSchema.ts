@@ -5,7 +5,7 @@ export const personSchema = {
   "@type": "Person",
   name: "Lucas Diniz",
   url: ContactLinks.website,
-  image: "https://lucashdo.com/ogImage.png",
+  image: "https://lucashdo.com/share/beach-en.png",
   jobTitle: "Software Engineer",
   worksFor: { "@type": "Organization", name: "Appmax" },
   email: ContactLinks.email,

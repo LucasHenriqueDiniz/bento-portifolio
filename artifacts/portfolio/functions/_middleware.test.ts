@@ -49,7 +49,8 @@ describe("_middleware", () => {
     ["/projects/tubetrace", "/projects/small-web-apps"],
     ["/projects/tubetrace/", "/projects/small-web-apps"],
     ["/projects/sounddeck", "/projects/chimer"],
-  ])("sends %s on to %s, where the project is now", async (address, to) => {
+    ["/ogImage.png", "/share/beach-en.png"],
+  ])("sends %s on to %s, where it is now", async (address, to) => {
     const res = await onRequest(makeContext(address, spaShell, "text/html"));
 
     expect(res.status).toBe(301);
@@ -66,6 +67,24 @@ describe("_middleware", () => {
 
     expect(res.status).toBe(301);
     expect(res.headers.get("location")).toBe(`https://lucashdo.com${to}`);
+  });
+
+  it.each([
+    ["/en", "/?lang=en"],
+    ["/EN/", "/?lang=en"],
+    ["/pt", "/?lang=pt"],
+    ["/en/projects/dropcut", "/projects/dropcut?lang=en"],
+    ["/en/projects?q=anime", "/projects?q=anime&lang=en"],
+    ["/en//example.com", "/example.com?lang=en"],
+  ])("opens %s at %s, in that language", async (address, to) => {
+    const res = await onRequest(makeContext(address, spaShell, "text/html"));
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe(`https://lucashdo.com${to}`);
+  });
+
+  it("does not take a name that only begins like a language for one", async () => {
+    expect((await onRequest(makeContext("/entrada", chunk))).status).toBe(200);
   });
 
   it("sends a page as it was when what goes in its head cannot be read", async () => {

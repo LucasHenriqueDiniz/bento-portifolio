@@ -45,7 +45,10 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
 - `functions/api/[[path]].ts`: every `/api/*` route; the GitHub commits and ListenBrainz
   clients are in `functions/lib/`.
 - `functions/_middleware.ts`: answers pages. It writes each page's title, link preview tags,
-  structured data and content in the HTML, and 404 for an address with no page.
+  structured data and content in the HTML, and 404 for an address with no page. `/en` and `/pt` before
+  any address open it in that language, through `?lang=`.
+- `public/share/`: the picture of the link previews. LinkedIn, Discord and WhatsApp keep a copy by its address, so a
+  new drawing gets a new name, in `src/lib/seo.ts`, with its size in `previewSizes.ts`.
 - `scripts/generate-sitemap.mjs`: writes the sitemap at build time.
 - `scripts/prerender.mjs`: at build time, renders what each page shows, in both languages, for the
   middleware. So every page also runs in Node: what reads `window` while rendering needs a value for

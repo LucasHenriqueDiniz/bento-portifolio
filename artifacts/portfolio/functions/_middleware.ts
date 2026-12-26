@@ -35,7 +35,21 @@ const notFoundResponse = () =>
 const REMOVED_FILES = ["tokyo-sakura-gaoka.pdf"];
 
 // Projects that became part of another one, or changed their name: the address goes on to the one of today.
-const MOVED: Record<string, string> = { "/projects/tubetrace": "/projects/small-web-apps", "/projects/sounddeck": "/projects/chimer" };
+const MOVED: Record<string, string> = {
+  "/projects/tubetrace": "/projects/small-web-apps",
+  "/projects/sounddeck": "/projects/chimer",
+  "/ogImage.png": "/share/beach-en.png",
+  "/ogImage-pt.png": "/share/beach-pt.png",
+};
+
+/** Where an address that asks for a language goes, such as /en: the page is the same in both, and `lang` opens it in that one. */
+const inLanguage = ({ pathname, search, origin }: URL): string | null => {
+  const [, lang, page] = pathname.match(/^\/(en|pt)(?:\/+|$)(.*)$/i) ?? [];
+  if (!lang) return null;
+  const to = new URL(`/${page}${search}`, origin);
+  to.searchParams.set("lang", lang.toLowerCase());
+  return to.href;
+};
 
 // Where scripts/prerender.mjs left what each page shows, as HTML. It goes inside the page, so it has
 // no address of its own.
@@ -87,12 +101,16 @@ const writePage = (response: Response, head: PageHead, content: string): Respons
     "og:title": head.title,
     "og:description": head.description,
     "og:image": head.image,
+    "og:image:width": head.imageWidth,
+    "og:image:height": head.imageHeight,
+    "og:image:alt": head.imageAlt,
     "og:type": head.type,
     "og:url": head.url,
     "og:locale": head.locale,
     "twitter:title": head.title,
     "twitter:description": head.description,
     "twitter:image": head.image,
+    "twitter:image:alt": head.imageAlt,
   };
   return new HTMLRewriter()
     .on("html", { element: (el) => void el.setAttribute("lang", head.lang) })
@@ -124,8 +142,9 @@ const pageResponse = async ({ request, env, next }: PageContext): Promise<Respon
   if (response.status !== 200 || !isHtml(response)) return response;
 
   try {
-    const lang = visitorLang(request.headers.get("accept-language"));
-    const page = findPage(new URL(request.url).pathname, lang);
+    const { pathname, searchParams } = new URL(request.url);
+    const lang = visitorLang(request.headers.get("accept-language"), searchParams.get("lang"));
+    const page = findPage(pathname, lang);
     if (!page && !(await isAppShell(env.ASSETS, request.url))) return response;
 
     const head = pageHead(page ?? notFoundPage(lang), lang);
@@ -143,9 +162,14 @@ const pageResponse = async ({ request, env, next }: PageContext): Promise<Respon
 
 export const onRequest: PagesFunction<Env> = async (context) => {
   const { request } = context;
-  const { pathname, search } = new URL(request.url);
+  const url = new URL(request.url);
+  const { pathname, search } = url;
 
   if (isRefused(pathname)) return notFoundResponse();
+
+  // Not for good (302): one day each language may have pages of its own.
+  const asked = inLanguage(url);
+  if (asked) return Response.redirect(asked, 302);
 
   // The donate page in Portuguese, easier to say to who speaks it: /doar and /doar/jikan. A site may name the project
   // after a question mark, so what comes there goes along.
