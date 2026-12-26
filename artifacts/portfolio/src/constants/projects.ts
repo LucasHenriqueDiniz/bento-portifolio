@@ -70,7 +70,7 @@ export const projects: Project[] = [
   },
   {
     id: "teste-de-qi",
-    name: "Teste de QI - Quiz de Lógica",
+    name: "Astuto: Teste de QI",
     description:
       "• Publiquei na Play Store um app Android de quiz de lógica feito com React Native e Expo\n" +
       "• Montei 3 modos (20, 40 ou 90 questões) sorteadas de um banco de 188, em 5 áreas: raciocínio visual, lógica numérica, semelhanças, vocabulário e compreensão\n" +

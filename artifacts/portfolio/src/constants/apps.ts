@@ -27,7 +27,7 @@ export const apps: AppPage[] = [
   {
     slug: "teste-de-qi",
     project: "teste-de-qi",
-    name: { pt: "Teste de QI", en: "IQ Test" },
+    name: { pt: "Astuto: Teste de QI", en: "Astuto: IQ Test" },
     line: {
       pt: "Padrões, números e palavras em três modos. O resultado sai completo, sem cadastro e sem internet.",
       en: "Patterns, numbers and words in three modes. You get the whole result, with no account and no internet.",
@@ -38,8 +38,8 @@ export const apps: AppPage[] = [
     shots: [
       { pt: "Resultado com a faixa provável e a curva da população", en: "Result with the likely range and the population curve" },
       { pt: "Questão de matriz visual", en: "A visual matrix question" },
+      { pt: "Revisão de uma resposta, com a explicação", en: "The review of an answer, with its explanation" },
       { pt: "Desempenho em cada uma das cinco áreas", en: "How you did in each of the five areas" },
-      { pt: "Histórico com o gráfico dos testes feitos", en: "History with a chart of the tests taken" },
     ],
     modes: [
       { name: { pt: "Rápido", en: "Quick" }, questions: 20, gives: { pt: "Pontuação, faixa provável e a sua posição na curva da população.", en: "Score, likely range and where you are on the population curve." } },
