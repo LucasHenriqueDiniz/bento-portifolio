@@ -88,7 +88,7 @@
 .beach-stars { position: absolute; inset: 0 0 auto; height: 27%; opacity: 0; transition: opacity 0.8s; background: radial-gradient(circle, #fff 1.3px, transparent 1.8px) 20px 30px / 173px 131px, radial-gradient(circle, #fff 1px, transparent 1.5px) 90px 80px / 227px 187px, radial-gradient(circle, #ffe7b8 1.6px, transparent 2.2px) 140px 20px / 311px 239px; }
 :is(.dark, [data-hour="night"]) .beach-stars { opacity: 0.7; }
 .beach-clouds { position: absolute; inset: 0; translate: calc(var(--day, 0) * -34vw) 0; transition: translate 1.4s cubic-bezier(0.3, 0.6, 0.3, 1); }
-.beach-cloud { position: absolute; width: 200px; fill: #fff; opacity: 0.55; animation: beach-drift 60s ease-in-out infinite alternate; }
+.beach-cloud { position: absolute; width: 200px; overflow: visible; fill: #fff; opacity: 0.55; animation: beach-drift 60s ease-in-out infinite alternate; }
 .beach-cloud-two { animation-duration: 84s; animation-direction: alternate-reverse; }
 @keyframes beach-drift { from { transform: translateX(-5vw); } to { transform: translateX(7vw); } }
 :is(.dark, [data-hour="night"]) .beach-cloud { opacity: 0.08; }

@@ -31,8 +31,8 @@ export interface PageSeo {
 // The name and the crab are in the middle: chat apps cut a square out of it. Who shows it keeps a copy by its address,
 // so a new drawing needs a new name.
 const DEFAULT_IMAGE = {
-  pt: { path: "/share/beach-pt.png", alt: "O caranguejo do site na praia, de pinças para cima, com o nome Lucas Diniz e a frase Desenvolvedor full-stack" },
-  en: { path: "/share/beach-en.png", alt: "The crab of the site on the beach, with its claws up, the name Lucas Diniz and the words Full-stack developer" },
+  pt: { path: "/share/crab-beach-pt.png", alt: "O caranguejo do site na praia, de pinças para cima, com o nome Lucas Diniz e a frase Desenvolvedor full-stack" },
+  en: { path: "/share/crab-beach-en.png", alt: "The crab of the site on the beach, with its claws up, the name Lucas Diniz and the words Full-stack developer" },
 };
 
 export const seoTexts = { pt: ptCommon.seo, en: enCommon.seo };

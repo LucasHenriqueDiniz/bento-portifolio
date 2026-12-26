@@ -108,7 +108,7 @@ describe("the HTML of a page", () => {
 
     const doc = parse(await (await ask("/?lang=en", PORTUGUESE)).text());
     expect(doc.documentElement.lang).toBe("en");
-    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe("https://lucashdo.com/share/beach-en.png");
+    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe("https://lucashdo.com/share/crab-beach-en.png");
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://lucashdo.com");
   });
 
