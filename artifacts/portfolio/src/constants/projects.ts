@@ -470,12 +470,12 @@ export const projects: Project[] = [
     name: "ComunicaMulher",
     description:
       "• Construí o site em que mulheres atingidas por obras de infraestrutura registram denúncias e acompanham a resposta da empresa responsável\n" +
-      "• Validei os dados de cada formulário e montei listas com filtros e um painel em que a administração verifica empresas e contas\n" +
-      "• Modelei o banco em PostgreSQL, com permissões separadas para pessoa, empresa e administração",
+      "• Validei os dados de cada formulário e montei listas com filtros e um painel em que a administração verifica empresas e atende pedidos de senha\n" +
+      "• Modelei o banco em PostgreSQL e separei no servidor o que pessoa, empresa e administração podem fazer",
     descriptionEn:
       "• Built the site where women affected by infrastructure works file complaints and follow the reply of the company responsible\n" +
-      "• Validated the data of every form, and built lists with filters and a dashboard where admins verify companies and accounts\n" +
-      "• Modeled the PostgreSQL database, with separate permissions for people, companies and admins",
+      "• Validated the data of every form, and built lists with filters and a dashboard where admins verify companies and handle password requests\n" +
+      "• Modeled the PostgreSQL database and separated on the server what people, companies and admins can do",
     techStack: ["Next.js", "TypeScript", "PostgreSQL"],
     highlight: "Site de denúncias sobre obras, com a resposta da empresa e painel administrativo",
     highlightEn: "Site for complaints about infrastructure works, with the company's reply and an admin dashboard",
@@ -501,11 +501,11 @@ export const projects: Project[] = [
     description:
       "• Montei um site para comparar itens do mercado da Steam, com busca, filtros, lista de favoritos e a página de cada item com gráfico e ofertas\n" +
       "• Os nomes e as fotos dos 6.000 itens de CS2, Dota 2 e TF2 são da Steam, mas os preços ainda são de exemplo\n" +
-      "• Escrevi a API em Next.js, com os dados em SQLite, e a interface em português e inglês",
+      "• Escrevi a API em Next.js, com os itens guardados em SQLite e JSON",
     descriptionEn:
       "• Built a site to compare items from the Steam market, with search, filters, a watchlist and a page for each item with its chart and offers\n" +
       "• The names and pictures of the 6,000 items of CS2, Dota 2 and TF2 come from Steam, but the prices are still sample data\n" +
-      "• Wrote the API in Next.js, with the data in SQLite, and the interface in Portuguese and English",
+      "• Wrote the API in Next.js, with the items kept in SQLite and JSON",
     techStack: ["Next.js", "TypeScript", "SQLite", "Highcharts"],
     highlight: "Site para comparar itens do mercado da Steam, ainda com preços de exemplo",
     highlightEn: "Site to compare items from the Steam market, still with sample prices",
