@@ -50,6 +50,7 @@ describe("_middleware", () => {
     ["/projects/tubetrace/", "/projects/small-web-apps"],
     ["/projects/sounddeck", "/projects/chimer"],
     ["/ogImage.png", "/share/beach-en.png"],
+    ["/projects/sounddeck?lang=en", "/projects/chimer?lang=en"],
   ])("sends %s on to %s, where it is now", async (address, to) => {
     const res = await onRequest(makeContext(address, spaShell, "text/html"));
 

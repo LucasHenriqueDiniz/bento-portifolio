@@ -172,9 +172,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   if (asked) return Response.redirect(asked, 302);
 
   // The donate page in Portuguese, easier to say to who speaks it: /doar and /doar/jikan. A site may name the project
-  // after a question mark, so what comes there goes along.
-  const moved = MOVED[pagePath(pathname)] ?? (/^\/doar(\/|$)/i.test(pathname) && pathname.toLowerCase().replace("/doar", "/donate") + search);
-  if (moved) return Response.redirect(new URL(moved, request.url).href, 301);
+  // after a question mark, and a link its language, so what comes there goes along.
+  const moved = MOVED[pagePath(pathname)] ?? (/^\/doar(\/|$)/i.test(pathname) && pathname.toLowerCase().replace("/doar", "/donate"));
+  if (moved) return Response.redirect(new URL(moved + search, request.url).href, 301);
 
   if (pathname.startsWith("/assets/")) {
     const response = await context.next();
