@@ -781,17 +781,18 @@ export const projects: Project[] = [
     id: "adsense-site-auditor",
     name: "AdSense Site Auditor",
     description:
-      "• Criei um Skill do Claude Code que avalia sites contra critérios de elegibilidade do Google AdSense\n" +
-      "• Escrevi mais de 80 verificações: a maior parte vem das políticas que o Google publica, e o resto é leitura minha delas. Os scripts percorrem o site com limite de profundidade e conferem o SEO técnico\n" +
-      "• Adicionei 6 modos de auditoria (pré-aplicação, pós-rejeição, verificação, análise de repo, geração de tarefas, health checks)",
+      "• Reescrevi para o Claude Code o skill que yantoumu fez para o Codex, que confere se um site está pronto para o Google AdSense\n" +
+      "• Às 73 verificações do original, tiradas das políticas do Google, somei 8 da minha leitura delas\n" +
+      "• Escrevi scripts em Python que percorrem o site e medem o texto, as páginas repetidas e a parte técnica, e regras para sites de ferramenta e de quiz",
     descriptionEn:
-      "• Created a Claude Code skill that evaluates websites against Google AdSense eligibility criteria\n" +
-      "• Wrote over 80 checks: most come from the policies Google publishes, and the rest is my own reading of them. The scripts crawl the site with a depth limit and check its technical SEO\n" +
-      "• Added 6 audit modes (pre-application, post-rejection, verification, repo analysis, task generation, health checks)",
+      "• Rewrote for Claude Code the skill yantoumu made for Codex, which checks whether a site is ready for Google AdSense\n" +
+      "• To the 73 checks of the original, taken from Google's policies, I added 8 from my own reading of them\n" +
+      "• Wrote Python scripts that crawl the site and measure its text, its repeated pages and its technical side, and rules for tool sites and quiz sites",
     techStack: ["Python", "Claude Code", "Web Scraping"],
     highlight: "Auditor de elegibilidade do AdSense alimentado por Claude",
     highlightEn: "Claude-powered AdSense eligibility auditor",
     repoUrl: "https://github.com/LucasHenriqueDiniz/adsense-site-auditor",
+    extraLinks: [{ label: "Skill original, de yantoumu", labelEn: "Original skill, by yantoumu", url: "https://github.com/yantoumu/adsense-site-auditor-skill" }],
     status: "completed",
     category: "software",
     role: "Desenvolvedor solo",
