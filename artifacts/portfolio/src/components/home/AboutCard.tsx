@@ -39,7 +39,7 @@ export function AboutCard({ visits, onToggleTheme }: AboutCardProps) {
 
   return (
     <Card className="about h-full" glowColor="255, 200, 100" glowIntensity={1.4} onMouseEnter={() => setHops(true)} onMouseMove={({ clientX }) => setMoves(clientX)}>
-      <Sky code={code} onSun={onToggleTheme} sun="right-4 top-3.5 h-9 w-9" clouds={["right-[2%] top-[26%]", "right-[24%] top-[2%]", "left-[38%] top-[44%]"]}>
+      <Sky code={code} onSun={onToggleTheme} sun="right-4 top-3.5 h-9 w-9" clouds={["right-[2%] top-[26%]", "right-[24%] top-[6%]", "left-[38%] top-[44%]"]}>
         <div aria-hidden className="home-shore">
           <span className="home-sea" />
           <span className="home-sea" />
