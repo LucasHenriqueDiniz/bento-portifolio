@@ -22,12 +22,12 @@ export const PROGRAMS: Record<string, Program> = {
     photos: [
       {
         file: "menu.webp",
-        width: 780,
-        height: 500,
+        width: 900,
+        height: 563,
         title: { pt: "O menu de verdade", en: "The real menu" },
         text: {
-          pt: "Fica na própria pasta, sem abrir o programa. No Windows 11, clique antes em Mostrar mais opções.",
-          en: "It is in the folder itself, without opening the program. On Windows 11, click Show more options first.",
+          pt: "Uma linha para os 20 MB, e os outros tamanhos dentro de DropCut. No Windows 11, clique antes em Mostrar mais opções.",
+          en: "One line for the 20 MB, and the other sizes inside DropCut. On Windows 11, click Show more options first.",
         },
       },
       {
@@ -36,8 +36,8 @@ export const PROGRAMS: Record<string, Program> = {
         height: 800,
         title: { pt: "Vários de uma vez", en: "Several at once" },
         text: {
-          pt: "Marque os vídeos e clique uma vez só. Eles entram na fila e saem um por um.",
-          en: "Select the videos and click only once. They get in line and come out one by one.",
+          pt: "Marque os vídeos e clique uma vez só. Eles saem um por um, e uma janelinha no canto da tela mostra quanto falta.",
+          en: "Select the videos and click only once. They come out one by one, and a small window in the corner of the screen shows how much is left.",
         },
       },
       {
@@ -48,6 +48,16 @@ export const PROGRAMS: Record<string, Program> = {
         text: {
           pt: "O arquivo novo aparece ao lado dele, com 20mb no nome. Dá para cancelar no meio, sem risco.",
           en: "The new file shows up beside it, with 20mb in its name. You can cancel halfway, at no risk.",
+        },
+      },
+      {
+        file: "home.webp",
+        width: 1360,
+        height: 914,
+        title: { pt: "Ou solte o vídeo na janela", en: "Or drop the video in the window" },
+        text: {
+          pt: "Escolha o tamanho e espere. O vídeo pronto já sai copiado: é só dar Ctrl+V na conversa.",
+          en: "Pick the size and wait. The finished video is already copied: just press Ctrl+V in the chat.",
         },
       },
       {

@@ -138,14 +138,14 @@ export const projects: Project[] = [
     name: "DropCut",
     description:
       "• Fiz um programa grátis para Windows: botão direito no vídeo, 20 MB, e ele cabe no Discord, sem abrir editor\n" +
-      "• O arquivo novo aparece ao lado do original, que fica como estava. Vários vídeos entram na fila\n" +
-      "• Também corta, tira o som e faz outros tamanhos, se você quiser mexer antes de mandar\n" +
+      "• O vídeo pronto já sai copiado, e o original fica como estava. Vários vídeos entram na fila\n" +
+      "• Também corta, tira o som e faz outros tamanhos, com a tela em português, inglês ou espanhol\n" +
       "• Tudo acontece no PC, com Rust e FFmpeg: sem conta, e o vídeo não vai para a internet. O código é aberto\n" +
       "• Não é um produto do Discord",
     descriptionEn:
       "• Made a free Windows program: right-click the video, pick 20 MB, and it fits Discord, with no editor to open\n" +
-      "• The new file shows up beside the original, which stays as it was. Several videos wait in line\n" +
-      "• It also trims, drops the sound and makes other sizes, if you want to change something before sending\n" +
+      "• The finished video is already copied, and the original stays as it was. Several videos wait in line\n" +
+      "• It also trims, drops the sound and makes other sizes, with the screen in English, Portuguese or Spanish\n" +
       "• Everything happens on the PC, with Rust and FFmpeg: no account, and the video never goes online. The code is open\n" +
       "• Not a product of Discord",
     techStack: ["Tauri", "Rust", "TypeScript", "React", "FFmpeg"],
@@ -154,7 +154,7 @@ export const projects: Project[] = [
     url: "https://dropcut.pages.dev",
     storeUrl: "https://github.com/LucasHenriqueDiniz/dropcut/releases/latest/download/DropCut-setup.exe",
     repoUrl: "https://github.com/LucasHenriqueDiniz/dropcut",
-    release: { version: "0.2.3", size: "32 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
+    release: { version: "0.3.0", size: "32 MB", system: "Windows 10 e 11", systemEn: "Windows 10 and 11", license: "MIT", isUnsigned: true },
     featured: true,
     status: "completed",
     category: "software",
