@@ -1,5 +1,6 @@
 import { homeMarkdown, projectsListMarkdown, projectDetailMarkdown, resumeMarkdown, contactMarkdown } from "./lib/markdown";
 import { findPage, notFoundPage, pagePath, visitorLang } from "./lib/pages";
+import { previewFile } from "../src/lib/previews";
 import { pageHead, type PageHead } from "../src/lib/seo";
 
 interface Env {
@@ -42,7 +43,6 @@ const MOVED: Record<string, string> = {
   "/ogImage-pt.png": "/share/crab-beach-pt.png",
   "/share/beach-en.png": "/share/crab-beach-en.png",
   "/share/beach-pt.png": "/share/crab-beach-pt.png",
-  "/projects/previews/chimer.jpg": "/projects/previews/chimer-0.7.1.jpg",
 };
 
 /** Where an address that asks for a language goes, such as /en: the page is the same in both, and `lang` opens it in that one. */
@@ -178,6 +178,10 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   // after a question mark, and a link its language, so what comes there goes along.
   const moved = MOVED[pagePath(pathname)] ?? (/^\/doar(\/|$)/i.test(pathname) && pathname.toLowerCase().replace("/doar", "/donate"));
   if (moved) return Response.redirect(new URL(moved + search, request.url).href, 301);
+
+  // No file has the hash of its address. The answer is the picture, not a redirect: some robots do not follow one for a picture.
+  const preview = previewFile(pathname);
+  if (preview) return context.env.ASSETS.fetch(new Request(new URL(preview, request.url), request));
 
   if (pathname.startsWith("/assets/")) {
     const response = await context.next();
