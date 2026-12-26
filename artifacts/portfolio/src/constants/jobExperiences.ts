@@ -92,8 +92,8 @@ export const jobExperiences: JobExperience[] = [
       { label: "PostgreSQL" },
       { label: "Impacto Social", labelEn: "Social Impact" },
     ],
-    description: "Plataforma Reclame Mulher: conecta mulheres impactadas por obras de infraestrutura às empresas responsáveis.\n• Full stack em Next.js, TypeScript e Postgres, em produção\n• Fluxo de denúncias ponta a ponta, com autenticação e permissões por papel\n• Interface mobile-first pensada para usuárias com baixo letramento digital",
-    descriptionEn: "Reclame Mulher platform: connects women affected by infrastructure works to the companies responsible.\n• Full stack in Next.js, TypeScript and Postgres, in production\n• End-to-end complaint flow, with authentication and role-based permissions\n• Mobile-first interface designed for users with low digital literacy",
+    description: "Plataforma ComunicaMulher: conecta mulheres impactadas por obras de infraestrutura às empresas responsáveis.\n• Full stack em Next.js, TypeScript e Postgres, em produção\n• Fluxo de denúncias ponta a ponta, com autenticação e permissões por papel\n• Interface mobile-first pensada para usuárias com baixo letramento digital",
+    descriptionEn: "ComunicaMulher platform: connects women affected by infrastructure works to the companies responsible.\n• Full stack in Next.js, TypeScript and Postgres, in production\n• End-to-end complaint flow, with authentication and role-based permissions\n• Mobile-first interface designed for users with low digital literacy",
   },
   {
     id: "eng-futuro",
@@ -168,8 +168,8 @@ export const jobExperiences: JobExperience[] = [
       { label: "SEO" },
       { label: "Figma" },
     ],
-    description: "Bolsa no projeto Inclui Gurias (UERGS): plataforma web que transforma material pedagógico em conteúdo interativo.\n• Desenvolvi uma aplicação full-stack em Next.js + TypeScript transformando material pedagógico em experiência web interativa\n• Implementei visualização de conteúdo com carregamento otimizado e busca instantânea\n• Construí painel administrativo para gestão de conteúdo com Supabase\n• Otimizei performance, SEO e acessibilidade (Lighthouse >95)",
-    descriptionEn: "Fellowship in the Inclui Gurias project (UERGS): a web platform that turns pedagogical material into interactive content.\n• Built a full-stack Next.js + TypeScript application turning pedagogical material into an interactive web experience\n• Implemented content browsing with optimized loading and instant search\n• Built an admin dashboard for content management on Supabase\n• Optimized performance, SEO and accessibility (Lighthouse >95)",
+    description: "Bolsa no projeto Include Gurias (UERGS): plataforma web que transforma material pedagógico em conteúdo interativo.\n• Desenvolvi uma aplicação full-stack em Next.js + TypeScript transformando material pedagógico em experiência web interativa\n• Implementei visualização de conteúdo com carregamento otimizado e busca instantânea\n• Construí painel administrativo para gestão de conteúdo com Supabase\n• Otimizei performance, SEO e acessibilidade (Lighthouse >95)",
+    descriptionEn: "Fellowship in the Include Gurias project (UERGS): a web platform that turns pedagogical material into interactive content.\n• Built a full-stack Next.js + TypeScript application turning pedagogical material into an interactive web experience\n• Implemented content browsing with optimized loading and instant search\n• Built an admin dashboard for content management on Supabase\n• Optimized performance, SEO and accessibility (Lighthouse >95)",
   },
   {
     id: "eng-futuro-vol",

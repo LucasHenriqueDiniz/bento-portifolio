@@ -469,16 +469,16 @@ export const projects: Project[] = [
     id: "comunica-mulher",
     name: "ComunicaMulher",
     description:
-      "• Construí um sistema de denúncias com fluxo de triagem, moderação e dashboard administrativo\n" +
-      "• Implementei validação, sanitização de dados, filtros e visualização de registros\n" +
-      "• Modelei Supabase RLS e PostgreSQL para separar permissões públicas e administrativas",
+      "• Construí o site em que mulheres atingidas por obras de infraestrutura registram denúncias e acompanham a resposta da empresa responsável\n" +
+      "• Validei os dados de cada formulário e montei listas com filtros e um painel em que a administração verifica empresas e atende pedidos de senha\n" +
+      "• Modelei o banco em PostgreSQL e separei no servidor o que pessoa, empresa e administração podem fazer",
     descriptionEn:
-      "• Built a complaint system with intake, moderation and admin dashboard workflow\n" +
-      "• Implemented validation, data sanitization, filters and record visualization\n" +
-      "• Modeled Supabase RLS and PostgreSQL to separate public and admin permissions",
-    techStack: ["Next.js", "TypeScript", "Supabase", "PostgreSQL"],
-    highlight: "Sistema de denúncias com moderação, filtros e dashboard administrativo",
-    highlightEn: "Complaint management system with moderation, filters and admin dashboard",
+      "• Built the site where women affected by infrastructure works file complaints and follow the reply of the company responsible\n" +
+      "• Validated the data of every form, and built lists with filters and a dashboard where admins verify companies and handle password requests\n" +
+      "• Modeled the PostgreSQL database and separated on the server what people, companies and admins can do",
+    techStack: ["Next.js", "TypeScript", "PostgreSQL"],
+    highlight: "Site de denúncias sobre obras, com a resposta da empresa e painel administrativo",
+    highlightEn: "Site for complaints about infrastructure works, with the company's reply and an admin dashboard",
     url: "https://reclame-mulher.vercel.app/",
     status: "completed",
     category: "website",
@@ -499,16 +499,16 @@ export const projects: Project[] = [
     id: "itemmarketcap",
     name: "ItemMarketCap",
     description:
-      "• Construí uma plataforma de análise para mercado de itens Steam com múltiplas integrações\n" +
-      "• Implementei coleta, normalização e agregação de dados de preços\n" +
-      "• Adicionei cache com Redis para métricas agregadas e consultas recorrentes",
+      "• Montei um site para comparar itens do mercado da Steam, com busca, filtros, lista de favoritos e a página de cada item com gráfico e ofertas\n" +
+      "• Os nomes e as fotos dos 6.000 itens de CS2, Dota 2 e TF2 são da Steam, mas os preços ainda são de exemplo\n" +
+      "• Escrevi a API em Next.js, com os itens guardados em SQLite e JSON",
     descriptionEn:
-      "• Built an analytics platform for Steam item markets with multiple integrations\n" +
-      "• Implemented price data collection, normalization and aggregation\n" +
-      "• Added Redis caching for aggregated metrics and repeated queries",
-    techStack: ["Next.js", "TypeScript", "API Integration", "Redis", "Data Processing"],
-    highlight: "Analytics de mercado Steam com coleta de dados, normalização e cache Redis",
-    highlightEn: "Steam market analytics with data collection, normalization and Redis caching",
+      "• Built a site to compare items from the Steam market, with search, filters, a watchlist and a page for each item with its chart and offers\n" +
+      "• The names and pictures of the 6,000 items of CS2, Dota 2 and TF2 come from Steam, but the prices are still sample data\n" +
+      "• Wrote the API in Next.js, with the items kept in SQLite and JSON",
+    techStack: ["Next.js", "TypeScript", "SQLite", "Highcharts"],
+    highlight: "Site para comparar itens do mercado da Steam, ainda com preços de exemplo",
+    highlightEn: "Site to compare items from the Steam market, still with sample prices",
     url: "https://item-marketcap.vercel.app/",
     featured: false,
     status: "workInProgress",
@@ -721,11 +721,11 @@ export const projects: Project[] = [
     name: "Calcule Brasil",
     description:
       "• Desenvolvi um hub de 12 calculadoras brasileiras (custos de carro, vida solo, eletricidade, IRPF, INSS autônomo, CLT vs PJ)\n" +
-      "• Estruturei 15 artigos de blog, 4 comparativos lado-a-lado, 6 páginas institucionais com otimização SEO completa\n" +
+      "• Publiquei artigos sobre impostos e gastos do dia a dia, e um ranking da tarifa de luz das distribuidoras do Brasil, com dados abertos da ANEEL\n" +
       "• Implementei com React, TanStack Start e deploy em Cloudflare Workers com performance de edge computing",
     descriptionEn:
       "• Developed a hub of 12 Brazilian calculators (car costs, solo living, electricity, IRPF, autonomous INSS, CLT vs PJ)\n" +
-      "• Structured 15 blog articles, 4 side-by-side comparisons, 6 institutional pages with complete SEO optimization\n" +
+      "• Published articles on taxes and everyday costs, and a ranking of the electricity rates of Brazil's distributors, from the open data of ANEEL, the regulator\n" +
       "• Implemented with React, TanStack Start and Cloudflare Workers deployment with edge computing performance",
     techStack: ["React", "TypeScript", "TanStack Start", "Cloudflare Workers"],
     highlight: "12 calculadoras interativas para decisões financeiras no Brasil",
@@ -782,11 +782,11 @@ export const projects: Project[] = [
     name: "AdSense Site Auditor",
     description:
       "• Criei um Skill do Claude Code que avalia sites contra critérios de elegibilidade do Google AdSense\n" +
-      "• Implementei 73 verificações de requisitos da documentação oficial, crawling de sites com controle de profundidade e validação SEO técnica\n" +
+      "• Escrevi mais de 80 verificações: a maior parte vem das políticas que o Google publica, e o resto é leitura minha delas. Os scripts percorrem o site com limite de profundidade e conferem o SEO técnico\n" +
       "• Adicionei 6 modos de auditoria (pré-aplicação, pós-rejeição, verificação, análise de repo, geração de tarefas, health checks)",
     descriptionEn:
       "• Created a Claude Code skill that evaluates websites against Google AdSense eligibility criteria\n" +
-      "• Implemented 73 requirement checks from official documentation, site crawling with depth control and technical SEO validation\n" +
+      "• Wrote over 80 checks: most come from the policies Google publishes, and the rest is my own reading of them. The scripts crawl the site with a depth limit and check its technical SEO\n" +
       "• Added 6 audit modes (pre-application, post-rejection, verification, repo analysis, task generation, health checks)",
     techStack: ["Python", "Claude Code", "Web Scraping"],
     highlight: "Auditor de elegibilidade do AdSense alimentado por Claude",
