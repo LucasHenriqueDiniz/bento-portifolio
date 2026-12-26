@@ -2,6 +2,7 @@ import { spawn } from "child_process";
 import process from "process";
 import { generateSitemap } from "./generate-sitemap.mjs";
 import { prerender } from "./prerender.mjs";
+import { writePreviews } from "./previews.mjs";
 
 const start = Date.now();
 
@@ -10,6 +11,8 @@ setTimeout(() => {
   console.error("Build timeout — forcing exit");
   process.exit(1);
 }, 300_000);
+
+writePreviews();
 
 const child = spawn("npx", ["vite", "build", "--config", "vite.config.ts"], {
   stdio: "inherit",

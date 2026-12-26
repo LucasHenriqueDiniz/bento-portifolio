@@ -39,10 +39,9 @@ The `Project` interface at the top of the file lists the fields. Beyond it:
   cover and `images` the gallery, cover included. With no good image, leave both out: the pages fall
   back to the initial.
 - A project with a cover also needs `public/projects/previews/<id>.jpg`, the cover in JPEG and 1200 px
-  wide, for link previews. A new cover means a new preview, which no test notices. LinkedIn
-  keeps the one before by its address, so give it a new name, say it in `preview` of the project, and add the name before to
-  `MOVED` of `functions/_middleware.ts`:
-  `sips -s format jpeg -s formatOptions 80 --resampleWidth 1200 <cover> --out <preview>`.
+  wide, for link previews. A new cover means a new preview, which no test notices:
+  `sips -s format jpeg -s formatOptions 80 --resampleWidth 1200 <cover> --out <preview>`. Then run
+  `pnpm --filter @workspace/portfolio previews`: its address changes with the picture, or LinkedIn would keep the one before.
 - It also needs its cover twice more, small, for its sign on the projects page. A new cover means new ones:
   `magick <cover> -resize 640x -quality 76 public/projects/thumbs/<id>.webp` and
   `magick <cover> -resize 320x -quality 72 public/projects/thumbs/small/<id>.webp`.

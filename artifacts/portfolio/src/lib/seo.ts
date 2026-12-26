@@ -4,7 +4,7 @@ import type { AppPage } from "../constants/apps";
 import type { Cause } from "../constants/causes";
 import type { Project } from "../constants/projects";
 import { SITE_URL } from "../constants/site";
-import { sizeOfPreview } from "./previewSizes";
+import { previewOf } from "./previews";
 import { homeStructuredData, projectStructuredData } from "./structuredData";
 
 // What a page's head says about it. `<SEO>` writes it in the browser, and functions/_middleware.ts
@@ -28,8 +28,7 @@ export interface PageSeo {
   structuredData?: Record<string, unknown>[];
 }
 
-// The name and the crab are in the middle: chat apps cut a square out of it. Who shows it keeps a copy by its address,
-// so a new drawing needs a new name.
+// The name and the crab are in the middle: chat apps cut a square out of it.
 const DEFAULT_IMAGE = {
   pt: { path: "/share/crab-beach-pt.png", alt: "O caranguejo do site na praia, de pinças para cima, com o nome Lucas Diniz e a frase Desenvolvedor full-stack" },
   en: { path: "/share/crab-beach-en.png", alt: "The crab of the site on the beach, with its claws up, the name Lucas Diniz and the words Full-stack developer" },
@@ -41,16 +40,16 @@ export const seoTexts = { pt: ptCommon.seo, en: enCommon.seo };
 export function pageHead({ title, description, image, imageAlt = title, type = "website", url = "", structuredData = [] }: PageSeo, lang: SiteLang) {
   const defaults = seoTexts[lang].default;
   const picture = image ? { path: image, alt: imageAlt } : DEFAULT_IMAGE[lang];
-  const [imageWidth, imageHeight] = sizeOfPreview(picture.path);
+  const { address, width, height } = previewOf(picture.path);
   return {
     lang: lang === "en" ? "en" : "pt-BR",
     locale: lang === "en" ? "en_US" : "pt_BR",
     title: title ? `${title} — Lucas Diniz` : defaults.title,
     description: description || defaults.description,
     // Link previews do not resolve a relative image.
-    image: new URL(picture.path, SITE_URL).href,
-    imageWidth: String(imageWidth),
-    imageHeight: String(imageHeight),
+    image: new URL(address, SITE_URL).href,
+    imageWidth: String(width),
+    imageHeight: String(height),
     imageAlt: picture.alt || defaults.title,
     type,
     url: url === null ? null : `${SITE_URL}${url}`,
@@ -99,7 +98,7 @@ function projectSummary(project: Project, lang: SiteLang): string {
 
 /** The cover in JPEG: LinkedIn is not known to read WebP, which most covers are. */
 const cover = (project: Project, lang: SiteLang) => ({
-  image: `/projects/previews/${project.preview ?? project.id}.jpg`,
+  image: `/projects/previews/${project.id}.jpg`,
   imageAlt: `${project.name}: ${lang === "en" ? project.highlightEn : project.highlight}`,
 });
 

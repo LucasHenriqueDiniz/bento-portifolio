@@ -10,6 +10,7 @@ import { projects } from "@/constants";
 import i18n from "@/i18n";
 import enCommon from "@/i18n/locales/en/common.json";
 import { removeDefaultSeoTags } from "@/lib/defaultSeoTags";
+import { previewOf } from "@/lib/previews";
 // @ts-expect-error plain .mjs build script, no type declarations
 import { listRoutes } from "../scripts/generate-sitemap.mjs";
 
@@ -26,7 +27,7 @@ vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) =>
 );
 
 const root = path.resolve(__dirname, "..");
-const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "documents/japanese-course-certificate.pdf"];
+const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "documents/japanese-course-certificate.pdf", "projects/previews/dropcut.jpg"];
 
 let site: string;
 let server: ChildProcess;
@@ -108,7 +109,7 @@ describe("the HTML of a page", () => {
 
     const doc = parse(await (await ask("/?lang=en", PORTUGUESE)).text());
     expect(doc.documentElement.lang).toBe("en");
-    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toBe("https://lucashdo.com/share/crab-beach-en.png");
+    expect(doc.querySelector('meta[property="og:image"]')?.getAttribute("content")).toMatch(/^https:\/\/lucashdo\.com\/share\/crab-beach-en-[\da-f]{8}\.png$/);
     expect(doc.querySelector('link[rel="canonical"]')?.getAttribute("href")).toBe("https://lucashdo.com");
   });
 
@@ -122,7 +123,7 @@ describe("the HTML of a page", () => {
       ["canonical", "https://lucashdo.com/projects/heartopia-guide"],
       ["description", "Built heartopia.guide, a guide to the game Heartopia with the island map, recipes, creatures, characters and what is left to collect"],
       ["og:description", "Built heartopia.guide, a guide to the game Heartopia with the island map, recipes, creatures, characters and what is left to collect"],
-      ["og:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
+      ["og:image", `https://lucashdo.com${previewOf("/projects/previews/heartopia-guide.jpg").address}`],
       ["og:image:alt", "Heartopia Guide: Island map, recipes, creatures and collection tracker for the game Heartopia"],
       ["og:image:height", "750"],
       ["og:image:width", "1200"],
@@ -134,7 +135,7 @@ describe("the HTML of a page", () => {
       ["title", "Heartopia Guide: Game guide site project — Lucas Diniz"],
       ["twitter:card", "summary_large_image"],
       ["twitter:description", "Built heartopia.guide, a guide to the game Heartopia with the island map, recipes, creatures, characters and what is left to collect"],
-      ["twitter:image", "https://lucashdo.com/projects/previews/heartopia-guide.jpg"],
+      ["twitter:image", `https://lucashdo.com${previewOf("/projects/previews/heartopia-guide.jpg").address}`],
       ["twitter:image:alt", "Heartopia Guide: Island map, recipes, creatures and collection tracker for the game Heartopia"],
       ["twitter:site", "@lucashdo"],
       ["twitter:title", "Heartopia Guide: Game guide site project — Lucas Diniz"],
@@ -252,6 +253,14 @@ describe("the status", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toContain(type);
     expect(res.headers.get("vary")).toBeNull();
+  });
+
+  // The second is the address of a picture that is no more: who has it gets the one of today.
+  it.each([previewOf("/projects/previews/dropcut.jpg").address, "/projects/previews/dropcut-00000000.jpg", "/projects/previews/dropcut.jpg"])("is the picture of a link preview at %s", async (address) => {
+    const res = await ask(address);
+
+    expect([res.status, res.headers.get("content-type")]).toEqual([200, "image/jpeg"]);
+    expect(Buffer.from(await res.arrayBuffer()).equals(fs.readFileSync(path.join(root, "public/projects/previews/dropcut.jpg")))).toBe(true);
   });
 
   it("is 200 for an HTML file of public/, with its own title", async () => {

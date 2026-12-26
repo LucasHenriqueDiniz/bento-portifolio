@@ -51,7 +51,6 @@ describe("_middleware", () => {
     ["/projects/sounddeck", "/projects/chimer"],
     ["/ogImage.png", "/share/crab-beach-en.png"],
     ["/share/beach-pt.png", "/share/crab-beach-pt.png"],
-    ["/projects/previews/chimer.jpg", "/projects/previews/chimer-0.7.1.jpg"],
     ["/projects/sounddeck?lang=en", "/projects/chimer?lang=en"],
   ])("sends %s on to %s, where it is now", async (address, to) => {
     const res = await onRequest(makeContext(address, spaShell, "text/html"));

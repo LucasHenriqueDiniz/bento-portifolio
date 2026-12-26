@@ -4,6 +4,7 @@ import path from "node:path";
 import { apps } from "../../src/constants/apps";
 import { causes } from "../../src/constants/causes";
 import { projects } from "../../src/constants/projects";
+import { previewFile } from "../../src/lib/previews";
 import { pageHead } from "../../src/lib/seo";
 import { PAGES } from "../../src/routes";
 import { projectDetailMarkdown } from "./markdown";
@@ -48,7 +49,7 @@ describe.each(["pt", "en"] as const)("link previews of projects in %s", (lang) =
     const pictures = heads.map(({ image }) => new URL(image));
 
     expect(pictures.filter(({ origin }) => origin !== "https://lucashdo.com")).toEqual([]);
-    expect(pictures.filter(({ pathname }) => !fs.existsSync(path.join(root, "public", pathname)))).toEqual([]);
+    expect(pictures.filter(({ pathname }) => !fs.existsSync(path.join(root, "public", previewFile(pathname) ?? pathname)))).toEqual([]);
     expect(pictures.filter(({ pathname }) => !/\.(jpg|png)$/.test(pathname))).toEqual([]);
   });
 });
@@ -129,7 +130,7 @@ describe("visitorLang", () => {
 
 it.each(["pt", "en"] as const)("the default preview image in %s is small enough for link previews", (lang) => {
   const { pathname } = new URL(pageHead({}, lang).image);
-  const image = fs.readFileSync(path.join(root, "public", pathname));
+  const image = fs.readFileSync(path.join(root, "public", previewFile(pathname)!));
 
   expect(image.byteLength).toBeLessThan(300 * 1024);
   expect([image.readUInt32BE(16), image.readUInt32BE(20)]).toEqual([1200, 630]);
