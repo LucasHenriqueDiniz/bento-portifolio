@@ -36,7 +36,7 @@ describe("ResumePage, visual version", () => {
 
   it("keeps a sentence that introduces the points out of the list", () => {
     const resume = renderVisualResume();
-    const intro = resume.getByText(/^Plataforma Reclame Mulher:/);
+    const intro = resume.getByText(/^Plataforma ComunicaMulher:/);
 
     expect(intro.closest("li")).toBeNull();
   });
