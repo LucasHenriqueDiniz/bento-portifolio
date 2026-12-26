@@ -42,6 +42,7 @@ const MOVED: Record<string, string> = {
   "/ogImage-pt.png": "/share/crab-beach-pt.png",
   "/share/beach-en.png": "/share/crab-beach-en.png",
   "/share/beach-pt.png": "/share/crab-beach-pt.png",
+  "/projects/previews/chimer.jpg": "/projects/previews/chimer-0.7.1.jpg",
 };
 
 /** Where an address that asks for a language goes, such as /en: the page is the same in both, and `lang` opens it in that one. */
