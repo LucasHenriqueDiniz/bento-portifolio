@@ -5,8 +5,8 @@ const PROJECT = [1200, 750] as const;
 
 /** Those that are not in the size of a project's cover. */
 const OTHERS: Record<string, readonly [width: number, height: number]> = {
-  "/share/beach-pt.png": [1200, 630],
-  "/share/beach-en.png": [1200, 630],
+  "/share/crab-beach-pt.png": [1200, 630],
+  "/share/crab-beach-en.png": [1200, 630],
   "/games/voxel-zombie/capa.jpg": [1200, 630],
   "/projects/previews/clearcut.jpg": [1200, 617],
   "/projects/previews/context-tools.jpg": [1200, 578],

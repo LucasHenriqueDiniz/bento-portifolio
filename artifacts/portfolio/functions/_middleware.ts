@@ -38,8 +38,10 @@ const REMOVED_FILES = ["tokyo-sakura-gaoka.pdf"];
 const MOVED: Record<string, string> = {
   "/projects/tubetrace": "/projects/small-web-apps",
   "/projects/sounddeck": "/projects/chimer",
-  "/ogImage.png": "/share/beach-en.png",
-  "/ogImage-pt.png": "/share/beach-pt.png",
+  "/ogImage.png": "/share/crab-beach-en.png",
+  "/ogImage-pt.png": "/share/crab-beach-pt.png",
+  "/share/beach-en.png": "/share/crab-beach-en.png",
+  "/share/beach-pt.png": "/share/crab-beach-pt.png",
 };
 
 /** Where an address that asks for a language goes, such as /en: the page is the same in both, and `lang` opens it in that one. */

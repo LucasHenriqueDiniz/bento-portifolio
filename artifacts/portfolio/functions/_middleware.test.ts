@@ -49,7 +49,8 @@ describe("_middleware", () => {
     ["/projects/tubetrace", "/projects/small-web-apps"],
     ["/projects/tubetrace/", "/projects/small-web-apps"],
     ["/projects/sounddeck", "/projects/chimer"],
-    ["/ogImage.png", "/share/beach-en.png"],
+    ["/ogImage.png", "/share/crab-beach-en.png"],
+    ["/share/beach-pt.png", "/share/crab-beach-pt.png"],
     ["/projects/sounddeck?lang=en", "/projects/chimer?lang=en"],
   ])("sends %s on to %s, where it is now", async (address, to) => {
     const res = await onRequest(makeContext(address, spaShell, "text/html"));
