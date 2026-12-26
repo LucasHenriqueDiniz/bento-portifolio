@@ -14,5 +14,5 @@ export function previewOf(file: string) {
 /** The file behind such an address. One shared when the picture was another gets the picture of today. */
 export function previewFile(address: string): string | undefined {
   const file = address.replace(/-[\da-f.]+(?=\.\w+$)/, "");
-  return file !== address && Object.hasOwn(PREVIEWS, file) ? file : undefined;
+  return !Object.hasOwn(PREVIEWS, address) && Object.hasOwn(PREVIEWS, file) ? file : undefined;
 }
