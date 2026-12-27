@@ -19,7 +19,7 @@ interface FilmProps {
   onEnd?: () => void;
 }
 
-const file = (name: string, kind: string) => `${GAME_PICTURES}/${name}.${kind}`;
+const file = ({ folder = GAME_PICTURES }: Take, name: string, kind: string) => `${folder}/${name}.${kind}`;
 const wantsLess = () => (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true;
 
 /**
@@ -52,7 +52,7 @@ export function Film({ take, alt = "", isFirst = false, isOn, isNext = false, on
     // Whole, for being short: Safari only plays from the address of a server that gives it in pieces, and the previews do not.
     const ask = async () => {
       const name = take.tall && window.matchMedia("(max-width: 699px)").matches ? `${take.film}-pe` : take.film!;
-      const answer = await fetch(file(name, "mp4"), { signal: asking.signal }).catch(() => null);
+      const answer = await fetch(file(take, name, "mp4"), { signal: asking.signal }).catch(() => null);
       const film = answer?.ok ? await answer.blob().catch(() => null) : null;
       if (film && !asking.signal.aborted) setSource(URL.createObjectURL(film));
     };
@@ -73,8 +73,8 @@ export function Film({ take, alt = "", isFirst = false, isOn, isNext = false, on
   return (
     <div ref={box} className="film" data-ready={(isReady && !still) || undefined}>
       <picture>
-        {take.tall && <source media="(max-width: 699px)" srcSet={file(`${take.still}-pe`, "webp")} />}
-        <img src={file(take.still, "webp")} alt={alt} loading={isFirst ? "eager" : "lazy"} fetchPriority={isFirst ? "high" : undefined} decoding="async" />
+        {take.tall && <source media="(max-width: 699px)" srcSet={file(take, `${take.still}-pe`, "webp")} />}
+        <img src={file(take, take.still, "webp")} alt={alt} loading={isFirst ? "eager" : "lazy"} fetchPriority={isFirst ? "high" : undefined} decoding="async" />
       </picture>
       {hasFilm && source && <video ref={video} src={source} muted loop={!onEnd} playsInline aria-hidden tabIndex={-1} onPlaying={() => { setIsReady(true); onPlay?.(); }} onEnded={onEnd} />}
       {hasFilm && source && isOn === undefined && (

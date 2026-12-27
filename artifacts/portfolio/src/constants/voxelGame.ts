@@ -12,10 +12,11 @@ export interface Localized {
 export const GAME_PICTURES = "/games/voxel-zombie";
 
 /**
- * Something to show of the game, by the names of its files in that folder: `<still>.webp` and, if it moves,
+ * Something to show of the game, by the names of its files in that folder, or in `folder`: `<still>.webp` and, if it moves,
  * `<film>.mp4`. The still is the start of the film, or its best moment. `tall` is for one that also has both cut for a phone, ending in `-pe`.
  */
 export interface Take {
+  folder?: string;
   still: string;
   film?: string;
   tall?: boolean;
@@ -29,7 +30,7 @@ export const voxelGame = {
   hasFinalName: false,
   /** Rough share of the way to a playable demo, shown as the bar on the home card. */
   progress: 10,
-  /** What a link preview shows. With no gore, as the top and the home card. */
+  /** What a link preview shows. With no gore, as the top. */
   cover: `${GAME_PICTURES}/capa.jpg`,
   /** Behind the name, at the top of the page: streets of the game, one after the other. */
   top: [
@@ -42,8 +43,6 @@ export const voxelGame = {
     { still: "rua-tempestade", film: "rua-tempestade", tall: true },
     { still: "rua-contraluz", film: "rua-contraluz", tall: true },
   ] as Take[],
-  /** On the home card. */
-  card: { still: "cartao" } as Take,
   tagline: {
     pt: "Sobrevivência inspirada em Project Zomboid, mas em primeira pessoa e com zumbis de voxel que se desfazem a cada golpe.",
     en: "Survival inspired by Project Zomboid, but in first person, with voxel zombies that come apart blow by blow.",

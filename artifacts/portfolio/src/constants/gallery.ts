@@ -102,6 +102,7 @@ export const FILMS: Piece[] = [
   { id: "weebprofile-sora", title: "Weeb Profile Sora", year: "2024", file: "/gallery/weebprofile-sora.mp4", width: 800, height: 762, kind: "video", poster: "/gallery/web/weebprofile-sora.webp" },
   { id: "siot-login-animation", title: "SIOT Login Animation", year: "2025", file: "/gallery/siot-login-animation.mp4", width: 1280, height: 720, kind: "video", poster: "/gallery/web/siot-login-animation.webp" },
   { id: "portfolio-character-component", title: "Portfolio Character Component", year: "2026", file: "https://ui.lucashdo.com/components/character-hero", width: 1543, height: 847, kind: "component" },
+  { id: "argo-studios", title: "Argo Studios", year: "2026", file: "/gallery/argo-studios.mp4", width: 960, height: 540, kind: "video", poster: "/gallery/web/argo-studios.webp" },
   // Only for who asks for it, away from what the page shows by itself.
   { id: "vn-night-idle-simple", title: "VN Night Idle", year: "2024", file: "/gallery/vn-night-idle-simple.mp4", width: 1278, height: 720, kind: "video" },
 ];
