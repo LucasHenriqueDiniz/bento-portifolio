@@ -1,3 +1,5 @@
+import { causes } from "../../src/constants/causes";
+
 type Env = { PORTFOLIO_DB?: D1Database; KOFI_TOKEN_HEARTOPIA?: string; KOFI_TOKEN_JIKAN?: string };
 
 /** What Ko-fi says of a payment, less what is not used here: the name, the e-mail and the message of who gave. */
@@ -50,9 +52,11 @@ export const onRequestPost: PagesFunction<Env> = async ({ request, env }) => {
   // The goals are in dollars, the currency of both pages.
   if (currency !== "USD") return refuse(422, "not in dollars");
 
-  if (!env.PORTFOLIO_DB) return refuse(503, "no database bound");
-  await env.PORTFOLIO_DB.prepare("INSERT OR IGNORE INTO tips (id, cause, cents) VALUES (?, ?, ?)")
-    .bind(id, page[0], Math.round(Number(amount) * 100))
+  const goal = causes.find(({ slug }) => slug === page[0])?.goal;
+  if (!goal || !env.PORTFOLIO_DB) return refuse(503, "nowhere to count it");
+  const cents = Math.round(Number(amount) * 100);
+  await env.PORTFOLIO_DB.prepare("INSERT OR IGNORE INTO tips (id, cause, cents, days) VALUES (?, ?, ?, ?)")
+    .bind(id, page[0], cents, (cents * goal.days) / (goal.usd * 100))
     .run();
   return new Response("counted");
 };

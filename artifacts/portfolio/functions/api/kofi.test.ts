@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { makeD1 } from "../lib/d1Stub";
 import { onRequestGet } from "./goals/[slug]";
 import { onRequestPost } from "./kofi";
@@ -24,9 +24,14 @@ const gift = {
 
 let db: ReturnType<typeof makeD1>;
 beforeEach(() => {
+  vi.useFakeTimers({ now: Date.parse("2027-03-01T00:00:00Z"), toFake: ["Date"] });
   db = makeD1();
+  // SQLite has a clock of its own: this puts every gift on the date above.
+  db.sqlite.exec("CREATE TRIGGER today AFTER INSERT ON tips BEGIN UPDATE tips SET counted_at = '2027-03-01T00:00:00.000Z' WHERE id = NEW.id; END");
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
+
+afterEach(() => void vi.useRealTimers());
 
 const send = (body: string, env: Record<string, unknown> = TOKENS, headers: Record<string, string> = {}) => {
   const request = new Request("https://x.test/api/kofi", {
@@ -39,28 +44,36 @@ const send = (body: string, env: Record<string, unknown> = TOKENS, headers: Reco
 const notify = (over: Record<string, unknown> = {}, env?: Record<string, unknown>) =>
   send(`data=${encodeURIComponent(JSON.stringify({ ...gift, ...over }))}`, env);
 const goal = async (slug: string) => (await onRequestGet({ env: { PORTFOLIO_DB: db }, params: { slug } } as any)).json();
-const kept = () => db.sqlite.prepare("SELECT * FROM tips WHERE id != 'before-the-counter'").all();
+const kept = () => db.sqlite.prepare("SELECT id, cause, cents, days FROM tips WHERE id != 'before-the-counter'").all();
 
 describe("a gift on Ko-fi", () => {
   it("moves the counter of the page it was given on, and of no other", async () => {
     expect((await notify()).status).toBe(200);
-    expect(await goal("jikan")).toMatchObject({ raised: 5, active: false });
-    expect(await goal("heartopia")).toMatchObject({ raised: 10, active: false });
+    expect(await goal("jikan")).toMatchObject({ active: true, until: "2027-03-31T00:00:00.000Z" });
+    expect(await goal("heartopia")).toMatchObject({ active: false, until: null });
+  });
 
-    await notify({ verification_token: "token-of-heartopia", kofi_transaction_id: "another", amount: "12.50" });
-    expect(await goal("heartopia")).toMatchObject({ raised: 2.5, active: true });
-    expect(await goal("jikan")).toMatchObject({ raised: 5, active: false });
+  it.each([
+    ["jikan", "1.00", "2027-03-07T00:00:00.000Z"],
+    ["jikan", "2.50", "2027-03-16T00:00:00.000Z"],
+    ["heartopia", "1.00", "2027-03-08T00:00:00.000Z"],
+    ["heartopia", "10.00", "2027-05-10T00:00:00.000Z"],
+  ])("buys %s its share of days with US$ %s, with no goal to wait for", async (slug, amount, until) => {
+    await notify({ verification_token: `token-of-${slug}`, amount });
+    expect(await goal(slug)).toMatchObject({ active: true, until });
   });
 
   it("counts once when Ko-fi sends the same notice again", async () => {
     await notify();
     expect((await notify()).status).toBe(200);
-    expect(await goal("jikan")).toMatchObject({ raised: 5 });
+    expect(kept()).toHaveLength(1);
   });
 
   it("leaves nothing here of who gave", async () => {
     await notify();
-    expect(kept()).toEqual([{ id: gift.kofi_transaction_id, cause: "jikan", cents: 500, counted_at: expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/) }]);
+    expect(db.sqlite.prepare("SELECT * FROM tips WHERE cause = 'jikan'").all()).toEqual([
+      { id: gift.kofi_transaction_id, cause: "jikan", cents: 500, days: 30, counted_at: "2027-03-01T00:00:00.000Z" },
+    ]);
   });
 
   it("answers the test of Ko-fi without counting it", async () => {

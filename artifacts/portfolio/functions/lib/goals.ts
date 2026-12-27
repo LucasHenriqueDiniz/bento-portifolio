@@ -1,32 +1,15 @@
-import type { Cause } from "../../src/constants/causes";
-
 export interface Tip {
-  cents: number;
+  days: number;
   counted_at: string;
 }
 
 const DAY_MS = 24 * 3600 * 1000;
 
 /**
- * Where a goal stands. Each time the money reaches it, the days it buys begin, or follow the ones still running,
- * and what went past it counts for the next time. `tips` come oldest first.
+ * Until when the gifts last, as on a parking meter: the days of each one begin on its date, or after the ones still
+ * running. `tips` come oldest first. Null when the time is over, or never began.
  */
-export function countGoal(tips: Tip[], { usd, days }: NonNullable<Cause["goal"]>, now = Date.now()) {
-  const goal = usd * 100;
-  let given = 0;
-  let until = 0;
-  for (const { cents, counted_at } of tips) {
-    const times = Math.floor((given + cents) / goal) - Math.floor(given / goal);
-    given += cents;
-    if (times > 0) until = Math.max(until, Date.parse(counted_at)) + times * days * DAY_MS;
-  }
-  const active = until > now;
-  return {
-    currency: "USD",
-    goal: usd,
-    raised: (given % goal) / 100,
-    days,
-    active,
-    until: active ? new Date(until).toISOString() : null,
-  };
+export function paidUntil(tips: Tip[], now = Date.now()): string | null {
+  const until = tips.reduce((end, { days, counted_at }) => Math.max(end, Date.parse(counted_at)) + days * DAY_MS, 0);
+  return until > now ? new Date(until).toISOString() : null;
 }
