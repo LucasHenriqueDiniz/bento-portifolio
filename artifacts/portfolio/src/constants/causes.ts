@@ -11,6 +11,8 @@ export interface Cause {
   pays: { pt: string; en: string };
   /** Who is behind the counter, when it is not the crab. */
   host?: "pingo";
+  /** Its page on Ko-fi, when it has one. */
+  kofi?: string;
   /**
    * How much its Ko-fi page asks for, and how many days that buys. Its own site says of what. The count starts from the
    * first gift every time, so a higher goal can end days that are already running.
@@ -45,6 +47,7 @@ export const causes: Cause[] = [
       pt: "O guia é grátis, com mapa, receitas e criaturas. O que você der ajuda a pagar o endereço do site e o servidor das imagens.",
       en: "The guide is free, with the map, recipes and creatures. What you give helps pay for the site's address and the server of its pictures.",
     },
+    kofi: "heartopiaguide",
     // A month without ads on heartopia.guide, for everyone.
     goal: { usd: 20, days: 30 },
   },

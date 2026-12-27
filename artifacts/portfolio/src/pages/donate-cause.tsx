@@ -92,7 +92,7 @@ function CauseStand({ cause }: { cause: Cause }) {
               </>
             }
           >
-            <DonateMethods isEn={isEn} only={["kofi", "buymeacoffee"]} />
+            <DonateMethods isEn={isEn} only={["buymeacoffee"]} kofi={cause.kofi} />
             <a href="/donate" className="cause-others">
               {t("cause.others")}
               <FiArrowRight size={15} aria-hidden />

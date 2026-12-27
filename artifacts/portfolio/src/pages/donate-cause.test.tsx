@@ -16,14 +16,23 @@ const open = (path: string) =>
     </HelmetProvider>
   );
 
-it.each(causes)("says what the money of $slug pays for, and leads to Ko-fi and Buy Me a Coffee", async ({ slug, pays }) => {
+it.each(causes)("says what the money of $slug pays for, and leads to Buy Me a Coffee and to the other ways", async ({ slug, pays }) => {
   await i18n.changeLanguage("pt");
   open(`/donate/${slug}`);
 
   expect(screen.getByText(pays.pt)).toBeInTheDocument();
-  expect(screen.getByRole("link", { name: /Ko-fi/ })).toHaveAttribute("href", expect.stringContaining("ko-fi.com"));
   expect(screen.getByRole("link", { name: /Buy Me a Coffee/ })).toHaveAttribute("href", expect.stringContaining("buymeacoffee.com"));
   expect(screen.getByRole("link", { name: /outros jeitos/ })).toHaveAttribute("href", "/donate");
+});
+
+it("leads to the Ko-fi page of the project, when it has one", () => {
+  open("/donate/heartopia");
+  expect(screen.getByRole("link", { name: /Ko-fi/ })).toHaveAttribute("href", "https://ko-fi.com/heartopiaguide");
+});
+
+it("does not lead to Ko-fi from a project that has no page there", () => {
+  open("/donate/pingo");
+  expect(screen.queryByRole("link", { name: /Ko-fi/ })).not.toBeInTheDocument();
 });
 
 it.each(causes)("says it of $slug in English too", async ({ slug, pays }) => {
