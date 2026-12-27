@@ -14,8 +14,8 @@ export interface Cause {
   /** Its page on Ko-fi, when it has one. */
   kofi?: string;
   /**
-   * How much its Ko-fi page asks for, and how many days that buys. Its own site says of what. The count starts from the
-   * first gift every time, so a higher goal can end days that are already running.
+   * What fills the counter on its own site, and how many days that buys there. Each dollar buys its share at once. A new
+   * price is for the next gifts: the ones already given keep their days.
    */
   goal?: { usd: number; days: number };
 }
@@ -28,8 +28,8 @@ export const causes: Cause[] = [
       pt: "A API de anime e mangá é aberta, sem chave e sem preço. O que você der ajuda a pagar o plano do Cloudflare em que ela roda.",
       en: "The anime and manga API is open, with no key and no price. What you give helps pay for the Cloudflare plan it runs on.",
     },
-    // Three months of the plan, at US$ 5 a month.
-    goal: { usd: 15, days: 90 },
+    // The plan is US$ 5 a month.
+    goal: { usd: 5, days: 30 },
   },
   {
     slug: "pingo",
@@ -48,8 +48,8 @@ export const causes: Cause[] = [
       en: "The guide is free, with the map, recipes and creatures. What you give helps pay for the site's address and the server of its pictures.",
     },
     kofi: "heartopiaguide",
-    // A month without ads on heartopia.guide, for everyone.
-    goal: { usd: 20, days: 30 },
+    // One dollar is a week without ads on heartopia.guide, for everyone.
+    goal: { usd: 5, days: 35 },
   },
   {
     slug: "funsona",
