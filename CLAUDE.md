@@ -119,6 +119,14 @@ not go back to the public Jikan API (`api.jikan.moe/v4`), and use the custom dom
 - If MAL numbers look wrong, compare with the live profile page before changing the parsing here; the
   bug may be upstream.
 
+Ko-fi calls `/api/kofi` when somebody gives on the page of a project with a goal (`goal` in
+`src/constants/causes.ts`). Each page has a token, in the secrets `KOFI_TOKEN_*`. D1 keeps the payment id
+and the amount, never who gave.
+
+- `/api/goals/<slug>` is read by heartopia.guide, which shows no ads while `active` is true, and by
+  jikan.lucashdo.com. A change in what it answers breaks both.
+- A refund does not call anybody: take its row out of `tips` by hand.
+
 ## House style and commits
 
 The house rules (architecture, clean code, testing, git, pitches and so on) are skills in the
