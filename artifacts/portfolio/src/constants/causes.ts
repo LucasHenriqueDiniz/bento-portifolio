@@ -1,7 +1,7 @@
 /**
  * The projects with a donate page of their own, `/donate/<slug>`. What the money pays is said as it is: the
  * address of the site, renewed every year, and the Cloudflare plan it runs on. A cost that ends leaves this
- * list too. No goal, no number of supporters and nothing in return: none of it exists.
+ * list too. Two of them have a goal, counted from their Ko-fi pages by functions/api/kofi.ts.
  */
 export interface Cause {
   /** The end of the address, short enough to say out loud. */
@@ -11,6 +11,11 @@ export interface Cause {
   pays: { pt: string; en: string };
   /** Who is behind the counter, when it is not the crab. */
   host?: "pingo";
+  /**
+   * How much its Ko-fi page asks for, and how many days that buys. Its own site says of what. The count starts from the
+   * first gift every time, so a higher goal can end days that are already running.
+   */
+  goal?: { usd: number; days: number };
 }
 
 export const causes: Cause[] = [
@@ -21,6 +26,8 @@ export const causes: Cause[] = [
       pt: "A API de anime e mangá é aberta, sem chave e sem preço. O que você der ajuda a pagar o plano do Cloudflare em que ela roda.",
       en: "The anime and manga API is open, with no key and no price. What you give helps pay for the Cloudflare plan it runs on.",
     },
+    // Three months of the plan, at US$ 5 a month.
+    goal: { usd: 15, days: 90 },
   },
   {
     slug: "pingo",
@@ -38,6 +45,8 @@ export const causes: Cause[] = [
       pt: "O guia é grátis, com mapa, receitas e criaturas. O que você der ajuda a pagar o endereço do site e o servidor das imagens.",
       en: "The guide is free, with the map, recipes and creatures. What you give helps pay for the site's address and the server of its pictures.",
     },
+    // A month without ads on heartopia.guide, for everyone.
+    goal: { usd: 20, days: 30 },
   },
   {
     slug: "funsona",
