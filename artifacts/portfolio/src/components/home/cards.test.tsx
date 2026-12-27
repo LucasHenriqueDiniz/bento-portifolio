@@ -153,10 +153,10 @@ describe("GameCard", () => {
   it("leads to the site of the games, in the language of the page", async () => {
     withMouse(true);
     render(<GameCard />);
-    expect(screen.getByRole("link", { name: /Faço jogos.*Olha os meus jogos/ })).toHaveAttribute("href", "https://games.lucashdo.com/pt");
+    expect(screen.getByRole("link", { name: /Faço jogos.*Olha os meus jogos/ })).toHaveAttribute("href", "https://crabsauro.com/pt");
 
     await act(() => i18n.changeLanguage("en"));
-    expect(screen.getByRole("link", { name: /I make games.*See my games/ })).toHaveAttribute("href", "https://games.lucashdo.com/");
+    expect(screen.getByRole("link", { name: /I make games.*See my games/ })).toHaveAttribute("href", "https://crabsauro.com/");
   });
 
   it("asks for nothing but its picture until the mouse comes, and plays while the mouse stays", async () => {
