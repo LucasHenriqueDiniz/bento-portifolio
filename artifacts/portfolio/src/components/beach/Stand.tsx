@@ -15,16 +15,6 @@ interface DonateMethod {
 
 const methods: DonateMethod[] = [
   {
-    id: "kofi",
-    name: "Ko-fi",
-    description: "Apoie com um café virtual. Rápido, fácil e sem taxas.",
-    descriptionEn: "Support with a virtual coffee. Quick, easy, and fee-free.",
-    url: "https://ko-fi.com/lucashenriquediniz",
-    icon: FiCoffee,
-    color: "#FF5E5B",
-    onColor: "#111111",
-  },
-  {
     id: "buymeacoffee",
     name: "Buy Me a Coffee",
     description: "Uma forma simples de apoiar meu trabalho.",
@@ -46,6 +36,18 @@ const methods: DonateMethod[] = [
   },
 ];
 
+/** Ko-fi has a page for each project, not one for all of them. */
+const kofiOf = (page: string): DonateMethod => ({
+  id: "kofi",
+  name: "Ko-fi",
+  description: "Apoie com um café virtual. Rápido, fácil e sem taxas.",
+  descriptionEn: "Support with a virtual coffee. Quick, easy, and fee-free.",
+  url: `https://ko-fi.com/${page}`,
+  icon: FiCoffee,
+  color: "#FF5E5B",
+  onColor: "#111111",
+});
+
 /** What the crab serves. */
 export function Coconut() {
   return (
@@ -58,11 +60,12 @@ export function Coconut() {
   );
 }
 
-/** The ways to give, as links on the counter: all of them, or the ones asked for. */
-export function DonateMethods({ isEn, only }: { isEn: boolean; only?: string[] }) {
+/** The ways to give, as links on the counter: all of them, or the ones asked for, after the project's own Ko-fi page. */
+export function DonateMethods({ isEn, only, kofi }: { isEn: boolean; only?: string[]; kofi?: string }) {
+  const shown = methods.filter(({ id }) => !only || only.includes(id));
   return (
     <ul>
-      {methods.filter(({ id }) => !only || only.includes(id)).map(({ id, name, description, descriptionEn, url, icon: Icon, color, onColor }) => (
+      {(kofi ? [kofiOf(kofi), ...shown] : shown).map(({ id, name, description, descriptionEn, url, icon: Icon, color, onColor }) => (
         <li key={id}>
           <a href={url} target="_blank" rel="noreferrer">
             <span className="stand-icon" style={{ backgroundColor: color, color: onColor }}>
