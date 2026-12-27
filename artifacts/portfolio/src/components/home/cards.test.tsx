@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import fs from "node:fs";
+import path from "node:path";
 import i18n from "@/i18n";
 import { AboutCard } from "./AboutCard";
 import { GalleryCard } from "./GalleryCard";
@@ -132,11 +134,56 @@ describe("GalleryCard", () => {
 });
 
 describe("GameCard", () => {
-  it("leads to the page of the game, with a picture that asks for nothing until the mouse comes", () => {
-    const { container } = render(<GameCard />);
+  const withMouse = (hasMouse: boolean) => vi.stubGlobal("matchMedia", (query: string) => ({ matches: hasMouse && query.includes("hover: hover"), addEventListener: vi.fn(), removeEventListener: vi.fn() }));
+  const inSight = () => vi.stubGlobal("IntersectionObserver", class {
+    constructor(private tell: (entries: { isIntersecting: boolean }[]) => void) {}
+    observe() { this.tell([{ isIntersecting: true }]); }
+    disconnect() {}
+  });
+  beforeEach(() => {
+    inSight();
+    vi.stubGlobal("fetch", async (address: string) => ({ ok: true, blob: async () => address }));
+    URL.createObjectURL = (film) => `blob:${film}`;
+    URL.revokeObjectURL = () => {};
+    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+    vi.spyOn(HTMLMediaElement.prototype, "pause").mockReturnValue();
+  });
+  afterEach(() => vi.restoreAllMocks());
 
-    expect(screen.getByRole("link", { name: /Meu jogo de zumbi/ })).toHaveAttribute("href", "/games/voxel-zombie");
-    expect(container.querySelector("img")).toHaveAttribute("src", "/games/voxel-zombie/cartao.webp");
+  it("leads to the site of the games, in the language of the page", async () => {
+    withMouse(true);
+    render(<GameCard />);
+    expect(screen.getByRole("link", { name: /Faço jogos.*Olha os meus jogos/ })).toHaveAttribute("href", "https://games.lucashdo.com/pt");
+
+    await act(() => i18n.changeLanguage("en"));
+    expect(screen.getByRole("link", { name: /I make games.*See my games/ })).toHaveAttribute("href", "https://games.lucashdo.com/");
+  });
+
+  it("asks for nothing but its picture until the mouse comes, and plays while the mouse stays", async () => {
+    withMouse(true);
+    const { container } = render(<GameCard />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "/games/corrida.webp");
     expect(container.querySelector("video")).toBeNull();
+
+    fireEvent.pointerEnter(screen.getByRole("link"), { pointerType: "mouse" });
+    await waitFor(() => expect(container.querySelector("video")).toHaveAttribute("src", "blob:/games/corrida.mp4"));
+    expect(container.querySelector("video")).toHaveProperty("loop", true);
+  });
+
+  it("plays once by itself where there is no mouse", async () => {
+    withMouse(false);
+    const { container } = render(<GameCard />);
+    await waitFor(() => expect(container.querySelector("video")).not.toBeNull());
+    const film = container.querySelector("video")!;
+    expect(film.loop).toBe(false);
+
+    const played = vi.mocked(HTMLMediaElement.prototype.play).mock.calls.length;
+    fireEvent.ended(film);
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(played);
+  });
+
+  it("shows a picture and a film that exist", () => {
+    for (const file of ["corrida.webp", "corrida.mp4", "corrida-pe.webp", "corrida-pe.mp4"]) expect(fs.existsSync(path.resolve(__dirname, "../../../public/games", file))).toBe(true);
   });
 });
