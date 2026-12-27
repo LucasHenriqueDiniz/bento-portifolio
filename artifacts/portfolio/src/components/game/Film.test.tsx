@@ -41,7 +41,7 @@ it("asks for the film only when it comes into sight, and stops it out of sight",
 
   see(true);
   await waitFor(() => expect(container.querySelector("video")).toHaveAttribute("src", "blob:/games/voxel-zombie/topo.mp4"));
-  expect(play).toHaveBeenCalled();
+  await waitFor(() => expect(play).toHaveBeenCalled());
 
   see(false);
   expect(pause).toHaveBeenCalled();
