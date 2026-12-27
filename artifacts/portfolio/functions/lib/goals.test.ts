@@ -14,6 +14,12 @@ describe("countGoal", () => {
     expect(countGoal([tip(10, "2027-01-01"), tip(4.55, "2027-01-02")], GOAL, at("2027-01-03"))).toMatchObject({ raised: 14.55, active: false, until: null });
   });
 
+  it("is reached by the exact amount, cents included", () => {
+    const tips = [tip(19.99, "2027-01-01"), tip(0.01, "2027-01-05")];
+    expect(countGoal(tips.slice(0, 1), GOAL, at("2027-01-06"))).toMatchObject({ raised: 19.99, active: false });
+    expect(countGoal(tips, GOAL, at("2027-01-06"))).toMatchObject({ raised: 0, active: true, until: "2027-02-04T00:00:00.000Z" });
+  });
+
   it("begins the days on the gift that reaches the goal, and keeps what went past it for the next time", () => {
     expect(countGoal([tip(10, "2027-01-01"), tip(15, "2027-01-10")], GOAL, at("2027-01-11"))).toMatchObject({
       raised: 5,
