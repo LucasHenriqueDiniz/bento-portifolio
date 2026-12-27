@@ -44,7 +44,7 @@ const send = (body: string, env: Record<string, unknown> = TOKENS, headers: Reco
 const notify = (over: Record<string, unknown> = {}, env?: Record<string, unknown>) =>
   send(`data=${encodeURIComponent(JSON.stringify({ ...gift, ...over }))}`, env);
 const goal = async (slug: string) => (await onRequestGet({ env: { PORTFOLIO_DB: db }, params: { slug } } as any)).json();
-const kept = () => db.sqlite.prepare("SELECT id, cause, cents, days FROM tips WHERE id != 'before-the-counter'").all();
+const kept = () => db.sqlite.prepare("SELECT id, cause, cents, days FROM tips").all();
 
 describe("a gift on Ko-fi", () => {
   it("moves the counter of the page it was given on, and of no other", async () => {
