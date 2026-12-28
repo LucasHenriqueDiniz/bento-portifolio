@@ -25,9 +25,12 @@ it.each(causes)("says what the money of $slug pays for, and leads to Buy Me a Co
   expect(screen.getByRole("link", { name: /outros jeitos/ })).toHaveAttribute("href", "/donate");
 });
 
-it("leads to the Ko-fi page of the project, when it has one", () => {
-  open("/donate/heartopia");
-  expect(screen.getByRole("link", { name: /Ko-fi/ })).toHaveAttribute("href", "https://ko-fi.com/heartopiaguide");
+it.each([
+  ["heartopia", "heartopiaguide"],
+  ["jikan", "jikanedge"],
+])("leads from %s to its own Ko-fi page", (slug, page) => {
+  open(`/donate/${slug}`);
+  expect(screen.getByRole("link", { name: /Ko-fi/ })).toHaveAttribute("href", `https://ko-fi.com/${page}`);
 });
 
 it("does not lead to Ko-fi from a project that has no page there", () => {
