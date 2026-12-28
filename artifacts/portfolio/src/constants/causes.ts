@@ -28,6 +28,7 @@ export const causes: Cause[] = [
       pt: "A API de anime e mangá é aberta, sem chave e sem preço. O que você der ajuda a pagar o plano do Cloudflare em que ela roda.",
       en: "The anime and manga API is open, with no key and no price. What you give helps pay for the Cloudflare plan it runs on.",
     },
+    kofi: "jikanedge",
     // The plan is US$ 5 a month.
     goal: { usd: 5, days: 30 },
   },
