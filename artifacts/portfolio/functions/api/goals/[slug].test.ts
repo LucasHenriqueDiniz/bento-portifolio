@@ -7,7 +7,7 @@ const ask = (slug: string, env: Record<string, unknown> = { PORTFOLIO_DB: makeD1
 describe("/api/goals/<slug>", () => {
   it("says until when the gifts last, to a page of any site", async () => {
     const db = makeD1();
-    db.sqlite.exec("INSERT INTO tips (id, cause, cents, days) VALUES ('a gift', 'heartopia', 500, 35)");
+    db.sqlite.exec("INSERT INTO tips (id, cause, cents, days) VALUES ('a gift', 'heartopia', 1000, 30)");
     const res = await ask("heartopia", { PORTFOLIO_DB: db });
 
     expect(res.status).toBe(200);
@@ -16,18 +16,23 @@ describe("/api/goals/<slug>", () => {
     await expect(res.json()).resolves.toEqual({
       slug: "heartopia",
       currency: "USD",
-      goal: 5,
-      days: 35,
+      goal: 10,
+      days: 30,
       active: true,
       until: expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/),
     });
   });
 
-  it.each([
-    ["heartopia", 35],
-    ["jikan", 30],
-  ])("starts the one of %s from nothing, at %s days for US$ 5", async (slug, days) => {
-    await expect((await ask(slug)).json()).resolves.toMatchObject({ goal: 5, days, active: false, until: null });
+  it.each(["heartopia", "jikan"])("starts the one of %s from nothing, at 30 days for US$ 10", async (slug) => {
+    await expect((await ask(slug)).json()).resolves.toMatchObject({ goal: 10, days: 30, active: false, until: null });
+  });
+
+  it("keeps the days of a gift made at another price", async () => {
+    const db = makeD1();
+    const given = new Date().toISOString();
+    db.sqlite.exec(`INSERT INTO tips (id, cause, cents, days, counted_at) VALUES ('when US$ 5 were 35 days', 'heartopia', 500, 35, '${given}')`);
+    const { until } = (await (await ask("heartopia", { PORTFOLIO_DB: db })).json()) as { until: string };
+    expect(Date.parse(until) - Date.parse(given)).toBe(35 * 24 * 3600 * 1000);
   });
 
   it.each(["pingo", "nothing"])("has none for %s", async (slug) => {

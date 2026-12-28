@@ -125,6 +125,8 @@ the amount and the days it bought, never who gave.
 
 - `/api/goals/<slug>` is read by heartopia.guide, which shows no ads while `active` is true, and by
   jikan.lucashdo.com. A change in what it answers breaks both.
+- Both write the price in their pages and show no time when `goal` and `days` say another one. So a new price goes out
+  on the three sites together, this one first. The gifts already made keep the days they bought.
 - A refund does not call anybody: take its row out of `tips` by hand.
 - A new `KOFI_TOKEN_*` counts only after the next deploy. Then press "Send test" in Ko-fi's webhook page:
   the answer is `test received` and nothing is counted.

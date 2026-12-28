@@ -40,8 +40,8 @@ const methods: DonateMethod[] = [
 const kofiOf = (page: string): DonateMethod => ({
   id: "kofi",
   name: "Ko-fi",
-  description: "Apoie com um café virtual. Rápido, fácil e sem taxas.",
-  descriptionEn: "Support with a virtual coffee. Quick, easy, and fee-free.",
+  description: "Apoie com um café virtual, uma vez ou todo mês.",
+  descriptionEn: "Support with a virtual coffee, once or every month.",
   url: `https://ko-fi.com/${page}`,
   icon: FiCoffee,
   color: "#FF5E5B",

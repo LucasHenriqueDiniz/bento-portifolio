@@ -49,15 +49,15 @@ const kept = () => db.sqlite.prepare("SELECT id, cause, cents, days FROM tips").
 describe("a gift on Ko-fi", () => {
   it("moves the counter of the page it was given on, and of no other", async () => {
     expect((await notify()).status).toBe(200);
-    expect(await goal("jikan")).toMatchObject({ active: true, until: "2027-03-31T00:00:00.000Z" });
+    expect(await goal("jikan")).toMatchObject({ active: true, until: "2027-03-16T00:00:00.000Z" });
     expect(await goal("heartopia")).toMatchObject({ active: false, until: null });
   });
 
   it.each([
-    ["jikan", "1.00", "2027-03-07T00:00:00.000Z"],
-    ["jikan", "2.50", "2027-03-16T00:00:00.000Z"],
-    ["heartopia", "1.00", "2027-03-08T00:00:00.000Z"],
-    ["heartopia", "10.00", "2027-05-10T00:00:00.000Z"],
+    ["jikan", "1.00", "2027-03-04T00:00:00.000Z"],
+    ["jikan", "2.50", "2027-03-08T12:00:00.000Z"],
+    ["heartopia", "1.00", "2027-03-04T00:00:00.000Z"],
+    ["heartopia", "10.00", "2027-03-31T00:00:00.000Z"],
   ])("buys %s its share of days with US$ %s, with no goal to wait for", async (slug, amount, until) => {
     await notify({ verification_token: `token-of-${slug}`, amount });
     expect(await goal(slug)).toMatchObject({ active: true, until });
@@ -69,10 +69,17 @@ describe("a gift on Ko-fi", () => {
     expect(kept()).toHaveLength(1);
   });
 
+  it("counts the gift of every month as it comes", async () => {
+    const monthly = { type: "Subscription", is_subscription_payment: true };
+    await notify({ ...monthly, is_first_subscription_payment: true });
+    await notify({ ...monthly, kofi_transaction_id: "the next month" });
+    expect(await goal("jikan")).toMatchObject({ active: true, until: "2027-03-31T00:00:00.000Z" });
+  });
+
   it("leaves nothing here of who gave", async () => {
     await notify();
     expect(db.sqlite.prepare("SELECT * FROM tips WHERE cause = 'jikan'").all()).toEqual([
-      { id: gift.kofi_transaction_id, cause: "jikan", cents: 500, days: 30, counted_at: "2027-03-01T00:00:00.000Z" },
+      { id: gift.kofi_transaction_id, cause: "jikan", cents: 500, days: 15, counted_at: "2027-03-01T00:00:00.000Z" },
     ]);
   });
 

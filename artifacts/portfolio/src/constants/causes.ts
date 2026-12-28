@@ -1,7 +1,7 @@
 /**
  * The projects with a donate page of their own, `/donate/<slug>`. What the money pays is said as it is: the
- * address of the site, renewed every year, and the Cloudflare plan it runs on. A cost that ends leaves this
- * list too. Two of them have a goal, counted from their Ko-fi pages by functions/api/kofi.ts.
+ * address of the site, renewed every year, the Cloudflare plan it runs on and, in the ones with a goal, part of the
+ * work. A cost that ends leaves this list too. The goals are counted from Ko-fi by functions/api/kofi.ts.
  */
 export interface Cause {
   /** The end of the address, short enough to say out loud. */
@@ -25,12 +25,12 @@ export const causes: Cause[] = [
     slug: "jikan",
     project: "jikan-edge",
     pays: {
-      pt: "A API de anime e mangá é aberta, sem chave e sem preço. O que você der ajuda a pagar o plano do Cloudflare em que ela roda.",
-      en: "The anime and manga API is open, with no key and no price. What you give helps pay for the Cloudflare plan it runs on.",
+      pt: "A API de anime e mangá é aberta, sem chave e sem preço. O que você der ajuda a pagar o servidor, o endereço e parte do meu trabalho nela.",
+      en: "The anime and manga API is open, with no key and no price. What you give helps pay for its server, its address and part of my work on it.",
     },
     kofi: "jikanedge",
-    // The plan is US$ 5 a month.
-    goal: { usd: 5, days: 30 },
+    // The plan alone is US$ 5 a month.
+    goal: { usd: 10, days: 30 },
   },
   {
     slug: "pingo",
@@ -45,12 +45,12 @@ export const causes: Cause[] = [
     slug: "heartopia",
     project: "heartopia-guide",
     pays: {
-      pt: "O guia é grátis, com mapa, receitas e criaturas. O que você der ajuda a pagar o endereço do site e o servidor das imagens.",
-      en: "The guide is free, with the map, recipes and creatures. What you give helps pay for the site's address and the server of its pictures.",
+      pt: "O guia é grátis. O que você der ajuda a pagar o endereço, o servidor das imagens e parte do meu trabalho. Pelo Ko-fi, também desliga os anúncios por uns dias.",
+      en: "The guide is free. What you give helps pay for its address, its picture server and part of my work. On Ko-fi, it also turns the ads off for a few days.",
     },
     kofi: "heartopiaguide",
-    // One dollar is a week without ads on heartopia.guide, for everyone.
-    goal: { usd: 5, days: 35 },
+    // One dollar is three days without ads on heartopia.guide, for everyone.
+    goal: { usd: 10, days: 30 },
   },
   {
     slug: "funsona",
