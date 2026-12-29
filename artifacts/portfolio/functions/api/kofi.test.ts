@@ -76,6 +76,13 @@ describe("a gift on Ko-fi", () => {
     expect(await goal("jikan")).toMatchObject({ active: true, until: "2027-03-31T00:00:00.000Z" });
   });
 
+  it("starts the goal of the next month from zero, and keeps the days that are paid", async () => {
+    await notify({ amount: "15.00" });
+    expect(await goal("jikan")).toMatchObject({ month: "2027-02", raised: 15, until: "2027-04-15T00:00:00.000Z" });
+    vi.setSystemTime(Date.parse("2027-03-20T00:00:00Z"));
+    expect(await goal("jikan")).toMatchObject({ month: "2027-03", raised: 0, until: "2027-04-15T00:00:00.000Z" });
+  });
+
   it("leaves nothing here of who gave", async () => {
     await notify();
     expect(db.sqlite.prepare("SELECT * FROM tips WHERE cause = 'jikan'").all()).toEqual([

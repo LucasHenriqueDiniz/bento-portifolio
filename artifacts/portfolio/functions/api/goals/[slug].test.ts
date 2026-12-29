@@ -20,11 +20,13 @@ describe("/api/goals/<slug>", () => {
       days: 30,
       active: true,
       until: expect.stringMatching(/^\d{4}-\d\d-\d\dT[\d:.]+Z$/),
+      month: expect.stringMatching(/^\d{4}-\d\d$/),
+      raised: 10,
     });
   });
 
   it.each(["heartopia", "jikan"])("starts the one of %s from nothing, at 30 days for US$ 10", async (slug) => {
-    await expect((await ask(slug)).json()).resolves.toMatchObject({ goal: 10, days: 30, active: false, until: null });
+    await expect((await ask(slug)).json()).resolves.toMatchObject({ goal: 10, days: 30, active: false, until: null, raised: 0 });
   });
 
   it("keeps the days of a gift made at another price", async () => {
@@ -45,6 +47,6 @@ describe("/api/goals/<slug>", () => {
 
     expect(res.status).toBe(503);
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect(await res.json()).not.toHaveProperty("until");
+    expect(await res.json()).toEqual({ error: "the count is not available" });
   });
 });
