@@ -27,7 +27,7 @@ vi.mock("@/hooks/usePortfolioQueries", async (importOriginal) =>
 );
 
 const root = path.resolve(__dirname, "..");
-const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "documents/japanese-course-certificate.pdf", "projects/previews/dropcut.jpg"];
+const PUBLIC_FILES = ["_headers", "robots.txt", "favicon.svg", "teste-de-qi/privacy.html", "teste-de-qi/terms.html", "documents/japanese-course-certificate.pdf", "projects/previews/dropcut.jpg"];
 
 let site: string;
 let server: ChildProcess;
@@ -221,6 +221,15 @@ describe("what a page shows without JavaScript", () => {
   it.each(["/server-html/en/projects.txt", "/%73erver-html/en/projects.txt", "/server-html%2Fen/projects.txt"])("has no address of its own, as %s", async (address) => {
     expect((await ask(address)).status).toBe(404);
   });
+});
+
+it("keeps every e-mail address out of the reach of Cloudflare, which would leave robots a broken link in its place", async () => {
+  const addresses = [...sitemapRoutes(), "/teste-de-qi/privacy", "/teste-de-qi/terms"];
+  const pages = await Promise.all(addresses.map(async (address) => ({ address, body: parse(await (await ask(address)).text()).body.innerHTML })));
+  const having = (cut: RegExp | string) => pages.filter(({ body }) => /[\w.]@\w+\.\w/.test(body.replace(cut, ""))).map(({ address }) => address);
+
+  expect(having("")).toEqual(expect.arrayContaining(["/", "/contact", "/resume", "/teste-de-qi/privacy", "/teste-de-qi/terms"]));
+  expect(having(/<!--email_off-->[^]*?<!--\/email_off-->/g)).toEqual([]);
 });
 
 describe("the status", () => {

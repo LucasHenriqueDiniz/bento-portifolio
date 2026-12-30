@@ -97,6 +97,10 @@ const pageContent = async (assets: Fetcher, requestUrl: string, name: string, la
 const jsonLd = (block: Record<string, unknown>) =>
   `<script type="application/ld+json" data-default-seo>${JSON.stringify(block).replace(/</g, "\\u003c")}</script>`;
 
+// Cloudflare swaps each e-mail address of a page for a link to /cdn-cgi/l/email-protection, which only
+// a browser undoes: a robot finds a broken link. These comments, theirs, leave the addresses alone.
+const keepEmails = (html: string) => `<!--email_off-->${html}<!--/email_off-->`;
+
 // The marks stay: src/lib/defaultSeoTags.ts removes the marked tags before React writes its own.
 const writePage = (response: Response, head: PageHead, content: string): Response => {
   const contents: Record<string, string | null> = {
@@ -132,7 +136,7 @@ const writePage = (response: Response, head: PageHead, content: string): Respons
         head.structuredData.forEach((block) => el.append(jsonLd(block), { html: true }));
       },
     })
-    .on("#root", { element: (el) => void (content && el.setInnerContent(content, { html: true })) })
+    .on("#root", { element: (el) => void (content && el.setInnerContent(keepEmails(content), { html: true })) })
     .transform(response);
 };
 
