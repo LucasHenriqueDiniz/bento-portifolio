@@ -5,6 +5,12 @@
 @import "./components/beach/programs/programs.css";
 @import "./components/beach/postcard.css";
 @import "./components/beach/stand.css";
+@import "./components/donate/ways.css";
+@import "./components/donate/world.css";
+@import "./components/donate/funsona/funsona.css";
+@import "./components/donate/heartopia/heartopia.css";
+@import "./components/donate/jikan/jikan.css";
+@import "./components/donate/pingo/pingo.css";
 @import "./components/gallery/expo.css";
 @import "./components/home/home.css";
 @import "./components/home/cards.css";

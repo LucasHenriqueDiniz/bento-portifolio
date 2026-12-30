@@ -1,0 +1,149 @@
+/* The fair of FunSona: a sky of cotton candy in the light theme, and in the dark one all of its lights. */
+.cause-world[data-world="funsona"] {
+  --one: #6a48f5;
+  --on-one: #ffffff;
+  --beach-ink: #2a1145;
+  --beach-board: #fffafd;
+  --beach-board-2: #f0e6ff;
+  --far: #d9b8f5;
+  --steel: #ffffff;
+  --cream: #fff6fb;
+  --floor: #e6cdf8;
+  --floor-2: #d3b2f0;
+  --wood: #e0a526;
+  --tent-in: #5b2f9e;
+  --tent-in-2: #2b1259;
+}
+.dark .cause-world[data-world="funsona"] {
+  --one: #8a6bff;
+  --on-one: #140a2e;
+  --beach-ink: #f7efff;
+  --beach-board: #1c1140;
+  --beach-board-2: #33215f;
+  --far: #3f1f6b;
+  --steel: #b79bf0;
+  --cream: #a98ae0;
+  --floor: #3a2168;
+  --floor-2: #27144c;
+  --wood: #b8821d;
+  --tent-in: #7a45c9;
+  --tent-in-2: #2f1465;
+}
+[data-world="funsona"] .beach-scene { background: linear-gradient(#b9c6ff, #e6c9ff 330px, #ffd3e8 600px); }
+.dark [data-world="funsona"] .beach-scene { background: linear-gradient(#0e0a26, #2b1457 330px, #7a2b80 640px); }
+[data-world="funsona"] .beach-cloud { opacity: 0.8; }
+.dark [data-world="funsona"] .beach-cloud { fill: #ff9adf; opacity: 0.1; }
+[data-world="funsona"] .beach-gull { display: none; }
+
+/* ── The fair ── */
+.fair-far { fill: var(--far); }
+.dark .fair-near { filter: brightness(0.66) saturate(1.1); }
+.fair-wire { fill: none; stroke: #6b4a9e; stroke-width: 2.5; }
+.dark .fair-wire { stroke: #140a2e; }
+.dark .fair-bulb, .dark .fair-bulbs { filter: drop-shadow(0 0 5px #ffd58a); }
+[data-world="funsona"] .cause-world-ground {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='190' fill='none' stroke-width='7' stroke-linecap='round'%3E%3Cpath stroke='%23ff6b95' d='M30 40l9-5M222 24l4 9M338 118l10 3M120 150l3-9'/%3E%3Cpath stroke='%23ffc24d' d='M92 74l10 2M290 60l7-7M52 132l8 6M398 40l-3 9'/%3E%3Cpath stroke='%235ce1f2' d='M164 48l8 6M376 82l10-3M252 142l9 4'/%3E%3Cpath stroke='%237a5cff' d='M196 104l9-5M20 96l3 10M312 164l9-6'/%3E%3C/svg%3E") 50% 6px / 420px 190px,
+    linear-gradient(#ffffff8c 0 5px, #0000 5px),
+    linear-gradient(var(--floor), var(--floor-2) 200px);
+}
+.dark [data-world="funsona"] .cause-world-ground { background: linear-gradient(#ffffff2e 0 4px, #0000 4px), radial-gradient(70% 90px at 50% 0, #a24fc266, #0000), linear-gradient(var(--floor), var(--floor-2) 200px); }
+
+.fair-wheel { --size: 0.44; position: absolute; left: calc(50% - 90px); bottom: 0; width: 330px; transform: scale(var(--size)); transform-origin: 0 100%; aspect-ratio: 320 / 340; color: var(--steel); }
+.fair-legs { position: absolute; inset: 0; width: 100%; }
+.fair-turn { position: absolute; inset: 0 0 auto; aspect-ratio: 1; animation: fair-turn 80s linear infinite; }
+.fair-ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fair-cabin { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate(var(--at)) translateX(138px) rotate(calc(var(--at) * -1)); }
+.fair-cabin svg { position: absolute; left: -24px; top: -6px; width: 48px; transform-origin: 50% 6px; animation: fair-turn 80s linear infinite reverse; }
+@keyframes fair-turn { to { transform: rotate(360deg); } }
+
+/* ── The tent ── */
+.fair-tent { padding-top: 24px; }
+.fair-tent .stand-awning { display: none; }
+.fair-roof { position: relative; z-index: 2; display: block; width: calc(100% + 26px); max-width: none; margin-inline: -13px; }
+.dark .fair-roof { filter: brightness(0.86); }
+.fair-flag { transform-origin: 253px -18px; animation: fair-flag 1.8s ease-in-out infinite alternate; }
+@keyframes fair-flag { to { transform: skewY(9deg) scaleX(0.9); } }
+/* The letters of the logo: white, leaning, over their shape in pink, with the dot in gold. */
+.fair-name { position: absolute; z-index: 3; left: 50%; top: 66px; display: flex; align-items: flex-end; padding: 5px 24px 9px 26px; border-radius: 16px; background: #120634; color: #fff; font-family: "Bagel Fat One", "Arial Rounded MT Bold", "Arial Black", sans-serif; font-size: 31px; line-height: 1.05; white-space: nowrap; text-shadow: 1px 1px #ff1a66, 2px 2px #ff1a66, 3px 3px #ff1a66; translate: -50% 0; rotate: -3deg; box-shadow: 0 0 0 4px #ffc24d, 0 7px 0 1px #2a114566; }
+.fair-name i { width: 9px; height: 9px; margin: 0 0 6px 6px; border-radius: 50%; background: #ffb400; }
+.fair-tent .stand::before { inset-block: 130px -22px; }
+.fair-tent .stand-window { height: 134px; margin-top: -30px; background: radial-gradient(circle, #ffe9a8 1.4px, #0000 2px) 10px 14px / 74px 58px, radial-gradient(circle, #fff 1px, #0000 1.6px) 44px 36px / 96px 70px, radial-gradient(80% 120% at 50% 20%, var(--tent-in), var(--tent-in-2)); }
+/* Its curtains, held back at each side. */
+.fair-tent .stand-window::before, .fair-tent .stand-window::after { content: ""; position: absolute; z-index: 1; top: 0; width: 17%; height: 118%; background: repeating-linear-gradient(90deg, #ff6b95 0 13px, #e9507e 13px 26px); }
+.fair-tent .stand-window::before { left: 0; border-radius: 0 0 100% 0 / 0 0 82% 0; }
+.fair-tent .stand-window::after { right: 0; border-radius: 0 0 0 100% / 0 0 0 82%; }
+.fair-tent .stand-window .crab { left: 43%; bottom: -9px; width: 134px; }
+.fair-cards { position: absolute; left: 14%; bottom: -9px; width: 74px; }
+.fair-ball { position: absolute; right: 13.5%; bottom: -8px; width: 104px; overflow: visible; }
+.fair-ball text { font-family: "Bagel Fat One", "Arial Rounded MT Bold", "Arial Black", sans-serif; font-size: 54px; }
+.fair-halo { opacity: 0.16; transform-origin: 60px 58px; animation: fair-halo 2.8s ease-in-out infinite alternate; transition: opacity 0.3s; }
+.fair-ball[data-lit] .fair-halo { opacity: 0.5; }
+@keyframes fair-halo { from { transform: scale(0.94); } to { transform: scale(1.08); } }
+.fair-vision { transform-origin: 60px 58px; animation: fair-vision 0.45s cubic-bezier(0.3, 1.4, 0.5, 1); }
+@keyframes fair-vision { from { opacity: 0; transform: scale(0.4) rotate(-50deg); } }
+.fair-mist { animation: fair-mist 5s ease-in-out infinite alternate; }
+@keyframes fair-mist { from { transform: translateX(-7px); } to { transform: translateX(7px); } }
+
+/* ── The question ── */
+.fair-ask { display: grid; padding: 22px 20px 0; font-size: 21px; font-weight: 800; line-height: 1.22; text-align: center; }
+.fair-ask span { grid-area: 1 / 1; align-self: center; text-wrap: balance; transition: opacity 0.2s, scale 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.fair-ask span[data-off] { visibility: hidden; opacity: 0; scale: 0.8; }
+[data-world="funsona"] .ways-pix { margin: 14px 14px 0; padding: 14px 14px 10px; border-radius: 18px; background: var(--beach-board-2); }
+[data-world="funsona"] .ways { display: grid; gap: 9px; padding: 9px 14px 14px; }
+[data-world="funsona"] .ways li:nth-child(n) { border: 0; }
+[data-world="funsona"] .ways a { padding-inline: 14px; border-radius: 18px; background: var(--beach-board-2); transition: background-color 0.18s, translate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+[data-world="funsona"] .ways a:hover { background: color-mix(in srgb, var(--one) 24%, var(--beach-board)); translate: 0 -2px; }
+[data-world="funsona"] .ways-icon { border-radius: 50%; }
+
+.fair-confetti { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
+.fair-confetti i { position: absolute; top: 90px; width: 9px; height: 15px; border-radius: 2px; opacity: 0; animation: fair-confetti 2.4s cubic-bezier(0.2, 0.7, 0.6, 1) calc(var(--n) * 0.03s) backwards; }
+@keyframes fair-confetti { from { transform: translateY(30px) rotate(0); opacity: 0; } 10%, 72% { opacity: 1; } 24% { transform: translate(calc((var(--n) - 15) * 7px), -120px) rotate(200deg); } to { transform: translate(calc((var(--n) - 15) * 12px), 420px) rotate(900deg); opacity: 0; } }
+
+/* ── The strength game ── */
+.fair-aside { width: min(100%, 330px); color: #6b4a9e; }
+.dark .fair-aside { color: #cbb3f7; }
+.fair-striker { display: block; width: 100%; height: auto; overflow: visible; }
+.fair-striker text { font-family: inherit; font-weight: 800; }
+.fair-puck { transition: transform 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.fair-striker[data-at="kind"] .fair-puck { transform: translateY(-148px); }
+.fair-striker[data-at="bell"] .fair-puck { transform: translateY(-252px); transition: transform 0.32s cubic-bezier(0.1, 0.7, 0.4, 1); }
+.fair-bell { transform-origin: 129px 8px; }
+.fair-striker[data-at="bell"] .fair-bell { animation: fair-bell 0.22s ease-in-out 0.28s 8 alternate; }
+@keyframes fair-bell { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+.fair-ding { opacity: 0; }
+.fair-striker[data-at="bell"] .fair-ding { opacity: 1; transition: opacity 0.1s 0.28s; }
+.fair-balloons { transform-origin: 74px 316px; animation: fair-sway 4.4s ease-in-out infinite alternate; }
+@keyframes fair-sway { from { transform: rotate(-2.5deg); } to { transform: rotate(3deg); } }
+
+@media (min-width: 900px) {
+  [data-world="funsona"] .beach-scene { background: linear-gradient(#b9c6ff, #e6c9ff 46%, #ffd3e8 78%); }
+  .dark [data-world="funsona"] .beach-scene { background: linear-gradient(#0e0a26, #2b1457 46%, #7a2b80 82%); }
+  .fair-wheel { --size: 0.84; left: calc(50% - 226px); bottom: 100%; }
+  .fair-aside { width: clamp(200px, 84svh / var(--large) - 420px, 350px); }
+  /* The roof is lower on a lower screen, and so is the window. */
+  .fair-tent { --roof: clamp(118px, 26svh - 50px, 175px); padding-top: clamp(6px, 8svh - 48px, 24px); }
+  .fair-roof { height: var(--roof); }
+  .fair-name { top: calc(var(--roof) * 0.5 - 21px); }
+  .fair-tent .stand::before { top: calc(var(--roof) - 44px); }
+  .fair-tent .stand-window { height: clamp(92px, 17svh - 16px, 134px); margin-top: -26px; }
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .fair-tent .stand-window .crab { width: 100px; }
+  .fair-ball { width: 78px; }
+  .fair-cards { width: 58px; }
+  .fair-name { font-size: 26px; padding: 3px 20px 6px 22px; }
+  .fair-ask { padding-top: 15px; font-size: 19px; }
+  [data-world="funsona"] .ways-pix { margin: 9px 9px 0; padding: 9px 12px 5px 10px; gap: 14px; }
+  [data-world="funsona"] .ways { gap: 7px; padding: 7px 9px 9px; }
+}
+@media (max-width: 420px) {
+  .fair-name { top: 52px; font-size: 26px; }
+  .fair-tent .stand-window .crab { width: 116px; }
+  .fair-ball { right: 10%; width: 88px; }
+  .fair-cards { left: 9%; width: 62px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-world="funsona"] :is(.fair-turn, .fair-cabin svg, .fair-flag, .fair-halo, .fair-vision, .fair-mist, .fair-bell, .fair-balloons, .fair-puck, .fair-ask span, .ways a) { animation: none !important; transition: none; }
+  .fair-confetti { display: none; }
+}

@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRoute } from "wouter";
-import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
+import { FiArrowLeft } from "react-icons/fi";
 import SiteHeader from "@/components/SiteHeader";
 import SEO from "@/components/SEO";
 import { Decor } from "@/components/beach/Decor";
@@ -8,8 +9,10 @@ import { lookOf } from "@/components/beach/look";
 import { Scene } from "@/components/beach/Scene";
 import { leanOf, shortName } from "@/components/beach/shelf";
 import { thumbOf } from "@/components/beach/Sign";
-import { Coconut, DonateMethods, Stand } from "@/components/beach/Stand";
+import { Coconut, Stand } from "@/components/beach/Stand";
 import { Crab } from "@/components/crab/Crab";
+import { usePix, Ways, type WayId } from "@/components/donate/Ways";
+import { WORLDS } from "@/components/donate/worlds";
 import { projects } from "@/constants";
 import { causes, type Cause } from "@/constants/causes";
 import { useTheme } from "@/hooks/useTheme";
@@ -26,17 +29,55 @@ function darkOn(color: string) {
 }
 
 /**
- * The stand of one project, `/donate/<slug>`: the beach in its hour and its place, its sign in the sand, its colors
- * on the awning, and what the money pays for. One mold for all of them: what changes is in causes.ts and look.ts.
+ * The donate page of one project, `/donate/<slug>`: what the money pays for, and a counter with every way to give. The
+ * best known ones have a world of their own (components/donate). The others share the beach, in its hour and its place,
+ * with their sign in the sand and their colors on the awning: what changes there is in causes.ts and look.ts.
  */
-function CauseStand({ cause }: { cause: Cause }) {
+function CausePage({ cause }: { cause: Cause }) {
   const { t, i18n } = useTranslation("common");
   const isEn = i18n.language?.split("-")[0] === "en";
   const lang = isEn ? "en" : "pt";
   const { isDark, toggleTheme } = useTheme();
+  const [pointed, setPointed] = useState<WayId | null>(null);
   const project = projects.find(({ id }) => id === cause.project)!;
+  const pix = usePix(project.name);
   const look = lookOf(project);
-  const name = shortName(project);
+  const world = WORLDS[cause.slug];
+  const part = { isEn, pointed, isGlad: pix.copied };
+
+  const words = (
+    <div className="donate-text">
+      <a href={`/projects/${project.id}`} className="beach-back">
+        <FiArrowLeft size={17} aria-hidden />
+        {t("cause.project")}
+      </a>
+      <h1 className="beach-title">
+        {t("cause.help")} <span className="donate-name">{shortName(project)}</span> {t("cause.alive")}
+      </h1>
+      <p>{cause.pays[lang]}</p>
+    </div>
+  );
+  const ways = <Ways isEn={isEn} pix={pix} kofi={cause.kofi} kofiDoes={cause.kofiDoes?.[lang]} onPointed={setPointed} />;
+
+  if (world) {
+    return (
+      <>
+        <SEO {...causeSeo(cause, project, lang)} />
+        <div className="beach donate cause cause-world" data-world={cause.slug} data-hour={world.atNight ? "night" : undefined}>
+          <SiteHeader isDark={isDark} onToggleTheme={toggleTheme} onBeach atNight={world.atNight} />
+          <Scene sea={false} />
+          <main>
+            {words}
+            <div className="cause-world-back" aria-hidden="true">
+              <world.Land />
+            </div>
+            <world.Counter {...part}>{ways}</world.Counter>
+            <world.Aside {...part} />
+          </main>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -61,17 +102,7 @@ function CauseStand({ cause }: { cause: Cause }) {
         </div>
 
         <main>
-          <div className="donate-text">
-            <a href={`/projects/${project.id}`} className="beach-back">
-              <FiArrowLeft size={17} aria-hidden />
-              {t("cause.project")}
-            </a>
-            <h1 className="beach-title">
-              {t("cause.help")} <span className="donate-name">{name}</span> {t("cause.alive")}
-            </h1>
-            <p>{cause.pays[lang]}</p>
-          </div>
-
+          {words}
           <div className="cause-sign signpost" style={{ ["--lean" as string]: leanOf(project) }} aria-hidden="true">
             <div className="signpost-body">
               <div className="signpost-frame">
@@ -82,21 +113,16 @@ function CauseStand({ cause }: { cause: Cause }) {
               </div>
             </div>
           </div>
-
           <Stand
             behind={
               <>
-                {cause.host === "pingo" ? <img src="/pingo/happy.webp" alt="" width={316} height={420} className="stand-pingo" /> : <Crab alive mood="wave" />}
+                <Crab alive mood={part.isGlad ? "happy" : "wave"} />
                 <Coconut />
                 <Coconut />
               </>
             }
           >
-            <DonateMethods isEn={isEn} only={["buymeacoffee"]} kofi={cause.kofi} />
-            <a href="/donate" className="cause-others">
-              {t("cause.others")}
-              <FiArrowRight size={15} aria-hidden />
-            </a>
+            {ways}
           </Stand>
         </main>
       </div>
@@ -107,5 +133,5 @@ function CauseStand({ cause }: { cause: Cause }) {
 export default function DonateCausePage() {
   const [, params] = useRoute<{ cause: string }>("/donate/:cause");
   const cause = causes.find(({ slug }) => slug === params?.cause);
-  return cause ? <CauseStand cause={cause} /> : <NotFound />;
+  return cause ? <CausePage cause={cause} /> : <NotFound />;
 }

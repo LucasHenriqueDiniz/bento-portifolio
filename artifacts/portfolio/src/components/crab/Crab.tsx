@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 export type CrabMood = "calm" | "wave" | "point" | "happy" | "lost" | "asleep";
 
@@ -10,6 +10,8 @@ interface CrabProps {
   small?: boolean;
   /** Its eyes follow the pointer, and it jumps when touched. */
   alive?: boolean;
+  /** What it has on, in its own coordinates: it goes over the shell and moves with it. */
+  wears?: ReactNode;
   className?: string;
 }
 
@@ -137,7 +139,7 @@ function useGaze(crab: RefObject<SVGSVGElement | null>, on: boolean) {
  * The site's crab. It is decoration wherever it shows, so screen readers skip it, and all of its
  * movement is in crab.css, which also has the variables for walking it along.
  */
-export function Crab({ mood = "calm", walking = false, small = false, alive = false, className = "" }: CrabProps) {
+export function Crab({ mood = "calm", walking = false, small = false, alive = false, wears, className = "" }: CrabProps) {
   const ref = useRef<SVGSVGElement>(null);
   const [touched, setTouched] = useState(false);
   useGaze(ref, alive);
@@ -173,6 +175,7 @@ export function Crab({ mood = "calm", walking = false, small = false, alive = fa
             </>
           )}
           {small ? <SmallFace /> : <Face />}
+          {wears}
         </g>
       </g>
       {mood === "asleep" && <path className="crab-line crab-snore" d="M196 58h12l-12 13h12M216 36h9l-9 10h9" strokeWidth="4" />}

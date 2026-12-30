@@ -1,12 +1,12 @@
 /* The donate page: a stand on the beach, with the crab behind the counter. */
-.donate { --sky-a: #a9e0e6; --sea: 100px; --shore-at: calc(100svh - var(--sand)); --coral: #ff6542; display: flex; flex-direction: column; min-height: 100svh; }
+.donate { --sky-a: #a9e0e6; --sea: 100px; --shore-at: calc(100svh - var(--sand)); --coral: #ff6542; --chip: #1c1633; display: flex; flex-direction: column; min-height: 100svh; }
 .donate .beach-scene { position: fixed; }
 .donate .beach-sand { position: fixed; inset: auto 0 0; z-index: 0; }
 .donate main { position: relative; z-index: 1; display: grid; gap: 34px; flex: 1; align-content: center; width: 100%; max-width: 1160px; margin-inline: auto; padding: calc(var(--head) + 22px) 18px 40px; }
 .donate-text { container-type: inline-size; }
 /* The name has a line of its own, and the longest one fits in it: the page stays still as they change. */
 .donate-text h1 { font-size: min(66px, 100cqw / 10.1); line-height: 1.06; }
-.donate-text h1 .donate-name { display: flex; width: fit-content; margin-block: 0.1em 0.06em; padding: 0.04em 0.28em 0.06em; border-radius: 0.24em; background: var(--coral); color: #1c1633; }
+.donate-text h1 .donate-name { display: flex; width: fit-content; margin-block: 0.1em 0.06em; padding: 0.04em 0.28em 0.06em; border-radius: 0.24em; background: var(--coral); color: var(--chip); }
 .donate-text h1 .donate-name, .donate-text h1 .donate-name > span { flex-wrap: nowrap; }
 .donate-text p { max-width: 44ch; margin-top: 14px; font-size: 17px; line-height: 1.5; }
 
@@ -23,23 +23,8 @@
 .stand-window svg.stand-coconut:last-child { right: auto; left: 13%; width: 42px; scale: -1 1; }
 .stand-counter { position: relative; z-index: 1; border-radius: 0 0 16px 16px; background: var(--beach-board); box-shadow: 0 26px 40px -24px #1c163380; }
 .stand-counter::before { content: ""; position: absolute; inset: -7px -9px auto; height: 16px; border-radius: 6px; background: var(--wood); }
-.stand-pix { display: grid; gap: 12px; padding: 26px 20px 18px; }
-.stand-pix h2 { font-size: 21px; font-weight: 750; line-height: 1.2; }
-.stand-pix p { font-size: 15px; line-height: 1.35; }
-.stand-pix .stand-key { margin-top: 5px; font-size: 16px; font-weight: 650; overflow-wrap: anywhere; }
-.stand-pix button { min-height: 50px; background: var(--coral); color: #1c1633; }
-.stand-counter ul { padding: 0 8px 8px; }
-.stand-counter ul:first-child { padding-top: 18px; }
-.stand-counter li a { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 9px 12px; border-radius: 13px; transition: background-color 0.18s; }
-.stand-counter li + li a { border-top: 1.5px solid color-mix(in srgb, var(--beach-ink) 13%, transparent); border-radius: 0 0 13px 13px; }
-.stand-counter li a:hover { background: var(--beach-board-2); }
-.stand-counter li b { display: block; font-size: 16.5px; font-weight: 700; }
-.stand-counter li a > span:nth-child(2) { flex: 1; min-width: 0; font-size: 14.5px; line-height: 1.3; }
-.stand-icon { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 13px; transition: rotate 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
-.stand-counter li a:hover .stand-icon { rotate: -8deg; }
 .donate-palm { display: none; }
 
-@media (min-width: 560px) { .stand-pix { grid-template-columns: 1fr auto; align-items: center; } }
 @media (min-width: 900px) {
   .donate { --sand: 96px; --large: 1; }
   /* The stand goes down to the sand on a screen of any height. */
@@ -48,24 +33,28 @@
   .stand { align-self: end; margin-bottom: 26px; }
   .donate-palm { display: block; z-index: 0; left: max(-78px, calc(50vw - 860px)); bottom: calc(var(--sand) - 34px); width: clamp(150px, 13vw, 230px); }
 }
-@media (min-width: 1600px) and (min-height: 900px) { .donate { --large: 1.24; } }
-@media (prefers-reduced-motion: reduce) { .stand-icon { transition: none; } }
+@media (min-width: 1600px) and (min-height: 900px) {
+  .donate { --large: 1.24; }
+  .cause { --large: 1.1; } /* Its counter is taller. */
+}
+@media (min-width: 1600px) and (min-height: 1000px) { .cause { --large: 1.24; } }
+/* On the screen of a small laptop the counter still ends on it, or close. */
+@media (min-width: 900px) and (max-height: 780px) {
+  .cause { --qr: 130px; --row-of-ways: 58px; }
+  .cause main { padding-top: calc(var(--head) + 10px); }
+  .cause .stand-awning { height: 62px; }
+  .cause .stand-window { height: 100px; }
+}
 
 /* ── The stand of one project ── */
 .cause { --coral: var(--one, #ff6542); --chip: var(--on-one, #1c1633); }
 .cause .donate-text h1 { font-size: min(60px, 100cqw / 7.4); }
-.cause .donate-text h1 .donate-name { display: block; color: var(--chip); }
+.cause .donate-text h1 .donate-name { display: block; }
 .cause .stand-awning { background: repeating-linear-gradient(90deg, var(--one) 0 10%, #fffaf0 10% 20%); }
 .cause-sign { width: min(100%, 330px); --legs: 13cqw; justify-self: center; }
 .cause-sign img { width: 100%; height: auto; object-fit: cover; object-position: 0 0; }
 .cause-sign .beach-plank p { padding: 8px 14px; font-size: 14px; text-align: center; }
 .cause-decor { display: none; }
-.cause-others { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding-bottom: 6px; font-size: 14.5px; font-weight: 600; }
-.cause-others:hover { text-decoration: underline; text-underline-offset: 4px; }
-.stand-window .stand-pingo { position: absolute; left: 50%; bottom: -26px; width: 96px; height: auto; margin-left: -48px; transform-origin: 50% 100%; animation: stand-pingo 2.4s ease-in-out infinite; }
-@keyframes stand-pingo { 50% { transform: scale(1.03, 0.96); } }
-.stand:hover .stand-pingo { animation: stand-pingo-hop 0.6s cubic-bezier(0.3, 0.6, 0.5, 1) infinite; }
-@keyframes stand-pingo-hop { 0%, 100% { transform: scale(1.05, 0.93); } 45% { transform: translateY(-13px) scale(0.98, 1.04); } }
 @media (min-width: 900px) {
   /* The words and, under them, the sign with its feet in the sand; the stand beside both. */
   .cause main { grid-template-rows: 1fr auto; row-gap: 18px; }
@@ -75,4 +64,3 @@
   .cause-decor { display: block; z-index: 0; left: max(400px, calc(50vw - 170px)); bottom: calc(var(--sand) - 34px); width: 92px; }
 }
 @media (min-width: 900px) and (max-height: 640px) { .cause-sign { display: none; } }
-@media (prefers-reduced-motion: reduce) { .stand-pingo { animation: none !important; } }

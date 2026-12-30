@@ -9,10 +9,10 @@ export interface Cause {
   /** Its id in projects.ts. */
   project: string;
   pays: { pt: string; en: string };
-  /** Who is behind the counter, when it is not the crab. */
-  host?: "pingo";
   /** Its page on Ko-fi, when it has one. */
   kofi?: string;
+  /** What only that page does on the project's site: Ko-fi tells it of each gift, and the other ways do not. */
+  kofiDoes?: { pt: string; en: string };
   /**
    * What fills the counter on its own site, and how many days that buys there. Each dollar buys its share at once. A new
    * price is for the next gifts: the ones already given keep their days.
@@ -29,13 +29,13 @@ export const causes: Cause[] = [
       en: "The anime and manga API is open, with no key and no price. What you give helps pay for its server, its address and part of my work on it.",
     },
     kofi: "jikanedge",
+    kofiDoes: { pt: "US$ 1 = 3 dias no ar", en: "$1 = 3 days online" },
     // The plan alone is US$ 5 a month.
     goal: { usd: 10, days: 30 },
   },
   {
     slug: "pingo",
     project: "pingo-estudos",
-    host: "pingo",
     pays: {
       pt: "Estudar com o Pingo é de graça. O que você der ajuda a pagar o endereço do site e o servidor onde ficam as questões.",
       en: "Studying with Pingo is free. What you give helps pay for the site's address and the server that holds the questions.",
@@ -45,10 +45,11 @@ export const causes: Cause[] = [
     slug: "heartopia",
     project: "heartopia-guide",
     pays: {
-      pt: "O guia é grátis. O que você der ajuda a pagar o endereço, o servidor das imagens e parte do meu trabalho. Pelo Ko-fi, também desliga os anúncios por uns dias.",
-      en: "The guide is free. What you give helps pay for its address, its picture server and part of my work. On Ko-fi, it also turns the ads off for a few days.",
+      pt: "O guia é grátis. O que você der ajuda a pagar o endereço, o servidor das imagens e parte do meu trabalho. Pelo Ko‑fi, também desliga os anúncios por uns dias.",
+      en: "The guide is free. What you give helps pay for its address, its picture server and part of my work. On Ko‑fi, it also turns the ads off for a few days.",
     },
     kofi: "heartopiaguide",
+    kofiDoes: { pt: "Desliga os anúncios", en: "Turns the ads off" },
     // One dollar is three days without ads on heartopia.guide, for everyone.
     goal: { usd: 10, days: 30 },
   },

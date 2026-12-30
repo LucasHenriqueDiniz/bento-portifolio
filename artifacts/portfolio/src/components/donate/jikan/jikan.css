@@ -1,0 +1,157 @@
+/* The town of jikan-edge: at dusk in the light theme, at night in the dark one. The words are light in both. */
+.cause-world[data-world="jikan"] {
+  --one: #ffbf47;
+  --on-one: #1a1c26;
+  --high: #231a4d;
+  --mid: #6b2a5e;
+  --low: #d8524f;
+  --rim: #ffab58;
+  --orb: #ff5a36;
+  --orb-glow: #ff784680;
+  --peak: #5b2f63;
+  --snow: #ff9f88;
+  --hills: #40234f;
+  --town-back: #38204a;
+  --town: #160e27;
+  --platform: #3a2a49;
+  --platform-2: #2c1f3a;
+  --edge: #8a6f94;
+  --beach-ink: #fff3e0;
+  --beach-board: #fbf3e0;
+  --beach-board-2: #f0e2c4;
+}
+.dark .cause-world[data-world="jikan"] {
+  --high: #070a1c;
+  --mid: #101a40;
+  --low: #1f2f68;
+  --rim: #3d4f8f;
+  --orb: #f6eedc;
+  --orb-glow: #f6eedc38;
+  --peak: #1c2857;
+  --snow: #7f8fc9;
+  --hills: #141d40;
+  --town-back: #101733;
+  --town: #070b1a;
+  --platform: #1c2443;
+  --platform-2: #141a31;
+  --edge: #59648a;
+  --beach-board: #141a34;
+  --beach-board-2: #232b52;
+}
+[data-world="jikan"] .beach-scene { background: linear-gradient(var(--high), var(--mid) 330px, var(--low) 500px, var(--rim) 590px); }
+[data-world="jikan"] .beach-sun, [data-world="jikan"] .beach-moon, [data-world="jikan"] .beach-gull { display: none; }
+[data-world="jikan"] .beach-stars { opacity: 0.4; }
+.dark [data-world="jikan"] .beach-stars { opacity: 0.8; }
+[data-world="jikan"] .beach-cloud { fill: #ff9678; opacity: 0.32; }
+.dark [data-world="jikan"] .beach-cloud { fill: #8ca0dc; opacity: 0.14; }
+
+/* ── The view ── */
+.station-view { position: absolute; inset: auto 0 0; height: 420px; overflow: hidden; transform: scale(var(--row, 0.72)); transform-origin: 50% 100%; width: calc(100% / var(--row, 0.72)); left: calc(50% - 50% / var(--row, 0.72)); }
+.station-view i { position: absolute; inset: auto 0 0; }
+.station-orb { left: calc(50% - 190px) !important; right: auto !important; bottom: 128px !important; width: 124px; height: 124px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 80px 34px var(--orb-glow); }
+.dark .station-orb { left: calc(50% - 70px) !important; bottom: 300px !important; width: 84px; height: 84px; }
+.station-peak, .station-peak-snow { left: calc(50% - 390px) !important; right: auto !important; bottom: 96px !important; width: 650px; height: 201px; background: var(--peak); mask: url("/jikan/peak.svg") 0 0 / 100% 100% no-repeat; }
+.station-peak-snow { background: var(--snow); mask-image: url("/jikan/peak-snow.svg"); }
+.station-hills { height: 190px; background: var(--hills); mask: url("/jikan/hills.svg") 50% 0 / auto 100% repeat-x; }
+.station-town-back, .station-town-back-lit { height: 176px; background: var(--town-back); mask: url("/jikan/town-back.svg") 50% 0 / auto 100% repeat-x; }
+.station-town-back-lit { background: #ffd98a; opacity: 0.42; mask-image: url("/jikan/town-back-lit.svg"); }
+.station-town, .station-town-lit { height: 112px; background: var(--town); mask: url("/jikan/town.svg") 50% 0 / auto 100% repeat-x; }
+.station-town-lit { background: #ffc861; mask-image: url("/jikan/town-lit.svg"); }
+.station-train { position: absolute; left: 0; bottom: -4px; width: 780px; animation: station-train 26s linear 1.5s infinite backwards; }
+@keyframes station-train { from { transform: translateX(-800px); } 46%, to { transform: translateX(max(110vw, 1500px)); } }
+
+/* The edge of the platform, and the yellow paving that tells it is there to who does not see it. */
+[data-world="jikan"] .cause-world-ground {
+  background:
+    linear-gradient(var(--edge) 0 7px, #0000 7px),
+    radial-gradient(circle, #ffd45e 0 3.6px, #0000 4.2px) 0 24px / 14px 14px repeat-x,
+    radial-gradient(circle, #ffd45e 0 3.6px, #0000 4.2px) 0 38px / 14px 14px repeat-x,
+    linear-gradient(#0000 21px, #b98512 21px 55px, #0000 55px),
+    repeating-linear-gradient(90deg, #0000 0 158px, #00000026 158px 160px),
+    linear-gradient(var(--platform-2) 0 21px, var(--platform) 55px, var(--platform-2) 230px);
+}
+
+/* ── The machine ── */
+.station-machine { margin-top: 44px; padding: 12px 14px 14px; border-radius: 30px; background: linear-gradient(#ff6a55 0 88px, #d93a25 88px calc(100% - 92px), #b82c19 calc(100% - 92px)); box-shadow: inset 0 0 0 3px #0000001f, 0 0 90px -6px #ff7a4a66; }
+.station-machine::before { content: ""; position: absolute; z-index: -1; inset: auto 26px -13px; height: 26px; border-radius: 0 0 8px 8px; background: #0b0e1a; }
+.station-machine::after { content: ""; position: absolute; z-index: -2; inset: auto -26px -22px; height: 26px; border-radius: 50%; background: #0000004d; }
+.station-cat { position: absolute; left: 34px; bottom: calc(100% - 2px); width: 132px; overflow: visible; }
+.station-tail { transform-origin: 122px 55px; animation: station-tail 3.4s ease-in-out infinite; }
+@keyframes station-tail { 0%, 62%, 100% { transform: none; } 72% { transform: rotate(-16deg); } 84% { transform: rotate(9deg); } }
+.station-cat-eyes { transform-origin: 61px 31px; animation: town-blink 5.4s infinite; }
+.station-screen { padding: 8px 12px; border-radius: 18px; background: #0b0e14; }
+.station-display { display: block; width: 100%; height: auto; }
+.station-shelf { display: flex; justify-content: space-around; margin-top: 12px; padding: 12px 16px 0; border-bottom: 7px solid #cbb98a; border-radius: 18px 18px 0 0; background: linear-gradient(#fffdf2 0 7px, #fdf0cb 7px); }
+.station-can { width: 27px; height: auto; margin-bottom: -1px; }
+.dark .station-shelf { box-shadow: 0 0 44px #ffe7a04d; }
+.station-glass { position: relative; border-radius: 0 0 18px 18px; background: var(--beach-board); color: #1a1c26; --beach-ink: #1a1c26; }
+.dark .station-glass { color: #fff3e0; --beach-ink: #fff3e0; }
+[data-world="jikan"] .ways-pix { padding-top: 18px; }
+[data-world="jikan"] .ways:first-child { padding-top: 8px; }
+/* Each way to give is a can of its own. */
+[data-world="jikan"] .ways-icon { width: 40px; height: 54px; border-radius: 9px / 7px; box-shadow: inset 0 5px 0 #ffffff6b, inset 0 -5px 0 #0000002e; }
+.station-foot { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 14px; padding-top: 13px; }
+.station-foot p { padding: 9px 4px; border-radius: 12px; background: #f6eedc; color: #1a1c26; font-size: 18px; font-weight: 750; line-height: 1.3; text-align: center; white-space: nowrap; }
+.station-slot { position: relative; height: 46px; overflow: hidden; border-radius: 14px; background: #0b0e14; box-shadow: inset 0 13px 0 #39415a; }
+.station-slot .station-can { position: absolute; left: 44%; top: 4px; width: 25px; rotate: 90deg; translate: 0 -60px; }
+.station-slot[data-glad] .station-can { translate: 0 3px; transition: translate 0.35s cubic-bezier(0.5, 0, 1, 1); animation: station-fall 0.7s cubic-bezier(0.4, 0, 0.6, 1); }
+@keyframes station-fall { 0% { translate: 0 -60px; } 50% { translate: 0 3px; } 66% { translate: 0 -4px; } 80%, 100% { translate: 0 3px; } }
+
+/* ── The platform ── */
+.station-aside { display: flex; align-items: flex-end; width: min(100%, 400px); padding-top: 120px; }
+.station-sign { position: absolute; left: 0; top: 0; width: 86%; border-radius: 10px; background: #fffdf6; color: #1a1c26; text-align: center; box-shadow: 0 0 0 5px #39415a, 0 0 46px #fff3c42e; }
+.station-sign::before { content: ""; position: absolute; z-index: -1; inset: 100% 16% auto; height: 170px; border-inline: 11px solid #39415a; }
+.station-kana { padding-top: 9px; font-size: 13px; font-weight: 650; letter-spacing: 0.28em; }
+.station-name { font-family: "Bagel Fat One", "Arial Rounded MT Bold", "Arial Black", sans-serif; font-size: 34px; line-height: 1.05; }
+/* A stripe that points at the next station, with a square for this one. */
+.station-line { position: relative; height: 15px; margin-top: 8px; background: #2fb5a4; clip-path: polygon(0 0, calc(100% - 13px) 0, 100% 50%, calc(100% - 13px) 100%, 0 100%); }
+.station-line i { position: absolute; inset: 0 auto 0 calc(50% - 10px); width: 20px; background: #ff4b33; }
+.station-next { display: flex; justify-content: space-between; padding: 4px 16px 7px; font-size: 14.5px; font-weight: 650; }
+.station-aside .crab { position: relative; width: 46%; margin-bottom: -4px; }
+.station-server { position: relative; width: 37%; margin-left: 13%; overflow: visible; }
+.station-server-body { transform-origin: 360px 484px; animation: town-breathe 2.2s ease-in-out infinite alternate; }
+.station-server[data-face="happy"] .station-server-body { animation: town-beaver-hop 0.62s ease-in-out infinite; }
+.station-bulb { fill: #7b86ad; }
+.station-server:not([data-face="drowsy"]) .station-bulb { fill: #ff4b33; }
+.station-hat { opacity: 0; transform: translateY(-40px); transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), opacity 0.15s; }
+.station-server[data-face="happy"] .station-hat { opacity: 1; transform: none; }
+.station-steam { opacity: 0.6; animation: town-steam 2.6s ease-in-out infinite; }
+.station-leds path { animation: station-led 1.9s steps(1) infinite; }
+.station-leds path:nth-child(2) { animation-delay: -0.7s; }
+.station-leds path:nth-child(3) { animation-delay: -1.3s; }
+@keyframes station-led { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+@media (min-width: 900px) {
+  [data-world="jikan"] .beach-scene { background: linear-gradient(var(--high), var(--mid) 44%, var(--low) 66%, var(--rim) 80%); }
+  .station-view { inset: auto 0 100%; left: 0; width: 100%; }
+  .station-aside { width: clamp(212px, 78svh / var(--large) - 300px, 410px); }
+}
+@media (max-width: 899px) {
+  .station-peak, .station-peak-snow { left: calc(50% - 150px) !important; bottom: 54px !important; width: 430px; height: 133px; }
+  .station-orb { left: calc(50% - 60px) !important; bottom: 74px !important; width: 92px; height: 92px; }
+  .dark .station-orb { left: calc(50% - 150px) !important; bottom: 128px !important; width: 46px; height: 46px; }
+  .station-town-back, .station-town-back-lit { height: 128px; }
+  .station-town, .station-town-lit { height: 88px; }
+  .station-hills { height: 118px; }
+  .station-can:nth-child(n + 9) { display: none; }
+  .station-foot p { font-size: 15.5px; }
+}
+@media (min-width: 900px) and (max-height: 780px) {
+  .station-machine { margin-top: 36px; padding-bottom: 13px; }
+  .station-screen { padding: 6px 60px; }
+  .station-cat { width: 104px; }
+  .station-shelf { margin-top: 9px; padding-top: 8px; }
+  .station-can { width: 21px; }
+  [data-world="jikan"] .ways-pix { padding-block: 13px 11px; }
+  [data-world="jikan"] .ways-icon { width: 35px; height: 47px; }
+  .station-foot { display: none; }
+  .station-aside { padding-top: 84px; }
+  .station-name { font-size: 26px; }
+  .station-kana { display: none; }
+  .station-next { padding-bottom: 4px; font-size: 12.5px; }
+}
+@media (min-width: 900px) and (max-height: 640px) { .station-aside { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-world="jikan"] :is(.station-tail, .station-cat-eyes, .station-server-body, .station-steam, .station-leds path, .station-can) { animation: none !important; transition: none; }
+  .station-train { display: none; }
+}

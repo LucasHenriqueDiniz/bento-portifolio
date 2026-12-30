@@ -96,7 +96,6 @@
   "cause": {
     "help": "Help",
     "alive": "stay alive",
-    "project": "See the project",
-    "others": "PayPal and other ways"
+    "project": "See the project"
   }
 }

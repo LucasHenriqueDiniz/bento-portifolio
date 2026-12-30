@@ -109,9 +109,9 @@ function Seafloor() {
  *
  * The hour and the weather are only attributes of whoever has it (`data-hour`, `data-weather`), and so is
  * the place, `data-place`: beach.css brings and takes away each of them. A place that was seen stays here
- * for it to have how to leave.
+ * for it to have how to leave. Without a `sea` it is only the sky, for a page that has a land of its own.
  */
-export function Scene({ place }: { place?: Place }) {
+export function Scene({ place, sea = true }: { place?: Place; sea?: boolean }) {
   const [seen, setSeen] = useState<Place[]>(place ? [place] : []);
   if (place && !seen.includes(place)) setSeen([...seen, place]);
 
@@ -135,19 +135,21 @@ export function Scene({ place }: { place?: Place }) {
           <path className="beach-wing beach-wing-other" d="M0 2C6 -7 14 -9 23 -4" />
         </svg>
       ))}
-      <div className="beach-sea">
-        <svg viewBox="0 0 60 56" className="beach-sail">
-          <path d="M29 2v38h3V2z" fill="#8a5a34" />
-          <path d="M34 6c10 9 15 20 16 31H34z" fill="#fffaf0" />
-          <path d="M27 11C19 19 14 28 12 37h15z" fill="#ff6542" />
-          <path d="M5 42h50c-2 8-7 12-13 12H18c-6 0-11-4-13-12z" fill="#8a5a34" />
-        </svg>
-        {seen.map((name) => FAR[name] && <div key={name} className={`beach-place beach-place-${name}`}>{FAR[name]}</div>)}
-        <div className="beach-wave beach-wave-far" />
-        <div className="beach-shine" />
-        {seen.map((name) => NEAR[name] && <div key={name} className={`beach-place beach-place-${name}`}>{NEAR[name]}</div>)}
-        <div className="beach-wave beach-wave-near" />
-      </div>
+      {sea && (
+        <div className="beach-sea">
+          <svg viewBox="0 0 60 56" className="beach-sail">
+            <path d="M29 2v38h3V2z" fill="#8a5a34" />
+            <path d="M34 6c10 9 15 20 16 31H34z" fill="#fffaf0" />
+            <path d="M27 11C19 19 14 28 12 37h15z" fill="#ff6542" />
+            <path d="M5 42h50c-2 8-7 12-13 12H18c-6 0-11-4-13-12z" fill="#8a5a34" />
+          </svg>
+          {seen.map((name) => FAR[name] && <div key={name} className={`beach-place beach-place-${name}`}>{FAR[name]}</div>)}
+          <div className="beach-wave beach-wave-far" />
+          <div className="beach-shine" />
+          {seen.map((name) => NEAR[name] && <div key={name} className={`beach-place beach-place-${name}`}>{NEAR[name]}</div>)}
+          <div className="beach-wave beach-wave-near" />
+        </div>
+      )}
       {seen.includes("seafloor") && <Seafloor />}
     </div>
   );

@@ -1,0 +1,118 @@
+/* The town of heartopia.guide: noon in the light theme, and in the dark one the lamps are on. */
+[data-world="heartopia"] {
+  --one: #d2342c;
+  --on-one: #ffffff;
+  --hill: #a8dba0;
+  --hill-2: #83c98a;
+  --square: #f5d2a6;
+  --stone: #fde6c6;
+  --stone-2: #eabf8d;
+  --grass: #57a86a;
+  --grass-2: #3f9457;
+  --grass-3: #2f7a45;
+  --beach-ink: #3d141b;
+  --beach-board: #fffaf2;
+  --beach-board-2: #fde8dd;
+  --wood: #b56234;
+}
+.dark [data-world="heartopia"] {
+  --hill: #2c5a5e;
+  --hill-2: #23484d;
+  --square: #5b4a5c;
+  --stone: #6d5a6b;
+  --stone-2: #4d3e50;
+  --grass: #36705a;
+  --grass-2: #2a5a50;
+  --grass-3: #1c453f;
+  --beach-ink: #fff0e2;
+  --beach-board: #2c1a2b;
+  --beach-board-2: #44293f;
+  --wood: #8a4e2f;
+}
+[data-world="heartopia"] .beach-scene { background: linear-gradient(#8fd8ef, #d6eef0 46%, #fff0d8 78%); }
+.dark [data-world="heartopia"] .beach-scene { background: linear-gradient(#141a3c, #2b2f63 46%, #6a4a78 80%); }
+[data-world="heartopia"] .beach-cloud { opacity: 0.9; }
+.dark [data-world="heartopia"] .beach-cloud { opacity: 0.08; }
+
+/* Warm stones, larger the nearer they are. */
+[data-world="heartopia"] .cause-world-ground {
+  background:
+    radial-gradient(13px 3px at 22px 9px, var(--stone-2) 95%, #0000) 88px 0 / 220px 18px repeat-x,
+    radial-gradient(13px 3px at 22px 9px, var(--stone) 95%, #0000) 0 0 / 44px 18px repeat-x,
+    radial-gradient(19px 4.5px at 31px 10px, var(--stone-2) 95%, #0000) 12px 16px / 310px 20px repeat-x,
+    radial-gradient(19px 4.5px at 31px 10px, var(--stone) 95%, #0000) 12px 16px / 62px 20px repeat-x,
+    radial-gradient(27px 6.5px at 43px 13px, var(--stone-2) 96%, #0000) 202px 35px / 430px 26px repeat-x,
+    radial-gradient(27px 6.5px at 43px 13px, var(--stone) 96%, #0000) 30px 35px / 86px 26px repeat-x,
+    radial-gradient(37px 9px at 58px 17px, var(--stone-2) 97%, #0000) 237px 60px / 580px 34px repeat-x,
+    radial-gradient(37px 9px at 58px 17px, var(--stone) 97%, #0000) 5px 60px / 116px 34px repeat-x,
+    radial-gradient(48px 12px at 75px 22px, var(--stone-2) 97%, #0000) 210px 92px / 600px 44px repeat-x,
+    radial-gradient(48px 12px at 75px 22px, var(--stone) 97%, #0000) 60px 92px / 150px 44px repeat-x,
+    radial-gradient(60px 15px at 95px 28px, var(--stone) 98%, #0000) 20px 134px / 190px 56px,
+    var(--square);
+}
+.dark .town-homes { filter: brightness(0.44) saturate(0.86) hue-rotate(-14deg); }
+.town-lights { display: none; fill: #ffd25e; stroke: #8a5a4a; stroke-width: 5; }
+.dark .town-lights { display: inline; }
+
+.dark [data-world="heartopia"] .cause-world-front { filter: brightness(0.7); }
+
+/* ── The billboard ── */
+.town-aside { width: min(100%, 360px); }
+.town-billboard { display: block; width: 100%; height: auto; }
+.town-billboard text { font-family: inherit; }
+.town-beams { opacity: 0; }
+.dark .town-beams { opacity: 0.13; }
+.town-bloom { scale: 0; transition: scale 0.22s ease-in calc(var(--n) * 5ms); }
+.town-billboard[data-bloom] .town-bloom { scale: 1; animation: town-bloom 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--n) * 17ms) backwards; }
+@keyframes town-bloom { from { scale: 0; rotate: -40deg; } }
+.town-butterfly { position: absolute; width: 26px; animation: town-flutter 13s ease-in-out infinite alternate; }
+.town-butterfly-0 { left: -8%; top: 62%; }
+.town-butterfly-1 { left: 88%; top: 40%; animation-duration: 17s; }
+.town-butterfly svg { display: block; overflow: visible; animation: town-wings 0.22s ease-in-out infinite alternate; }
+.dark .town-butterfly { opacity: 0.75; }
+@keyframes town-wings { to { transform: scaleX(0.5); } }
+@keyframes town-flutter {
+  25% { transform: translate(40px, -36px) rotate(14deg); }
+  50% { transform: translate(96px, 8px) rotate(-10deg); }
+  75% { transform: translate(64px, 52px) rotate(12deg); }
+  to { transform: translate(130px, -20px) rotate(-8deg); }
+}
+
+/* ── The stand ── */
+.town-stand { padding-top: 46px; }
+.town-sign { position: absolute; z-index: 3; left: 50%; bottom: calc(100% - 12px); display: flex; align-items: center; padding: 7px 26px 9px 66px; border: 4px solid #96491f; border-radius: 16px; background: linear-gradient(#ffd97a, #ffc845); color: #57202a; font-family: "Bagel Fat One", "Arial Rounded MT Bold", "Arial Black", sans-serif; font-size: 25px; line-height: 1.1; white-space: nowrap; transform: translateX(-50%) rotate(-1.6deg); box-shadow: 0 5px 0 #7a3b2a; }
+.town-sign::before { content: ""; position: absolute; inset: calc(100% + 8px) 18% -26px; border-inline: 7px solid #7a3b2a; }
+.town-sign img { position: absolute; left: -26px; top: -16px; width: 88px; height: auto; max-width: none; animation: town-heart 2.6s ease-in-out infinite; }
+.town-sign img[data-glad] { animation: town-hop 0.5s ease-in-out infinite; }
+@keyframes town-heart { 50% { transform: scale(1.05) rotate(3deg); } }
+@keyframes town-hop { 45% { transform: translateY(-14px) scale(0.97, 1.05); } }
+.town-stand .stand-window { background: linear-gradient(#0003, transparent 42%), repeating-linear-gradient(90deg, #8d4527 0 52px, #7f3d22 52px 104px); }
+.dark .town-stand .stand-window { background: radial-gradient(90% 120% at 50% 0, #ffce7a, #b8652f 58%, #7c3f22); }
+.town-stand .stand-window .crab { left: 23%; bottom: -5px; width: 108px; }
+.town-beaver { position: absolute; left: 76%; bottom: -8px; width: 136px; translate: -50% 0; }
+.town-beaver-body { transform-origin: 86px 178px; animation: town-breathe 1.9s ease-in-out infinite alternate; }
+.town-beaver[data-glad] .town-beaver-body { animation: town-beaver-hop 0.62s ease-in-out infinite; }
+.town-beaver-eyes { transform-origin: 78px 58px; animation: town-blink 4.6s infinite; }
+@keyframes town-breathe { to { transform: scale(1.012, 0.982); } }
+@keyframes town-beaver-hop { 0%, 100% { transform: scale(1.03, 0.96); } 45% { transform: translateY(-12px) scale(0.99, 1.03); } }
+@keyframes town-blink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(0.08); } }
+.town-soup { position: absolute; left: 49.5%; bottom: -1px; width: 74px; translate: -50% 0; overflow: visible; }
+.town-steam { opacity: 0.55; animation: town-steam 2.4s ease-in-out infinite; }
+@keyframes town-steam { 0% { opacity: 0; transform: translateY(6px); } 45% { opacity: 0.7; } 100% { opacity: 0; transform: translateY(-9px); } }
+.town-planter { position: absolute; z-index: 2; bottom: -34px; width: 78px; }
+.town-planter-left { left: -46px; }
+.town-planter-right { right: -46px; scale: -1 1; }
+.dark .town-planter { filter: brightness(0.72); }
+.town-petals { position: absolute; z-index: 5; inset: 0; overflow: visible; pointer-events: none; }
+.town-petals svg { position: absolute; top: 60px; width: 17px; animation: town-petal 2.6s ease-in calc(var(--n) * 0.07s) backwards; opacity: 0; }
+@keyframes town-petal { from { transform: translateY(-40px) rotate(0); opacity: 0; } 12%, 70% { opacity: 1; } to { transform: translate(calc((var(--n) - 11) * 9px), 420px) rotate(560deg); opacity: 0; } }
+
+@media (min-width: 900px) {
+  .town-aside { width: clamp(196px, 84svh / var(--large) - 340px, 430px); margin-bottom: 14px; }
+}
+@media (max-width: 599px) { .town-planter { display: none; } }
+@media (min-width: 900px) and (max-height: 640px) { .town-aside { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-world="heartopia"] :is(.town-butterfly, .town-butterfly svg, .town-sign img, .town-beaver-body, .town-beaver-eyes, .town-steam, .town-bloom) { animation: none !important; transition: none; }
+  .town-petals { display: none; }
+}
