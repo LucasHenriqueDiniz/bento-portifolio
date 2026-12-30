@@ -54,7 +54,7 @@ it.each([
   ["jikan", "Copiado! Cole no app"],
   ["pingo", "Resposta certa! Obrigado!"],
   ["funsona", "Seu resultado: coração de ouro!"],
-  ["gold-reckon", "Copiado! Cole no app"],
+  ["gold-reckon", "Vendido! Obrigado!"],
 ])("copies the Pix code of %s, with its name in it, and is glad", async (slug, says) => {
   await i18n.changeLanguage("pt");
   const writeText = vi.fn(() => Promise.resolve());
