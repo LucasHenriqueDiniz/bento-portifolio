@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 
 export type CrabMood = "calm" | "wave" | "point" | "happy" | "lost" | "asleep";
 
@@ -10,6 +10,10 @@ interface CrabProps {
   small?: boolean;
   /** Its eyes follow the pointer, and it jumps when touched. */
   alive?: boolean;
+  /** What it has on, in its own coordinates: it goes over the shell and moves with it. */
+  wears?: ReactNode;
+  /** What it has in its right claw, in the claw's own coordinates and seen in a mirror: it goes behind the claw. */
+  holds?: ReactNode;
   className?: string;
 }
 
@@ -38,12 +42,13 @@ function Legs({ side }: { side: "left" | "right" }) {
   );
 }
 
-function Arm({ side, small }: { side: "left" | "right"; small: boolean }) {
+function Arm({ side, small, holds }: { side: "left" | "right"; small: boolean; holds?: ReactNode }) {
   return (
     <g className={`crab-side-${side}`} transform={side === "right" ? MIRRORED : undefined}>
       <g className="crab-arm" style={pivot(68, 118)}>
         <path className="crab-limb" d="M68 118C48 124 24 122 22 108C21 101 23 97 24 92" strokeWidth="15" />
         <g transform="translate(24 90) rotate(-3) scale(.96)">
+          {holds}
           <g className="crab-claw">
             <path className="crab-finger" style={pivot(6, -20)} d="M-2 -28C10 -36 22 -47 28 -61C30 -67 37 -66 38 -60C43 -38 36 -13 15 -4C2 0 -8 -18 -2 -28Z" />
             <path className="crab-shell" d="M-3 6C-28 1 -45 -22 -42 -48C-39 -74 -17 -92 7 -95C15 -96 18 -89 12.5 -83.5C3 -74 -3 -62 -4 -49.5C-4 -43 1 -39 7 -37C18 -33 23 -25 21 -14.5C19 -2 8 8 -3 6Z" />
@@ -137,7 +142,7 @@ function useGaze(crab: RefObject<SVGSVGElement | null>, on: boolean) {
  * The site's crab. It is decoration wherever it shows, so screen readers skip it, and all of its
  * movement is in crab.css, which also has the variables for walking it along.
  */
-export function Crab({ mood = "calm", walking = false, small = false, alive = false, className = "" }: CrabProps) {
+export function Crab({ mood = "calm", walking = false, small = false, alive = false, wears, holds, className = "" }: CrabProps) {
   const ref = useRef<SVGSVGElement>(null);
   const [touched, setTouched] = useState(false);
   useGaze(ref, alive);
@@ -163,7 +168,7 @@ export function Crab({ mood = "calm", walking = false, small = false, alive = fa
       <g className="crab-torso">
         <g className="crab-breath">
           <Arm side="left" small={small} />
-          <Arm side="right" small={small} />
+          <Arm side="right" small={small} holds={holds} />
           <path className="crab-under" d="M120 72C166 72 199 91 199 124C199 156 165 173 120 173C75 173 41 156 41 124C41 91 74 72 120 72Z" />
           <path className="crab-shell" d="M120 72C166 72 199 90 199 120C199 147 165 161 120 161C75 161 41 147 41 120C41 90 74 72 120 72Z" />
           {!small && (
@@ -173,6 +178,7 @@ export function Crab({ mood = "calm", walking = false, small = false, alive = fa
             </>
           )}
           {small ? <SmallFace /> : <Face />}
+          {wears}
         </g>
       </g>
       {mood === "asleep" && <path className="crab-line crab-snore" d="M196 58h12l-12 13h12M216 36h9l-9 10h9" strokeWidth="4" />}

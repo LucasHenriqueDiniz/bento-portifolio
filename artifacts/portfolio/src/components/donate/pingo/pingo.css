@@ -1,0 +1,128 @@
+/* The ice of pingoestudos.com: in the dark theme it is the long night of the south, with its aurora. */
+.cause-world[data-world="pingo"] {
+  --ground: 250px;
+  --one: #e11d2a;
+  --on-one: #ffffff;
+  --peak: #bcdaf5;
+  --peak-far: #d3e6f8;
+  --cap: #ffffff;
+  --snow: #ffffff;
+  --snow-2: #e3f0fc;
+  --lake: #8cc6f3;
+  --lake-2: #6bb0ea;
+  --glint: #b5dcf9;
+  --outline: #141829;
+  --beach-ink: #141829;
+  --beach-board: #ffffff;
+  --beach-board-2: #e7f2fc;
+}
+.dark .cause-world[data-world="pingo"] {
+  --peak: #2a4379;
+  --peak-far: #223765;
+  --cap: #6f8dc4;
+  --snow: #a9c1ea;
+  --snow-2: #7f9bd0;
+  --lake: #1f4f8f;
+  --lake-2: #143868;
+  --glint: #3f78bd;
+  --outline: #0a0d1c;
+  --beach-ink: #f1f6ff;
+  --beach-board: #1b2447;
+  --beach-board-2: #2a3663;
+}
+[data-world="pingo"] .beach-scene { background: linear-gradient(#a9d6f8, #d9edfc 420px, #f2f9ff 640px); }
+.dark [data-world="pingo"] .beach-scene { background: linear-gradient(#0a1029, #14265a 420px, #2a4f90 700px); }
+[data-world="pingo"] .beach-cloud { opacity: 0.85; }
+.dark [data-world="pingo"] .beach-cloud { opacity: 0.07; }
+[data-world="pingo"] .beach-gull { display: none; }
+.quiz-peak { fill: var(--peak); }
+.quiz-peak-far { fill: var(--peak-far); }
+.quiz-cap { fill: var(--cap); }
+/* The bank: a long curve of snow, from one side of the screen to the other. */
+[data-world="pingo"] .cause-world-ground { inset-inline: -12%; border-radius: 50% 50% 0 0 / 34px 34px 0 0; background: linear-gradient(var(--snow) 40px, var(--snow-2) 150px); }
+[data-world="pingo"] .cause-world-row { bottom: -26px; }
+.quiz-aurora { display: none; }
+.dark .quiz-aurora { position: absolute; left: 50%; bottom: calc(100% + 40px); display: block; width: max(100vw, 1300px); max-width: none; height: 430px; translate: -50% 0; animation: quiz-aurora 11s ease-in-out infinite alternate; }
+@keyframes quiz-aurora { from { opacity: 0.65; transform: skewX(-5deg); } to { opacity: 1; transform: skewX(4deg); } }
+.quiz-snowfall { position: fixed; inset: -260px 0 0; background: radial-gradient(circle, #fff 2.4px, #0000 3px) 30px 40px / 210px 130px, radial-gradient(circle, #fff 1.6px, #0000 2.2px) 120px 90px / 170px 260px, radial-gradient(circle, #fff 3.2px, #0000 3.9px) 160px 10px / 330px 260px; opacity: 0.8; animation: quiz-snowfall 11s linear infinite; }
+.dark .quiz-snowfall { opacity: 0.4; }
+@keyframes quiz-snowfall { to { transform: translateY(260px); } }
+
+/* ── The question ── */
+.quiz { display: grid; grid-template-rows: auto auto auto auto; }
+.quiz > * { grid-column: 1; }
+.quiz-board { position: relative; grid-row: 1 / 4; border: 2.5px solid var(--outline); border-radius: 22px; background: var(--beach-board); }
+/* Its two posts go down into the snow. */
+.quiz-board::before, .quiz-board::after { content: ""; position: absolute; z-index: -1; top: 100%; width: 19px; height: calc(var(--bank) * 0.68); border: solid var(--outline); border-width: 0 2.5px; background: linear-gradient(90deg, #e9a35b 34%, #c97f3a 34%); }
+.quiz-board::before { left: 7%; }
+.quiz-board::after { right: 7%; }
+.dark .quiz-board::before, .dark .quiz-board::after { filter: brightness(0.7); }
+.quiz-band { position: relative; grid-row: 1; display: flex; align-items: center; justify-content: space-between; margin: 2.5px 2.5px 0; padding: 9px 18px 9px 40px; border-bottom: 2.5px solid var(--outline); border-radius: 19px 19px 0 0; background: #f5b700; color: #0f1115; font-size: 17.5px; font-weight: 800; }
+/* The two staples of his notebooks. */
+.quiz-band::before { content: ""; position: absolute; left: 19px; top: calc(50% - 13px); width: 4px; height: 26px; background: linear-gradient(currentColor 10px, transparent 10px 16px, currentColor 16px); opacity: 0.7; }
+.quiz-band i { position: relative; width: 24px; height: 24px; border: 2.5px solid; border-radius: 50%; transition: background-color 0.2s, border-color 0.2s; }
+.quiz-band i[data-right] { border-color: #fff; background: #15843f; }
+.quiz-band i[data-right]::after { content: ""; position: absolute; left: 6px; top: 2px; width: 6px; height: 11px; border: solid #fff; border-width: 0 3px 3px 0; rotate: 42deg; }
+.quiz-ask { position: relative; grid-row: 2; padding: 15px 20px 17px; font-size: 23px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.quiz .ways-pix { position: relative; grid-row: 3; margin-top: -4px; padding: 0 20px 14px; counter-increment: way; }
+.quiz { counter-reset: way; }
+
+/* The letter of each answer. */
+.quiz .ways-pix h2::before, .quiz .ways a::before { content: counter(way, upper-alpha); display: grid; place-items: center; width: 28px; height: 28px; border: 2.5px solid #141829; border-radius: 50%; background: #fff; color: #141829; font-size: 15px; font-weight: 800; line-height: 1; }
+
+/* ── The bank where he waits ── */
+.quiz { --bank: 154px; --pingo: 132px; }
+.quiz-bank { position: relative; grid-row: 4; height: var(--bank); }
+.quiz-pingo { position: absolute; left: 58%; bottom: 4px; width: var(--pingo); height: var(--pingo); transform-origin: 50% 97%; animation: town-breathe 1.9s ease-in-out infinite alternate; }
+.quiz-pingo::before { content: ""; position: absolute; inset: auto 20% 0; height: 10%; border-radius: 50%; background: #1f2c743d; }
+.quiz-pingo img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+.quiz-pingo img[data-on] { visibility: visible; }
+.quiz-pingo[data-glad] { animation: town-beaver-hop 0.62s ease-in-out infinite; }
+.quiz-says { position: absolute; right: calc(42% + 12px); bottom: calc(var(--pingo) * 0.36); max-width: 190px; padding: 9px 14px; border: 2.5px solid #141829; border-radius: 17px; background: #fff; color: #141829; font-size: 16px; font-weight: 800; line-height: 1.22; text-wrap: balance; transform-origin: 100% 80%; animation: quiz-say 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.quiz-says::after { content: ""; position: absolute; right: -8px; bottom: 13px; width: 13px; height: 13px; border: solid #141829; border-width: 2.5px 2.5px 0 0; background: #fff; rotate: 45deg; }
+@keyframes quiz-say { from { opacity: 0; transform: scale(0.7) translateY(8px); } }
+
+/* ── The lake ── */
+.quiz-lake { position: absolute; z-index: -1; inset: auto -200vw -26px; height: calc(var(--lake-is, 236px)); border-radius: 50% / 14px; background: radial-gradient(60px 5px at 12% 34%, var(--glint) 98%, #0000) 0 0 / 700px 100%, radial-gradient(44px 4px at 84% 22%, var(--glint) 98%, #0000) 0 0 / 700px 100%, radial-gradient(70px 5px at 62% 84%, var(--glint) 98%, #0000) 0 0 / 700px 100%, linear-gradient(var(--lake), var(--lake-2)); }
+.quiz .ways { grid-row: 5; display: grid; gap: 12px; padding: 0; --beach-ink: #141829; color: #141829; }
+.quiz .ways li:nth-child(n) { position: relative; border: 0; counter-increment: way; --bob: 3.6s; animation: quiz-bob var(--bob) ease-in-out infinite alternate; }
+.quiz .ways li:nth-child(2n) { --bob: 4.1s; animation-delay: -1.7s; }
+@keyframes quiz-bob { from { transform: translateY(-2px); } to { transform: translateY(2.5px); } }
+.quiz .ways li::before { content: ""; position: absolute; inset: 0; background: url("/pingo/snow-1.svg") 0 0 / 100% 32px no-repeat, url("/pingo/ice-1.svg") 0 15px / 100% calc(100% - 15px) no-repeat; }
+.quiz .ways li:nth-child(2)::before { background-image: url("/pingo/snow-2.svg"), url("/pingo/ice-2.svg"); }
+.quiz .ways li::after { content: ""; position: absolute; inset: auto -12px -17px; height: 31px; background: url("/pingo/water.svg") 0 0 / 100% 100% no-repeat; pointer-events: none; }
+.dark .quiz .ways li::before { background-image: url("/pingo/night/snow-1.svg"), url("/pingo/night/ice-1.svg"); }
+.dark .quiz .ways li:nth-child(2)::before { background-image: url("/pingo/night/snow-2.svg"), url("/pingo/night/ice-2.svg"); }
+.dark .quiz .ways li::after { background-image: url("/pingo/night/water.svg"); }
+.quiz .ways a { position: relative; min-height: 104px; padding: 26px 14px 14px; border-radius: 16px; transition: translate 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); }
+.quiz .ways a:hover { background: none; }
+.quiz .ways li:hover { translate: 0 5px; }
+.quiz .ways a::before { position: absolute; left: -5px; top: 2px; }
+
+@media (min-width: 560px) {
+  .quiz { --lake-is: 146px; }
+  .quiz .ways { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .quiz .ways a { gap: 11px; }
+}
+
+/* ── The signpost and the crab ── */
+.quiz-aside { display: flex; align-items: flex-end; width: min(100%, 400px); padding-top: 60px; }
+.quiz-post { width: 58%; overflow: visible; }
+.quiz-post text { font-family: inherit; font-size: 24px; font-weight: 800; }
+.quiz-aside .crab { width: 43%; margin: 0 0 -2px -4%; }
+
+@media (min-width: 900px) {
+  .cause-world[data-world="pingo"] { --ground: clamp(196px, 29svh, 262px); }
+  .cause-world[data-world="pingo"] main { grid-template-columns: minmax(0, 1fr) 540px; gap: 18px 50px; padding-bottom: 44px; }
+  [data-world="pingo"] .beach-scene { background: linear-gradient(#a9d6f8, #d9edfc 50%, #f2f9ff 74%); }
+  .dark [data-world="pingo"] .beach-scene { background: linear-gradient(#0a1029, #14265a 50%, #2a4f90 78%); }
+  [data-world="pingo"] .cause-world-row { bottom: calc(100% - 26px); }
+  .quiz { --bank: clamp(92px, 23svh - 32px, 206px); --pingo: clamp(92px, 19svh - 15px, 170px); max-width: 540px; }
+  .quiz-lake { bottom: -70px; height: 190px; border-radius: 50% / 14px 14px 0 0; }
+  .quiz-aside { width: clamp(200px, 122svh / var(--large) - 736px, 400px); margin-bottom: 122px; padding-top: 0; }
+}
+@media (min-width: 900px) and (min-height: 860px) { .quiz { --qr: 186px; } }
+@media (min-width: 900px) and (max-height: 720px) { .quiz-aside { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  [data-world="pingo"] :is(.quiz-pingo, .quiz-says, .quiz-aurora, .quiz-snowfall, .ways li, .ways a) { animation: none !important; transition: none; }
+}

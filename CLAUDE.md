@@ -34,6 +34,9 @@ pnpm workspace with one package, `artifacts/portfolio` (`@workspace/portfolio`):
   in the "all" of that page, in the search and at their addresses. `causes.ts` has the projects with a donate page of
   their own, `/donate/<slug>` (the sites link to `/doar/<slug>`, which goes there), and `apps.ts` the page of each app
   in a store, `/apps/<slug>`.
+- `src/components/donate/`: the counter with every way to give (`Ways.tsx`; `pix.ts` writes the Pix code of each project)
+  and the worlds of the best known projects, whose donate page is drawn after their own site: a folder for each, listed
+  in `worlds.ts` by the slug of the cause. The other causes have the beach.
 - `src/components/game/`: the page of the zombie game, `/games/voxel-zombie`. Its texts by language are in `game.json`, and
   what changes with the game is in `src/constants/`: `voxelGame.ts` (pictures, the week's sprint, what comes next),
   `devlog.ts` (the diary, by months: a new entry goes at the end, with its picture in `public/games/voxel-zombie`) and

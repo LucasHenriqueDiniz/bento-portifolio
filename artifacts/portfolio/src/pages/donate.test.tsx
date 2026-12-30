@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
 import { useReducedMotion } from "framer-motion";
 import { HelmetProvider } from "react-helmet-async";
-import "@/i18n";
+import i18n from "@/i18n";
 import DonatePage from "./donate";
 
 vi.mock("framer-motion", async (original) => ({ ...(await original<typeof import("framer-motion")>()), useReducedMotion: vi.fn(() => false) }));
@@ -34,4 +34,19 @@ it.each([
   await act(() => vi.advanceTimersByTimeAsync(3000));
 
   expect(screen.getByRole("heading", { level: 1 }).querySelector(".sr-only")).toHaveTextContent(name);
+});
+
+it("has every way to give but Ko-fi, where each project has a page of its own", async () => {
+  await i18n.changeLanguage("pt");
+  window.history.replaceState(null, "", "/donate");
+  render(
+    <HelmetProvider>
+      <DonatePage />
+    </HelmetProvider>
+  );
+
+  expect(screen.getByRole("button", { name: "Copiar o código Pix" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /PayPal/ })).toHaveAttribute("href", expect.stringContaining("paypal.com/donate"));
+  expect(screen.getByRole("link", { name: /Buy Me a Coffee/ })).toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: /Ko-fi/ })).not.toBeInTheDocument();
 });
