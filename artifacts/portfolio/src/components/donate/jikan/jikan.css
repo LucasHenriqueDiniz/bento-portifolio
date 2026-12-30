@@ -27,8 +27,8 @@
   --rim: #3d4f8f;
   --orb: #f6eedc;
   --orb-glow: #f6eedc38;
-  --peak: #1c2857;
-  --snow: #7f8fc9;
+  --peak: linear-gradient(#4a5c9f, #2f3f7c 62%);
+  --snow: #a9b6e6;
   --hills: #141d40;
   --town-back: #101733;
   --town: #070b1a;
@@ -46,7 +46,7 @@
 .dark [data-world="jikan"] .beach-cloud { fill: #8ca0dc; opacity: 0.14; }
 
 /* ── The view ── */
-.station-view { position: absolute; inset: auto 0 0; height: 420px; overflow: hidden; transform: scale(var(--row, 0.72)); transform-origin: 50% 100%; width: calc(100% / var(--row, 0.72)); left: calc(50% - 50% / var(--row, 0.72)); }
+.station-view { position: absolute; inset: auto 0 0; height: 560px; overflow: hidden; transform: scale(var(--row, 0.72)); transform-origin: 50% 100%; width: calc(100% / var(--row, 0.72)); left: calc(50% - 50% / var(--row, 0.72)); }
 .station-view i { position: absolute; inset: auto 0 0; }
 .station-orb { left: calc(50% - 190px) !important; right: auto !important; bottom: 128px !important; width: 124px; height: 124px; border-radius: 50%; background: var(--orb); box-shadow: 0 0 80px 34px var(--orb-glow); }
 .dark .station-orb { left: calc(50% - 70px) !important; bottom: 300px !important; width: 84px; height: 84px; }
